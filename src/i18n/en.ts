@@ -42,6 +42,8 @@ const en = {
     dayTitle: 'Day title', addItem: 'Add exercise', sets: 'Sets', reps: 'Reps', dayN: 'Day {{n}}',
     daysCount: '{{count}} days', membersOnPlan: '{{count}} members', noExercises: 'No exercises yet.',
     noPlans: 'No plans yet.', pickExercise: 'Pick exercise', removeDay: 'Remove day',
+    watchVideo: 'Watch video', deletePlan: 'Delete plan', deleteExercise: 'Delete exercise', emptyDay: 'No exercises in this day yet.',
+    planHint: 'A plan repeats its days in order. Members see the next day on their Today tab.',
   },
   muscle: {
     chest: 'Chest', back: 'Back', legs: 'Legs', shoulders: 'Shoulders', arms: 'Arms', core: 'Core', cardio: 'Cardio',
@@ -53,6 +55,8 @@ const en = {
     pricing: 'Membership prices', announcements: 'Announcements', newAnnouncement: 'New announcement',
     title: 'Title', body: 'Message', noAnnouncements: 'No announcements yet.', copyCode: 'Copy code',
     gymName: 'Gym name', address: 'Address', editGym: 'Edit gym info',
+    phone: 'Phone', addPrice: 'Add price option', monthsLabel: 'Months', priceLabel: 'Price (Ks)', share: 'Share',
+    shareText: 'Join {{gym}} on Gymo! Use gym code: {{code}}',
   },
   today: {
     hello: 'Hi, {{name}} 👋', membership: 'Membership', daysLeft: '{{count}} days left', expired: 'Membership expired',

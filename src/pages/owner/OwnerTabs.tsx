@@ -2,11 +2,12 @@ import { IonIcon, IonLabel, IonRouterOutlet, IonTabBar, IonTabButton, IonTabs } 
 import { barbellOutline, ellipsisHorizontalOutline, homeOutline, peopleOutline } from 'ionicons/icons';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Route } from 'react-router-dom';
-import Placeholder from '../../components/Placeholder';
 import OwnerMore from './OwnerMore';
 import Dashboard from './Dashboard';
 import Members from './Members';
 import MemberDetail from './MemberDetail';
+import Workouts from './Workouts';
+import PlanEditor from './PlanEditor';
 
 export default function OwnerTabs() {
   const { t } = useTranslation();
@@ -16,7 +17,8 @@ export default function OwnerTabs() {
         <Route path="/owner/dashboard" element={<Dashboard />} />
         <Route path="/owner/members" element={<Members />} />
         <Route path="/owner/members/:id" element={<MemberDetail />} />
-        <Route path="/owner/workouts" element={<Placeholder title={t('tabs.workouts')} />} />
+        <Route path="/owner/workouts" element={<Workouts />} />
+        <Route path="/owner/workouts/plan/:id" element={<PlanEditor />} />
         <Route path="/owner/more" element={<OwnerMore />} />
         <Route path="/owner" element={<Navigate to="/owner/dashboard" replace />} />
       </IonRouterOutlet>

@@ -45,6 +45,8 @@ const my: Translation = {
     dayTitle: 'နေ့ အမည်', addItem: 'လေ့ကျင့်ခန်း ထည့်မည်', sets: 'ဆက်', reps: 'အကြိမ်', dayN: 'နေ့ {{n}}',
     daysCount: '{{count}} ရက်', membersOnPlan: 'အသင်းဝင် {{count}} ဦး', noExercises: 'လေ့ကျင့်ခန်း မရှိသေးပါ။',
     noPlans: 'အစီအစဉ် မရှိသေးပါ။', pickExercise: 'လေ့ကျင့်ခန်း ရွေးပါ', removeDay: 'နေ့ ဖယ်မည်',
+    watchVideo: 'ဗီဒီယို ကြည့်မည်', deletePlan: 'အစီအစဉ် ဖျက်မည်', deleteExercise: 'လေ့ကျင့်ခန်း ဖျက်မည်', emptyDay: 'ဤနေ့တွင် လေ့ကျင့်ခန်း မရှိသေးပါ။',
+    planHint: 'အစီအစဉ်တွင် နေ့များကို အစဉ်လိုက် ပြန်ကျင့်ပါသည်။ အသင်းဝင်များသည် နောက်နေ့ကို ယနေ့ tab တွင် မြင်ရပါမည်။',
   },
   muscle: {
     chest: 'ရင်ဘတ်', back: 'ကျော', legs: 'ခြေထောက်', shoulders: 'ပခုံး', arms: 'လက်မောင်း', core: 'ဗိုက်', cardio: 'ကာဒီယို',
@@ -56,6 +58,8 @@ const my: Translation = {
     pricing: 'အသင်းဝင်ကြေး', announcements: 'ကြေညာချက်များ', newAnnouncement: 'ကြေညာချက်သစ်',
     title: 'ခေါင်းစဉ်', body: 'စာ', noAnnouncements: 'ကြေညာချက် မရှိသေးပါ။', copyCode: 'ကုဒ် ကူးမည်',
     gymName: 'ဂျင်အမည်', address: 'လိပ်စာ', editGym: 'ဂျင်အချက်အလက် ပြင်မည်',
+    phone: 'ဖုန်း', addPrice: 'ဈေးနှုန်း ထည့်မည်', monthsLabel: 'လ', priceLabel: 'ဈေးနှုန်း (ကျပ်)', share: 'မျှဝေမည်',
+    shareText: 'Gymo တွင် {{gym}} ကို ဝင်ရောက်ပါ! ဂျင်ကုဒ်: {{code}}',
   },
   today: {
     hello: 'မင်္ဂလာပါ {{name}} 👋', membership: 'အသင်းဝင်သက်တမ်း', daysLeft: '{{count}} ရက် ကျန်', expired: 'သက်တမ်း ကုန်သွားပါပြီ',

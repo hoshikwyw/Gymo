@@ -22,13 +22,23 @@ export interface ActionMessages<T> {
   success: string | ((result: T) => string);
 }
 
+/** How long result toasts stay. Ding keeps error toasts until dismissed by default, which on a
+ *  phone covers the buttons beneath them, so errors also close on their own (just more slowly). */
+const SUCCESS_MS = 3000;
+const ERROR_MS = 6000;
+
 /** Runs a promise-returning action with a loading → success/error toast. Errors are shown, then rethrown. */
-export function runAction<T>(fn: () => Promise<T>, msgs: ActionMessages<T>): Promise<T> {
-  return toast.promise(fn, {
-    loading: i18n.t(msgs.loading ?? 'toast.working'),
-    success: (r: T) => (typeof msgs.success === 'function' ? msgs.success(r) : i18n.t(msgs.success)),
-    error: errorMessage,
-  });
+export async function runAction<T>(fn: () => Promise<T>, msgs: ActionMessages<T>): Promise<T> {
+  const id = toast.loading(i18n.t(msgs.loading ?? 'toast.working'));
+  try {
+    const result = await fn();
+    const title = typeof msgs.success === 'function' ? msgs.success(result) : i18n.t(msgs.success);
+    toast.update(id, { type: 'success', title, duration: SUCCESS_MS });
+    return result;
+  } catch (e) {
+    toast.update(id, { type: 'error', title: errorMessage(e), duration: ERROR_MS });
+    throw e;
+  }
 }
 
 /**
@@ -50,7 +60,8 @@ export function useAction() {
         void qc.invalidateQueries();
         return result;
       } catch (e) {
-        console.error(e);
+        // App errors ("already checked in" etc.) are expected and already shown in a toast.
+        if (!(e instanceof AppError)) console.error(e);
         return undefined;
       } finally {
         setBusy(false);

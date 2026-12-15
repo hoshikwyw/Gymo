@@ -135,3 +135,39 @@ ion-avatar.initials {
   white-space: nowrap;
   flex-shrink: 0;
 }
+
+/* Plan editor: one exercise row with sets / reps inputs. */
+.plan-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid #eeeef2;
+}
+.plan-item-name {
+  flex: 1;
+  min-width: 0;
+}
+.plan-num {
+  width: 64px;
+  flex: 0 0 64px;
+  --padding-start: 6px;
+  background: var(--gymo-surface);
+  border-radius: 10px;
+  text-align: center;
+}
+
+.join-code {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: 6px;
+  text-align: center;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  padding: 8px 0;
+}
+
+/* Ding toasts: sit just below the top toolbar, so header buttons (Cancel / Save / Back)
+   stay tappable while a toast is showing. Error toasts stay until dismissed. */
+:root .tst-viewport[data-position^='top'] {
+  top: calc(env(safe-area-inset-top, 0px) + 50px) !important;
+}

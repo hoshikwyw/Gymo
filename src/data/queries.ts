@@ -41,3 +41,20 @@ export const usePlans = () => {
   const gymId = useSession((s) => s.gymId);
   return useQuery({ queryKey: ['plans', gymId], queryFn: () => api.listPlans(gymId!), enabled: !!gymId });
 };
+
+export const useExercises = () => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['exercises', gymId], queryFn: () => api.listExercises(gymId!), enabled: !!gymId });
+};
+
+export const usePlan = (planId?: string) =>
+  useQuery({ queryKey: ['plan', planId], queryFn: () => api.getPlan(planId!), enabled: !!planId });
+
+export const useAnnouncements = () => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({
+    queryKey: ['announcements', gymId],
+    queryFn: () => api.listAnnouncements(gymId!),
+    enabled: !!gymId,
+  });
+};
