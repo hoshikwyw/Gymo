@@ -1,3 +1,5 @@
+import type { TFunction } from 'i18next';
+
 const DAY = 24 * 60 * 60 * 1000;
 
 export const todayKey = (d = new Date()) => {
@@ -50,3 +52,12 @@ export const timeAgo = (iso: string, lang: string) => {
 };
 
 export const formatMMK = (n: number) => `${n.toLocaleString('en-US')} Ks`;
+
+/** "12 days left" / "Ends today" / "Expired 3 days ago" / "Not paid". `t` is i18next's translate function. */
+export const membershipText = (t: TFunction, iso?: string | null) => {
+  if (!iso) return t('status.none');
+  const left = daysLeft(iso);
+  if (left > 0) return t('dashboard.daysLeft', { count: left });
+  if (left === 0) return t('dashboard.endsToday');
+  return t('dashboard.expiredAgo', { count: -left });
+};

@@ -4,14 +4,18 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, Route } from 'react-router-dom';
 import Placeholder from '../../components/Placeholder';
 import OwnerMore from './OwnerMore';
+import Dashboard from './Dashboard';
+import Members from './Members';
+import MemberDetail from './MemberDetail';
 
 export default function OwnerTabs() {
   const { t } = useTranslation();
   return (
     <IonTabs>
       <IonRouterOutlet>
-        <Route path="/owner/dashboard" element={<Placeholder title={t('tabs.dashboard')} />} />
-        <Route path="/owner/members" element={<Placeholder title={t('tabs.members')} />} />
+        <Route path="/owner/dashboard" element={<Dashboard />} />
+        <Route path="/owner/members" element={<Members />} />
+        <Route path="/owner/members/:id" element={<MemberDetail />} />
         <Route path="/owner/workouts" element={<Placeholder title={t('tabs.workouts')} />} />
         <Route path="/owner/more" element={<OwnerMore />} />
         <Route path="/owner" element={<Navigate to="/owner/dashboard" replace />} />

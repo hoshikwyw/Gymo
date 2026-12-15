@@ -16,6 +16,7 @@ import './theme/app.css';
 
 import './i18n';
 import App from './App';
+import { AppError } from './data/api';
 
 setupIonicReact({ mode: 'ios' });
 
@@ -23,7 +24,14 @@ setupIonicReact({ mode: 'ios' });
 toast.configure({ position: 'top-center', theme: 'light', sound: false });
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false } },
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      // Retry network hiccups once, but not app errors like "not found": they will not fix themselves.
+      retry: (count, error) => !(error instanceof AppError) && count < 1,
+      refetchOnWindowFocus: false,
+    },
+  },
 });
 
 createRoot(document.getElementById('root')!).render(

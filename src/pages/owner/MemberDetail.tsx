@@ -1,0 +1,244 @@
+import {
+  IonBackButton, IonButton, IonButtons, IonChip, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel,
+  IonList, IonModal, IonNote, IonPage, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonTitle,
+  IonToolbar, useIonAlert, useIonRouter,
+} from '@ionic/react';
+import { trashOutline } from 'ionicons/icons';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useParams } from 'react-router-dom';
+import ContactButtons from '../../components/ContactButtons';
+import StatusBadge from '../../components/StatusBadge';
+import { api } from '../../data/api';
+import { useGym, useMember, usePayments, usePlans } from '../../data/queries';
+import type { PaymentMethod, User } from '../../data/types';
+import { addMonths, formatDate, formatMMK, membershipText } from '../../lib/dates';
+import { useAction } from '../../lib/notify';
+import i18n from '../../i18n';
+
+const METHODS: PaymentMethod[] = ['cash', 'kbzpay', 'wavepay', 'ayapay'];
+
+export default function MemberDetail() {
+  const { t, i18n: { language: lang } } = useTranslation();
+  const { id } = useParams();
+  const router = useIonRouter();
+  const [presentAlert] = useIonAlert();
+  const { data: member } = useMember(id);
+  const { data: plans = [] } = usePlans();
+  const { data: payments = [] } = usePayments(id);
+  const { run, busy } = useAction();
+  const [renewing, setRenewing] = useState(false);
+
+  const confirmRemove = () =>
+    presentAlert({
+      header: t('members.remove'),
+      message: t('common.confirmDelete'),
+      buttons: [
+        { text: t('common.cancel'), role: 'cancel' },
+        {
+          text: t('common.delete'),
+          role: 'destructive',
+          handler: () => {
+            void run(() => api.removeMember(id!), { success: 'toast.memberRemoved' }).then((ok) => {
+              if (ok === undefined) return;
+              // Go back the way the owner came (dashboard or list); fall back to the list on a deep link.
+              if (router.canGoBack()) router.goBack();
+              else router.push('/owner/members', 'back', 'replace');
+            });
+          },
+        },
+      ],
+    });
+
+  return (
+    <IonPage>
+      <IonHeader translucent>
+        <IonToolbar>
+          <IonButtons slot="start">
+            <IonBackButton defaultHref="/owner/members" text="" />
+          </IonButtons>
+          <IonTitle>{member?.name ?? ''}</IonTitle>
+        </IonToolbar>
+      </IonHeader>
+      <IonContent fullscreen>
+        {member && (
+          <>
+            <div className="card">
+              <div className="row">
+                <div>
+                  <div style={{ fontSize: 20, fontWeight: 700 }}>{member.name}</div>
+                  <div className="muted">{member.phone}</div>
+                  <div className="muted" style={{ fontSize: 13 }}>
+                    {t('members.joined', { date: formatDate(member.createdAt, lang) })}
+                  </div>
+                </div>
+              </div>
+              <div style={{ marginTop: 12 }}>
+                <ContactButtons phone={member.phone} />
+              </div>
+            </div>
+
+            <div className="card">
+              <div className="row">
+                <p className="card-title" style={{ margin: 0 }}>{t('members.membership')}</p>
+                <span className="spacer" />
+                <StatusBadge end={member.membershipEnd} />
+              </div>
+              <div className="big-number" style={{ marginTop: 8 }}>{membershipText(t, member.membershipEnd)}</div>
+              {member.membershipEnd && (
+                <div className="muted">{t('members.endsOn', { date: formatDate(member.membershipEnd, lang) })}</div>
+              )}
+              <IonButton expand="block" className="ion-margin-top" onClick={() => setRenewing(true)}>
+                {t('members.renew')}
+              </IonButton>
+            </div>
+
+            <div className="card">
+              <p className="card-title">{t('members.plan')}</p>
+              <IonSelect
+                interface="action-sheet"
+                label={t('members.assignPlan')}
+                value={member.planId ?? ''}
+                disabled={busy}
+                cancelText={t('common.cancel')}
+                onIonChange={(e) => {
+                  const planId = (e.detail.value as string) || null;
+                  if (planId === (member.planId ?? null)) return;
+                  void run(() => api.assignPlan(member.id, planId), { loading: 'toast.saving', success: 'toast.planAssigned' });
+                }}
+              >
+                <IonSelectOption value="">{t('members.noPlan')}</IonSelectOption>
+                {plans.map((p) => (
+                  <IonSelectOption key={p.id} value={p.id}>{p.name}</IonSelectOption>
+                ))}
+              </IonSelect>
+              {member.goal && (
+                <>
+                  <p className="card-title" style={{ marginTop: 16 }}>{t('members.goal')}</p>
+                  <div>🎯 {member.goal}</div>
+                </>
+              )}
+            </div>
+
+            <h2 className="section-title">{t('members.payments')}</h2>
+            {payments.length === 0 ? (
+              <div className="empty">{t('members.noPayments')}</div>
+            ) : (
+              <IonList inset>
+                {payments.map((p) => (
+                  <IonItem key={p.id}>
+                    <IonLabel>
+                      <h3>{formatMMK(p.amount)}</h3>
+                      <p>
+                        {t(`pay.${p.method}`)} · {t('members.months', { count: p.months })}
+                      </p>
+                    </IonLabel>
+                    <IonNote slot="end">{formatDate(p.paidAt, lang)}</IonNote>
+                  </IonItem>
+                ))}
+              </IonList>
+            )}
+
+            <div className="pad" style={{ margin: '24px 0 40px' }}>
+              <IonButton expand="block" fill="clear" color="danger" disabled={busy} onClick={confirmRemove}>
+                <IonIcon slot="start" icon={trashOutline} />
+                {t('members.remove')}
+              </IonButton>
+            </div>
+
+            <RenewModal member={member} isOpen={renewing} onClose={() => setRenewing(false)} />
+          </>
+        )}
+      </IonContent>
+    </IonPage>
+  );
+}
+
+function RenewModal({ member, isOpen, onClose }: { member: User; isOpen: boolean; onClose: () => void }) {
+  const { t, i18n: { language: lang } } = useTranslation();
+  const { data: gym } = useGym();
+  const { run, busy } = useAction();
+  const pricing = gym?.pricing ?? [];
+  const [months, setMonths] = useState(1);
+  const [amount, setAmount] = useState<number | null>(null);
+  const [method, setMethod] = useState<PaymentMethod>('cash');
+
+  const priceFor = (m: number) => pricing.find((p) => p.months === m)?.price ?? 0;
+  const shownAmount = amount ?? priceFor(months);
+
+  // Same rule as the API: extend from the current end date if it is still in the future.
+  const current = member.membershipEnd ? new Date(member.membershipEnd) : new Date(0);
+  const newEnd = addMonths(current > new Date() ? current : new Date(), months);
+
+  const save = async () => {
+    const ok = await run(() => api.renewMembership(member.id, { months, amount: shownAmount, method }), {
+      loading: 'toast.saving',
+      success: (m) => i18n.t('toast.renewed', { date: formatDate(m.membershipEnd!, lang) }),
+    });
+    if (ok) {
+      setAmount(null);
+      onClose();
+    }
+  };
+
+  return (
+    <IonModal isOpen={isOpen} onDidDismiss={onClose} initialBreakpoint={0.75} breakpoints={[0, 0.75, 1]}>
+      <IonHeader>
+        <IonToolbar>
+          <IonButtons slot="start">
+            <IonButton onClick={onClose}>{t('common.cancel')}</IonButton>
+          </IonButtons>
+          <IonTitle>{t('members.renew')}</IonTitle>
+          <IonButtons slot="end">
+            <IonButton strong disabled={busy || shownAmount <= 0} onClick={save}>{t('common.save')}</IonButton>
+          </IonButtons>
+        </IonToolbar>
+      </IonHeader>
+      <IonContent className="ion-padding">
+        <div className="stack">
+          <div className="chips">
+            {pricing.map((p) => (
+              <IonChip
+                key={p.months}
+                color={p.months === months ? 'primary' : 'medium'}
+                outline={p.months !== months}
+                onClick={() => {
+                  setMonths(p.months);
+                  setAmount(null);
+                }}
+              >
+                {p.months === 1 ? t('members.month') : t('members.months', { count: p.months })} · {formatMMK(p.price)}
+              </IonChip>
+            ))}
+          </div>
+
+          <IonInput
+            label={t('members.amount')}
+            labelPlacement="stacked"
+            fill="outline"
+            type="number"
+            inputmode="numeric"
+            value={shownAmount}
+            onIonInput={(e) => setAmount(Number(e.detail.value) || 0)}
+          />
+
+          <div>
+            <p className="card-title">{t('members.method')}</p>
+            <IonSegment value={method} onIonChange={(e) => setMethod(e.detail.value as PaymentMethod)}>
+              {METHODS.map((m) => (
+                <IonSegmentButton key={m} value={m}>
+                  <IonLabel>{t(`pay.${m}`)}</IonLabel>
+                </IonSegmentButton>
+              ))}
+            </IonSegment>
+          </div>
+
+          <div className="card" style={{ margin: 0, background: '#fff4ee' }}>
+            <div className="muted">{t('members.newEnd')}</div>
+            <div style={{ fontSize: 20, fontWeight: 700 }}>{formatDate(newEnd.toISOString(), lang)}</div>
+          </div>
+        </div>
+      </IonContent>
+    </IonModal>
+  );
+}

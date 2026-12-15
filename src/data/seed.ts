@@ -54,12 +54,22 @@ export function createSeed(): Db {
         id: 'u_naylin', gymId: GYM, role: 'member', name: 'Nay Lin', phone: '09 455 999 000', createdAt: iso(-10),
         membershipEnd: iso(150), planId: 'plan_ppl', planDay: 1, goal: 'Gain 4 kg muscle', heightCm: 175,
       },
+      {
+        id: 'u_thura', gymId: GYM, role: 'member', name: 'Thura', phone: '09 430 222 111', createdAt: iso(-4),
+        membershipEnd: iso(26), planId: 'plan_fullbody', planDay: 0, heightCm: 170,
+      },
+      {
+        id: 'u_eimon', gymId: GYM, role: 'member', name: 'Ei Mon', phone: '09 795 444 333', createdAt: iso(-10),
+        membershipEnd: iso(80), planId: null, planDay: 0, goal: 'Run 5 km without stopping', heightCm: 155,
+      },
     ],
     payments: [
       { id: 'p1', gymId: GYM, memberId: 'u_thiri', amount: 135000, method: 'kbzpay', months: 3, paidAt: iso(-48) },
       { id: 'p2', gymId: GYM, memberId: 'u_htet', amount: 50000, method: 'cash', months: 1, paidAt: iso(-27) },
       { id: 'p3', gymId: GYM, memberId: 'u_sumyat', amount: 50000, method: 'wavepay', months: 1, paidAt: iso(-24) },
       { id: 'p4', gymId: GYM, memberId: 'u_naylin', amount: 250000, method: 'kbzpay', months: 6, paidAt: iso(-30) },
+      { id: 'p5', gymId: GYM, memberId: 'u_thura', amount: 50000, method: 'kbzpay', months: 1, paidAt: iso(-4) },
+      { id: 'p6', gymId: GYM, memberId: 'u_eimon', amount: 135000, method: 'wavepay', months: 3, paidAt: iso(-10) },
     ],
     exercises: [
       ex('ex_squat', 'Barbell Squat', 'ဘားဘဲလ် စကွပ်', 'legs'),

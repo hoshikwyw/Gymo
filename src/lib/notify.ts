@@ -45,7 +45,9 @@ export function useAction() {
       setBusy(true);
       try {
         const result = await runAction(fn, msgs);
-        await qc.invalidateQueries();
+        // Refresh in the background: callers often navigate right away (e.g. after a delete),
+        // and must not wait for a refetch of data that no longer exists.
+        void qc.invalidateQueries();
         return result;
       } catch (e) {
         console.error(e);

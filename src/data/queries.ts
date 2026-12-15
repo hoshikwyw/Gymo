@@ -14,3 +14,30 @@ export const useGym = () => {
 };
 
 export const useDemoUsers = () => useQuery({ queryKey: ['demoUsers'], queryFn: api.demoUsers });
+
+export const useMembers = () => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['members', gymId], queryFn: () => api.listMembers(gymId!), enabled: !!gymId });
+};
+
+export const useMember = (memberId?: string) =>
+  useQuery({ queryKey: ['user', memberId], queryFn: () => api.getUser(memberId!), enabled: !!memberId });
+
+export const usePayments = (memberId?: string) => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({
+    queryKey: ['payments', gymId, memberId ?? 'all'],
+    queryFn: () => api.listPayments(gymId!, memberId),
+    enabled: !!gymId,
+  });
+};
+
+export const useCheckIns = () => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['checkIns', gymId], queryFn: () => api.listCheckIns(gymId!), enabled: !!gymId });
+};
+
+export const usePlans = () => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['plans', gymId], queryFn: () => api.listPlans(gymId!), enabled: !!gymId });
+};

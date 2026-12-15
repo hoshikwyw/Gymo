@@ -32,7 +32,7 @@ const en = {
     membership: 'Membership', endsOn: 'Ends {{date}}', renew: 'Renew membership', months: '{{count}} months',
     month: '1 month', amount: 'Amount (Ks)', method: 'Paid with', payments: 'Payment history', noPayments: 'No payments yet.',
     plan: 'Workout plan', assignPlan: 'Assign plan', noPlan: 'No plan', remove: 'Remove member', goal: 'Goal',
-    joined: 'Joined {{date}}',
+    joined: 'Joined {{date}}', newEnd: 'New end date',
   },
   pay: { cash: 'Cash', kbzpay: 'KBZPay', wavepay: 'WavePay', ayapay: 'AYA Pay' },
   workouts: {

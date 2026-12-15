@@ -41,7 +41,7 @@ async function read<T>(fn: (db: Db) => T): Promise<T> {
   return structuredClone(fn(load()));
 }
 
-/** Read-modify-write with simulated network latency. */
+/** Read-modify-write with simulated network latency. Deletes return the deleted id, so callers can tell success from failure. */
 async function write<T>(fn: (db: Db) => T): Promise<T> {
   await wait();
   const db = load();
@@ -108,6 +108,7 @@ export const api = {
   removeMember: (memberId: string) =>
     write((db) => {
       db.users = db.users.filter((u) => u.id !== memberId);
+      return memberId;
     }),
 
   /** Records a payment and extends membership from today or from the current end date, whichever is later. */
@@ -149,6 +150,7 @@ export const api = {
         throw new AppError('errors.exerciseInUse');
       }
       db.exercises = db.exercises.filter((e) => e.id !== exerciseId);
+      return exerciseId;
     }),
 
   listPlans: (gymId: string) => read((db) => db.plans.filter((p) => p.gymId === gymId)),
@@ -169,6 +171,7 @@ export const api = {
       db.users.forEach((u) => {
         if (u.planId === planId) u.planId = null;
       });
+      return planId;
     }),
 
   assignPlan: (memberId: string, planId: string | null) =>
@@ -235,6 +238,7 @@ export const api = {
   deleteFoodLog: (foodId: string) =>
     write((db) => {
       db.foodLogs = db.foodLogs.filter((f) => f.id !== foodId);
+      return foodId;
     }),
 
   // ---------- Community ----------
@@ -265,6 +269,7 @@ export const api = {
   deletePost: (postId: string) =>
     write((db) => {
       db.posts = db.posts.filter((p) => p.id !== postId);
+      return postId;
     }),
 
   // ---------- Announcements ----------
@@ -283,6 +288,7 @@ export const api = {
   deleteAnnouncement: (announcementId: string) =>
     write((db) => {
       db.announcements = db.announcements.filter((a) => a.id !== announcementId);
+      return announcementId;
     }),
 };
 

@@ -35,7 +35,7 @@ const my: Translation = {
     membership: 'အသင်းဝင်သက်တမ်း', endsOn: '{{date}} တွင် ကုန်မည်', renew: 'သက်တမ်းတိုးမည်', months: '{{count}} လ',
     month: '၁ လ', amount: 'ပမာဏ (ကျပ်)', method: 'ငွေပေးချေမှု', payments: 'ငွေပေးချေမှု မှတ်တမ်း', noPayments: 'ငွေပေးချေမှု မရှိသေးပါ။',
     plan: 'လေ့ကျင့်ခန်း အစီအစဉ်', assignPlan: 'အစီအစဉ် သတ်မှတ်မည်', noPlan: 'အစီအစဉ် မရှိ', remove: 'အသင်းဝင် ဖယ်ရှားမည်',
-    goal: 'ပန်းတိုင်', joined: '{{date}} တွင် ဝင်ခဲ့',
+    goal: 'ပန်းတိုင်', joined: '{{date}} တွင် ဝင်ခဲ့', newEnd: 'သက်တမ်း အသစ် ကုန်ဆုံးရက်',
   },
   pay: { cash: 'ငွေသား', kbzpay: 'KBZPay', wavepay: 'WavePay', ayapay: 'AYA Pay' },
   workouts: {

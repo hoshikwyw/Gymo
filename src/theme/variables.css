@@ -41,6 +41,14 @@
   --ion-color-warning-shade: #d88b0a;
   --ion-color-warning-tint: #f6a823;
 
+  /* Tertiary = Viber purple, used for Viber buttons. */
+  --ion-color-tertiary: #7360f2;
+  --ion-color-tertiary-rgb: 115, 96, 242;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #6554d5;
+  --ion-color-tertiary-tint: #8170f3;
+
   --ion-color-danger: #dc2626;
   --ion-color-danger-rgb: 220, 38, 38;
   --ion-color-danger-contrast: #ffffff;
