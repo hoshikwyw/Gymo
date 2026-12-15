@@ -1,0 +1,152 @@
+// Domain model for Gymo. These shapes map 1:1 to future Supabase tables.
+
+export type Role = 'owner' | 'member';
+export type PaymentMethod = 'cash' | 'kbzpay' | 'wavepay' | 'ayapay';
+export type MuscleGroup = 'chest' | 'back' | 'legs' | 'shoulders' | 'arms' | 'core' | 'cardio' | 'full';
+export type Level = 'beginner' | 'intermediate' | 'advanced';
+export type PostKind = 'food' | 'progress' | 'goal' | 'general';
+export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+
+export interface PricingOption {
+  months: number;
+  price: number; // MMK
+}
+
+export interface Gym {
+  id: string;
+  name: string;
+  joinCode: string;
+  phone: string;
+  address: string;
+  pricing: PricingOption[];
+}
+
+export interface User {
+  id: string;
+  gymId: string;
+  role: Role;
+  name: string;
+  phone: string;
+  createdAt: string;
+  // Member-only fields
+  membershipEnd?: string | null; // ISO date; null = never paid
+  planId?: string | null;
+  planDay?: number; // index of the next day to do in the assigned plan
+  goal?: string;
+  goalWeightKg?: number;
+  heightCm?: number;
+}
+
+export interface Payment {
+  id: string;
+  gymId: string;
+  memberId: string;
+  amount: number;
+  method: PaymentMethod;
+  months: number;
+  paidAt: string;
+}
+
+export interface Exercise {
+  id: string;
+  gymId: string;
+  name: string;
+  nameMy?: string;
+  muscle: MuscleGroup;
+  videoUrl?: string;
+  notes?: string;
+}
+
+export interface PlanItem {
+  exerciseId: string;
+  sets: number;
+  reps: string; // e.g. "8-12" or "30s"
+}
+
+export interface PlanDay {
+  title: string;
+  items: PlanItem[];
+}
+
+export interface WorkoutPlan {
+  id: string;
+  gymId: string;
+  name: string;
+  level: Level;
+  days: PlanDay[];
+}
+
+export interface WorkoutLog {
+  id: string;
+  memberId: string;
+  planId: string;
+  dayIndex: number;
+  completed: string[]; // exercise ids
+  doneAt: string;
+}
+
+export interface BodyLog {
+  id: string;
+  memberId: string;
+  date: string;
+  weightKg: number;
+  waistCm?: number;
+}
+
+export interface FoodLog {
+  id: string;
+  memberId: string;
+  date: string; // yyyy-mm-dd
+  meal: Meal;
+  name: string;
+  kcal?: number;
+  photo?: string;
+}
+
+export interface Comment {
+  id: string;
+  authorId: string;
+  text: string;
+  createdAt: string;
+}
+
+export interface Post {
+  id: string;
+  gymId: string;
+  authorId: string;
+  kind: PostKind;
+  text: string;
+  photo?: string;
+  createdAt: string;
+  likes: string[]; // user ids
+  comments: Comment[];
+}
+
+export interface Announcement {
+  id: string;
+  gymId: string;
+  title: string;
+  body: string;
+  createdAt: string;
+}
+
+export interface CheckIn {
+  id: string;
+  gymId: string;
+  memberId: string;
+  at: string;
+}
+
+export interface Db {
+  gyms: Gym[];
+  users: User[];
+  payments: Payment[];
+  exercises: Exercise[];
+  plans: WorkoutPlan[];
+  workoutLogs: WorkoutLog[];
+  bodyLogs: BodyLog[];
+  foodLogs: FoodLog[];
+  posts: Post[];
+  announcements: Announcement[];
+  checkIns: CheckIn[];
+}

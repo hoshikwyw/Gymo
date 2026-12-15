@@ -1,0 +1,159 @@
+import { addDays, todayKey } from '../lib/dates';
+import type { Db, Exercise } from './types';
+
+const GYM = 'gym_powerhouse';
+const now = new Date();
+const iso = (daysFromNow: number) => addDays(now, daysFromNow).toISOString();
+
+const ex = (id: string, name: string, nameMy: string, muscle: Exercise['muscle']): Exercise => ({
+  id,
+  gymId: GYM,
+  name,
+  nameMy,
+  muscle,
+});
+
+/** Demo data for one gym so every screen has something to show before a backend exists. */
+export function createSeed(): Db {
+  return {
+    gyms: [
+      {
+        id: GYM,
+        name: 'Power House Gym',
+        joinCode: 'POWER1',
+        phone: '09 123 456 789',
+        address: 'Bahan, Yangon',
+        pricing: [
+          { months: 1, price: 50000 },
+          { months: 3, price: 135000 },
+          { months: 6, price: 250000 },
+          { months: 12, price: 450000 },
+        ],
+      },
+    ],
+    users: [
+      { id: 'u_owner', gymId: GYM, role: 'owner', name: 'Ko Zaw', phone: '09 123 456 789', createdAt: iso(-200) },
+      {
+        id: 'u_thiri', gymId: GYM, role: 'member', name: 'Ma Thiri', phone: '09 250 111 222', createdAt: iso(-90),
+        membershipEnd: iso(42), planId: 'plan_fullbody', planDay: 1, goal: 'Lose 5 kg before Thingyan',
+        goalWeightKg: 55, heightCm: 158,
+      },
+      {
+        id: 'u_htet', gymId: GYM, role: 'member', name: 'Ko Htet', phone: '09 420 333 444', createdAt: iso(-60),
+        membershipEnd: iso(3), planId: 'plan_ppl', planDay: 0, goal: 'Bench 80 kg', goalWeightKg: 75, heightCm: 172,
+      },
+      {
+        id: 'u_paing', gymId: GYM, role: 'member', name: 'Aung Paing', phone: '09 790 555 666', createdAt: iso(-40),
+        membershipEnd: iso(-5), planId: 'plan_fullbody', planDay: 2, heightCm: 168,
+      },
+      {
+        id: 'u_sumyat', gymId: GYM, role: 'member', name: 'Su Myat', phone: '09 960 777 888', createdAt: iso(-20),
+        membershipEnd: iso(6), planId: null, planDay: 0, heightCm: 160,
+      },
+      {
+        id: 'u_naylin', gymId: GYM, role: 'member', name: 'Nay Lin', phone: '09 455 999 000', createdAt: iso(-10),
+        membershipEnd: iso(150), planId: 'plan_ppl', planDay: 1, goal: 'Gain 4 kg muscle', heightCm: 175,
+      },
+    ],
+    payments: [
+      { id: 'p1', gymId: GYM, memberId: 'u_thiri', amount: 135000, method: 'kbzpay', months: 3, paidAt: iso(-48) },
+      { id: 'p2', gymId: GYM, memberId: 'u_htet', amount: 50000, method: 'cash', months: 1, paidAt: iso(-27) },
+      { id: 'p3', gymId: GYM, memberId: 'u_sumyat', amount: 50000, method: 'wavepay', months: 1, paidAt: iso(-24) },
+      { id: 'p4', gymId: GYM, memberId: 'u_naylin', amount: 250000, method: 'kbzpay', months: 6, paidAt: iso(-30) },
+    ],
+    exercises: [
+      ex('ex_squat', 'Barbell Squat', 'ဘားဘဲလ် စကွပ်', 'legs'),
+      ex('ex_bench', 'Bench Press', 'ဘင့်ချ် ပရက်စ်', 'chest'),
+      ex('ex_deadlift', 'Deadlift', 'ဒက်လစ်ဖ်', 'back'),
+      ex('ex_ohp', 'Overhead Press', 'ခေါင်းပေါ် တွန်းမ', 'shoulders'),
+      ex('ex_row', 'Barbell Row', 'ဘားဘဲလ် ရိုး', 'back'),
+      ex('ex_pullup', 'Pull-up', 'ချိတ်ဆွဲ', 'back'),
+      ex('ex_pushup', 'Push-up', 'ပုရှ်အပ်', 'chest'),
+      ex('ex_lunge', 'Walking Lunge', 'လမ်းလျှောက် လန့်ချ်', 'legs'),
+      ex('ex_curl', 'Dumbbell Curl', 'ဒမ်ဘဲလ် ကာ', 'arms'),
+      ex('ex_dips', 'Triceps Dips', 'ထရိုင်ဆက်ပ် ဒစ်', 'arms'),
+      ex('ex_plank', 'Plank', 'ပလန့်ခ်', 'core'),
+      ex('ex_treadmill', 'Treadmill Run', 'ပြေးစက်', 'cardio'),
+    ],
+    plans: [
+      {
+        id: 'plan_fullbody', gymId: GYM, name: 'Beginner Full Body', level: 'beginner',
+        days: [
+          { title: 'Day A', items: [
+            { exerciseId: 'ex_squat', sets: 3, reps: '8-10' },
+            { exerciseId: 'ex_bench', sets: 3, reps: '8-10' },
+            { exerciseId: 'ex_row', sets: 3, reps: '10' },
+            { exerciseId: 'ex_plank', sets: 3, reps: '30s' },
+          ] },
+          { title: 'Day B', items: [
+            { exerciseId: 'ex_deadlift', sets: 3, reps: '5' },
+            { exerciseId: 'ex_ohp', sets: 3, reps: '8' },
+            { exerciseId: 'ex_pullup', sets: 3, reps: 'max' },
+            { exerciseId: 'ex_lunge', sets: 3, reps: '12' },
+          ] },
+          { title: 'Cardio + Core', items: [
+            { exerciseId: 'ex_treadmill', sets: 1, reps: '20 min' },
+            { exerciseId: 'ex_plank', sets: 3, reps: '45s' },
+            { exerciseId: 'ex_pushup', sets: 3, reps: '15' },
+          ] },
+        ],
+      },
+      {
+        id: 'plan_ppl', gymId: GYM, name: 'Push / Pull / Legs', level: 'intermediate',
+        days: [
+          { title: 'Push', items: [
+            { exerciseId: 'ex_bench', sets: 4, reps: '6-8' },
+            { exerciseId: 'ex_ohp', sets: 3, reps: '8-10' },
+            { exerciseId: 'ex_dips', sets: 3, reps: '10-12' },
+          ] },
+          { title: 'Pull', items: [
+            { exerciseId: 'ex_deadlift', sets: 3, reps: '5' },
+            { exerciseId: 'ex_pullup', sets: 4, reps: '8' },
+            { exerciseId: 'ex_row', sets: 3, reps: '10' },
+            { exerciseId: 'ex_curl', sets: 3, reps: '12' },
+          ] },
+          { title: 'Legs', items: [
+            { exerciseId: 'ex_squat', sets: 4, reps: '6-8' },
+            { exerciseId: 'ex_lunge', sets: 3, reps: '12' },
+            { exerciseId: 'ex_plank', sets: 3, reps: '60s' },
+          ] },
+        ],
+      },
+    ],
+    workoutLogs: [],
+    bodyLogs: [
+      { id: 'b1', memberId: 'u_thiri', date: iso(-42), weightKg: 61.5, waistCm: 80 },
+      { id: 'b2', memberId: 'u_thiri', date: iso(-28), weightKg: 60.2, waistCm: 78 },
+      { id: 'b3', memberId: 'u_thiri', date: iso(-14), weightKg: 59.4, waistCm: 77 },
+      { id: 'b4', memberId: 'u_thiri', date: iso(-2), weightKg: 58.6, waistCm: 76 },
+    ],
+    foodLogs: [
+      { id: 'f1', memberId: 'u_thiri', date: todayKey(), meal: 'breakfast', name: 'Mohinga', kcal: 450 },
+    ],
+    posts: [
+      {
+        id: 'post1', gymId: GYM, authorId: 'u_thiri', kind: 'progress', createdAt: iso(-0.1),
+        text: '3 kg down in 6 weeks! 💪 Thank you Coach Zaw.', likes: ['u_htet', 'u_naylin'],
+        comments: [{ id: 'c1', authorId: 'u_htet', text: 'Respect! 🔥', createdAt: iso(-0.05) }],
+      },
+      {
+        id: 'post2', gymId: GYM, authorId: 'u_naylin', kind: 'food', createdAt: iso(-0.6),
+        text: 'Lunch: rice, chicken curry, and lots of vegetables. High protein day.', likes: ['u_thiri'], comments: [],
+      },
+      {
+        id: 'post3', gymId: GYM, authorId: 'u_htet', kind: 'goal', createdAt: iso(-2),
+        text: 'Goal for this month: 80 kg bench press. Who wants to train with me?', likes: [], comments: [],
+      },
+    ],
+    announcements: [
+      {
+        id: 'a1', gymId: GYM, title: 'New opening hours',
+        body: 'From next week the gym opens 5:30 AM – 9:30 PM every day.', createdAt: iso(-1),
+      },
+    ],
+    checkIns: [
+      { id: 'ci1', gymId: GYM, memberId: 'u_thiri', at: iso(-0.2) },
+      { id: 'ci2', gymId: GYM, memberId: 'u_naylin', at: iso(-0.15) },
+    ],
+  };
+}

@@ -1,0 +1,102 @@
+const en = {
+  app: { slogan: 'Train together. Grow together.' },
+  common: {
+    save: 'Save', cancel: 'Cancel', delete: 'Delete', add: 'Add', edit: 'Edit', close: 'Close', search: 'Search',
+    call: 'Call', viber: 'Viber', done: 'Done', today: 'Today', kg: 'kg', cm: 'cm', kcal: 'kcal', optional: 'optional',
+    confirmDelete: 'Delete this? This cannot be undone.', yes: 'Yes', no: 'No', none: 'None', days: '{{count}} days',
+    language: 'Language', logout: 'Log out',
+  },
+  auth: {
+    welcome: 'Welcome to Gymo',
+    demoTitle: 'Demo accounts',
+    demoHint: 'Pick an account to try the app. Real login comes when the backend is connected.',
+    owner: 'Gym owner', member: 'Member',
+    joinTitle: 'Join your gym',
+    joinHint: 'Ask your gym for its join code.',
+    code: 'Gym code', name: 'Your name', phone: 'Phone number',
+    join: 'Join gym', resetDemo: 'Reset demo data',
+  },
+  tabs: {
+    dashboard: 'Home', members: 'Members', workouts: 'Workouts', more: 'More',
+    today: 'Today', progress: 'Progress', community: 'Community', me: 'Me',
+  },
+  status: { active: 'Active', expiring: 'Expiring', expired: 'Expired', none: 'Not paid' },
+  dashboard: {
+    activeMembers: 'Active members', checkInsToday: 'Check-ins today', expiringSoon: 'Expiring in 7 days',
+    incomeMonth: 'Income this month', expiringList: 'Renew soon', noExpiring: 'No memberships expiring this week 🎉',
+    recentCheckIns: 'Today’s check-ins', noCheckIns: 'Nobody has checked in yet today.',
+    daysLeft: '{{count}} days left', expiredAgo: 'Expired {{count}} days ago', endsToday: 'Ends today',
+  },
+  members: {
+    title: 'Members', add: 'Add member', filterAll: 'All', noMembers: 'No members found.',
+    membership: 'Membership', endsOn: 'Ends {{date}}', renew: 'Renew membership', months: '{{count}} months',
+    month: '1 month', amount: 'Amount (Ks)', method: 'Paid with', payments: 'Payment history', noPayments: 'No payments yet.',
+    plan: 'Workout plan', assignPlan: 'Assign plan', noPlan: 'No plan', remove: 'Remove member', goal: 'Goal',
+    joined: 'Joined {{date}}',
+  },
+  pay: { cash: 'Cash', kbzpay: 'KBZPay', wavepay: 'WavePay', ayapay: 'AYA Pay' },
+  workouts: {
+    exercises: 'Exercises', plans: 'Plans', addExercise: 'Add exercise', editExercise: 'Edit exercise',
+    name: 'Name (English)', nameMy: 'Name (Burmese)', muscle: 'Muscle group', video: 'Video link', notes: 'Notes',
+    addPlan: 'New plan', editPlan: 'Edit plan', planName: 'Plan name', level: 'Level', addDay: 'Add day',
+    dayTitle: 'Day title', addItem: 'Add exercise', sets: 'Sets', reps: 'Reps', dayN: 'Day {{n}}',
+    daysCount: '{{count}} days', membersOnPlan: '{{count}} members', noExercises: 'No exercises yet.',
+    noPlans: 'No plans yet.', pickExercise: 'Pick exercise', removeDay: 'Remove day',
+  },
+  muscle: {
+    chest: 'Chest', back: 'Back', legs: 'Legs', shoulders: 'Shoulders', arms: 'Arms', core: 'Core', cardio: 'Cardio',
+    full: 'Full body',
+  },
+  level: { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' },
+  more: {
+    gym: 'Gym', gymCode: 'Join code', gymCodeHint: 'Share this code so members can join from their phone.',
+    pricing: 'Membership prices', announcements: 'Announcements', newAnnouncement: 'New announcement',
+    title: 'Title', body: 'Message', noAnnouncements: 'No announcements yet.', copyCode: 'Copy code',
+    gymName: 'Gym name', address: 'Address', editGym: 'Edit gym info',
+  },
+  today: {
+    hello: 'Hi, {{name}} 👋', membership: 'Membership', daysLeft: '{{count}} days left', expired: 'Membership expired',
+    renewHint: 'Please renew at the front desk.', checkIn: 'Check in', checkedIn: 'Checked in today ✓',
+    workout: 'Today’s workout', noPlan: 'Your coach hasn’t assigned a plan yet.', finish: 'Finish workout',
+    progress: '{{done}} of {{total}} done', announcements: 'From your gym', streak: '{{count}}-day streak 🔥',
+  },
+  progress: {
+    body: 'Body', food: 'Food', weight: 'Weight', waist: 'Waist', logWeight: 'Log weight', goal: 'My goal',
+    goalText: 'What is your goal?', goalWeight: 'Goal weight (kg)', setGoal: 'Set goal', noLogs: 'No weight logged yet.',
+    change: '{{value}} kg since start', toGoal: '{{value}} kg to goal', height: 'Height (cm)',
+    addFood: 'Add food', foodName: 'Food', meal: 'Meal', quickPick: 'Myanmar foods', totalToday: 'Today: {{kcal}} kcal',
+    noFood: 'Nothing logged today.', photo: 'Photo', kcalApprox: 'Calories are approximate.', bmi: 'BMI',
+  },
+  meal: { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' },
+  community: {
+    title: 'Community', newPost: 'New post', whatsUp: 'Share your food, progress or goal…', post: 'Post',
+    addPhoto: 'Add photo', comments: 'Comments', writeComment: 'Write a comment…', noPosts: 'Be the first to post!',
+    filterAll: 'All',
+  },
+  kind: { food: '🍛 Food', progress: '📈 Progress', goal: '🎯 Goal', general: '💬 General' },
+  me: { profile: 'Profile', name: 'Name', phone: 'Phone', gym: 'My gym', workoutsDone: 'Workouts done' },
+  toast: {
+    working: 'Working…', saving: 'Saving…', saved: 'Saved', error: 'Something went wrong. Please try again.',
+    welcome: 'Welcome, {{name}}!', joined: 'You joined {{gym}}!', loggedOut: 'Logged out',
+    memberAdded: 'Member added', memberRemoved: 'Member removed', renewed: 'Membership renewed until {{date}}',
+    planAssigned: 'Plan assigned', exerciseSaved: 'Exercise saved', exerciseDeleted: 'Exercise deleted',
+    planSaved: 'Plan saved', planDeleted: 'Plan deleted', announced: 'Announcement posted',
+    announcementDeleted: 'Announcement deleted', checkedIn: 'Checked in. Have a great workout! 💪',
+    workoutDone: 'Workout complete! See you next time 🔥', weightLogged: 'Weight logged', goalSaved: 'Goal saved',
+    foodAdded: 'Food added', foodDeleted: 'Food removed', posted: 'Posted to the community',
+    postDeleted: 'Post deleted', commented: 'Comment added', liked: 'Liked', unliked: 'Like removed',
+    codeCopied: 'Code copied', demoReset: 'Demo data reset', languageChanged: 'Language changed',
+    gymSaved: 'Gym info saved', compressing: 'Preparing photo…', photoReady: 'Photo ready',
+  },
+  errors: {
+    notFound: 'Not found.', invalidCode: 'This gym code does not exist.', expired: 'Your membership has expired.',
+    alreadyCheckedIn: 'You already checked in today.', exerciseInUse: 'This exercise is used in a plan. Remove it from the plan first.',
+    noPlan: 'No workout plan assigned.', storageFull: 'Storage is full. Try a smaller photo.', required: 'Please fill in all fields.',
+    photo: 'Could not read that photo.',
+  },
+};
+
+export default en;
+
+type DeepString<T> = { [K in keyof T]: T[K] extends string ? string : DeepString<T[K]> };
+export type Translation = DeepString<typeof en>;

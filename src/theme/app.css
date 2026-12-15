@@ -1,0 +1,92 @@
+/* Shared Gymo UI building blocks used across pages. */
+.gymo-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 28px;
+  letter-spacing: -0.5px;
+}
+.gymo-logo img {
+  width: 40px;
+  height: 40px;
+}
+
+.card {
+  background: var(--gymo-card);
+  border-radius: var(--gymo-radius);
+  padding: 16px;
+  margin: 12px 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.04);
+}
+
+.card-title {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #6b6d76;
+  margin: 0 0 8px;
+}
+html.lang-my .card-title {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.section-title {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 20px 20px 4px;
+}
+
+.muted {
+  color: #6b6d76;
+}
+
+.hero {
+  background: linear-gradient(135deg, #ff5a1f 0%, #ff8a3d 100%);
+  color: #fff;
+  border-radius: 24px;
+  padding: 20px;
+  margin: 12px 16px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.empty {
+  text-align: center;
+  color: #8b8d96;
+  padding: 24px 16px;
+}
+
+.pad {
+  padding: 0 16px;
+}
+
+ion-content.gymo-plain {
+  --background: var(--gymo-surface);
+}
+
+ion-avatar.initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 90, 31, 0.12);
+  color: var(--gymo-orange);
+  font-weight: 700;
+  font-size: 18px;
+}

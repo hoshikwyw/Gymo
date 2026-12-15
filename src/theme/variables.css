@@ -1,0 +1,60 @@
+/* Gymo brand theme for Ionic. https://ionicframework.com/docs/theming/colors */
+:root {
+  --gymo-orange: #ff5a1f;
+  --gymo-ink: #15161c;
+  --gymo-surface: #f6f6f8;
+  --gymo-card: #ffffff;
+  --gymo-radius: 18px;
+
+  --ion-font-family: 'Inter', 'Noto Sans Myanmar', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ion-background-color: var(--gymo-surface);
+  --ion-text-color: var(--gymo-ink);
+  --ion-toolbar-background: var(--gymo-surface);
+  --ion-tab-bar-background: #ffffff;
+  --ion-item-background: var(--gymo-card);
+
+  --ion-color-primary: #ff5a1f;
+  --ion-color-primary-rgb: 255, 90, 31;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #e04f1b;
+  --ion-color-primary-tint: #ff6b35;
+
+  --ion-color-secondary: #15161c;
+  --ion-color-secondary-rgb: 21, 22, 28;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #121319;
+  --ion-color-secondary-tint: #2c2d33;
+
+  --ion-color-success: #16a34a;
+  --ion-color-success-rgb: 22, 163, 74;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #138f41;
+  --ion-color-success-tint: #2dac5c;
+
+  --ion-color-warning: #f59e0b;
+  --ion-color-warning-rgb: 245, 158, 11;
+  --ion-color-warning-contrast: #15161c;
+  --ion-color-warning-contrast-rgb: 21, 22, 28;
+  --ion-color-warning-shade: #d88b0a;
+  --ion-color-warning-tint: #f6a823;
+
+  --ion-color-danger: #dc2626;
+  --ion-color-danger-rgb: 220, 38, 38;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #c22121;
+  --ion-color-danger-tint: #e03c3c;
+}
+
+/* Burmese script needs more line height to avoid clipped stacked vowels. */
+html.lang-my body {
+  line-height: 1.7;
+}
+html.lang-my ion-button,
+html.lang-my ion-label,
+html.lang-my ion-tab-button {
+  line-height: 1.6;
+}
