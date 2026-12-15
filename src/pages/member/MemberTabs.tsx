@@ -4,13 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, Route } from 'react-router-dom';
 import Placeholder from '../../components/Placeholder';
 import MemberMe from './MemberMe';
+import Today from './Today';
 
 export default function MemberTabs() {
   const { t } = useTranslation();
   return (
     <IonTabs>
       <IonRouterOutlet>
-        <Route path="/member/today" element={<Placeholder title={t('tabs.today')} />} />
+        <Route path="/member/today" element={<Today />} />
         <Route path="/member/progress" element={<Placeholder title={t('tabs.progress')} />} />
         <Route path="/member/community" element={<Placeholder title={t('tabs.community')} />} />
         <Route path="/member/me" element={<MemberMe />} />

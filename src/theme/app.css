@@ -171,3 +171,44 @@ ion-avatar.initials {
 :root .tst-viewport[data-position^='top'] {
   top: calc(env(safe-area-inset-top, 0px) + 50px) !important;
 }
+
+/* Member hero when there is no active membership. */
+.hero.hero-expired {
+  background: linear-gradient(135deg, #3a3b44 0%, #15161c 100%);
+}
+/* "Checked in today ✓" status on the member hero (replaces the check-in button). */
+.checked-in-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.22);
+  font-weight: 700;
+}
+.checked-in-pill ion-icon {
+  font-size: 22px;
+}
+
+/* Ticked-off exercise in today's checklist. */
+ion-label.done h3 {
+  text-decoration: line-through;
+  color: #8b8d96;
+}
+
+.avatar-lg {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 90, 31, 0.12);
+  color: var(--gymo-orange);
+  font-weight: 800;
+  font-size: 24px;
+  flex-shrink: 0;
+  margin-right: 6px;
+}

@@ -210,6 +210,9 @@ export const api = {
       return ci;
     }),
 
+  listMemberCheckIns: (memberId: string) =>
+    read((db) => db.checkIns.filter((c) => c.memberId === memberId).sort((a, b) => b.at.localeCompare(a.at))),
+
   listCheckIns: (gymId: string) =>
     read((db) => db.checkIns.filter((c) => c.gymId === gymId).sort((a, b) => b.at.localeCompare(a.at))),
 

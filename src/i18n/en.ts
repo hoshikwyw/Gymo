@@ -3,7 +3,7 @@ const en = {
   common: {
     save: 'Save', cancel: 'Cancel', delete: 'Delete', add: 'Add', edit: 'Edit', close: 'Close', search: 'Search',
     call: 'Call', viber: 'Viber', done: 'Done', today: 'Today', kg: 'kg', cm: 'cm', kcal: 'kcal', optional: 'optional',
-    confirmDelete: 'Delete this? This cannot be undone.', yes: 'Yes', no: 'No', none: 'None', days: '{{count}} days',
+    confirmDelete: 'Delete this? This cannot be undone.', yes: 'Yes', no: 'No', none: 'None', days: '{{count}} days', days_one: '{{count}} day',
     language: 'Language', logout: 'Log out',
   },
   auth: {
@@ -25,11 +25,11 @@ const en = {
     activeMembers: 'Active members', checkInsToday: 'Check-ins today', expiringSoon: 'Expiring in 7 days',
     incomeMonth: 'Income this month', expiringList: 'Renew soon', noExpiring: 'No memberships expiring this week 🎉',
     recentCheckIns: 'Today’s check-ins', noCheckIns: 'Nobody has checked in yet today.',
-    daysLeft: '{{count}} days left', expiredAgo: 'Expired {{count}} days ago', endsToday: 'Ends today',
+    daysLeft: '{{count}} days left', daysLeft_one: '{{count}} day left', expiredAgo: 'Expired {{count}} days ago', expiredAgo_one: 'Expired yesterday', endsToday: 'Ends today',
   },
   members: {
     title: 'Members', add: 'Add member', filterAll: 'All', noMembers: 'No members found.',
-    membership: 'Membership', endsOn: 'Ends {{date}}', renew: 'Renew membership', months: '{{count}} months',
+    membership: 'Membership', endsOn: 'Ends {{date}}', renew: 'Renew membership', months: '{{count}} months', months_one: '{{count}} month',
     month: '1 month', amount: 'Amount (Ks)', method: 'Paid with', payments: 'Payment history', noPayments: 'No payments yet.',
     plan: 'Workout plan', assignPlan: 'Assign plan', noPlan: 'No plan', remove: 'Remove member', goal: 'Goal',
     joined: 'Joined {{date}}', newEnd: 'New end date',
@@ -40,7 +40,7 @@ const en = {
     name: 'Name (English)', nameMy: 'Name (Burmese)', muscle: 'Muscle group', video: 'Video link', notes: 'Notes',
     addPlan: 'New plan', editPlan: 'Edit plan', planName: 'Plan name', level: 'Level', addDay: 'Add day',
     dayTitle: 'Day title', addItem: 'Add exercise', sets: 'Sets', reps: 'Reps', dayN: 'Day {{n}}',
-    daysCount: '{{count}} days', membersOnPlan: '{{count}} members', noExercises: 'No exercises yet.',
+    daysCount: '{{count}} days', daysCount_one: '{{count}} day', membersOnPlan: '{{count}} members', membersOnPlan_one: '{{count}} member', noExercises: 'No exercises yet.',
     noPlans: 'No plans yet.', pickExercise: 'Pick exercise', removeDay: 'Remove day',
     watchVideo: 'Watch video', deletePlan: 'Delete plan', deleteExercise: 'Delete exercise', emptyDay: 'No exercises in this day yet.',
     planHint: 'A plan repeats its days in order. Members see the next day on their Today tab.',
@@ -59,10 +59,13 @@ const en = {
     shareText: 'Join {{gym}} on Gymo! Use gym code: {{code}}',
   },
   today: {
-    hello: 'Hi, {{name}} 👋', membership: 'Membership', daysLeft: '{{count}} days left', expired: 'Membership expired',
-    renewHint: 'Please renew at the front desk.', checkIn: 'Check in', checkedIn: 'Checked in today ✓',
+    hello: 'Hi, {{name}} 👋', membership: 'Membership', daysLeft: '{{count}} days left', daysLeft_one: '{{count}} day left', expired: 'Membership expired',
+    renewHint: 'Please renew at the front desk.', checkIn: 'Check in', checkedIn: 'Checked in today',
     workout: 'Today’s workout', noPlan: 'Your coach hasn’t assigned a plan yet.', finish: 'Finish workout',
     progress: '{{done}} of {{total}} done', announcements: 'From your gym', streak: '{{count}}-day streak 🔥',
+    visitsMonth: '{{count}} visits this month', visitsMonth_one: '{{count}} visit this month', doneToday: 'Great job! Today’s workout is done 🎉', nextUp: 'Next time: {{title}}',
+    startAnother: 'Do another workout', callGym: 'Contact gym', pickOne: 'Tick at least one exercise first.',
+    noMembership: 'No active membership', setsReps: '{{sets}} sets × {{reps}}',
   },
   progress: {
     body: 'Body', food: 'Food', weight: 'Weight', waist: 'Waist', logWeight: 'Log weight', goal: 'My goal',
@@ -78,7 +81,7 @@ const en = {
     filterAll: 'All',
   },
   kind: { food: '🍛 Food', progress: '📈 Progress', goal: '🎯 Goal', general: '💬 General' },
-  me: { profile: 'Profile', name: 'Name', phone: 'Phone', gym: 'My gym', workoutsDone: 'Workouts done' },
+  me: { profile: 'Profile', name: 'Name', phone: 'Phone', gym: 'My gym', workoutsDone: 'Workouts done', editProfile: 'Edit profile', visits: 'Gym visits', myPayments: 'My payments' },
   toast: {
     working: 'Working…', saving: 'Saving…', saved: 'Saved', error: 'Something went wrong. Please try again.',
     welcome: 'Welcome, {{name}}!', joined: 'You joined {{gym}}!', loggedOut: 'Logged out',
@@ -90,7 +93,7 @@ const en = {
     foodAdded: 'Food added', foodDeleted: 'Food removed', posted: 'Posted to the community',
     postDeleted: 'Post deleted', commented: 'Comment added', liked: 'Liked', unliked: 'Like removed',
     codeCopied: 'Code copied', demoReset: 'Demo data reset', languageChanged: 'Language changed',
-    gymSaved: 'Gym info saved', compressing: 'Preparing photo…', photoReady: 'Photo ready',
+    gymSaved: 'Gym info saved', profileSaved: 'Profile saved', compressing: 'Preparing photo…', photoReady: 'Photo ready',
   },
   errors: {
     notFound: 'Not found.', invalidCode: 'This gym code does not exist.', expired: 'Your membership has expired.',
@@ -102,5 +105,11 @@ const en = {
 
 export default en;
 
-type DeepString<T> = { [K in keyof T]: T[K] extends string ? string : DeepString<T[K]> };
+/**
+ * Shape every language must match. English singular forms (`key_one`, used when count is 1) are
+ * left out: Burmese has no plural forms, so i18next falls back to the plain key for every count.
+ */
+type DeepString<T> = {
+  [K in keyof T as K extends `${string}_one` ? never : K]: T[K] extends string ? string : DeepString<T[K]>;
+};
 export type Translation = DeepString<typeof en>;

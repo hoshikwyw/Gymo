@@ -63,9 +63,12 @@ const my: Translation = {
   },
   today: {
     hello: 'မင်္ဂလာပါ {{name}} 👋', membership: 'အသင်းဝင်သက်တမ်း', daysLeft: '{{count}} ရက် ကျန်', expired: 'သက်တမ်း ကုန်သွားပါပြီ',
-    renewHint: 'ကောင်တာတွင် သက်တမ်းတိုးပါ။', checkIn: 'ဝင်ရောက်မည်', checkedIn: 'ယနေ့ ဝင်ရောက်ပြီး ✓',
+    renewHint: 'ကောင်တာတွင် သက်တမ်းတိုးပါ။', checkIn: 'ဝင်ရောက်မည်', checkedIn: 'ယနေ့ ဝင်ရောက်ပြီး',
     workout: 'ယနေ့ လေ့ကျင့်ခန်း', noPlan: 'နည်းပြက အစီအစဉ် မသတ်မှတ်ရသေးပါ။', finish: 'လေ့ကျင့်ခန်း ပြီးပြီ',
     progress: '{{total}} ခုအနက် {{done}} ခု ပြီး', announcements: 'ဂျင်မှ သတင်း', streak: '{{count}} ရက် ဆက်တိုက် 🔥',
+    visitsMonth: 'ယခုလ {{count}} ကြိမ် လာခဲ့', doneToday: 'တော်လိုက်တာ! ယနေ့ လေ့ကျင့်ခန်း ပြီးပါပြီ 🎉', nextUp: 'နောက်တစ်ကြိမ်: {{title}}',
+    startAnother: 'နောက်ထပ် လေ့ကျင့်မည်', callGym: 'ဂျင်ကို ဆက်သွယ်ရန်', pickOne: 'လေ့ကျင့်ခန်း အနည်းဆုံး တစ်ခု အမှန်ခြစ်ပါ။',
+    noMembership: 'သက်တမ်းရှိ အသင်းဝင်ခြင်း မရှိပါ', setsReps: '{{sets}} ဆက် × {{reps}}',
   },
   progress: {
     body: 'ခန္ဓာကိုယ်', food: 'အစားအစာ', weight: 'ကိုယ်အလေးချိန်', waist: 'ခါးလုံး', logWeight: 'အလေးချိန် မှတ်မည်',
@@ -82,7 +85,7 @@ const my: Translation = {
     noPosts: 'ပထမဆုံး ပို့စ်တင်သူ ဖြစ်လိုက်ပါ!', filterAll: 'အားလုံး',
   },
   kind: { food: '🍛 အစားအစာ', progress: '📈 တိုးတက်မှု', goal: '🎯 ပန်းတိုင်', general: '💬 အထွေထွေ' },
-  me: { profile: 'ကိုယ်ရေး', name: 'အမည်', phone: 'ဖုန်း', gym: 'ကျွန်ုပ်၏ ဂျင်', workoutsDone: 'ပြီးခဲ့သော လေ့ကျင့်ခန်း' },
+  me: { profile: 'ကိုယ်ရေး', name: 'အမည်', phone: 'ဖုန်း', gym: 'ကျွန်ုပ်၏ ဂျင်', workoutsDone: 'ပြီးခဲ့သော လေ့ကျင့်ခန်း', editProfile: 'ကိုယ်ရေး ပြင်မည်', visits: 'ဂျင် လာရောက်မှု', myPayments: 'ကျွန်ုပ်၏ ငွေပေးချေမှု' },
   toast: {
     working: 'လုပ်ဆောင်နေသည်…', saving: 'သိမ်းနေသည်…', saved: 'သိမ်းပြီးပါပြီ', error: 'တစ်ခုခု မှားသွားပါသည်။ ထပ်စမ်းကြည့်ပါ။',
     welcome: 'ကြိုဆိုပါတယ် {{name}}!', joined: '{{gym}} ကို ဝင်ရောက်ပြီးပါပြီ!', loggedOut: 'ထွက်ပြီးပါပြီ',
@@ -94,7 +97,7 @@ const my: Translation = {
     foodAdded: 'အစားအစာ ထည့်ပြီးပါပြီ', foodDeleted: 'အစားအစာ ဖယ်ပြီးပါပြီ', posted: 'အသိုင်းအဝိုင်းသို့ တင်ပြီးပါပြီ',
     postDeleted: 'ပို့စ် ဖျက်ပြီးပါပြီ', commented: 'မှတ်ချက် ထည့်ပြီးပါပြီ', liked: 'Like လုပ်ပြီး', unliked: 'Like ဖြုတ်ပြီး',
     codeCopied: 'ကုဒ် ကူးပြီးပါပြီ', demoReset: 'နမူနာဒေတာ ပြန်စပြီးပါပြီ', languageChanged: 'ဘာသာစကား ပြောင်းပြီးပါပြီ',
-    gymSaved: 'ဂျင်အချက်အလက် သိမ်းပြီးပါပြီ', compressing: 'ဓာတ်ပုံ ပြင်ဆင်နေသည်…', photoReady: 'ဓာတ်ပုံ အဆင်သင့်',
+    gymSaved: 'ဂျင်အချက်အလက် သိမ်းပြီးပါပြီ', profileSaved: 'ကိုယ်ရေး သိမ်းပြီးပါပြီ', compressing: 'ဓာတ်ပုံ ပြင်ဆင်နေသည်…', photoReady: 'ဓာတ်ပုံ အဆင်သင့်',
   },
   errors: {
     notFound: 'ရှာမတွေ့ပါ။', invalidCode: 'ဤဂျင်ကုဒ် မရှိပါ။', expired: 'သင့်အသင်းဝင်သက်တမ်း ကုန်သွားပါပြီ။',
