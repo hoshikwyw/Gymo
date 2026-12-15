@@ -212,3 +212,26 @@ ion-label.done h3 {
   flex-shrink: 0;
   margin-right: 6px;
 }
+
+/* Photo picked for a food log or post, with a remove button in the corner. */
+.photo-preview {
+  position: relative;
+  border-radius: var(--gymo-radius);
+  overflow: hidden;
+}
+.photo-preview img {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+}
+.photo-preview ion-button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  font-size: 22px;
+}
+
+ion-thumbnail.food-thumb {
+  --border-radius: 10px;
+}

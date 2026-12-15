@@ -5,6 +5,7 @@ import { Navigate, Route } from 'react-router-dom';
 import Placeholder from '../../components/Placeholder';
 import MemberMe from './MemberMe';
 import Today from './Today';
+import Progress from './Progress';
 
 export default function MemberTabs() {
   const { t } = useTranslation();
@@ -12,7 +13,7 @@ export default function MemberTabs() {
     <IonTabs>
       <IonRouterOutlet>
         <Route path="/member/today" element={<Today />} />
-        <Route path="/member/progress" element={<Placeholder title={t('tabs.progress')} />} />
+        <Route path="/member/progress" element={<Progress />} />
         <Route path="/member/community" element={<Placeholder title={t('tabs.community')} />} />
         <Route path="/member/me" element={<MemberMe />} />
         <Route path="/member" element={<Navigate to="/member/today" replace />} />

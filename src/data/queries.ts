@@ -68,3 +68,13 @@ export const useWorkoutLogs = () => {
   const userId = useSession((s) => s.userId);
   return useQuery({ queryKey: ['workoutLogs', userId], queryFn: () => api.listWorkoutLogs(userId!), enabled: !!userId });
 };
+
+export const useBodyLogs = () => {
+  const userId = useSession((s) => s.userId);
+  return useQuery({ queryKey: ['bodyLogs', userId], queryFn: () => api.listBodyLogs(userId!), enabled: !!userId });
+};
+
+export const useFoodLogs = (date: string) => {
+  const userId = useSession((s) => s.userId);
+  return useQuery({ queryKey: ['foodLogs', userId, date], queryFn: () => api.listFoodLogs(userId!, date), enabled: !!userId });
+};

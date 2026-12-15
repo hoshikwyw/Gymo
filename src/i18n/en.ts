@@ -72,7 +72,11 @@ const en = {
     goalText: 'What is your goal?', goalWeight: 'Goal weight (kg)', setGoal: 'Set goal', noLogs: 'No weight logged yet.',
     change: '{{value}} kg since start', toGoal: '{{value}} kg to goal', height: 'Height (cm)',
     addFood: 'Add food', foodName: 'Food', meal: 'Meal', quickPick: 'Myanmar foods', totalToday: 'Today: {{kcal}} kcal',
-    noFood: 'Nothing logged today.', photo: 'Photo', kcalApprox: 'Calories are approximate.', bmi: 'BMI',
+    noFood: 'Nothing logged today.', noFoodDay: 'Nothing logged on this day.', photo: 'Photo', kcalApprox: 'Calories are approximate.', bmi: 'BMI',
+    goalLine: 'Goal', sinceStart: 'kg since start', kgToGoal: 'kg to goal', now: 'Now', noGoal: 'No goal yet. Set one to stay motivated!', history: 'Weigh-ins',
+    needHeight: 'Add your height in Me to see your BMI.', chartTitle: 'Weight (kg)', removePhoto: 'Remove photo',
+    bmiUnder: 'Underweight', bmiNormal: 'Healthy', bmiOver: 'Overweight', bmiObese: 'Obese', prevDay: 'Previous day', nextDay: 'Next day',
+    weightKg: 'Weight (kg)', waistCm: 'Waist (cm)', addFirstWeight: 'Log your weight to start your chart.',
   },
   meal: { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' },
   community: {

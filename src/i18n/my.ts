@@ -75,8 +75,12 @@ const my: Translation = {
     goal: 'ကျွန်ုပ်၏ ပန်းတိုင်', goalText: 'သင့်ပန်းတိုင်က ဘာလဲ?', goalWeight: 'ပန်းတိုင် အလေးချိန် (ကီလို)',
     setGoal: 'ပန်းတိုင် သတ်မှတ်မည်', noLogs: 'အလေးချိန် မမှတ်ရသေးပါ။', change: 'စတင်ချိန်မှ {{value}} ကီလို',
     toGoal: 'ပန်းတိုင်ထိ {{value}} ကီလို', height: 'အရပ် (စင်တီ)', addFood: 'အစားအစာ ထည့်မည်', foodName: 'အစားအစာ',
-    meal: 'နပ်', quickPick: 'မြန်မာ အစားအစာများ', totalToday: 'ယနေ့ {{kcal}} ကယ်လိုရီ', noFood: 'ယနေ့ ဘာမှ မမှတ်ရသေးပါ။',
+    meal: 'နပ်', quickPick: 'မြန်မာ အစားအစာများ', totalToday: 'ယနေ့ {{kcal}} ကယ်လိုရီ', noFood: 'ယနေ့ ဘာမှ မမှတ်ရသေးပါ။', noFoodDay: 'ဤနေ့တွင် ဘာမှ မမှတ်ထားပါ။',
     photo: 'ဓာတ်ပုံ', kcalApprox: 'ကယ်လိုရီများမှာ ခန့်မှန်းချက်သာ ဖြစ်ပါသည်။', bmi: 'BMI',
+    goalLine: 'ပန်းတိုင်', sinceStart: 'စတင်ချိန်မှ (ကီလို)', kgToGoal: 'ပန်းတိုင်ထိ (ကီလို)', now: 'ယခု', noGoal: 'ပန်းတိုင် မရှိသေးပါ။ စိတ်အားတက်ကြွစေရန် သတ်မှတ်ပါ!', history: 'အလေးချိန် မှတ်တမ်း',
+    needHeight: 'BMI ကြည့်ရန် ကျွန်ုပ် tab တွင် အရပ် ထည့်ပါ။', chartTitle: 'ကိုယ်အလေးချိန် (ကီလို)', removePhoto: 'ဓာတ်ပုံ ဖယ်မည်',
+    bmiUnder: 'ပိန်လွန်း', bmiNormal: 'ကျန်းမာ', bmiOver: 'ဝလွန်း', bmiObese: 'အဝလွန်', prevDay: 'ယခင်နေ့', nextDay: 'နောက်နေ့',
+    weightKg: 'ကိုယ်အလေးချိန် (ကီလို)', waistCm: 'ခါးလုံး (စင်တီ)', addFirstWeight: 'ဇယား စတင်ရန် အလေးချိန် မှတ်ပါ။',
   },
   meal: { breakfast: 'မနက်စာ', lunch: 'နေ့လည်စာ', dinner: 'ညစာ', snack: 'သရေစာ' },
   community: {
