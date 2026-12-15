@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Gymo</string>
+    <string name="title_activity_main">Gymo</string>
+    <string name="package_name">com.gymo.app</string>
+    <string name="custom_url_scheme">com.gymo.app</string>
+</resources>

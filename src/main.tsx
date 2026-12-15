@@ -17,6 +17,7 @@ import './theme/app.css';
 import './i18n';
 import App from './App';
 import { AppError } from './data/api';
+import { setupPlatform } from './native';
 
 setupIonicReact({ mode: 'ios' });
 
@@ -33,6 +34,8 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+void setupPlatform();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

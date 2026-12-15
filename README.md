@@ -16,6 +16,30 @@ npm run build    # type-check + production build into dist/
 On the welcome screen, pick a demo account (owner **Ko Zaw** or a member), or join with gym code `POWER1`.
 Data is stored in the browser's localStorage. **Reset demo data** on the welcome screen restores the sample gym.
 
+## Web app (PWA)
+
+`npm run build` writes an installable web app to `dist/`: a manifest, icons, and a service worker that caches
+the whole app so it opens with no connection. Host `dist/` on any static host (Vercel, Netlify, Cloudflare Pages)
+and route every path to `index.html`. Test the production build locally with `npx vite preview`.
+
+## Android and iOS apps
+
+The native projects live in `android/` and `ios/` (Capacitor 9, app id `com.gymo.app`).
+
+| Command | What it does |
+|---|---|
+| `npm run sync` | Build the web app and copy it into both native projects |
+| `npm run android` | Build, sync, and open the project in Android Studio |
+| `npm run ios` | Build, sync, and open the project in Xcode (Mac only) |
+| `npm run assets` | Regenerate app icons and splash screens from `assets/*.png` |
+
+- **Android** needs **JDK 21** (Android Studio includes it) and the Android SDK.
+  From the command line: `cd android && ./gradlew assembleDebug` (APK in `android/app/build/outputs/apk/debug/`).
+- **iOS** builds only on a Mac with Xcode. On Windows, `npx cap sync ios` stops at creating Swift package links
+  (Windows blocks symlinks unless Developer Mode is on); running `npx cap sync ios` on the Mac completes it.
+- Native behaviour lives in `src/native.ts`: splash screen, status bar, Android back button
+  (closes the app on a tab's first screen), and the service worker (web only).
+
 ## Stack
 
 | Layer | Choice |
@@ -32,7 +56,8 @@ Data is stored in the browser's localStorage. **Reset demo data** on the welcome
 
 ```
 src/
-  App.tsx              routes by role: /welcome, /owner/*, /member/*
+  App.tsx              routes by role: /welcome, /owner/*, /member/* (each loaded on demand)
+  native.ts            Android / iOS / PWA platform setup
   data/
     types.ts           domain model (maps to future database tables)
     api.ts             all reads and writes; swap this file for Supabase

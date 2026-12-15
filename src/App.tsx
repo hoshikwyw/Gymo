@@ -1,10 +1,20 @@
-import { IonApp, IonRouterOutlet } from '@ionic/react';
+import { IonApp, IonRouterOutlet, IonSpinner, useIonRouter } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
+import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route } from 'react-router-dom';
+import { handleAndroidBack, hideSplash } from './native';
 import { useSession } from './store/session';
-import Welcome from './pages/auth/Welcome';
-import OwnerTabs from './pages/owner/OwnerTabs';
-import MemberTabs from './pages/member/MemberTabs';
+
+// Each role's screens load on demand: a member's phone never downloads the owner screens.
+const Welcome = lazy(() => import('./pages/auth/Welcome'));
+const OwnerTabs = lazy(() => import('./pages/owner/OwnerTabs'));
+const MemberTabs = lazy(() => import('./pages/member/MemberTabs'));
+
+const Loading = () => (
+  <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center' }}>
+    <IonSpinner color="primary" />
+  </div>
+);
 
 /** Sends each user to the screens for their role. */
 function Home() {
@@ -17,7 +27,15 @@ function Home() {
 /** Blocks a role's screens unless that role is logged in. */
 function RequireRole({ role, children }: { role: 'owner' | 'member'; children: React.ReactNode }) {
   const current = useSession((s) => s.role);
-  return current === role ? <>{children}</> : <Navigate to="/" replace />;
+  return current === role ? <Suspense fallback={<Loading />}>{children}</Suspense> : <Navigate to="/" replace />;
+}
+
+/** Native-only behaviour that needs the router: Android back button, hiding the splash screen. */
+function NativeBridge() {
+  const router = useIonRouter();
+  useEffect(() => handleAndroidBack(() => router.canGoBack()), [router]);
+  useEffect(() => hideSplash(), []);
+  return null;
 }
 
 export default function App() {
@@ -27,8 +45,20 @@ export default function App() {
       {/* Keyed by role: logging in or out remounts the router, so the previous
           role's tab stack never stays mounted (it breaks the new role's tabs). */}
       <IonReactRouter key={role ?? 'guest'}>
+        <NativeBridge />
         <IonRouterOutlet>
-          <Route path="/welcome" element={role ? <Home /> : <Welcome />} />
+          <Route
+            path="/welcome"
+            element={
+              role ? (
+                <Home />
+              ) : (
+                <Suspense fallback={<Loading />}>
+                  <Welcome />
+                </Suspense>
+              )
+            }
+          />
           <Route
             path="/owner/*"
             element={
