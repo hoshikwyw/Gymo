@@ -40,6 +40,29 @@ The native projects live in `android/` and `ios/` (Capacitor 9, app id `com.gymo
 - Native behaviour lives in `src/native.ts`: splash screen, status bar, Android back button
   (closes the app on a tab's first screen), and the service worker (web only).
 
+## Database (Supabase)
+
+The schema, security rules and server functions are in `supabase/migrations/`; local demo data is in
+`supabase/seed.sql`. A local Supabase needs Docker Desktop running.
+
+| Command | What it does |
+| --- | --- |
+| `npm run db:start` | Start the local Supabase (API on port 55321, Studio on http://127.0.0.1:55323) |
+| `npm run db:reset` | Recreate the local database from the migrations and the demo data |
+| `npm run db:test` | Run the security tests in `supabase/tests/` |
+| `npm run db:lint` | Check the schema for errors |
+| `npm run db:types` | Regenerate `src/data/database.types.ts` after a schema change |
+| `npm run db:stop` | Stop the local Supabase |
+
+- Ports are 553xx, not Supabase's default 543xx, so Gymo can run beside another local Supabase project.
+- Demo logins (password `gymo1234`): owner 09 123 456 789, members 09 250 111 222, 09 420 333 444
+  (3 days left) and 09 790 555 666 (expired). Logins use the phone as an email-style account,
+  `959…@phone.gymo.app`, because SMS codes are costly and unreliable in Myanmar.
+- Every table has row level security: members see their own data plus the gym's shared content, the
+  owner manages their gym, and no gym can see another. Server errors use an i18n key as the message.
+- A member the owner added has no account until they join with the gym code and the same phone,
+  which links the account to that member.
+
 ## Stack
 
 | Layer | Choice |

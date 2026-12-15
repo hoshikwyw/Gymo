@@ -1,0 +1,156 @@
+-- Row level security and server function tests. Run with `npm run db:test`.
+-- Each block signs in as one person (by setting the JWT claims) and checks what
+-- they can and cannot do. Everything is rolled back at the end.
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(47);
+
+-- Ids from seed.sql
+--   gym       10000000-…-01  Power House Gym (code POWER1)
+--   accounts  30000000-…-01 Ko Zaw (owner), -02 Ma Thiri, -04 Aung Paing (expired)
+--   profiles  20000000-…-01 Ko Zaw, -02 Ma Thiri, -04 Aung Paing, -05 Su Myat (no account yet)
+
+-- Fresh accounts that do not belong to a gym yet.
+insert into auth.users (id, aud, role, email) values
+  ('30000000-0000-4000-8000-0000000000a1', 'authenticated', 'authenticated', '959960777888@phone.gymo.app'),
+  ('30000000-0000-4000-8000-0000000000a2', 'authenticated', 'authenticated', '959777666555@phone.gymo.app'),
+  ('30000000-0000-4000-8000-0000000000a3', 'authenticated', 'authenticated', '959999888777@phone.gymo.app');
+
+-- ---------------------------------------------------------------- signed out
+set local role anon;
+select results_eq(
+  $$select name from public.gym_by_code(' power1 ')$$, array['Power House Gym'],
+  'anyone can look up a gym name by join code');
+select is_empty($$select 1 from public.gyms$$, 'signed-out visitors cannot read gyms');
+select is_empty($$select 1 from public.posts$$, 'signed-out visitors cannot read posts');
+select throws_ok($$select public.join_gym('POWER1', 'X', '09 1')$$, '42501', null,
+  'signed-out visitors cannot join a gym');
+reset role;
+
+-- ---------------------------------------------------------------- Ma Thiri (member)
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000002", "role": "authenticated"}';
+
+select results_eq('select count(*)::int from public.profiles', array[1], 'a member sees only their own profile');
+select results_eq('select count(*)::int from public.list_gym_people()', array[8], 'a member sees everyone''s names');
+select results_eq('select count(*)::int from public.payments', array[1], 'a member sees only their own payments');
+select results_eq('select count(*)::int from public.body_logs', array[4], 'a member sees their own body logs');
+select results_eq('select count(*)::int from public.plans', array[2], 'a member sees the gym''s plans');
+select throws_ok(
+  $$update public.profiles set membership_end = now() + interval '1 year' where id = '20000000-0000-4000-8000-000000000002'$$,
+  'P0001', 'errors.notAllowed', 'a member cannot extend their own membership');
+select throws_ok(
+  $$update public.profiles set plan_id = null where id = '20000000-0000-4000-8000-000000000002'$$,
+  'P0001', 'errors.notAllowed', 'a member cannot change their own plan');
+select lives_ok(
+  $$update public.profiles set goal = 'Lose 6 kg', height_cm = 159 where id = '20000000-0000-4000-8000-000000000002'$$,
+  'a member can edit their goal and height');
+select throws_ok(
+  $$insert into public.exercises (gym_id, name, muscle) values ('10000000-0000-4000-8000-000000000001', 'Hack', 'legs')$$,
+  '42501', null, 'a member cannot add exercises');
+select throws_ok('select public.check_in()', 'P0001', 'errors.alreadyCheckedIn', 'a member checks in only once a day');
+select results_eq(
+  $$select plan_day from public.finish_workout(array['40000000-0000-4000-8000-000000000001'])$$, array[2],
+  'finishing a workout moves to the next plan day');
+select results_eq('select count(*)::int from public.workout_logs', array[1], 'the finished workout is logged');
+select lives_ok($$insert into public.posts (kind, text) values ('general', 'Leg day done')$$, 'a member can post');
+select results_eq($$select public.toggle_like('60000000-0000-4000-8000-000000000003')$$, array[true], 'a member can like a post');
+select results_eq($$select public.toggle_like('60000000-0000-4000-8000-000000000003')$$, array[false], 'liking again removes the like');
+select lives_ok(
+  $$insert into public.comments (post_id, text) values ('60000000-0000-4000-8000-000000000003', 'Let''s go!')$$,
+  'a member can comment');
+select results_eq(
+  $$with d as (delete from public.posts where id = '60000000-0000-4000-8000-000000000003' returning 1) select count(*)::int from d$$,
+  array[0], 'a member cannot delete someone else''s post');
+select lives_ok(
+  $$insert into public.food_logs (date, meal, name, kcal) values (current_date, 'lunch', 'Shan noodles', 550)$$,
+  'a member can log food');
+select throws_ok(
+  $$select public.renew_membership('20000000-0000-4000-8000-000000000002', 12, 0, 'cash')$$,
+  'P0001', 'errors.notAllowed', 'a member cannot record payments');
+reset role;
+
+-- ---------------------------------------------------------------- Aung Paing (expired)
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000004", "role": "authenticated"}';
+select throws_ok('select public.check_in()', 'P0001', 'errors.expired', 'an expired member cannot check in');
+reset role;
+
+-- ---------------------------------------------------------------- Ko Zaw (owner)
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001", "role": "authenticated"}';
+
+select results_eq('select count(*)::int from public.profiles', array[8], 'the owner sees every member');
+select results_eq('select count(*)::int from public.payments', array[6], 'the owner sees every payment');
+select is_empty('select 1 from public.food_logs', 'food logs stay private to the member');
+select ok(
+  (select membership_end between now() + interval '27 days' and now() + interval '32 days'
+   from public.renew_membership('20000000-0000-4000-8000-000000000004', 1, 50000, 'kbzpay')),
+  'renewing an expired member counts from today');
+select ok(
+  (select membership_end > now() + interval '69 days'
+   from public.renew_membership('20000000-0000-4000-8000-000000000002', 1, 50000, 'cash')),
+  'renewing an active member adds to their current end date');
+select throws_ok(
+  $$insert into public.profiles (gym_id, role, name, phone) values ('10000000-0000-4000-8000-000000000001', 'member', 'Dup', '09-250-111-222')$$,
+  '23505', null, 'two members of a gym cannot share a phone number');
+select lives_ok(
+  $$insert into public.profiles (gym_id, role, name, phone) values ('10000000-0000-4000-8000-000000000001', 'member', 'Ko Min', '09 111 222 333')$$,
+  'the owner adds a member');
+select lives_ok(
+  $$update public.profiles set plan_id = '50000000-0000-4000-8000-000000000002', plan_day = 0 where id = '20000000-0000-4000-8000-000000000005'$$,
+  'the owner assigns a plan');
+select throws_ok(
+  $$delete from public.exercises where id = '40000000-0000-4000-8000-000000000001'$$,
+  'P0001', 'errors.exerciseInUse', 'an exercise used in a plan cannot be deleted');
+select lives_ok(
+  $$insert into public.exercises (id, name, muscle) values ('40000000-0000-4000-8000-000000000099', 'Burpee', 'full')$$,
+  'the owner adds an exercise');
+select results_eq(
+  $$with d as (delete from public.exercises where id = '40000000-0000-4000-8000-000000000099' returning 1) select count(*)::int from d$$,
+  array[1], 'the owner deletes an unused exercise');
+select results_eq(
+  $$with d as (delete from public.posts where id = '60000000-0000-4000-8000-000000000002' returning 1) select count(*)::int from d$$,
+  array[1], 'the owner can remove any post in the gym');
+select throws_ok($$select public.create_gym('Second gym', 'Ko Zaw', '09 1')$$, 'P0001', 'errors.alreadyInGym',
+  'an account belongs to one gym only');
+reset role;
+
+-- ---------------------------------------------------------------- Su Myat installs the app
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-0000000000a1", "role": "authenticated"}';
+select results_eq(
+  $$select id from public.join_gym('power1', 'Su Myat', '+95 9 960 777 888')$$,
+  array['20000000-0000-4000-8000-000000000005'::uuid],
+  'joining with a phone the owner added links to that member');
+select results_eq('select count(*)::int from public.payments', array[1], 'the linked member sees their payment history');
+reset role;
+
+-- ---------------------------------------------------------------- a new member
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-0000000000a2", "role": "authenticated"}';
+select throws_ok($$select public.join_gym('NOPE00', 'Mg Mg', '09 777 666 555')$$, 'P0001', 'errors.invalidCode',
+  'a wrong join code is rejected');
+select throws_ok($$select public.join_gym('POWER1', 'Copycat', '09 250 111 222')$$, 'P0001', 'errors.phoneTaken',
+  'a phone already linked to an account cannot join again');
+select results_eq($$select role::text from public.join_gym('POWER1', 'Mg Mg', '09 777 666 555')$$, array['member'],
+  'a new person joins as a member');
+reset role;
+
+-- ---------------------------------------------------------------- another gym
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-0000000000a3", "role": "authenticated"}';
+select results_eq($$select role::text from public.create_gym('Iron Club', 'Ko Aung', '09 999 888 777')$$,
+  array['owner'], 'a new owner creates a gym');
+select ok((select join_code ~ '^[A-HJ-NP-Z2-9]{6}$' from public.gyms),
+  'the new gym gets a 6-character join code without look-alike letters');
+select results_eq('select count(*)::int from public.list_gym_people()', array[1],
+  'another gym sees none of Power House''s people');
+select is_empty('select 1 from public.posts', 'another gym cannot read Power House''s posts');
+select throws_ok(
+  $$insert into public.comments (post_id, text) values ('60000000-0000-4000-8000-000000000001', 'hi')$$,
+  '42501', null, 'another gym cannot comment on Power House''s posts');
+reset role;
+
+select * from finish();
+rollback;

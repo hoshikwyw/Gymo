@@ -11,7 +11,13 @@
     "sync": "npm run build && npx cap sync",
     "android": "npm run build && npx cap sync android && npx cap open android",
     "ios": "npm run build && npx cap sync ios && npx cap open ios",
-    "assets": "npx @capacitor/assets generate --iconBackgroundColor \"#FF5A1F\" --iconBackgroundColorDark \"#15161C\" --splashBackgroundColor \"#FF5A1F\" --splashBackgroundColorDark \"#15161C\" --android --ios"
+    "assets": "npx @capacitor/assets generate --iconBackgroundColor \"#FF5A1F\" --iconBackgroundColorDark \"#15161C\" --splashBackgroundColor \"#FF5A1F\" --splashBackgroundColorDark \"#15161C\" --android --ios",
+    "db:start": "supabase start -x vector,logflare,imgproxy,edge-runtime",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db",
+    "db:lint": "supabase db lint --level warning",
+    "db:types": "supabase gen types typescript --local --schema public > src/data/database.types.ts && oxfmt src/data/database.types.ts"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",
@@ -41,7 +47,9 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "oxfmt": "^0.83.0",
     "oxlint": "^1.97.0",
+    "supabase": "^3.6.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.3",
     "vite-plugin-pwa": "^2.0.0"

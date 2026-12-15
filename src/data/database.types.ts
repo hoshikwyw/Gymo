@@ -1,0 +1,841 @@
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+export type Database = {
+  public: {
+    Tables: {
+      announcements: {
+        Row: {
+          body: string;
+          created_at: string;
+          gym_id: string;
+          id: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body?: string;
+          created_at?: string;
+          gym_id?: string;
+          id?: string;
+          title: string;
+        };
+        Update: {
+          body?: string;
+          created_at?: string;
+          gym_id?: string;
+          id?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "announcements_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      body_logs: {
+        Row: {
+          date: string;
+          gym_id: string;
+          id: string;
+          member_id: string;
+          waist_cm: number | null;
+          weight_kg: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          date?: string;
+          gym_id?: string;
+          id?: string;
+          member_id?: string;
+          waist_cm?: number | null;
+          weight_kg: number;
+        };
+        Update: {
+          date?: string;
+          gym_id?: string;
+          id?: string;
+          member_id?: string;
+          waist_cm?: number | null;
+          weight_kg?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "body_logs_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "body_logs_member_id_fkey";
+            columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      check_ins: {
+        Row: {
+          at: string;
+          gym_id: string;
+          id: string;
+          member_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          at?: string;
+          gym_id: string;
+          id?: string;
+          member_id: string;
+        };
+        Update: {
+          at?: string;
+          gym_id?: string;
+          id?: string;
+          member_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "check_ins_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "check_ins_member_id_fkey";
+            columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      comments: {
+        Row: {
+          author_id: string;
+          created_at: string;
+          id: string;
+          post_id: string;
+          text: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id?: string;
+          created_at?: string;
+          id?: string;
+          post_id: string;
+          text: string;
+        };
+        Update: {
+          author_id?: string;
+          created_at?: string;
+          id?: string;
+          post_id?: string;
+          text?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "comments_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "comments_post_id_fkey";
+            columns: ["post_id"];
+            isOneToOne: false;
+            referencedRelation: "posts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      exercises: {
+        Row: {
+          created_at: string;
+          gym_id: string;
+          id: string;
+          muscle: Database["public"]["Enums"]["muscle_group"];
+          name: string;
+          name_my: string | null;
+          notes: string | null;
+          video_url: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          gym_id?: string;
+          id?: string;
+          muscle: Database["public"]["Enums"]["muscle_group"];
+          name: string;
+          name_my?: string | null;
+          notes?: string | null;
+          video_url?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          gym_id?: string;
+          id?: string;
+          muscle?: Database["public"]["Enums"]["muscle_group"];
+          name?: string;
+          name_my?: string | null;
+          notes?: string | null;
+          video_url?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "exercises_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      food_logs: {
+        Row: {
+          created_at: string;
+          date: string;
+          gym_id: string;
+          id: string;
+          kcal: number | null;
+          meal: Database["public"]["Enums"]["meal"];
+          member_id: string;
+          name: string;
+          photo_path: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          date: string;
+          gym_id?: string;
+          id?: string;
+          kcal?: number | null;
+          meal: Database["public"]["Enums"]["meal"];
+          member_id?: string;
+          name: string;
+          photo_path?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          date?: string;
+          gym_id?: string;
+          id?: string;
+          kcal?: number | null;
+          meal?: Database["public"]["Enums"]["meal"];
+          member_id?: string;
+          name?: string;
+          photo_path?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "food_logs_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "food_logs_member_id_fkey";
+            columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      gyms: {
+        Row: {
+          address: string;
+          created_at: string;
+          id: string;
+          join_code: string;
+          name: string;
+          phone: string;
+          pricing: NonNullable<Json>;
+          timezone: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          address?: string;
+          created_at?: string;
+          id?: string;
+          join_code: string;
+          name: string;
+          phone?: string;
+          pricing?: NonNullable<Json>;
+          timezone?: string;
+        };
+        Update: {
+          address?: string;
+          created_at?: string;
+          id?: string;
+          join_code?: string;
+          name?: string;
+          phone?: string;
+          pricing?: NonNullable<Json>;
+          timezone?: string;
+        };
+        Relationships: [];
+      };
+      payments: {
+        Row: {
+          amount: number;
+          gym_id: string;
+          id: string;
+          member_id: string;
+          method: Database["public"]["Enums"]["payment_method"];
+          months: number;
+          paid_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          gym_id: string;
+          id?: string;
+          member_id: string;
+          method: Database["public"]["Enums"]["payment_method"];
+          months: number;
+          paid_at?: string;
+        };
+        Update: {
+          amount?: number;
+          gym_id?: string;
+          id?: string;
+          member_id?: string;
+          method?: Database["public"]["Enums"]["payment_method"];
+          months?: number;
+          paid_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payments_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payments_member_id_fkey";
+            columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      plans: {
+        Row: {
+          created_at: string;
+          days: NonNullable<Json>;
+          gym_id: string;
+          id: string;
+          level: Database["public"]["Enums"]["plan_level"];
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          days?: NonNullable<Json>;
+          gym_id?: string;
+          id?: string;
+          level?: Database["public"]["Enums"]["plan_level"];
+          name: string;
+        };
+        Update: {
+          created_at?: string;
+          days?: NonNullable<Json>;
+          gym_id?: string;
+          id?: string;
+          level?: Database["public"]["Enums"]["plan_level"];
+          name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "plans_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      post_likes: {
+        Row: {
+          created_at: string;
+          post_id: string;
+          profile_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          post_id: string;
+          profile_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          post_id?: string;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "post_likes_post_id_fkey";
+            columns: ["post_id"];
+            isOneToOne: false;
+            referencedRelation: "posts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "post_likes_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      posts: {
+        Row: {
+          author_id: string;
+          created_at: string;
+          gym_id: string;
+          id: string;
+          kind: Database["public"]["Enums"]["post_kind"];
+          photo_path: string | null;
+          text: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id?: string;
+          created_at?: string;
+          gym_id?: string;
+          id?: string;
+          kind?: Database["public"]["Enums"]["post_kind"];
+          photo_path?: string | null;
+          text?: string;
+        };
+        Update: {
+          author_id?: string;
+          created_at?: string;
+          gym_id?: string;
+          id?: string;
+          kind?: Database["public"]["Enums"]["post_kind"];
+          photo_path?: string | null;
+          text?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "posts_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "posts_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      profiles: {
+        Row: {
+          auth_user_id: string | null;
+          created_at: string;
+          goal: string | null;
+          goal_weight_kg: number | null;
+          gym_id: string;
+          height_cm: number | null;
+          id: string;
+          membership_end: string | null;
+          name: string;
+          phone: string;
+          phone_key: string | null;
+          plan_day: number;
+          plan_id: string | null;
+          role: Database["public"]["Enums"]["app_role"];
+        };
+        ComputedFields: never;
+        Insert: {
+          auth_user_id?: string | null;
+          created_at?: string;
+          goal?: string | null;
+          goal_weight_kg?: number | null;
+          gym_id: string;
+          height_cm?: number | null;
+          id?: string;
+          membership_end?: string | null;
+          name: string;
+          phone?: string;
+          phone_key?: never;
+          plan_day?: number;
+          plan_id?: string | null;
+          role: Database["public"]["Enums"]["app_role"];
+        };
+        Update: {
+          auth_user_id?: string | null;
+          created_at?: string;
+          goal?: string | null;
+          goal_weight_kg?: number | null;
+          gym_id?: string;
+          height_cm?: number | null;
+          id?: string;
+          membership_end?: string | null;
+          name?: string;
+          phone?: string;
+          phone_key?: never;
+          plan_day?: number;
+          plan_id?: string | null;
+          role?: Database["public"]["Enums"]["app_role"];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "profiles_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "profiles_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "plans";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      workout_logs: {
+        Row: {
+          completed: string[];
+          day_index: number;
+          done_at: string;
+          gym_id: string;
+          id: string;
+          member_id: string;
+          plan_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          completed?: string[];
+          day_index: number;
+          done_at?: string;
+          gym_id: string;
+          id?: string;
+          member_id: string;
+          plan_id?: string | null;
+        };
+        Update: {
+          completed?: string[];
+          day_index?: number;
+          done_at?: string;
+          gym_id?: string;
+          id?: string;
+          member_id?: string;
+          plan_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "workout_logs_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "workout_logs_member_id_fkey";
+            columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "workout_logs_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "plans";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      check_in: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          at: string;
+          gym_id: string;
+          id: string;
+          member_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "check_ins";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      create_gym: {
+        Args: { gym_name: string; owner_name: string; owner_phone: string };
+        Returns: {
+          auth_user_id: string | null;
+          created_at: string;
+          goal: string | null;
+          goal_weight_kg: number | null;
+          gym_id: string;
+          height_cm: number | null;
+          id: string;
+          membership_end: string | null;
+          name: string;
+          phone: string;
+          phone_key: string | null;
+          plan_day: number;
+          plan_id: string | null;
+          role: Database["public"]["Enums"]["app_role"];
+        };
+        SetofOptions: {
+          from: "*";
+          to: "profiles";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      finish_workout: {
+        Args: { completed: string[] };
+        Returns: {
+          auth_user_id: string | null;
+          created_at: string;
+          goal: string | null;
+          goal_weight_kg: number | null;
+          gym_id: string;
+          height_cm: number | null;
+          id: string;
+          membership_end: string | null;
+          name: string;
+          phone: string;
+          phone_key: string | null;
+          plan_day: number;
+          plan_id: string | null;
+          role: Database["public"]["Enums"]["app_role"];
+        };
+        SetofOptions: {
+          from: "*";
+          to: "profiles";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      gym_by_code: {
+        Args: { code: string };
+        Returns: {
+          id: string;
+          name: string;
+        }[];
+      };
+      join_gym: {
+        Args: { code: string; member_name: string; member_phone: string };
+        Returns: {
+          auth_user_id: string | null;
+          created_at: string;
+          goal: string | null;
+          goal_weight_kg: number | null;
+          gym_id: string;
+          height_cm: number | null;
+          id: string;
+          membership_end: string | null;
+          name: string;
+          phone: string;
+          phone_key: string | null;
+          plan_day: number;
+          plan_id: string | null;
+          role: Database["public"]["Enums"]["app_role"];
+        };
+        SetofOptions: {
+          from: "*";
+          to: "profiles";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      list_gym_people: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          id: string;
+          name: string;
+          role: Database["public"]["Enums"]["app_role"];
+        }[];
+      };
+      renew_membership: {
+        Args: {
+          amount: number;
+          member_id: string;
+          method: Database["public"]["Enums"]["payment_method"];
+          months: number;
+        };
+        Returns: {
+          auth_user_id: string | null;
+          created_at: string;
+          goal: string | null;
+          goal_weight_kg: number | null;
+          gym_id: string;
+          height_cm: number | null;
+          id: string;
+          membership_end: string | null;
+          name: string;
+          phone: string;
+          phone_key: string | null;
+          plan_day: number;
+          plan_id: string | null;
+          role: Database["public"]["Enums"]["app_role"];
+        };
+        SetofOptions: {
+          from: "*";
+          to: "profiles";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      toggle_like: { Args: { post_id: string }; Returns: boolean };
+    };
+    Enums: {
+      app_role: "owner" | "member";
+      meal: "breakfast" | "lunch" | "dinner" | "snack";
+      muscle_group: "chest" | "back" | "legs" | "shoulders" | "arms" | "core" | "cardio" | "full";
+      payment_method: "cash" | "kbzpay" | "wavepay" | "ayapay";
+      plan_level: "beginner" | "intermediate" | "advanced";
+      post_kind: "food" | "progress" | "goal" | "general";
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+};
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">];
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R;
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
+      }
+      ? R
+      : never
+    : never;
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I;
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I;
+      }
+      ? I
+      : never
+    : never;
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U;
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U;
+      }
+      ? U
+      : never
+    : never;
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never;
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never;
+
+export const Constants = {
+  public: {
+    Enums: {
+      app_role: ["owner", "member"],
+      meal: ["breakfast", "lunch", "dinner", "snack"],
+      muscle_group: ["chest", "back", "legs", "shoulders", "arms", "core", "cardio", "full"],
+      payment_method: ["cash", "kbzpay", "wavepay", "ayapay"],
+      plan_level: ["beginner", "intermediate", "advanced"],
+      post_kind: ["food", "progress", "goal", "general"],
+    },
+  },
+} as const;
