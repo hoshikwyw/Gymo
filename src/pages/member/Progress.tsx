@@ -2,9 +2,10 @@ import {
   IonBadge, IonButton, IonButtons, IonChip, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList,
   IonModal, IonNote, IonPage, IonSegment, IonSegmentButton, IonThumbnail, IonTitle, IonToolbar,
 } from '@ionic/react';
-import { add, cameraOutline, chevronBack, chevronForward, closeCircle, trashOutline } from 'ionicons/icons';
-import { useEffect, useRef, useState } from 'react';
+import { add, cameraOutline, chevronBack, chevronForward, closeCircle, shareSocialOutline, trashOutline } from 'ionicons/icons';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import PostModal from '../../components/PostModal';
 import WeightChart from '../../components/WeightChart';
 import { api } from '../../data/api';
 import { MYANMAR_FOODS, mealForNow } from '../../data/myanmarFoods';
@@ -61,11 +62,20 @@ function BodyTab() {
   const { data: logs = [] } = useBodyLogs();
   const [logging, setLogging] = useState(false);
   const [settingGoal, setSettingGoal] = useState(false);
+  const [sharing, setSharing] = useState(false);
 
   const first = logs[0];
   const latest = logs[logs.length - 1];
   const bmi = latest && me?.heightCm ? latest.weightKg / (me.heightCm / 100) ** 2 : null;
   const band = bmi ? bmiBand(bmi) : null;
+  // Memoised so the composer does not reset while it is open.
+  const shareDraft = useMemo(
+    () =>
+      latest && first
+        ? { kind: 'progress' as const, text: t('community.progressText', { weight: latest.weightKg, change: signed(latest.weightKg - first.weightKg) }) }
+        : undefined,
+    [latest, first, t],
+  );
 
   return (
     <>
@@ -137,6 +147,12 @@ function BodyTab() {
           <IonIcon slot="start" icon={add} />
           {t('progress.logWeight')}
         </IonButton>
+        {logs.length > 1 && (
+          <IonButton expand="block" fill="outline" onClick={() => setSharing(true)}>
+            <IonIcon slot="start" icon={shareSocialOutline} />
+            {t('community.shareProgress')}
+          </IonButton>
+        )}
       </div>
 
       {logs.length > 0 && (
@@ -159,6 +175,7 @@ function BodyTab() {
 
       {me && <WeightModal me={me} lastWeight={latest?.weightKg} isOpen={logging} onClose={() => setLogging(false)} />}
       {me && <GoalModal me={me} isOpen={settingGoal} onClose={() => setSettingGoal(false)} />}
+      <PostModal isOpen={sharing} initial={shareDraft} onClose={() => setSharing(false)} />
     </>
   );
 }

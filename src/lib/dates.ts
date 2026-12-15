@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import i18n from '../i18n';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -42,13 +43,20 @@ export const formatDate = (iso: string, lang: string) =>
     year: 'numeric',
   });
 
-export const timeAgo = (iso: string, lang: string) => {
-  const diff = (Date.now() - new Date(iso).getTime()) / 1000;
-  const rtf = new Intl.RelativeTimeFormat(lang === 'my' ? 'my' : 'en', { numeric: 'auto' });
-  if (diff < 60) return rtf.format(0, 'second');
-  if (diff < 3600) return rtf.format(-Math.floor(diff / 60), 'minute');
-  if (diff < 86400) return rtf.format(-Math.floor(diff / 3600), 'hour');
-  return rtf.format(-Math.floor(diff / 86400), 'day');
+/**
+ * "just now" / "5 minutes ago" / "yesterday" / "3 days ago", then a date after a week.
+ * Built from our own translations: browsers and Android WebViews often lack Burmese relative-time data.
+ */
+export const timeAgo = (iso: string) => {
+  const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+  if (mins < 1) return i18n.t('time.justNow');
+  if (mins < 60) return i18n.t('time.minutesAgo', { count: mins });
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return i18n.t('time.hoursAgo', { count: hours });
+  const days = Math.floor(hours / 24);
+  if (days === 1) return i18n.t('time.yesterday');
+  if (days < 7) return i18n.t('time.daysAgo', { count: days });
+  return formatDate(iso, i18n.language);
 };
 
 export const formatMMK = (n: number) => `${n.toLocaleString('en-US')} Ks`;

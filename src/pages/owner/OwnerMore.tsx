@@ -15,7 +15,7 @@ import { useSession } from '../../store/session';
 
 /** Owner "More" tab: join code, gym info and prices, announcements, account settings. */
 export default function OwnerMore() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { data: gym } = useGym();
   const { data: announcements = [] } = useAnnouncements();
   const { run, busy } = useAction();
@@ -122,7 +122,7 @@ export default function OwnerMore() {
                 <IonLabel className="ion-text-wrap">
                   <h3>{a.title}</h3>
                   <p>{a.body}</p>
-                  <IonNote style={{ fontSize: 12 }}>{timeAgo(a.createdAt, i18n.language)}</IonNote>
+                  <IonNote style={{ fontSize: 12 }}>{timeAgo(a.createdAt)}</IonNote>
                 </IonLabel>
                 <IonButton slot="end" fill="clear" color="medium" aria-label={t('common.delete')} onClick={() => removeAnnouncement(a.id)}>
                   <IonIcon slot="icon-only" icon={trashOutline} />

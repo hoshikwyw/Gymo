@@ -2,7 +2,7 @@ import { IonIcon, IonLabel, IonRouterOutlet, IonTabBar, IonTabButton, IonTabs } 
 import { flameOutline, peopleCircleOutline, personOutline, trendingUpOutline } from 'ionicons/icons';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Route } from 'react-router-dom';
-import Placeholder from '../../components/Placeholder';
+import Community from '../shared/Community';
 import MemberMe from './MemberMe';
 import Today from './Today';
 import Progress from './Progress';
@@ -14,7 +14,7 @@ export default function MemberTabs() {
       <IonRouterOutlet>
         <Route path="/member/today" element={<Today />} />
         <Route path="/member/progress" element={<Progress />} />
-        <Route path="/member/community" element={<Placeholder title={t('tabs.community')} />} />
+        <Route path="/member/community" element={<Community />} />
         <Route path="/member/me" element={<MemberMe />} />
         <Route path="/member" element={<Navigate to="/member/today" replace />} />
       </IonRouterOutlet>

@@ -44,8 +44,9 @@ src/
   i18n/                translations
   pages/
     auth/              welcome, demo login, join with gym code
-    owner/             owner tabs: Home, Members, Workouts, More
+    owner/             owner tabs: Home, Members, Workouts, Community, More
     member/            member tabs: Today, Progress, Community, Me
+    shared/            screens used by both roles (Community feed)
   components/          shared UI
   theme/               Ionic colours (brand orange #FF5A1F) and shared styles
 ```

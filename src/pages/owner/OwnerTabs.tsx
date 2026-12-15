@@ -1,5 +1,5 @@
 import { IonIcon, IonLabel, IonRouterOutlet, IonTabBar, IonTabButton, IonTabs } from '@ionic/react';
-import { barbellOutline, ellipsisHorizontalOutline, homeOutline, peopleOutline } from 'ionicons/icons';
+import { barbellOutline, chatbubblesOutline, ellipsisHorizontalOutline, homeOutline, peopleOutline } from 'ionicons/icons';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Route } from 'react-router-dom';
 import OwnerMore from './OwnerMore';
@@ -8,6 +8,7 @@ import Members from './Members';
 import MemberDetail from './MemberDetail';
 import Workouts from './Workouts';
 import PlanEditor from './PlanEditor';
+import Community from '../shared/Community';
 
 export default function OwnerTabs() {
   const { t } = useTranslation();
@@ -19,6 +20,7 @@ export default function OwnerTabs() {
         <Route path="/owner/members/:id" element={<MemberDetail />} />
         <Route path="/owner/workouts" element={<Workouts />} />
         <Route path="/owner/workouts/plan/:id" element={<PlanEditor />} />
+        <Route path="/owner/community" element={<Community />} />
         <Route path="/owner/more" element={<OwnerMore />} />
         <Route path="/owner" element={<Navigate to="/owner/dashboard" replace />} />
       </IonRouterOutlet>
@@ -34,6 +36,10 @@ export default function OwnerTabs() {
         <IonTabButton tab="workouts" href="/owner/workouts">
           <IonIcon icon={barbellOutline} />
           <IonLabel>{t('tabs.workouts')}</IonLabel>
+        </IonTabButton>
+        <IonTabButton tab="community" href="/owner/community">
+          <IonIcon icon={chatbubblesOutline} />
+          <IonLabel>{t('tabs.community')}</IonLabel>
         </IonTabButton>
         <IonTabButton tab="more" href="/owner/more">
           <IonIcon icon={ellipsisHorizontalOutline} />

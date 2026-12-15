@@ -97,7 +97,7 @@ export default function Today() {
                   <IonLabel className="ion-text-wrap">
                     <h3>📢 {a.title}</h3>
                     <p>{a.body}</p>
-                    <IonNote style={{ fontSize: 12 }}>{timeAgo(a.createdAt, i18n.language)}</IonNote>
+                    <IonNote style={{ fontSize: 12 }}>{timeAgo(a.createdAt)}</IonNote>
                   </IonLabel>
                 </IonItem>
               ))}

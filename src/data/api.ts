@@ -92,6 +92,10 @@ export const api = {
         .sort((a, b) => a.name.localeCompare(b.name)),
     ),
 
+  /** Everyone in the gym (owner and members), for showing names on posts and comments. */
+  listGymUsers: (gymId: string) =>
+    read((db) => db.users.filter((u) => u.gymId === gymId).map(({ id, name, role }) => ({ id, name, role }))),
+
   addMember: (gymId: string, input: { name: string; phone: string }) =>
     write((db) => {
       const user: User = {
@@ -267,6 +271,13 @@ export const api = {
       const post = must(db.posts.find((p) => p.id === postId));
       post.comments.push({ id: id('c'), authorId, text: text.trim(), createdAt: new Date().toISOString() });
       return post;
+    }),
+
+  deleteComment: (postId: string, commentId: string) =>
+    write((db) => {
+      const post = must(db.posts.find((p) => p.id === postId));
+      post.comments = post.comments.filter((c) => c.id !== commentId);
+      return commentId;
     }),
 
   deletePost: (postId: string) =>
