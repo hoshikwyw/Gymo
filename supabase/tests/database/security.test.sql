@@ -3,7 +3,7 @@
 -- they can and cannot do. Everything is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(116);
+select plan(133);
 
 -- Ids from seed.sql
 --   gym       10000000-…-01  Power House Gym (code POWER1)
@@ -66,6 +66,10 @@ select throws_ok(
 select throws_ok($$select public.check_in('BAHAN234')$$, 'P0001', 'errors.alreadyCheckedIn', 'a member checks in only once a day');
 select throws_ok('select public.gym_report(current_date)', 'P0001', 'errors.notAllowed', 'a member cannot open reports');
 select throws_ok('select * from public.member_activity()', 'P0001', 'errors.notAllowed', 'a member cannot read other members'' activity');
+select throws_ok($$select public.pause_membership('20000000-0000-4000-8000-000000000002', 7)$$, 'P0001', 'errors.notAllowed', 'a member cannot pause a membership');
+select throws_ok($$update public.profiles set paused_until = current_date + 30 where id = '20000000-0000-4000-8000-000000000002'$$, 'P0001', 'errors.notAllowed',
+  'a member cannot pause themselves by editing their profile');
+select is_empty('select 1 from public.membership_pauses', 'a member sees only their own pauses (Ma Thiri has none)');
 select throws_ok($$select public.check_in('WRONG234')$$, 'P0001', 'errors.wrongCheckInCode', 'a wrong check-in code is refused');
 select is_empty('select 1 from public.gym_checkin_codes', 'a member cannot read the check-in code');
 select results_eq('select count(*)::int from public.gym_classes', array[10], 'a member sees the class timetable');
@@ -175,6 +179,8 @@ select lives_ok($$select public.owner_check_in('20000000-0000-4000-8000-00000000
   'the owner checks in a member who has no app');
 select throws_ok($$select public.owner_check_in('20000000-0000-4000-8000-000000000004')$$, 'P0001', 'errors.expired',
   'the owner cannot check in an expired member');
+select throws_ok($$select public.pause_membership('20000000-0000-4000-8000-000000000004', 7)$$, 'P0001', 'errors.expired',
+  'an expired membership cannot be paused');
 select isnt(public.rotate_checkin_code(), 'BAHAN234', 'the owner can change the check-in code');
 select ok(
   (select membership_end between now() + interval '27 days' and now() + interval '32 days'
@@ -228,6 +234,30 @@ select throws_ok($$update public.gyms set hours = '[{"open":"22:00","close":"06:
   '23514', null, 'closing time must be after opening time');
 select throws_ok($$update public.gyms set hours = '[{"open":"6am","close":"22:00"}]'$$,
   '23514', null, 'opening hours need 7 days of HH:MM times');
+
+-- Membership pause
+create temp table before_pause on commit drop as
+  select membership_end from public.profiles where id = '20000000-0000-4000-8000-000000000002';
+select results_eq(
+  $$select paused_until - (now() at time zone 'Asia/Yangon')::date from public.pause_membership('20000000-0000-4000-8000-000000000002', 7, 'Thingyan trip')$$, array[6],
+  'the owner pauses a membership for 7 days, today included');
+select results_eq($$select membership_end - (select membership_end from before_pause) from public.profiles where id = '20000000-0000-4000-8000-000000000002'$$,
+  array[interval '7 days'], 'pausing adds the days to the end date');
+select throws_ok($$select public.pause_membership('20000000-0000-4000-8000-000000000002', 7)$$, 'P0001', 'errors.alreadyPaused', 'a paused membership cannot be paused again');
+select throws_ok($$select public.owner_check_in('20000000-0000-4000-8000-000000000002')$$, 'P0001', 'errors.paused', 'a paused member cannot be checked in');
+select results_eq($$select resumed_on is null and reason = 'Thingyan trip' from public.membership_pauses where member_id = '20000000-0000-4000-8000-000000000002'$$,
+  array[true], 'the pause is kept in the history');
+select results_eq($$select paused_until is null from public.resume_membership('20000000-0000-4000-8000-000000000002')$$, array[true], 'the owner resumes it early');
+select results_eq($$select membership_end = (select membership_end from before_pause) from public.profiles where id = '20000000-0000-4000-8000-000000000002'$$,
+  array[true], 'resuming on the first day gives every day back');
+select results_eq($$select resumed_on = (now() at time zone 'Asia/Yangon')::date from public.membership_pauses where member_id = '20000000-0000-4000-8000-000000000002'$$,
+  array[true], 'the history notes the early resume');
+select throws_ok($$select public.resume_membership('20000000-0000-4000-8000-000000000002')$$, 'P0001', 'errors.notPaused', 'only a paused membership can be resumed');
+select throws_ok($$select public.pause_membership('20000000-0000-4000-8000-000000000002', 91)$$, 'P0001', 'errors.invalidInput', 'a pause is at most 90 days');
+select throws_ok($$select public.owner_check_in('20000000-0000-4000-8000-000000000008')$$, 'P0001', 'errors.paused',
+  'Ei Mon (paused in the demo data) cannot be checked in');
+select throws_ok($$update public.profiles set paused_until = null where id = '20000000-0000-4000-8000-000000000008'$$,
+  'P0001', 'errors.notAllowed', 'the owner cannot change paused_until by hand either');
 
 -- Member activity (for the export)
 select results_eq('select count(*)::int from public.member_activity()',
@@ -342,6 +372,7 @@ select results_eq('select count(*)::int from public.list_gym_people()', array[1]
 select is_empty('select 1 from public.posts', 'another gym cannot read Power House''s posts');
 select is_empty('select 1 from public.gym_leaderboard()', 'another gym''s leaderboard leaves out Power House');
 select is_empty('select 1 from public.gym_classes', 'another gym cannot see Power House''s classes');
+select is_empty('select 1 from public.membership_pauses', 'another gym cannot see Power House''s pauses');
 select throws_ok(
   $$insert into public.comments (post_id, text) values ('60000000-0000-4000-8000-000000000001', 'hi')$$,
   '42501', null, 'another gym cannot comment on Power House''s posts');

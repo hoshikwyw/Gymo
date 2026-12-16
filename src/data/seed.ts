@@ -107,6 +107,8 @@ export function createSeed(): Db {
       {
         id: 'u_eimon', gymId: GYM, role: 'member', name: 'Ei Mon', phone: '09 795 444 333', createdAt: iso(-10),
         membershipEnd: iso(80), planId: null, planDay: 0, goal: 'Run 5 km without stopping', heightCm: 155,
+        // Paused 3 days ago for 14 days. Same as supabase/seed.sql.
+        pausedUntil: todayKey(addDays(now, 10)),
       },
     ],
     payments: [
@@ -208,6 +210,10 @@ export function createSeed(): Db {
       },
     ],
     checkInCodes: { [GYM]: 'BAHAN234' },
+    pauses: [{
+      id: 'pz1', memberId: 'u_eimon', starts: todayKey(addDays(now, -3)), ends: todayKey(addDays(now, 10)), days: 14,
+      reason: 'Visiting family in Mandalay', resumedOn: null, createdAt: iso(-3),
+    }],
     // Same timetable as supabase/seed.sql.
     classes: ([
       ['06:30', 60, 'Boxing basics', 'Ko Zaw', [2, 4, 6]],

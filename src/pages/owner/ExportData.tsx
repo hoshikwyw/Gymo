@@ -55,7 +55,7 @@ export default function ExportData() {
       const rows = members.map((m) => {
         const a = activity.find((x) => x.memberId === m.id);
         return [
-          m.name, m.phone, t(`status.${membershipStatus(m.membershipEnd)}`), day(m.membershipEnd),
+          m.name, m.phone, t(`status.${membershipStatus(m.membershipEnd, m.pausedUntil)}`), day(m.membershipEnd),
           plans.find((p) => p.id === m.planId)?.name ?? '', m.goal ?? '', day(m.createdAt),
           m.appLinked === undefined ? '' : t(m.appLinked ? 'common.yes' : 'common.no'),
           day(a?.lastVisit), a?.visits30d ?? 0, paid.get(m.id) ?? 0,

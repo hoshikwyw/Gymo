@@ -175,6 +175,10 @@ html.lang-my .big-number {
 .hero.hero-expired {
   background: linear-gradient(135deg, #3a3b44 0%, #15161c 100%);
 }
+/* Member hero while the membership is paused: calm, not alarming. */
+.hero.hero-paused {
+  background: linear-gradient(135deg, #5b4bd6 0%, #3a2f99 100%);
+}
 /* "Checked in today ✓" status on the member hero (replaces the check-in button). */
 .checked-in-pill {
   display: flex;
@@ -888,3 +892,22 @@ ion-chip ion-icon {
 .class-day-head h3 { font-weight: 800; }
 .day-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .day-chips ion-button { margin: 0; min-height: 44px; }
+
+/* ---------- Membership pause ---------- */
+.pause-banner { margin-top: 12px; padding: 12px; border-radius: 12px; background: rgba(var(--ion-color-tertiary-rgb), 0.08); }
+.pause-banner .row { gap: 8px; align-items: center; }
+.pause-banner ion-icon { font-size: 22px; flex-shrink: 0; }
+.pause-banner p { margin: 6px 0 8px; font-size: 14px; }
+.pause-history { margin-top: 12px; }
+.pause-history ul { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.pause-history li { padding: 6px 0; border-top: 1px solid var(--ion-color-light-shade, #e2e3e8); }
+.pause-history li:first-child { border-top: 0; }
+.pause-dates { font-variant-numeric: tabular-nums; }
+.pause-note { gap: 6px; align-items: center; margin-top: 6px; color: var(--ion-color-tertiary-shade, #5b4bd6); font-weight: 600; }
+.pause-days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pause-days ion-button { margin: 0; min-height: 44px; }
+.pause-reasons { display: flex; flex-wrap: wrap; gap: 8px; }
+/* White on the plain Viber purple is just under 4.5:1; the shade passes. */
+ion-badge.ion-color-tertiary { --ion-color-base: var(--ion-color-tertiary-shade) !important; }
+.pause-reasons ion-button { min-height: 44px; margin: 0; }
+.pause-summary { display: flex; flex-direction: column; gap: 4px; }

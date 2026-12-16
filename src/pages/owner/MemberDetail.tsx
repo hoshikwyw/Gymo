@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import ContactButtons from '../../components/ContactButtons';
 import LiftList from '../../components/LiftList';
+import { PauseControls } from '../../components/MembershipPause';
 import StatusBadge from '../../components/StatusBadge';
 import { api } from '../../data/api';
 import { useCheckIns, useGym, useMember, useMemberWorkoutLogs, usePayments, usePlans } from '../../data/queries';
@@ -32,7 +33,7 @@ export default function MemberDetail() {
   const { data: payments = [] } = usePayments(id);
   const { data: checkIns = [] } = useCheckIns();
   const { run, busy } = useAction();
-  const status = membershipStatus(member?.membershipEnd);
+  const status = membershipStatus(member?.membershipEnd, member?.pausedUntil);
   const canTrain = status === 'active' || status === 'expiring';
   const checkedInToday = checkIns.some((c) => c.memberId === id && todayKey(new Date(c.at)) === todayKey());
 
@@ -151,7 +152,7 @@ export default function MemberDetail() {
               <div className="row">
                 <p className="card-title" style={{ margin: 0 }}>{t('members.membership')}</p>
                 <span className="spacer" />
-                <StatusBadge end={member.membershipEnd} />
+                <StatusBadge end={member.membershipEnd} pausedUntil={member.pausedUntil} />
               </div>
               <div className="big-number" style={{ marginTop: 8 }}>{membershipText(t, member.membershipEnd)}</div>
               {member.membershipEnd && (
@@ -172,6 +173,7 @@ export default function MemberDetail() {
                   {t('members.checkInNow')}
                 </IonButton>
               )}
+              <PauseControls member={member} />
             </div>
 
             <div className="card">

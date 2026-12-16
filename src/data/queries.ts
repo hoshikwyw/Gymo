@@ -47,6 +47,9 @@ export const useClasses = () => {
   return useQuery({ queryKey: ['classes', gymId], queryFn: () => api.listClasses(gymId!), enabled: !!gymId });
 };
 
+export const usePauses = (memberId?: string) =>
+  useQuery({ queryKey: ['pauses', memberId], queryFn: () => api.listPauses(memberId!), enabled: !!memberId });
+
 export const useLeaderboard = () => {
   const gymId = useSession((s) => s.gymId);
   return useQuery({ queryKey: ['leaderboard', gymId], queryFn: () => api.leaderboard(gymId!), enabled: !!gymId });

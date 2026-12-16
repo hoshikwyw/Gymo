@@ -24,14 +24,14 @@ export default function Members() {
   const [adding, setAdding] = useState(false);
 
   const counts = useMemo(() => {
-    const c: Record<Filter, number> = { all: members.length, active: 0, expiring: 0, expired: 0, none: 0 };
-    members.forEach((m) => c[membershipStatus(m.membershipEnd)]++);
+    const c: Record<Filter, number> = { all: members.length, active: 0, paused: 0, expiring: 0, expired: 0, none: 0 };
+    members.forEach((m) => c[membershipStatus(m.membershipEnd, m.pausedUntil)]++);
     return c;
   }, [members]);
 
   const shown = members
     .filter((m) => {
-      const s = membershipStatus(m.membershipEnd);
+      const s = membershipStatus(m.membershipEnd, m.pausedUntil);
       if (filter === 'all') return true;
       if (filter === 'expired') return s === 'expired' || s === 'none';
       return s === filter;
@@ -49,6 +49,8 @@ export default function Members() {
     { value: 'active', label: t('status.active') },
     { value: 'expiring', label: t('status.expiring') },
     { value: 'expired', label: t('status.expired') },
+    // Only shown while someone is paused, to keep the bar short.
+    ...(counts.paused ? [{ value: 'paused' as Filter, label: t('status.paused') }] : []),
   ];
 
   return (
@@ -89,7 +91,7 @@ export default function Members() {
                   <h3>{m.name}</h3>
                   <p>{m.phone} · {membershipText(t, m.membershipEnd)}</p>
                 </IonLabel>
-                <StatusBadge slot="end" end={m.membershipEnd} />
+                <StatusBadge slot="end" end={m.membershipEnd} pausedUntil={m.pausedUntil} />
               </IonItem>
             ))}
           </IonList>

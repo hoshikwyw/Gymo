@@ -9,6 +9,7 @@ import AccountSettings from '../../components/AccountSettings';
 import ContactButtons from '../../components/ContactButtons';
 import StatusBadge from '../../components/StatusBadge';
 import { api } from '../../data/api';
+import { PausedNote } from '../../components/MembershipPause';
 import { GymHoursLine } from '../../components/Timetable';
 import { useGym, useMe, useMyCheckIns, usePayments, useWorkoutLogs } from '../../data/queries';
 import type { User } from '../../data/types';
@@ -66,12 +67,13 @@ export default function MemberMe() {
               <div className="row">
                 <p className="card-title" style={{ margin: 0 }}>{t('members.membership')}</p>
                 <span className="spacer" />
-                <StatusBadge end={me.membershipEnd} />
+                <StatusBadge end={me.membershipEnd} pausedUntil={me.pausedUntil} />
               </div>
               <div style={{ fontSize: 22, fontWeight: 800, marginTop: 8 }}>{membershipText(t, me.membershipEnd)}</div>
               {me.membershipEnd && (
                 <div className="muted">{t('members.endsOn', { date: formatDate(me.membershipEnd, lang) })}</div>
               )}
+              <PausedNote member={me} />
             </div>
 
             <h2 className="section-title">{t('me.myPayments')}</h2>

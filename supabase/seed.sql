@@ -219,3 +219,10 @@ from (values
   ('20000000-0000-4000-8000-000000000003', '50000000-0000-4000-8000-000000000002', 2, 2, '{"01": 90, "08": 18}', 1)
 ) as w(member_id, plan_id, d, day_index, kg, k)
 join public.plans pl on pl.id = w.plan_id::uuid;
+
+-- Ei Mon paused her membership 3 days ago for 14 days (family visit). Same as src/data/seed.ts.
+update public.profiles set paused_until = (now() at time zone 'Asia/Yangon')::date + 10
+  where id = '20000000-0000-4000-8000-000000000008';
+insert into public.membership_pauses (gym_id, member_id, starts, ends, days, reason) values
+  ('10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000008',
+   (now() at time zone 'Asia/Yangon')::date - 3, (now() at time zone 'Asia/Yangon')::date + 10, 14, 'Visiting family in Mandalay');

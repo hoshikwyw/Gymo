@@ -3,7 +3,7 @@
  * server. Used when no Supabase project is configured (see api.ts). supabaseApi.ts implements
  * the same functions against Supabase. Passwords are not checked here.
  */
-import { addMonths, todayKey } from '../lib/dates';
+import { addDays, addMonths, isPaused, todayKey } from '../lib/dates';
 import { parseCheckInCode } from '../lib/checkInCode';
 import { phoneKey } from '../lib/phone';
 import { AppError } from './errors';
@@ -71,6 +71,7 @@ const checkInCodeOf = (db: Db, gymId: string) => {
 /** Paid-up members only, once a day. */
 const recordCheckIn = (db: Db, member: User): CheckIn => {
   if (!member.membershipEnd || new Date(member.membershipEnd) < new Date()) throw new AppError('errors.expired');
+  if (isPaused(member.pausedUntil)) throw new AppError('errors.paused');
   const today = todayKey();
   if (db.checkIns.some((c) => c.memberId === member.id && todayKey(new Date(c.at)) === today)) {
     throw new AppError('errors.alreadyCheckedIn');
@@ -216,6 +217,40 @@ export const mockApi = {
   /** Not used by the demo (it has no accounts), kept so both backends match. */
   unlinkApp: (memberId: string) => read((db) => must(db.users.find((u) => u.id === memberId))),
 
+  /** Pauses a paid-up member's membership from today; the days are added to the end date. */
+  pauseMembership: (memberId: string, days: number, reason = '') =>
+    write((db) => {
+      const m = must(db.users.find((u) => u.id === memberId && u.role === 'member'));
+      if (!Number.isInteger(days) || days < 1 || days > 90 || reason.length > 100) throw new AppError('errors.invalidInput');
+      if (!m.membershipEnd || new Date(m.membershipEnd) < new Date()) throw new AppError('errors.expired');
+      if (isPaused(m.pausedUntil)) throw new AppError('errors.alreadyPaused');
+      const starts = todayKey();
+      const ends = todayKey(addDays(new Date(), days - 1));
+      db.pauses = [...(db.pauses ?? []), {
+        id: id('pz'), memberId, starts, ends, days, reason: reason.trim(), resumedOn: null, createdAt: new Date().toISOString(),
+      }];
+      m.pausedUntil = ends;
+      m.membershipEnd = addDays(new Date(m.membershipEnd), days).toISOString();
+      return m;
+    }),
+
+  /** Ends a pause early: today and the rest of the pause come off the end date again. */
+  resumeMembership: (memberId: string) =>
+    write((db) => {
+      const m = must(db.users.find((u) => u.id === memberId && u.role === 'member'));
+      if (!isPaused(m.pausedUntil)) throw new AppError('errors.notPaused');
+      const today = todayKey();
+      const unused = Math.round((new Date(m.pausedUntil!).getTime() - new Date(today).getTime()) / 86_400_000) + 1;
+      const pause = db.pauses?.find((p) => p.memberId === memberId && !p.resumedOn && p.starts <= today && today <= p.ends);
+      if (pause) pause.resumedOn = today;
+      m.pausedUntil = null;
+      m.membershipEnd = addDays(new Date(m.membershipEnd!), -unused).toISOString();
+      return m;
+    }),
+
+  listPauses: (memberId: string) =>
+    read((db) => (db.pauses ?? []).filter((p) => p.memberId === memberId).sort((a, b) => b.starts.localeCompare(a.starts))),
+
   /** Gives a member who uses the app a one-time 8-digit code to log in with; they must then choose a new password. */
   resetMemberPassword: (memberId: string) =>
     write((db) => {
@@ -339,6 +374,7 @@ export const mockApi = {
     write((db) => {
       const member = must(db.users.find((u) => u.id === memberId));
       if (!member.membershipEnd || new Date(member.membershipEnd) < new Date()) throw new AppError('errors.expired');
+      if (isPaused(member.pausedUntil)) throw new AppError('errors.paused');
       if (parseCheckInCode(code) !== checkInCodeOf(db, member.gymId)) throw new AppError('errors.wrongCheckInCode');
       return recordCheckIn(db, member);
     }),

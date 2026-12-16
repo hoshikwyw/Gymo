@@ -52,6 +52,8 @@ export interface User {
   mustChangePassword?: boolean;
   // Member-only fields
   membershipEnd?: string | null; // ISO date; null = never paid
+  /** Last paused day (yyyy-mm-dd), set while the owner has paused the membership. */
+  pausedUntil?: string | null;
   planId?: string | null;
   planDay?: number; // index of the next day to do in the assigned plan
   goal?: string;
@@ -173,6 +175,19 @@ export interface CheckIn {
 }
 
 /** The owner's monthly report. Amounts in MMK. */
+/** A membership pause: the days from starts to ends (yyyy-mm-dd) were added to the end date. */
+export interface MembershipPause {
+  id: string;
+  memberId: string;
+  starts: string;
+  ends: string;
+  days: number;
+  reason: string;
+  /** Set when the owner resumed early: the unused days came off the end date again. */
+  resumedOn: string | null;
+  createdAt: string;
+}
+
 /** For the owner's export: when each member last came, and how often lately. */
 export interface MemberActivity {
   memberId: string;
@@ -224,4 +239,6 @@ export interface Db {
   checkInCodes?: Record<string, string>;
   /** Missing in demo data saved before the timetable. */
   classes?: GymClass[];
+  /** Missing in demo data saved before membership pauses. */
+  pauses?: MembershipPause[];
 }

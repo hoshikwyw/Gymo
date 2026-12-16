@@ -23,7 +23,7 @@ export default function Dashboard() {
   const { data: checkIns = [] } = useCheckIns();
 
   const active = members.filter((m) => ['active', 'expiring'].includes(membershipStatus(m.membershipEnd)));
-  const expiring = members.filter((m) => membershipStatus(m.membershipEnd) === 'expiring');
+  const expiring = members.filter((m) => membershipStatus(m.membershipEnd, m.pausedUntil) === 'expiring');
   const renewSoon = members
     .filter((m) => {
       const left = daysLeft(m.membershipEnd);
@@ -98,7 +98,7 @@ export default function Dashboard() {
                   <p>{membershipText(t, m.membershipEnd)}</p>
                   <ContactButtons phone={m.phone} />
                 </IonLabel>
-                <StatusBadge slot="end" end={m.membershipEnd} />
+                <StatusBadge slot="end" end={m.membershipEnd} pausedUntil={m.pausedUntil} />
               </IonItem>
             ))}
           </IonList>

@@ -83,6 +83,7 @@ const toUser = (r: Row<'profiles'>): User => ({
   appLinked: r.auth_user_id !== null,
   mustChangePassword: r.must_change_password,
   membershipEnd: r.membership_end,
+  pausedUntil: r.paused_until,
   planId: r.plan_id,
   planDay: r.plan_day,
   goal: r.goal ?? undefined,
@@ -370,6 +371,18 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
       if (res.error) throw toAppError(res.error);
       return toUser(await q(sb.rpc('password_changed').single()));
     },
+
+    pauseMembership: async (memberId, days, reason) =>
+      toUser(await q(sb.rpc('pause_membership', { member_id: memberId, days, reason }).single())),
+
+    resumeMembership: async (memberId) => toUser(await q(sb.rpc('resume_membership', { member_id: memberId }).single())),
+
+    listPauses: async (memberId) =>
+      (await q(sb.from('membership_pauses').select('*').eq('member_id', memberId).order('starts', { ascending: false })))
+        .map((r) => ({
+          id: r.id, memberId: r.member_id, starts: r.starts, ends: r.ends, days: r.days, reason: r.reason,
+          resumedOn: r.resumed_on, createdAt: r.created_at,
+        })),
 
     removeMember: async (memberId) => deleted(sb.from('profiles').delete().eq('id', memberId).select('id'), memberId),
 

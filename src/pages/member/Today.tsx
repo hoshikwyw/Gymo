@@ -17,7 +17,7 @@ import {
 } from '../../data/queries';
 import type { WorkoutPlan } from '../../data/types';
 import {
-  STREAK_VISITS, formatDate, membershipStatus, membershipText, thisWeekKeys, timeAgo, todayKey, weekStreak,
+  STREAK_VISITS, formatDate, formatDay, membershipStatus, membershipText, thisWeekKeys, timeAgo, todayKey, weekStreak,
 } from '../../lib/dates';
 import { formatKg, isWeighted, liftStats, newBests, parseKg } from '../../lib/lifts';
 import { toast, useAction } from '../../lib/notify';
@@ -32,8 +32,9 @@ export default function Today() {
   const { data: plan } = usePlan(me?.planId ?? undefined);
   const { run, busy } = useAction();
 
-  const status = membershipStatus(me?.membershipEnd);
+  const status = membershipStatus(me?.membershipEnd, me?.pausedUntil);
   const canTrain = status === 'active' || status === 'expiring';
+  const paused = status === 'paused';
   const today = todayKey();
   const checkedInToday = checkIns.some((c) => todayKey(new Date(c.at)) === today);
   // This week, Monday first: one dot per day, filled on days with a check-in.
@@ -60,18 +61,20 @@ export default function Today() {
         </IonRefresher>
 
         {me && (
-          <div className={`hero${canTrain ? '' : ' hero-expired'}`}>
+          <div className={`hero${canTrain ? '' : paused ? ' hero-paused' : ' hero-expired'}`}>
             <div className="hero-top">
               <div className="hero-greeting">{t('today.hello', { name: me.name })}</div>
-              <StatusBadge end={me.membershipEnd} />
+              <StatusBadge end={me.membershipEnd} pausedUntil={me.pausedUntil} />
             </div>
             <div className="big-number" style={{ marginTop: 12, fontSize: canTrain ? undefined : 24 }}>
-              {canTrain ? membershipText(t, me.membershipEnd) : t('today.noMembership')}
+              {canTrain ? membershipText(t, me.membershipEnd) : paused ? t('pause.pausedTitle') : t('today.noMembership')}
             </div>
             <div style={{ opacity: 0.9 }}>
-              {canTrain
-                ? t('members.endsOn', { date: formatDate(me.membershipEnd!, i18n.language) })
-                : t('today.renewHint')}
+              {canTrain && t('members.endsOn', { date: formatDate(me.membershipEnd!, i18n.language) })}
+              {paused && t('pause.memberHint', {
+                date: formatDay(me.pausedUntil!, i18n.language), end: formatDate(me.membershipEnd!, i18n.language),
+              })}
+              {!canTrain && !paused && t('today.renewHint')}
             </div>
             <div className="week">
               <div className="week-dots" aria-hidden="true">
@@ -104,7 +107,7 @@ export default function Today() {
                 {t('today.checkIn')}
               </IonButton>
             )}
-            {!canTrain && gym && (
+            {!canTrain && !paused && gym && (
               <div className="ion-margin-top">
                 <div style={{ fontWeight: 600, marginBottom: 6 }}>{t('today.callGym')}</div>
                 <ContactButtons phone={gym.phone} onDark />

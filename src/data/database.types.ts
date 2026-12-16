@@ -356,6 +356,58 @@ export type Database = {
         };
         Relationships: [];
       };
+      membership_pauses: {
+        Row: {
+          created_at: string;
+          days: number;
+          ends: string;
+          gym_id: string;
+          id: string;
+          member_id: string;
+          reason: string;
+          resumed_on: string | null;
+          starts: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          days: number;
+          ends: string;
+          gym_id: string;
+          id?: string;
+          member_id: string;
+          reason?: string;
+          resumed_on?: string | null;
+          starts: string;
+        };
+        Update: {
+          created_at?: string;
+          days?: number;
+          ends?: string;
+          gym_id?: string;
+          id?: string;
+          member_id?: string;
+          reason?: string;
+          resumed_on?: string | null;
+          starts?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "membership_pauses_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "membership_pauses_member_id_fkey";
+            columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       payments: {
         Row: {
           amount: number;
@@ -530,6 +582,7 @@ export type Database = {
           membership_end: string | null;
           must_change_password: boolean;
           name: string;
+          paused_until: string | null;
           phone: string;
           phone_key: string | null;
           plan_day: number;
@@ -548,6 +601,7 @@ export type Database = {
           membership_end?: string | null;
           must_change_password?: boolean;
           name: string;
+          paused_until?: string | null;
           phone?: string;
           phone_key?: never;
           plan_day?: number;
@@ -565,6 +619,7 @@ export type Database = {
           membership_end?: string | null;
           must_change_password?: boolean;
           name?: string;
+          paused_until?: string | null;
           phone?: string;
           phone_key?: never;
           plan_day?: number;
@@ -717,6 +772,7 @@ export type Database = {
           membership_end: string | null;
           must_change_password: boolean;
           name: string;
+          paused_until: string | null;
           phone: string;
           phone_key: string | null;
           plan_day: number;
@@ -743,6 +799,7 @@ export type Database = {
           membership_end: string | null;
           must_change_password: boolean;
           name: string;
+          paused_until: string | null;
           phone: string;
           phone_key: string | null;
           plan_day: number;
@@ -786,6 +843,7 @@ export type Database = {
           membership_end: string | null;
           must_change_password: boolean;
           name: string;
+          paused_until: string | null;
           phone: string;
           phone_key: string | null;
           plan_day: number;
@@ -843,6 +901,34 @@ export type Database = {
           membership_end: string | null;
           must_change_password: boolean;
           name: string;
+          paused_until: string | null;
+          phone: string;
+          phone_key: string | null;
+          plan_day: number;
+          plan_id: string | null;
+          role: Database["public"]["Enums"]["app_role"];
+        };
+        SetofOptions: {
+          from: "*";
+          to: "profiles";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      pause_membership: {
+        Args: { days: number; member_id: string; reason?: string };
+        Returns: {
+          auth_user_id: string | null;
+          created_at: string;
+          goal: string | null;
+          goal_weight_kg: number | null;
+          gym_id: string;
+          height_cm: number | null;
+          id: string;
+          membership_end: string | null;
+          must_change_password: boolean;
+          name: string;
+          paused_until: string | null;
           phone: string;
           phone_key: string | null;
           plan_day: number;
@@ -874,6 +960,7 @@ export type Database = {
           membership_end: string | null;
           must_change_password: boolean;
           name: string;
+          paused_until: string | null;
           phone: string;
           phone_key: string | null;
           plan_day: number;
@@ -888,6 +975,33 @@ export type Database = {
         };
       };
       reset_member_password: { Args: { member_id: string }; Returns: string };
+      resume_membership: {
+        Args: { member_id: string };
+        Returns: {
+          auth_user_id: string | null;
+          created_at: string;
+          goal: string | null;
+          goal_weight_kg: number | null;
+          gym_id: string;
+          height_cm: number | null;
+          id: string;
+          membership_end: string | null;
+          must_change_password: boolean;
+          name: string;
+          paused_until: string | null;
+          phone: string;
+          phone_key: string | null;
+          plan_day: number;
+          plan_id: string | null;
+          role: Database["public"]["Enums"]["app_role"];
+        };
+        SetofOptions: {
+          from: "*";
+          to: "profiles";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       rotate_checkin_code: { Args: Record<PropertyKey, never>; Returns: string };
       toggle_like: { Args: { post_id: string }; Returns: boolean };
       unlink_member_account: {
@@ -903,6 +1017,7 @@ export type Database = {
           membership_end: string | null;
           must_change_password: boolean;
           name: string;
+          paused_until: string | null;
           phone: string;
           phone_key: string | null;
           plan_day: number;

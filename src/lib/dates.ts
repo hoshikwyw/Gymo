@@ -26,12 +26,16 @@ export const daysLeft = (iso?: string | null) => {
   return Math.round((end - start) / DAY);
 };
 
-export type MembershipStatus = 'active' | 'expiring' | 'expired' | 'none';
+export type MembershipStatus = 'active' | 'paused' | 'expiring' | 'expired' | 'none';
 
-export const membershipStatus = (iso?: string | null): MembershipStatus => {
+/** Whether the membership is on hold today (pausedUntil is the last paused day). */
+export const isPaused = (pausedUntil?: string | null) => !!pausedUntil && pausedUntil >= todayKey();
+
+export const membershipStatus = (iso?: string | null, pausedUntil?: string | null): MembershipStatus => {
   if (!iso) return 'none';
   const left = daysLeft(iso);
   if (left < 0) return 'expired';
+  if (isPaused(pausedUntil)) return 'paused';
   if (left <= 7) return 'expiring';
   return 'active';
 };
@@ -51,6 +55,9 @@ export const formatDate = (iso: string, lang: string) => {
 };
 
 /** "16 Dec" / "16 ဒီဇင်ဘာ", for chart labels. */
+/** A yyyy-mm-dd day key, read as noon local time so no time zone can move it to another date. */
+export const formatDay = (key: string, lang: string) => formatDate(`${key}T12:00:00`, lang);
+
 export const formatDayMonth = (d: Date, lang: string) =>
   lang === 'my' ? `${d.getDate()} ${MY_MONTHS[d.getMonth()]}` : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
