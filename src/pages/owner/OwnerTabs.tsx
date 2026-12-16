@@ -11,6 +11,7 @@ import PlanEditor from './PlanEditor';
 import Community from '../shared/Community';
 import CheckInQr from './CheckInQr';
 import ExportData from './ExportData';
+import TimetableEditor from './TimetableEditor';
 import Reports from './Reports';
 
 export default function OwnerTabs() {
@@ -28,6 +29,7 @@ export default function OwnerTabs() {
         <Route path="/owner/more" element={<OwnerMore />} />
         <Route path="/owner/more/checkin-qr" element={<CheckInQr />} />
         <Route path="/owner/more/export" element={<ExportData />} />
+        <Route path="/owner/more/timetable" element={<TimetableEditor />} />
         <Route path="/owner" element={<Navigate to="/owner/dashboard" replace />} />
       </IonRouterOutlet>
       <IonTabBar slot="bottom">

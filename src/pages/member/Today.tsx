@@ -10,6 +10,7 @@ import CheckInScanner from '../../components/CheckInScanner';
 import ContactButtons from '../../components/ContactButtons';
 import { EmptyState } from '../../components/Mascot';
 import StatusBadge from '../../components/StatusBadge';
+import { TodayAtGym } from '../../components/Timetable';
 import { api } from '../../data/api';
 import {
   useAnnouncements, useExercises, useGym, useMe, useMyCheckIns, usePlan, useWorkoutLogs,
@@ -115,6 +116,8 @@ export default function Today() {
         <h2 className="section-title">{t('today.workout')}</h2>
         {me && !me.planId && <EmptyState>{t('today.noPlan')}</EmptyState>}
         {me && plan && <WorkoutCard memberId={me.id} plan={plan} dayIndex={(me.planDay ?? 0) % plan.days.length} />}
+
+        <TodayAtGym />
 
         {announcements.length > 0 && (
           <>

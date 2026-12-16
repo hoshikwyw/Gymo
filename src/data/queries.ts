@@ -42,6 +42,11 @@ export const useMemberActivity = () => {
   return useQuery({ queryKey: ['memberActivity', gymId], queryFn: () => api.memberActivity(gymId!), enabled: !!gymId });
 };
 
+export const useClasses = () => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['classes', gymId], queryFn: () => api.listClasses(gymId!), enabled: !!gymId });
+};
+
 export const useLeaderboard = () => {
   const gymId = useSession((s) => s.gymId);
   return useQuery({ queryKey: ['leaderboard', gymId], queryFn: () => api.leaderboard(gymId!), enabled: !!gymId });

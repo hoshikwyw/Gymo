@@ -37,6 +37,22 @@ where u.email like '%@phone.gymo.app';
 insert into public.gyms (id, name, join_code, phone, address) values
   ('10000000-0000-4000-8000-000000000001', 'Power House Gym', 'POWER1', '09 123 456 789', 'Bahan, Yangon');
 
+-- Opening hours (Monday first) and the weekly class timetable. Same as src/data/seed.ts.
+update public.gyms set hours = '[
+  {"open": "05:30", "close": "21:30"}, {"open": "05:30", "close": "21:30"}, {"open": "05:30", "close": "21:30"},
+  {"open": "05:30", "close": "21:30"}, {"open": "05:30", "close": "21:30"}, {"open": "06:00", "close": "20:00"},
+  {"open": "07:00", "close": "12:00"}]'
+where id = '10000000-0000-4000-8000-000000000001';
+
+insert into public.gym_classes (gym_id, weekday, starts_at, minutes, name, coach)
+select '10000000-0000-4000-8000-000000000001', d, c.starts_at::time, c.minutes, c.name, c.coach
+from (values
+  ('06:30', 60, 'Boxing basics', 'Ko Zaw', array[2, 4, 6]),
+  ('18:00', 60, 'Aerobics', 'Ma Hnin', array[1, 3, 5]),
+  ('18:30', 45, 'Zumba', 'Ma Hnin', array[2, 4]),
+  ('08:00', 60, 'Yoga', 'Daw Khin', array[6, 7])
+) as c(starts_at, minutes, name, coach, days), unnest(c.days) as d;
+
 -- A fixed check-in code for the demo (real gyms get a random one).
 update public.gym_checkin_codes set code = 'BAHAN234' where gym_id = '10000000-0000-4000-8000-000000000001';
 

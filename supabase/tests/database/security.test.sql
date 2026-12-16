@@ -3,7 +3,7 @@
 -- they can and cannot do. Everything is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(104);
+select plan(116);
 
 -- Ids from seed.sql
 --   gym       10000000-…-01  Power House Gym (code POWER1)
@@ -33,6 +33,7 @@ select results_eq(
   'anyone can look up a gym name by join code');
 select is_empty($$select 1 from public.gyms$$, 'signed-out visitors cannot read gyms');
 select is_empty($$select 1 from public.posts$$, 'signed-out visitors cannot read posts');
+select throws_ok('select 1 from public.gym_classes', '42501', null, 'signed-out visitors cannot read the timetable');
 select throws_ok($$select public.join_gym('POWER1', 'X', '09 1')$$, '42501', null,
   'signed-out visitors cannot join a gym');
 select throws_ok('select * from public.gym_leaderboard()', '42501', null,
@@ -67,6 +68,12 @@ select throws_ok('select public.gym_report(current_date)', 'P0001', 'errors.notA
 select throws_ok('select * from public.member_activity()', 'P0001', 'errors.notAllowed', 'a member cannot read other members'' activity');
 select throws_ok($$select public.check_in('WRONG234')$$, 'P0001', 'errors.wrongCheckInCode', 'a wrong check-in code is refused');
 select is_empty('select 1 from public.gym_checkin_codes', 'a member cannot read the check-in code');
+select results_eq('select count(*)::int from public.gym_classes', array[10], 'a member sees the class timetable');
+select ok((select jsonb_array_length(hours) = 7 from public.gyms), 'a member sees the opening hours');
+select throws_ok($$insert into public.gym_classes (weekday, starts_at, minutes, name) values (1, '07:00', 60, 'Mine')$$,
+  '42501', null, 'a member cannot add classes');
+select is_empty($$delete from public.gym_classes returning 1$$, 'a member cannot delete classes');
+select is_empty($$update public.gyms set hours = null returning 1$$, 'a member cannot change the opening hours');
 select throws_ok('select public.rotate_checkin_code()', 'P0001', 'errors.notAllowed', 'a member cannot change the check-in code');
 select throws_ok($$select public.owner_check_in('20000000-0000-4000-8000-000000000003')$$, 'P0001', 'errors.notAllowed',
   'a member cannot check someone else in');
@@ -210,6 +217,18 @@ select results_eq($$select must_change_password from public.profiles where id = 
 select throws_ok($$update public.profiles set must_change_password = false where id = '20000000-0000-4000-8000-000000000002'$$, 'P0001', 'errors.notAllowed',
   'the owner cannot clear the flag directly');
 
+-- Timetable
+select lives_ok($$insert into public.gym_classes (weekday, starts_at, minutes, name, coach) values (3, '19:00', 45, 'HIIT', 'Ko Zaw')$$,
+  'the owner adds a class');
+select throws_ok($$insert into public.gym_classes (weekday, starts_at, minutes, name) values (8, '19:00', 45, 'HIIT')$$,
+  '23514', null, 'a class needs a real weekday');
+select lives_ok($$update public.gyms set hours = '[{"open":"06:00","close":"22:00"},null,null,null,null,null,null]'$$,
+  'the owner sets opening hours (closed days are null)');
+select throws_ok($$update public.gyms set hours = '[{"open":"22:00","close":"06:00"},null,null,null,null,null,null]'$$,
+  '23514', null, 'closing time must be after opening time');
+select throws_ok($$update public.gyms set hours = '[{"open":"6am","close":"22:00"}]'$$,
+  '23514', null, 'opening hours need 7 days of HH:MM times');
+
 -- Member activity (for the export)
 select results_eq('select count(*)::int from public.member_activity()',
   $$select count(*)::int from public.profiles where gym_id = '10000000-0000-4000-8000-000000000001' and role = 'member'$$,
@@ -322,6 +341,7 @@ select results_eq('select count(*)::int from public.list_gym_people()', array[1]
   'another gym sees none of Power House''s people');
 select is_empty('select 1 from public.posts', 'another gym cannot read Power House''s posts');
 select is_empty('select 1 from public.gym_leaderboard()', 'another gym''s leaderboard leaves out Power House');
+select is_empty('select 1 from public.gym_classes', 'another gym cannot see Power House''s classes');
 select throws_ok(
   $$insert into public.comments (post_id, text) values ('60000000-0000-4000-8000-000000000001', 'hi')$$,
   '42501', null, 'another gym cannot comment on Power House''s posts');

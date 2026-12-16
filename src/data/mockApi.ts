@@ -9,7 +9,7 @@ import { phoneKey } from '../lib/phone';
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  Announcement, BodyLog, CheckIn, Db, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  Announcement, BodyLog, CheckIn, ClassInput, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   WorkoutPlan,
 } from './types';
 
@@ -161,6 +161,31 @@ export const mockApi = {
 
   updateGym: (gymId: string, patch: Partial<Omit<Gym, 'id'>>) =>
     write((db) => Object.assign(must(db.gyms.find((g) => g.id === gymId)), patch)),
+
+  // ---------- Timetable ----------
+  listClasses: (gymId: string) =>
+    read((db) => (db.classes ?? []).filter((c) => c.gymId === gymId)
+      .sort((a, b) => a.weekday - b.weekday || a.startsAt.localeCompare(b.startsAt))),
+
+  /** The same class on each of the given weekdays. */
+  addClasses: (gymId: string, input: ClassInput, weekdays: number[]) =>
+    write((db) => {
+      const added = weekdays.map((weekday): GymClass => ({
+        ...input, name: input.name.trim(), coach: input.coach.trim(), weekday, id: id('cl'), gymId,
+      }));
+      db.classes = [...(db.classes ?? []), ...added];
+      return added;
+    }),
+
+  updateClass: (classId: string, input: ClassInput) =>
+    write((db) => Object.assign(must(db.classes?.find((c) => c.id === classId)), input, { name: input.name.trim(), coach: input.coach.trim() })),
+
+  deleteClass: (classId: string) =>
+    write((db) => {
+      must(db.classes?.find((c) => c.id === classId));
+      db.classes = db.classes!.filter((c) => c.id !== classId);
+      return classId;
+    }),
 
   // ---------- Members ----------
   listMembers: (gymId: string) =>

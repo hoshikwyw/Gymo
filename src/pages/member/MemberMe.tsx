@@ -9,6 +9,7 @@ import AccountSettings from '../../components/AccountSettings';
 import ContactButtons from '../../components/ContactButtons';
 import StatusBadge from '../../components/StatusBadge';
 import { api } from '../../data/api';
+import { GymHoursLine } from '../../components/Timetable';
 import { useGym, useMe, useMyCheckIns, usePayments, useWorkoutLogs } from '../../data/queries';
 import type { User } from '../../data/types';
 import { formatDate, formatMMK, membershipText } from '../../lib/dates';
@@ -98,6 +99,7 @@ export default function MemberMe() {
                 <div style={{ marginTop: 10 }}>
                   <ContactButtons phone={gym.phone} />
                 </div>
+                <GymHoursLine />
               </div>
             )}
 

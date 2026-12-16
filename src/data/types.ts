@@ -19,7 +19,25 @@ export interface Gym {
   phone: string;
   address: string;
   pricing: PricingOption[];
+  /** Opening hours, Monday first; null for a closed day. Undefined/null until the owner sets them. */
+  hours?: WeekHours | null;
 }
+
+/** Wall-clock times in the gym's time zone, "HH:MM". */
+export interface OpenHours { open: string; close: string }
+export type WeekHours = (OpenHours | null)[];
+
+/** A class on the weekly timetable. weekday: 1 = Monday … 7 = Sunday. */
+export interface GymClass {
+  id: string;
+  gymId: string;
+  weekday: number;
+  startsAt: string; // "HH:MM"
+  minutes: number;
+  name: string;
+  coach: string;
+}
+export type ClassInput = Omit<GymClass, 'id' | 'gymId'>;
 
 export interface User {
   id: string;
@@ -204,4 +222,6 @@ export interface Db {
   checkIns: CheckIn[];
   /** Each gym's secret front-desk check-in code, by gym id. Missing in demo data saved before QR check-in. */
   checkInCodes?: Record<string, string>;
+  /** Missing in demo data saved before the timetable. */
+  classes?: GymClass[];
 }

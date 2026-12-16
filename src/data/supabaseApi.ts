@@ -10,8 +10,8 @@ import type { Database, Json } from './database.types';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  Announcement, BodyLog, CheckIn, Exercise, FoodLog, Gym, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
-  WorkoutLog, WorkoutPlan,
+  Announcement, BodyLog, CheckIn, ClassInput, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
 type Tables = Database['public']['Tables'];
@@ -93,6 +93,14 @@ const toUser = (r: Row<'profiles'>): User => ({
 const toGym = (r: Row<'gyms'>): Gym => ({
   id: r.id, name: r.name, joinCode: r.join_code, phone: r.phone, address: r.address,
   pricing: r.pricing as unknown as PricingOption[],
+  hours: r.hours as unknown as WeekHours | null,
+});
+
+const toClass = (r: Row<'gym_classes'>): GymClass => ({
+  id: r.id, gymId: r.gym_id, weekday: r.weekday, startsAt: r.starts_at.slice(0, 5), minutes: r.minutes, name: r.name, coach: r.coach,
+});
+const fromClass = (c: ClassInput) => ({
+  weekday: c.weekday, starts_at: c.startsAt, minutes: c.minutes, name: c.name.trim(), coach: c.coach.trim(),
 });
 
 const toExercise = (r: Row<'exercises'>): Exercise => ({
@@ -311,7 +319,25 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
       toGym(await q(sb.from('gyms').update({
         name: patch.name, phone: patch.phone, address: patch.address,
         pricing: patch.pricing && json(patch.pricing),
+        ...('hours' in patch ? { hours: patch.hours ? json(patch.hours) : null } : {}),
       }).eq('id', gymId).select().single())),
+
+    // ---------- Timetable ----------
+    listClasses: async (gymId) =>
+      (await q(sb.from('gym_classes').select('*').eq('gym_id', gymId).order('weekday').order('starts_at'))).map(toClass),
+
+    addClasses: async (gymId, input, weekdays) => {
+      const rows: Row<'gym_classes'>[] = await q(sb.from('gym_classes')
+        .insert(weekdays.map((weekday) => ({ ...fromClass({ ...input, weekday }), gym_id: gymId }))).select());
+      return rows.map(toClass);
+    },
+
+    updateClass: async (classId, input) => {
+      const row: Row<'gym_classes'> = await q(sb.from('gym_classes').update(fromClass(input)).eq('id', classId).select().single());
+      return toClass(row);
+    },
+
+    deleteClass: async (classId) => deleted(sb.from('gym_classes').delete().eq('id', classId).select('id'), classId),
 
     // ---------- Members ----------
     listMembers: async (gymId) =>

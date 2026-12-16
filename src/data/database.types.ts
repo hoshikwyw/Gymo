@@ -277,10 +277,53 @@ export type Database = {
           },
         ];
       };
+      gym_classes: {
+        Row: {
+          coach: string;
+          created_at: string;
+          gym_id: string;
+          id: string;
+          minutes: number;
+          name: string;
+          starts_at: string;
+          weekday: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          coach?: string;
+          created_at?: string;
+          gym_id?: string;
+          id?: string;
+          minutes: number;
+          name: string;
+          starts_at: string;
+          weekday: number;
+        };
+        Update: {
+          coach?: string;
+          created_at?: string;
+          gym_id?: string;
+          id?: string;
+          minutes?: number;
+          name?: string;
+          starts_at?: string;
+          weekday?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "gym_classes_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       gyms: {
         Row: {
           address: string;
           created_at: string;
+          hours: Json | null;
           id: string;
           join_code: string;
           name: string;
@@ -292,6 +335,7 @@ export type Database = {
         Insert: {
           address?: string;
           created_at?: string;
+          hours?: Json | null;
           id?: string;
           join_code: string;
           name: string;
@@ -302,6 +346,7 @@ export type Database = {
         Update: {
           address?: string;
           created_at?: string;
+          hours?: Json | null;
           id?: string;
           join_code?: string;
           name?: string;

@@ -64,6 +64,11 @@ export function createSeed(): Db {
         joinCode: 'POWER1',
         phone: '09 123 456 789',
         address: 'Bahan, Yangon',
+        hours: [
+          ...Array(5).fill({ open: '05:30', close: '21:30' }),
+          { open: '06:00', close: '20:00' },
+          { open: '07:00', close: '12:00' },
+        ],
         pricing: [
           { months: 1, price: 50000 },
           { months: 3, price: 135000 },
@@ -203,6 +208,14 @@ export function createSeed(): Db {
       },
     ],
     checkInCodes: { [GYM]: 'BAHAN234' },
+    // Same timetable as supabase/seed.sql.
+    classes: ([
+      ['06:30', 60, 'Boxing basics', 'Ko Zaw', [2, 4, 6]],
+      ['18:00', 60, 'Aerobics', 'Ma Hnin', [1, 3, 5]],
+      ['18:30', 45, 'Zumba', 'Ma Hnin', [2, 4]],
+      ['08:00', 60, 'Yoga', 'Daw Khin', [6, 7]],
+    ] as const).flatMap(([startsAt, minutes, name, coach, days]) =>
+      days.map((weekday) => ({ id: `cl_${name}_${weekday}`, gymId: GYM, weekday, startsAt, minutes, name, coach }))),
     checkIns: [
       { id: 'ci1', gymId: GYM, memberId: 'u_thiri', at: iso(-0.2) },
       { id: 'ci2', gymId: GYM, memberId: 'u_naylin', at: iso(-0.15) },
