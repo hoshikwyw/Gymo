@@ -3,7 +3,7 @@ import {
 } from '@ionic/react';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import { useQueryClient } from '@tanstack/react-query';
-import { barbellOutline, checkmarkCircle, flame, megaphoneOutline, playCircleOutline, qrCodeOutline } from 'ionicons/icons';
+import { barbellOutline, checkmark, checkmarkCircle, flame, megaphoneOutline, playCircleOutline, qrCodeOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import CheckInScanner from '../../components/CheckInScanner';
@@ -73,13 +73,17 @@ export default function Today() {
               })}
               {!canTrain && !paused && t('today.renewHint')}
             </div>
+            {/* This week, Monday first: day initial over a dot that fills on days with a visit. */}
             <div className="week">
-              <div className="week-dots" aria-hidden="true">
-                {week.map((d) => (
-                  <span key={d} className={`${visitedDays.has(d) ? 'on' : ''}${d === today ? ' today' : ''}`} />
+              <div className="week-days" aria-hidden="true">
+                {week.map((d, i) => (
+                  <span key={d} className={`wk-day${visitedDays.has(d) ? ' on' : ''}${d === today ? ' today' : ''}`}>
+                    <small>{t('today.weekLetters').split(',')[i]}</small>
+                    <i>{visitedDays.has(d) && <IonIcon icon={checkmark} />}</i>
+                  </span>
                 ))}
               </div>
-              <span>{t('today.visitsWeek', { count: visitsThisWeek })}</span>
+              <span className="week-count">{t('today.visitsWeek', { count: visitsThisWeek })}</span>
             </div>
             {canTrain && (
               <div className="streak">
@@ -258,7 +262,7 @@ function WorkoutCard({ memberId, plan, dayIndex }: { memberId: string; plan: Wor
           {t('today.progress', { done: checked.length, total: day.items.length })}
         </div>
       </div>
-      <IonProgressBar value={day.items.length ? checked.length / day.items.length : 0} style={{ margin: '10px 0', borderRadius: 4 }} />
+      <IonProgressBar className="workout-progress" value={day.items.length ? checked.length / day.items.length : 0} />
       <IonList lines="full" style={{ background: 'transparent' }}>
         {day.items.map((item, i) => {
           const ex = exercises.find((e) => e.id === item.exerciseId);

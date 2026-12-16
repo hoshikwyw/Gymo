@@ -82,7 +82,7 @@ const en = {
     shareText: 'Join {{gym}} on Gymo! Use gym code: {{code}}',
   },
   today: {
-    hello: 'Hi, {{name}} 👋', membership: 'Membership', daysLeft: '{{count}} days left', daysLeft_one: '{{count}} day left', expired: 'Membership expired',
+    hello: 'Hi, {{name}}', weekLetters: 'M,T,W,T,F,S,S', membership: 'Membership', daysLeft: '{{count}} days left', daysLeft_one: '{{count}} day left', expired: 'Membership expired',
     renewHint: 'Please renew at the front desk.', checkIn: 'Check in', checkedIn: 'Checked in today',
     workout: 'Today’s workout', noPlan: 'Your coach hasn’t assigned a plan yet.', finish: 'Finish workout',
     progress: '{{done}} of {{total}} done', announcements: 'From your gym', 

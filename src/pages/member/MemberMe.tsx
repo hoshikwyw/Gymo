@@ -35,19 +35,18 @@ export default function MemberMe() {
         <LargeTitle title={t('tabs.me')} />
         {me && (
           <>
-            <div className="card">
-              <div className="row">
-                <div className="avatar-lg">{me.name.slice(0, 1)}</div>
-                <div>
-                  <div style={{ fontSize: 20, fontWeight: 700 }}>{me.name}</div>
-                  <div className="muted">{me.phone}</div>
-                  {me.heightCm && <div className="muted" style={{ fontSize: 13 }}>{me.heightCm} {t('common.cm')}</div>}
-                </div>
-                <span className="spacer" />
-                <IonButton fill="clear" size="small" aria-label={t('me.editProfile')} onClick={() => setEditing(true)}>
-                  <IonIcon slot="icon-only" icon={createOutline} />
-                </IonButton>
-              </div>
+            {/* iOS profile header: big monogram, name, details, then the edit action. */}
+            <div className="profile-head">
+              <div className="avatar-xl" aria-hidden="true">{me.name.slice(0, 1)}</div>
+              <h2>{me.name}</h2>
+              <p className="muted">
+                {me.phone}
+                {me.heightCm && ` · ${me.heightCm} ${t('common.cm')}`}
+              </p>
+              <IonButton fill="outline" size="small" onClick={() => setEditing(true)}>
+                <IonIcon slot="start" icon={createOutline} />
+                {t('me.editProfile')}
+              </IonButton>
             </div>
 
             <div className="stats">

@@ -326,3 +326,79 @@ ion-action-sheet.action-sheet-ios .action-sheet-group-cancel { border-radius: 99
   ion-button.ion-activated::part(native) { transform: none; }
   ion-tab-button { transition: none; }
 }
+
+/* ---------- Member screens ---------- */
+
+/* Segmented control in a large-title header fills the width. */
+ion-header.header-collapse-condense ion-segment {
+  width: 100%;
+}
+
+/* Today's workout progress: a thin capsule track. */
+ion-progress-bar.workout-progress {
+  height: 8px;
+  margin: 12px 0;
+  border-radius: 999px;
+  overflow: hidden;
+  --background: var(--ios-fill);
+  --progress-background: var(--ion-color-primary);
+}
+
+/* Me: centered profile header, like the top of iOS Settings. */
+.profile-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 8px 16px 20px;
+}
+.avatar-xl {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38px;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(160deg, var(--ion-color-primary-tint), var(--ion-color-primary-shade));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 20px rgba(201, 61, 12, 0.25);
+}
+.profile-head h2 {
+  margin: 12px 0 2px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.profile-head p {
+  margin: 0 0 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Welcome: compact language switch under the logo. */
+.lang-pill {
+  max-width: 240px;
+  margin: 16px auto 0;
+}
+
+/* Login form: fields in one inset group separated by hairlines, the button below it. */
+.auth-form {
+  margin: 0 16px;
+}
+.auth-form .form-group {
+  background: var(--ios-card);
+  border-radius: var(--r-card);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.auth-form .form-group ion-input {
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --border-radius: 0;
+  --highlight-color-focused: var(--ion-color-primary);
+  min-height: 64px;
+}
+.auth-form .form-group ion-input + ion-input {
+  border-top: 0.5px solid var(--ios-separator);
+}

@@ -93,7 +93,7 @@ export default function Welcome() {
           <p className="muted" style={{ margin: '6px 0 0' }}>{t('app.slogan')}</p>
         </div>
 
-        <div className="pad">
+        <div className="lang-pill">
           <LanguageToggle />
         </div>
 
@@ -112,7 +112,9 @@ export default function Welcome() {
           {t(mode === 'login' ? 'auth.loginHint' : mode === 'join' ? 'auth.joinHint' : 'auth.createHint')}
         </p>
 
-        <form className="card" onSubmit={submit} noValidate>
+        <form className="auth-form" onSubmit={submit} noValidate>
+          {/* iOS inset grouped form: fields in one rounded group with hairlines, button below. */}
+          <div className="form-group">
           {mode === 'join' && (
             <IonInput
               label={t('auth.code')} labelPlacement="stacked" placeholder="POWER1" autocapitalize="characters"
@@ -137,7 +139,8 @@ export default function Welcome() {
           >
             <IonInputPasswordToggle slot="end" />
           </IonInput>
-          <IonButton type="submit" expand="block" className="ion-margin-top" disabled={busy}>
+          </div>
+          <IonButton type="submit" expand="block" disabled={busy}>
             {t(mode === 'login' ? 'auth.login' : mode === 'join' ? 'auth.join' : 'auth.create')}
           </IonButton>
           {mode === 'login' && backend === 'supabase' && <p className="muted forgot-hint">{t('auth.forgotHint')}</p>}

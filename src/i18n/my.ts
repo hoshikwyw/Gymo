@@ -85,7 +85,7 @@ const my: Translation = {
     shareText: 'Gymo တွင် {{gym}} ကို ဝင်ရောက်ပါ! ဂျင်ကုဒ်: {{code}}',
   },
   today: {
-    hello: 'မင်္ဂလာပါ {{name}} 👋', membership: 'အသင်းဝင်သက်တမ်း', daysLeft: '{{count}} ရက် ကျန်', expired: 'သက်တမ်း ကုန်သွားပါပြီ',
+    hello: 'မင်္ဂလာပါ {{name}}', weekLetters: 'လာ,ဂါ,ဟူး,တေး,ကြာ,နေ,နွေ', membership: 'အသင်းဝင်သက်တမ်း', daysLeft: '{{count}} ရက် ကျန်', expired: 'သက်တမ်း ကုန်သွားပါပြီ',
     renewHint: 'ကောင်တာတွင် သက်တမ်းတိုးပါ။', checkIn: 'ဝင်ရောက်မည်', checkedIn: 'ယနေ့ ဝင်ရောက်ပြီး',
     workout: 'ယနေ့ လေ့ကျင့်ခန်း', noPlan: 'နည်းပြက အစီအစဉ် မသတ်မှတ်ရသေးပါ။', finish: 'လေ့ကျင့်ခန်း ပြီးပြီ',
     progress: '{{total}} ခုအနက် {{done}} ခု ပြီး', announcements: 'ဂျင်မှ သတင်း', 
