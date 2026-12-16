@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { formatDate } from '../lib/dates';
+import { formatDate, formatDayMonth } from '../lib/dates';
 
 interface Point {
   date: string; // ISO
@@ -67,7 +67,7 @@ export default function WeightChart({
   };
 
   const shortDate = (iso: string) =>
-    new Date(iso).toLocaleDateString(lang === 'my' ? 'my-MM' : 'en-GB', { day: 'numeric', month: 'short' });
+    formatDayMonth(new Date(iso), lang);
 
   const tip = active !== null ? { px: xs[active], py: ys[active], p: points[active] } : null;
   const tipW = 104;

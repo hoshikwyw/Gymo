@@ -1,8 +1,9 @@
 import {
-  IonAvatar, IonContent, IonHeader, IonItem, IonLabel, IonList, IonNote, IonPage, IonRefresher,
+  IonAvatar, IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonNote, IonPage, IonRefresher,
   IonRefresherContent, IonTitle, IonToolbar,
 } from '@ionic/react';
 import { useQueryClient } from '@tanstack/react-query';
+import { barChartOutline } from 'ionicons/icons';
 import { useTranslation } from 'react-i18next';
 import ContactButtons from '../../components/ContactButtons';
 import StatusBadge from '../../components/StatusBadge';
@@ -74,6 +75,16 @@ export default function Dashboard() {
           ))}
         </div>
 
+        <IonList inset>
+          <IonItem routerLink="/owner/dashboard/report" detail>
+            <IonIcon slot="start" icon={barChartOutline} color="primary" aria-hidden="true" />
+            <IonLabel>
+              <h3>{t('report.title')}</h3>
+              <p>{t('report.linkHint')}</p>
+            </IonLabel>
+          </IonItem>
+        </IonList>
+
         <h2 className="section-title">{t('dashboard.expiringList')}</h2>
         {renewSoon.length === 0 ? (
           <div className="empty">{t('dashboard.noExpiring')}</div>
@@ -98,7 +109,7 @@ export default function Dashboard() {
           <div className="empty">{t('dashboard.noCheckIns')}</div>
         ) : (
           <IonList inset>
-            {todayCheckIns.map((c) => (
+            {todayCheckIns.flatMap((c) => (c.memberId ? [{ ...c, memberId: c.memberId }] : [])).map((c) => (
               <IonItem key={c.id} routerLink={`/owner/members/${c.memberId}`}>
                 <IonAvatar slot="start" className="initials">{nameOf(c.memberId).slice(0, 1)}</IonAvatar>
                 <IonLabel>{nameOf(c.memberId)}</IonLabel>

@@ -3,7 +3,7 @@
 -- they can and cannot do. Everything is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(76);
+select plan(84);
 
 -- Ids from seed.sql
 --   gym       10000000-…-01  Power House Gym (code POWER1)
@@ -61,6 +61,7 @@ select throws_ok(
   $$insert into public.exercises (gym_id, name, muscle) values ('10000000-0000-4000-8000-000000000001', 'Hack', 'legs')$$,
   '42501', null, 'a member cannot add exercises');
 select throws_ok($$select public.check_in('BAHAN234')$$, 'P0001', 'errors.alreadyCheckedIn', 'a member checks in only once a day');
+select throws_ok('select public.gym_report(current_date)', 'P0001', 'errors.notAllowed', 'a member cannot open reports');
 select throws_ok($$select public.check_in('WRONG234')$$, 'P0001', 'errors.wrongCheckInCode', 'a wrong check-in code is refused');
 select is_empty('select 1 from public.gym_checkin_codes', 'a member cannot read the check-in code');
 select throws_ok('select public.rotate_checkin_code()', 'P0001', 'errors.notAllowed', 'a member cannot change the check-in code');
@@ -180,6 +181,34 @@ select results_eq(
 select results_eq(
   $$with d as (delete from public.posts where id = '60000000-0000-4000-8000-000000000002' returning 1) select count(*)::int from d$$,
   array[1], 'the owner can remove any post in the gym');
+-- Reports
+create temp table month_edge on commit drop as
+  select date_trunc('month', now() at time zone 'Asia/Yangon') at time zone 'Asia/Yangon' as t;
+select results_eq(
+  $$select (public.gym_report(current_date)->>'income')::int$$,
+  $$select coalesce(sum(amount), 0)::int from public.payments where paid_at >= (select t from month_edge)$$,
+  'the report adds up this month''s income');
+select results_eq(
+  $$select (public.gym_report(current_date)->>'visits')::int$$,
+  $$select count(*)::int from public.check_ins where at >= (select t from month_edge)$$,
+  'the report counts this month''s visits');
+select is(jsonb_array_length(public.gym_report(current_date)->'by_hour'), 24, 'the report has 24 hours');
+select is(jsonb_array_length(public.gym_report(date '2027-02-10')->'by_day'), 28, 'the report has one entry per day of the month');
+-- Removing a member keeps their payments and visits in the totals.
+create temp table before_removal on commit drop as
+  select public.gym_report(current_date) as r, (select count(*)::int from public.payments) as payments;
+select results_eq(
+  $$with d as (delete from public.profiles where id = '20000000-0000-4000-8000-000000000006' returning 1) select count(*)::int from d$$,
+  array[1], 'the owner removes a member');
+select results_eq('select count(*)::int from public.payments', 'select payments from before_removal',
+  'the removed member''s payments stay');
+-- Money and visit counts stay; only the people counts (visitors, new members) drop.
+select is(
+  (select jsonb_build_object('a', r->'income', 'b', r->'income_prev', 'c', r->'payments', 'd', r->'by_method', 'e', r->'visits', 'f', r->'by_day', 'g', r->'by_hour')
+   from (select public.gym_report(current_date) as r) x),
+  (select jsonb_build_object('a', r->'income', 'b', r->'income_prev', 'c', r->'payments', 'd', r->'by_method', 'e', r->'visits', 'f', r->'by_day', 'g', r->'by_hour')
+   from before_removal),
+  'removing a member does not change income or visit totals');
 select throws_ok($$select public.create_gym('Second gym', 'Ko Zaw', '09 1')$$, 'P0001', 'errors.alreadyInGym',
   'an account belongs to one gym only');
 reset role;

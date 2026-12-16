@@ -84,20 +84,20 @@ export type Database = {
           at: string;
           gym_id: string;
           id: string;
-          member_id: string;
+          member_id: string | null;
         };
         ComputedFields: never;
         Insert: {
           at?: string;
           gym_id: string;
           id?: string;
-          member_id: string;
+          member_id?: string | null;
         };
         Update: {
           at?: string;
           gym_id?: string;
           id?: string;
-          member_id?: string;
+          member_id?: string | null;
         };
         Relationships: [
           {
@@ -316,7 +316,7 @@ export type Database = {
           amount: number;
           gym_id: string;
           id: string;
-          member_id: string;
+          member_id: string | null;
           method: Database["public"]["Enums"]["payment_method"];
           months: number;
           paid_at: string;
@@ -326,7 +326,7 @@ export type Database = {
           amount: number;
           gym_id: string;
           id?: string;
-          member_id: string;
+          member_id?: string | null;
           method: Database["public"]["Enums"]["payment_method"];
           months: number;
           paid_at?: string;
@@ -335,7 +335,7 @@ export type Database = {
           amount?: number;
           gym_id?: string;
           id?: string;
-          member_id?: string;
+          member_id?: string | null;
           method?: Database["public"]["Enums"]["payment_method"];
           months?: number;
           paid_at?: string;
@@ -644,7 +644,7 @@ export type Database = {
           at: string;
           gym_id: string;
           id: string;
-          member_id: string;
+          member_id: string | null;
         };
         SetofOptions: {
           from: "*";
@@ -719,6 +719,7 @@ export type Database = {
           visits: number;
         }[];
       };
+      gym_report: { Args: { month: string }; Returns: Json };
       join_gym: {
         Args: { code: string; member_name: string; member_phone: string };
         Returns: {
@@ -758,7 +759,7 @@ export type Database = {
           at: string;
           gym_id: string;
           id: string;
-          member_id: string;
+          member_id: string | null;
         };
         SetofOptions: {
           from: "*";

@@ -36,12 +36,33 @@ export const membershipStatus = (iso?: string | null): MembershipStatus => {
   return 'active';
 };
 
-export const formatDate = (iso: string, lang: string) =>
-  new Date(iso).toLocaleDateString(lang === 'my' ? 'my-MM' : 'en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
+/**
+ * Burmese month names. Browsers and Android WebViews often have no Burmese date data and fall
+ * back to English, so Burmese dates are built from these.
+ */
+const MY_MONTHS = ['ဇန်နဝါရီ', 'ဖေဖော်ဝါရီ', 'မတ်', 'ဧပြီ', 'မေ', 'ဇွန်', 'ဇူလိုင်', 'ဩဂုတ်', 'စက်တင်ဘာ', 'အောက်တိုဘာ', 'နိုဝင်ဘာ', 'ဒီဇင်ဘာ'];
+const MY_WEEKDAYS = ['တနင်္ဂနွေ', 'တနင်္လာ', 'အင်္ဂါ', 'ဗုဒ္ဓဟူး', 'ကြာသပတေး', 'သောကြာ', 'စနေ'];
+
+/** "16 Dec 2026" / "16 ဒီဇင်ဘာ 2026" */
+export const formatDate = (iso: string, lang: string) => {
+  const d = new Date(iso);
+  if (lang === 'my') return `${d.getDate()} ${MY_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+};
+
+/** "16 Dec" / "16 ဒီဇင်ဘာ", for chart labels. */
+export const formatDayMonth = (d: Date, lang: string) =>
+  lang === 'my' ? `${d.getDate()} ${MY_MONTHS[d.getMonth()]}` : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+
+/** "Wed 16 Dec" / "ဗုဒ္ဓဟူး 16 ဒီဇင်ဘာ" */
+export const formatWeekdayDate = (d: Date, lang: string) =>
+  lang === 'my'
+    ? `${MY_WEEKDAYS[d.getDay()]} ${d.getDate()} ${MY_MONTHS[d.getMonth()]}`
+    : d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+
+/** "December 2026" / "ဒီဇင်ဘာ 2026" */
+export const formatMonth = (d: Date, lang: string) =>
+  lang === 'my' ? `${MY_MONTHS[d.getMonth()]} ${d.getFullYear()}` : d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 
 /**
  * "just now" / "5 minutes ago" / "yesterday" / "3 days ago", then a date after a week.

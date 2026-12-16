@@ -114,6 +114,18 @@ const en = {
     denied: 'Gymo can’t use the camera. Allow camera access in your phone’s settings, or type the code.',
     unavailable: 'The camera can’t be used here. Type the code instead.',
   },
+  report: {
+    title: 'Monthly report', linkHint: 'Income, payments, visits and busiest hours',
+    prevMonth: 'Previous month', nextMonth: 'Next month',
+    income: 'Income', vsLast: '{{amount}} compared with last month', noPrev: 'Nothing was recorded the month before.',
+    byMethod: 'How members paid', noPayments: 'No payments this month yet.',
+    paymentsCount: '{{count}} payments', paymentsCount_one: '{{count}} payment',
+    payments: 'Payments', newMembers: 'New members', visits: 'Visits', visitors: 'Different people came',
+    visitsCount: '{{count}} visits', visitsCount_one: '{{count}} visit',
+    perDay: 'Visits per day', perHour: 'Busiest hours', noVisits: 'No visits this month yet.',
+    tapHint: 'Tap a bar to see its number.', day: 'Day', hour: 'Hour',
+    hourHint: 'Check-in times. Plan coaches and cleaning around the busy hours.',
+  },
   leaderboard: {
     title: 'This month’s top visitors', sheetTitle: 'Top visitors', visits: '{{count}} visits', visits_one: '{{count}} visit', you: 'You',
     yourRank: 'You’re #{{rank}} this month', notYet: 'Check in at the gym to get on this month’s board.',

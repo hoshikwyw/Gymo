@@ -24,6 +24,14 @@ const PAST_VISITS: Record<string, number[]> = {
   u_eimon: [4, 8],
 };
 
+/** Hours of a typical gym day: early morning, lunch, after work. Same pattern as supabase/seed.sql. */
+const VISIT_HOURS = [6, 6, 7, 7, 8, 12, 17, 17, 18, 18, 18, 19, 19, 20];
+const visitAt = (daysAgo: number, k: number) => {
+  const d = addDays(now, -daysAgo);
+  d.setHours(VISIT_HOURS[(daysAgo * 3 + k) % VISIT_HOURS.length], (daysAgo * 7) % 50, 0, 0);
+  return d.toISOString();
+};
+
 /** Demo data for one gym so every screen has something to show before a backend exists. */
 export function createSeed(): Db {
   return {
@@ -177,8 +185,8 @@ export function createSeed(): Db {
       { id: 'ci1', gymId: GYM, memberId: 'u_thiri', at: iso(-0.2) },
       { id: 'ci2', gymId: GYM, memberId: 'u_naylin', at: iso(-0.15) },
       // Earlier visits (never today), for streaks and the monthly leaderboard.
-      ...Object.entries(PAST_VISITS).flatMap(([memberId, days]) =>
-        days.map((d) => ({ id: `ci_${memberId}_${d}`, gymId: GYM, memberId, at: iso(-d) }))),
+      ...Object.entries(PAST_VISITS).flatMap(([memberId, days], k) =>
+        days.map((d) => ({ id: `ci_${memberId}_${d}`, gymId: GYM, memberId, at: visitAt(d, k) }))),
     ],
   };
 }

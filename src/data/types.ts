@@ -42,7 +42,8 @@ export interface User {
 export interface Payment {
   id: string;
   gymId: string;
-  memberId: string;
+  /** Null once the member was removed: the payment stays in the gym's income. */
+  memberId: string | null;
   amount: number;
   method: PaymentMethod;
   months: number;
@@ -144,8 +145,28 @@ export interface Announcement {
 export interface CheckIn {
   id: string;
   gymId: string;
-  memberId: string;
+  /** Null once the member was removed: the visit stays in the gym's totals. */
+  memberId: string | null;
   at: string;
+}
+
+/** The owner's monthly report. Amounts in MMK. */
+export interface GymReport {
+  /** yyyy-mm */
+  month: string;
+  income: number;
+  /** Income the month before, for the change. */
+  incomePrev: number;
+  payments: number;
+  byMethod: { method: PaymentMethod; amount: number; count: number }[];
+  newMembers: number;
+  visits: number;
+  /** Different people who visited. */
+  visitors: number;
+  /** Visits per day; index 0 is the 1st. */
+  byDay: number[];
+  /** Visits per hour of the day, 0–23. */
+  byHour: number[];
 }
 
 /** One line of the monthly attendance leaderboard. Equal visit counts share a rank. */

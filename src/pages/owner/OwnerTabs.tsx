@@ -10,6 +10,7 @@ import Workouts from './Workouts';
 import PlanEditor from './PlanEditor';
 import Community from '../shared/Community';
 import CheckInQr from './CheckInQr';
+import Reports from './Reports';
 
 export default function OwnerTabs() {
   const { t } = useTranslation();
@@ -17,6 +18,7 @@ export default function OwnerTabs() {
     <IonTabs>
       <IonRouterOutlet>
         <Route path="/owner/dashboard" element={<Dashboard />} />
+        <Route path="/owner/dashboard/report" element={<Reports />} />
         <Route path="/owner/members" element={<Members />} />
         <Route path="/owner/members/:id" element={<MemberDetail />} />
         <Route path="/owner/workouts" element={<Workouts />} />

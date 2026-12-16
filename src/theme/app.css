@@ -714,3 +714,109 @@ ion-chip ion-icon {
   height: 100%;
   object-fit: contain;
 }
+
+/* ---------- Owner monthly report ---------- */
+.month-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+.month-switch strong {
+  font-size: 17px;
+}
+.report-delta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 4px 0 0;
+  font-weight: 600;
+  color: var(--gymo-muted);
+}
+.report-delta.up { color: var(--ion-color-success); }
+.report-delta.down { color: var(--ion-color-danger-shade); }
+.method-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.method-bars li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: 'name amount' 'track track';
+  gap: 4px 8px;
+  align-items: baseline;
+}
+.method-name { grid-area: name; }
+.method-amount {
+  grid-area: amount;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.method-track {
+  grid-area: track;
+  height: 12px;
+}
+.method-fill {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  background: var(--gymo-orange, #ff5a1f);
+  /* Square at the baseline, rounded at the data end. */
+  border-radius: 0 4px 4px 0;
+}
+
+/* Column charts (BarChart.tsx) */
+.bar-chart {
+  margin: 0;
+}
+.bar-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+}
+.bar-chart svg:focus-visible {
+  outline: 2px solid var(--ion-color-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.chart-readout {
+  margin: 0 0 4px;
+  min-height: 1.4em;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ion-text-color);
+}
+.chart-grid {
+  stroke: #e6e6ea;
+  stroke-width: 1;
+}
+.chart-axis {
+  font-size: 13px;
+  fill: var(--gymo-muted);
+  font-variant-numeric: tabular-nums;
+}
+.chart-value {
+  font-size: 14px;
+  font-weight: 700;
+  fill: var(--ion-text-color);
+}
+.chart-bar {
+  fill: var(--gymo-orange, #ff5a1f);
+  transition: opacity 0.15s;
+}
+.chart-bar.dim {
+  opacity: 0.35;
+}
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

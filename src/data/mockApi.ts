@@ -9,7 +9,7 @@ import { phoneKey } from '../lib/phone';
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  Announcement, BodyLog, Db, Exercise, FoodLog, Gym, LeaderboardRow, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  Announcement, BodyLog, CheckIn, Db, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   WorkoutPlan,
 } from './types';
 
@@ -69,7 +69,7 @@ const checkInCodeOf = (db: Db, gymId: string) => {
 };
 
 /** Paid-up members only, once a day. */
-const recordCheckIn = (db: Db, member: User) => {
+const recordCheckIn = (db: Db, member: User): CheckIn => {
   if (!member.membershipEnd || new Date(member.membershipEnd) < new Date()) throw new AppError('errors.expired');
   const today = todayKey();
   if (db.checkIns.some((c) => c.memberId === member.id && todayKey(new Date(c.at)) === today)) {
@@ -194,6 +194,9 @@ export const mockApi = {
   removeMember: (memberId: string) =>
     write((db) => {
       db.users = db.users.filter((u) => u.id !== memberId);
+      // Like the database: payments and visits stay in the gym's totals, without the person.
+      db.payments.forEach((p) => { if (p.memberId === memberId) p.memberId = null; });
+      db.checkIns.forEach((c) => { if (c.memberId === memberId) c.memberId = null; });
       return memberId;
     }),
 
@@ -311,13 +314,48 @@ export const mockApi = {
   listCheckIns: (gymId: string) =>
     read((db) => db.checkIns.filter((c) => c.gymId === gymId).sort((a, b) => b.at.localeCompare(a.at))),
 
+  /** The owner's report for a month (yyyy-mm), like gym_report() on Supabase, in the phone's time zone. */
+  report: (gymId: string, month: string) =>
+    read((db): GymReport => {
+      const [y, m] = month.split('-').map(Number);
+      const prevMonth = todayKey(new Date(y, m - 2, 1)).slice(0, 7);
+      const inMonth = (iso: string, key = month) => todayKey(new Date(iso)).startsWith(key);
+      const pays = db.payments.filter((p) => p.gymId === gymId);
+      const thisMonth = pays.filter((p) => inMonth(p.paidAt));
+      const methods = new Map<PaymentMethod, { amount: number; count: number }>();
+      for (const p of thisMonth) {
+        const cur = methods.get(p.method) ?? { amount: 0, count: 0 };
+        methods.set(p.method, { amount: cur.amount + p.amount, count: cur.count + 1 });
+      }
+      const visits = db.checkIns.filter((c) => c.gymId === gymId && inMonth(c.at));
+      const byDay = Array.from({ length: new Date(y, m, 0).getDate() }, () => 0);
+      const byHour = Array.from({ length: 24 }, () => 0);
+      for (const c of visits) {
+        const d = new Date(c.at);
+        byDay[d.getDate() - 1]++;
+        byHour[d.getHours()]++;
+      }
+      return {
+        month,
+        income: thisMonth.reduce((s, p) => s + p.amount, 0),
+        incomePrev: pays.filter((p) => inMonth(p.paidAt, prevMonth)).reduce((s, p) => s + p.amount, 0),
+        payments: thisMonth.length,
+        byMethod: [...methods].map(([method, v]) => ({ method, ...v })).sort((a, b) => b.amount - a.amount || a.method.localeCompare(b.method)),
+        newMembers: db.users.filter((u) => u.gymId === gymId && u.role === 'member' && inMonth(u.createdAt)).length,
+        visits: visits.length,
+        visitors: new Set(visits.map((c) => c.memberId).filter(Boolean)).size,
+        byDay,
+        byHour,
+      };
+    }),
+
   /** Visits this calendar month per member, most first (the gym_leaderboard() function on Supabase). */
   leaderboard: (gymId: string) =>
     read((db): LeaderboardRow[] => {
       const month = todayKey().slice(0, 7);
       const visits = new Map<string, number>();
       for (const c of db.checkIns) {
-        if (c.gymId === gymId && todayKey(new Date(c.at)).startsWith(month)) visits.set(c.memberId, (visits.get(c.memberId) ?? 0) + 1);
+        if (c.memberId && c.gymId === gymId && todayKey(new Date(c.at)).startsWith(month)) visits.set(c.memberId, (visits.get(c.memberId) ?? 0) + 1);
       }
       const rows = db.users
         .filter((u) => u.role === 'member' && visits.has(u.id))

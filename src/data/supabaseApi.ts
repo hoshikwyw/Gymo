@@ -10,7 +10,7 @@ import type { Database, Json } from './database.types';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  Announcement, BodyLog, CheckIn, Exercise, FoodLog, Gym, Payment, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  Announcement, BodyLog, CheckIn, Exercise, FoodLog, Gym, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
   WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -401,6 +401,17 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
 
     listMemberCheckIns: async (memberId) =>
       (await q(sb.from('check_ins').select('*').eq('member_id', memberId).order('at', { ascending: false }))).map(toCheckIn),
+
+    report: async (_gymId, month) => {
+      const r = (await q(sb.rpc('gym_report', { month: `${month}-01` }))) as unknown as {
+        income: number; income_prev: number; payments: number; new_members: number; visits: number; visitors: number;
+        by_method: { method: PaymentMethod; amount: number; count: number }[]; by_day: number[]; by_hour: number[];
+      };
+      return {
+        month, income: r.income, incomePrev: r.income_prev, payments: r.payments, byMethod: r.by_method,
+        newMembers: r.new_members, visits: r.visits, visitors: r.visitors, byDay: r.by_day, byHour: r.by_hour,
+      };
+    },
 
     leaderboard: async () =>
       (await q(sb.rpc('gym_leaderboard'))).map((r) => ({ memberId: r.member_id, name: r.name, visits: r.visits, rank: r.rank })),
