@@ -4,7 +4,9 @@ import {
 } from '@ionic/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Wordmark } from '../../components/Brand';
 import LanguageToggle from '../../components/LanguageToggle';
+import { Mascot } from '../../components/Mascot';
 import { api, backend } from '../../data/api';
 import { useDemoUsers } from '../../data/queries';
 import type { User } from '../../data/types';
@@ -84,12 +86,10 @@ export default function Welcome() {
   return (
     <IonPage>
       <IonContent fullscreen className="ion-padding-vertical">
-        <div style={{ textAlign: 'center', padding: '32px 16px 8px' }}>
-          <div className="gymo-logo">
-            <img src="/favicon.svg" alt="" />
-            Gymo
-          </div>
-          <p className="muted" style={{ marginTop: 8 }}>{t('app.slogan')}</p>
+        <div style={{ textAlign: 'center', padding: '20px 16px 4px' }}>
+          <Mascot height={132} />
+          <h1 style={{ margin: '12px 0 0' }}><Wordmark size={44} /></h1>
+          <p className="muted" style={{ margin: '6px 0 0' }}>{t('app.slogan')}</p>
         </div>
 
         <div className="pad">

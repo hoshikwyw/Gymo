@@ -1,11 +1,20 @@
 /* Gymo brand theme for Ionic. https://ionicframework.com/docs/theming/colors */
 :root {
+  /* Brand orange: logo, icons, chart lines and other non-text marks (3:1 on white). */
   --gymo-orange: #ff5a1f;
+  /* Deeper orange for text and for backgrounds behind white text: 4.5:1 with white, so it stays
+     readable in bright light (buttons, tab labels, the member card). */
+  --gymo-orange-deep: #d6420e;
+  --gymo-orange-deeper: #b9330a;
+  /* Secondary text: 5:1 on the light background. */
+  --gymo-muted: #6b6d76;
   --gymo-ink: #15161c;
   --gymo-surface: #f6f6f8;
   --gymo-card: #ffffff;
   --gymo-radius: 18px;
 
+  /* Sporty condensed face for big numbers and headlines; Burmese falls back to Noto Sans Myanmar. */
+  --gymo-display-font: 'Barlow Condensed', 'Inter', 'Noto Sans Myanmar', system-ui, sans-serif;
   --ion-font-family: 'Inter', 'Noto Sans Myanmar', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --ion-background-color: var(--gymo-surface);
   --ion-text-color: var(--gymo-ink);
@@ -13,12 +22,13 @@
   --ion-tab-bar-background: #ffffff;
   --ion-item-background: var(--gymo-card);
 
-  --ion-color-primary: #ff5a1f;
-  --ion-color-primary-rgb: 255, 90, 31;
+  /* Primary carries text (white on it, or it on white), so it uses the deeper orange. */
+  --ion-color-primary: #d6420e;
+  --ion-color-primary-rgb: 214, 66, 14;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #e04f1b;
-  --ion-color-primary-tint: #ff6b35;
+  --ion-color-primary-shade: #bc3a0c;
+  --ion-color-primary-tint: #da5526;
 
   --ion-color-secondary: #15161c;
   --ion-color-secondary-rgb: 21, 22, 28;
@@ -27,12 +37,12 @@
   --ion-color-secondary-shade: #121319;
   --ion-color-secondary-tint: #2c2d33;
 
-  --ion-color-success: #16a34a;
-  --ion-color-success-rgb: 22, 163, 74;
+  --ion-color-success: #15803d;
+  --ion-color-success-rgb: 21, 128, 61;
   --ion-color-success-contrast: #ffffff;
   --ion-color-success-contrast-rgb: 255, 255, 255;
-  --ion-color-success-shade: #138f41;
-  --ion-color-success-tint: #2dac5c;
+  --ion-color-success-shade: #127136;
+  --ion-color-success-tint: #2c8d50;
 
   --ion-color-warning: #f59e0b;
   --ion-color-warning-rgb: 245, 158, 11;

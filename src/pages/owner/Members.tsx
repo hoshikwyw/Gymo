@@ -6,6 +6,7 @@ import { add } from 'ionicons/icons';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { EmptyState } from '../../components/Mascot';
 import StatusBadge from '../../components/StatusBadge';
 import { api } from '../../data/api';
 import { useMembers } from '../../data/queries';
@@ -78,7 +79,7 @@ export default function Members() {
       </IonHeader>
       <IonContent fullscreen>
         {shown.length === 0 ? (
-          <div className="empty">{t('members.noMembers')}</div>
+          <EmptyState>{t('members.noMembers')}</EmptyState>
         ) : (
           <IonList inset>
             {shown.map((m) => (

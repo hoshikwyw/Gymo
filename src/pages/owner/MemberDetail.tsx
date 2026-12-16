@@ -3,7 +3,7 @@ import {
   IonList, IonModal, IonNote, IonPage, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonTitle,
   IonToolbar, useIonAlert, useIonRouter,
 } from '@ionic/react';
-import { personAddOutline, phonePortraitOutline, trashOutline } from 'ionicons/icons';
+import { flagOutline, personAddOutline, phonePortraitOutline, trashOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
@@ -144,7 +144,7 @@ export default function MemberDetail() {
               {member.goal && (
                 <>
                   <p className="card-title" style={{ marginTop: 16 }}>{t('members.goal')}</p>
-                  <div>🎯 {member.goal}</div>
+                  <div><IonIcon className="inline-icon" icon={flagOutline} color="primary" aria-hidden="true" />{member.goal}</div>
                 </>
               )}
             </div>

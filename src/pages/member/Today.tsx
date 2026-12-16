@@ -3,17 +3,18 @@ import {
   IonProgressBar, IonRefresher, IonRefresherContent, IonTitle, IonToolbar,
 } from '@ionic/react';
 import { useQueryClient } from '@tanstack/react-query';
-import { checkmarkCircle, logInOutline, playCircleOutline } from 'ionicons/icons';
+import { checkmarkCircle, logInOutline, megaphoneOutline, playCircleOutline } from 'ionicons/icons';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ContactButtons from '../../components/ContactButtons';
+import { EmptyState } from '../../components/Mascot';
 import StatusBadge from '../../components/StatusBadge';
 import { api } from '../../data/api';
 import {
   useAnnouncements, useExercises, useGym, useMe, useMyCheckIns, usePlan, useWorkoutLogs,
 } from '../../data/queries';
 import type { WorkoutPlan } from '../../data/types';
-import { formatDate, membershipStatus, membershipText, timeAgo, todayKey } from '../../lib/dates';
+import { formatDate, membershipStatus, membershipText, thisWeekKeys, timeAgo, todayKey } from '../../lib/dates';
 import { toast, useAction } from '../../lib/notify';
 
 export default function Today() {
@@ -30,7 +31,10 @@ export default function Today() {
   const canTrain = status === 'active' || status === 'expiring';
   const today = todayKey();
   const checkedInToday = checkIns.some((c) => todayKey(new Date(c.at)) === today);
-  const visitsThisMonth = checkIns.filter((c) => todayKey(new Date(c.at)).startsWith(today.slice(0, 7))).length;
+  // This week, Monday first: one dot per day, filled on days with a check-in.
+  const visitedDays = new Set(checkIns.map((c) => todayKey(new Date(c.at))));
+  const week = thisWeekKeys();
+  const visitsThisWeek = week.filter((d) => visitedDays.has(d)).length;
 
   const checkIn = () => run(() => api.checkIn(me!.id), { loading: 'toast.working', success: 'toast.checkedIn' });
 
@@ -48,9 +52,8 @@ export default function Today() {
 
         {me && (
           <div className={`hero${canTrain ? '' : ' hero-expired'}`}>
-            <div className="row">
-              <div style={{ fontSize: 20, fontWeight: 800 }}>{t('today.hello', { name: me.name })}</div>
-              <span className="spacer" />
+            <div className="hero-top">
+              <div className="hero-greeting">{t('today.hello', { name: me.name })}</div>
               <StatusBadge end={me.membershipEnd} />
             </div>
             <div className="big-number" style={{ marginTop: 12, fontSize: canTrain ? undefined : 24 }}>
@@ -61,7 +64,14 @@ export default function Today() {
                 ? t('members.endsOn', { date: formatDate(me.membershipEnd!, i18n.language) })
                 : t('today.renewHint')}
             </div>
-            <div style={{ opacity: 0.9, marginTop: 4 }}>{t('today.visitsMonth', { count: visitsThisMonth })}</div>
+            <div className="week">
+              <div className="week-dots" aria-hidden="true">
+                {week.map((d) => (
+                  <span key={d} className={`${visitedDays.has(d) ? 'on' : ''}${d === today ? ' today' : ''}`} />
+                ))}
+              </div>
+              <span>{t('today.visitsWeek', { count: visitsThisWeek })}</span>
+            </div>
 
             {canTrain && checkedInToday && (
               <div className="checked-in-pill">
@@ -85,7 +95,7 @@ export default function Today() {
         )}
 
         <h2 className="section-title">{t('today.workout')}</h2>
-        {me && !me.planId && <div className="empty">{t('today.noPlan')}</div>}
+        {me && !me.planId && <EmptyState>{t('today.noPlan')}</EmptyState>}
         {me && plan && <WorkoutCard memberId={me.id} plan={plan} dayIndex={(me.planDay ?? 0) % plan.days.length} />}
 
         {announcements.length > 0 && (
@@ -95,7 +105,7 @@ export default function Today() {
               {announcements.slice(0, 3).map((a) => (
                 <IonItem key={a.id}>
                   <IonLabel className="ion-text-wrap">
-                    <h3>📢 {a.title}</h3>
+                    <h3><IonIcon className="inline-icon" icon={megaphoneOutline} aria-hidden="true" />{a.title}</h3>
                     <p>{a.body}</p>
                     <IonNote style={{ fontSize: 12 }}>{timeAgo(a.createdAt)}</IonNote>
                   </IonLabel>

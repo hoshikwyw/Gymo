@@ -75,7 +75,8 @@ const en = {
     renewHint: 'Please renew at the front desk.', checkIn: 'Check in', checkedIn: 'Checked in today',
     workout: 'Today’s workout', noPlan: 'Your coach hasn’t assigned a plan yet.', finish: 'Finish workout',
     progress: '{{done}} of {{total}} done', announcements: 'From your gym', streak: '{{count}}-day streak 🔥',
-    visitsMonth: '{{count}} visits this month', visitsMonth_one: '{{count}} visit this month', doneToday: 'Great job! Today’s workout is done 🎉', nextUp: 'Next time: {{title}}',
+    visitsMonth: '{{count}} visits this month', visitsMonth_one: '{{count}} visit this month',
+    visitsWeek: '{{count}} visits this week', visitsWeek_one: '{{count}} visit this week', doneToday: 'Great job! Today’s workout is done 🎉', nextUp: 'Next time: {{title}}',
     startAnother: 'Do another workout', callGym: 'Contact gym', pickOne: 'Tick at least one exercise first.',
     noMembership: 'No active membership', setsReps: '{{sets}} sets × {{reps}}',
   },
@@ -99,7 +100,7 @@ const en = {
     progressText: 'Now {{weight}} kg ({{change}} kg since I started) 💪', likes: '{{count}} likes', likes_one: '{{count}} like',
     commentsCount: '{{count}} comments', commentsCount_one: '{{count}} comment', send: 'Send', like: 'Like', onlyGym: 'Only members of your gym can see posts.',
   },
-  kind: { food: '🍛 Food', progress: '📈 Progress', goal: '🎯 Goal', general: '💬 General' },
+  kind: { food: 'Food', progress: 'Progress', goal: 'Goal', general: 'General' },
   me: { profile: 'Profile', name: 'Name', phone: 'Phone', gym: 'My gym', workoutsDone: 'Workouts done', editProfile: 'Edit profile', visits: 'Gym visits', myPayments: 'My payments' },
   toast: {
     working: 'Working…', saving: 'Saving…', saved: 'Saved', error: 'Something went wrong. Please try again.',

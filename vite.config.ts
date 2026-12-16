@@ -41,7 +41,7 @@ export default defineConfig({
       },
       workbox: {
         // Cache the whole app so it opens with no connection (power and internet cuts).
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: '/index.html',
         runtimeCaching: [

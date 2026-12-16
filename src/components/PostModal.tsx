@@ -8,10 +8,9 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../data/api';
 import type { PostKind } from '../data/types';
 import { compressImage } from '../lib/image';
+import { KIND_ICONS, POST_KINDS } from '../lib/postKinds';
 import { runAction, toast, useAction } from '../lib/notify';
 import { useSession } from '../store/session';
-
-export const POST_KINDS: PostKind[] = ['food', 'progress', 'goal', 'general'];
 
 /** Composer for a community post. `initial` pre-fills it, e.g. "Share to community" from the Progress tab. */
 export default function PostModal({
@@ -72,6 +71,7 @@ export default function PostModal({
           <IonSegment value={kind} scrollable onIonChange={(e) => setKind(e.detail.value as PostKind)}>
             {POST_KINDS.map((k) => (
               <IonSegmentButton key={k} value={k}>
+                <IonIcon icon={KIND_ICONS[k]} aria-hidden="true" />
                 <IonLabel>{t(`kind.${k}`)}</IonLabel>
               </IonSegmentButton>
             ))}

@@ -78,7 +78,7 @@ const my: Translation = {
     renewHint: 'ကောင်တာတွင် သက်တမ်းတိုးပါ။', checkIn: 'ဝင်ရောက်မည်', checkedIn: 'ယနေ့ ဝင်ရောက်ပြီး',
     workout: 'ယနေ့ လေ့ကျင့်ခန်း', noPlan: 'နည်းပြက အစီအစဉ် မသတ်မှတ်ရသေးပါ။', finish: 'လေ့ကျင့်ခန်း ပြီးပြီ',
     progress: '{{total}} ခုအနက် {{done}} ခု ပြီး', announcements: 'ဂျင်မှ သတင်း', streak: '{{count}} ရက် ဆက်တိုက် 🔥',
-    visitsMonth: 'ယခုလ {{count}} ကြိမ် လာခဲ့', doneToday: 'တော်လိုက်တာ! ယနေ့ လေ့ကျင့်ခန်း ပြီးပါပြီ 🎉', nextUp: 'နောက်တစ်ကြိမ်: {{title}}',
+    visitsMonth: 'ယခုလ {{count}} ကြိမ် လာခဲ့', visitsWeek: 'ဒီအပတ် {{count}} ကြိမ် လာခဲ့', doneToday: 'တော်လိုက်တာ! ယနေ့ လေ့ကျင့်ခန်း ပြီးပါပြီ 🎉', nextUp: 'နောက်တစ်ကြိမ်: {{title}}',
     startAnother: 'နောက်ထပ် လေ့ကျင့်မည်', callGym: 'ဂျင်ကို ဆက်သွယ်ရန်', pickOne: 'လေ့ကျင့်ခန်း အနည်းဆုံး တစ်ခု အမှန်ခြစ်ပါ။',
     noMembership: 'သက်တမ်းရှိ အသင်းဝင်ခြင်း မရှိပါ', setsReps: '{{sets}} ဆက် × {{reps}}',
   },
@@ -103,7 +103,7 @@ const my: Translation = {
     progressText: 'ယခု {{weight}} ကီလို (စတင်ချိန်မှ {{change}} ကီလို) 💪', likes: 'Like {{count}} ခု',
     commentsCount: 'မှတ်ချက် {{count}} ခု', send: 'ပို့မည်', like: 'Like', onlyGym: 'သင့်ဂျင်မှ အသင်းဝင်များသာ ပို့စ်များကို မြင်ရပါမည်။',
   },
-  kind: { food: '🍛 အစားအစာ', progress: '📈 တိုးတက်မှု', goal: '🎯 ပန်းတိုင်', general: '💬 အထွေထွေ' },
+  kind: { food: 'အစားအစာ', progress: 'တိုးတက်မှု', goal: 'ပန်းတိုင်', general: 'အထွေထွေ' },
   me: { profile: 'ကိုယ်ရေး', name: 'အမည်', phone: 'ဖုန်း', gym: 'ကျွန်ုပ်၏ ဂျင်', workoutsDone: 'ပြီးခဲ့သော လေ့ကျင့်ခန်း', editProfile: 'ကိုယ်ရေး ပြင်မည်', visits: 'ဂျင် လာရောက်မှု', myPayments: 'ကျွန်ုပ်၏ ငွေပေးချေမှု' },
   toast: {
     working: 'လုပ်ဆောင်နေသည်…', saving: 'သိမ်းနေသည်…', saved: 'သိမ်းပြီးပါပြီ', error: 'တစ်ခုခု မှားသွားပါသည်။ ထပ်စမ်းကြည့်ပါ။',

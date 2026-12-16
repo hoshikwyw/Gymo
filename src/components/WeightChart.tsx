@@ -89,18 +89,18 @@ export default function WeightChart({
       {ticks.map((tv) => (
         <g key={tv}>
           <line x1={PAD.left} x2={PAD.left + plotW} y1={y(tv)} y2={y(tv)} stroke={GRID} strokeWidth={1} />
-          <text x={PAD.left - 6} y={y(tv)} dy="0.32em" textAnchor="end" fontSize={11} fill={INK_2}>
+          <text x={PAD.left - 6} y={y(tv)} dy="0.32em" textAnchor="end" fontSize={12} fill={INK_2}>
             {tv}
           </text>
         </g>
       ))}
 
       {/* X labels: first and last weigh-in */}
-      <text x={xs[0]} y={H - 6} fontSize={11} fill={INK_2} textAnchor={points.length > 1 ? 'start' : 'middle'}>
+      <text x={xs[0]} y={H - 6} fontSize={12} fill={INK_2} textAnchor={points.length > 1 ? 'start' : 'middle'}>
         {shortDate(points[0].date)}
       </text>
       {points.length > 1 && (
-        <text x={xs[last]} y={H - 6} fontSize={11} fill={INK_2} textAnchor="end">
+        <text x={xs[last]} y={H - 6} fontSize={12} fill={INK_2} textAnchor="end">
           {shortDate(points[last].date)}
         </text>
       )}
@@ -109,7 +109,7 @@ export default function WeightChart({
       {goal !== undefined && (
         <g>
           <line x1={PAD.left} x2={PAD.left + plotW} y1={y(goal)} y2={y(goal)} stroke={INK_2} strokeWidth={1.5} strokeDasharray="6 4" />
-          <text x={PAD.left + plotW + 4} y={y(goal)} dy="0.32em" fontSize={11} fill={INK_2}>
+          <text x={PAD.left + plotW + 4} y={y(goal)} dy="0.32em" fontSize={12} fill={INK_2}>
             {goalLabel} {goal}
           </text>
         </g>

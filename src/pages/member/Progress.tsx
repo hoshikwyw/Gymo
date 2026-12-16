@@ -2,9 +2,10 @@ import {
   IonBadge, IonButton, IonButtons, IonChip, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList,
   IonModal, IonNote, IonPage, IonSegment, IonSegmentButton, IonThumbnail, IonTitle, IonToolbar,
 } from '@ionic/react';
-import { add, cameraOutline, chevronBack, chevronForward, closeCircle, shareSocialOutline, trashOutline } from 'ionicons/icons';
+import { add, cameraOutline, chevronBack, chevronForward, closeCircle, flagOutline, shareSocialOutline, trashOutline } from 'ionicons/icons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { EmptyState } from '../../components/Mascot';
 import PostModal from '../../components/PostModal';
 import WeightChart from '../../components/WeightChart';
 import { api } from '../../data/api';
@@ -87,7 +88,12 @@ function BodyTab() {
         </div>
         {me?.goal || me?.goalWeightKg ? (
           <>
-            {me.goal && <div style={{ fontSize: 17, fontWeight: 700 }}>🎯 {me.goal}</div>}
+            {me.goal && (
+              <div style={{ fontSize: 17, fontWeight: 700 }}>
+                <IonIcon className="inline-icon" icon={flagOutline} color="primary" aria-hidden="true" />
+                {me.goal}
+              </div>
+            )}
             {me.goalWeightKg && (
               <div className="muted">
                 {t('progress.goalWeight')}: {me.goalWeightKg} {t('common.kg')}
@@ -133,7 +139,7 @@ function BodyTab() {
       <div className="card">
         <p className="card-title">{t('progress.chartTitle')}</p>
         {logs.length === 0 ? (
-          <div className="empty">{t('progress.addFirstWeight')}</div>
+          <EmptyState>{t('progress.addFirstWeight')}</EmptyState>
         ) : (
           <WeightChart
             points={logs.map((l) => ({ date: l.date, value: l.weightKg }))}

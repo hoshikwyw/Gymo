@@ -1,12 +1,14 @@
 import {
-  IonBadge, IonButton, IonChip, IonContent, IonHeader, IonIcon, IonInput, IonPage, IonRefresher,
+  IonBadge, IonButton, IonChip, IonContent, IonHeader, IonIcon, IonInput, IonLabel, IonPage, IonRefresher,
   IonRefresherContent, IonTitle, IonToolbar, useIonAlert,
 } from '@ionic/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { chatbubbleOutline, heart, heartOutline, send, trashOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import PostModal, { POST_KINDS } from '../../components/PostModal';
+import PostModal from '../../components/PostModal';
+import { EmptyState } from '../../components/Mascot';
+import { KIND_ICONS, POST_KINDS } from '../../lib/postKinds';
 import { api } from '../../data/api';
 import { useGymUsers, usePosts } from '../../data/queries';
 import type { Post, PostKind, Role } from '../../data/types';
@@ -54,12 +56,13 @@ export default function Community() {
           </IonChip>
           {POST_KINDS.map((k) => (
             <IonChip key={k} color={filter === k ? 'primary' : 'medium'} outline={filter !== k} onClick={() => setFilter(k)}>
-              {t(`kind.${k}`)}
+              <IonIcon icon={KIND_ICONS[k]} aria-hidden="true" />
+              <IonLabel>{t(`kind.${k}`)}</IonLabel>
             </IonChip>
           ))}
         </div>
 
-        {shown.length === 0 && <div className="empty">{t('community.noPosts')}</div>}
+        {shown.length === 0 && <EmptyState>{t('community.noPosts')}</EmptyState>}
         {shown.map((p) => (
           <PostCard key={p.id} post={p} authorOf={authorOf} />
         ))}
@@ -116,7 +119,8 @@ function PostCard({ post, authorOf }: { post: Post; authorOf: (id: string) => Au
             {author.role === 'owner' && <IonBadge color="secondary">{t('community.coach')}</IonBadge>}
           </div>
           <div className="muted" style={{ fontSize: 12 }}>
-            {timeAgo(post.createdAt)} · {t(`kind.${post.kind}`)}
+            {timeAgo(post.createdAt)} · <IonIcon className="inline-icon" icon={KIND_ICONS[post.kind]} aria-hidden="true" />
+            {t(`kind.${post.kind}`)}
           </div>
         </div>
         <span className="spacer" />

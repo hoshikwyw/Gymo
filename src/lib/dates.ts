@@ -69,3 +69,9 @@ export const membershipText = (t: TFunction, iso?: string | null) => {
   if (left === 0) return t('dashboard.endsToday');
   return t('dashboard.expiredAgo', { count: -left });
 };
+
+/** The seven yyyy-mm-dd keys of the current week, Monday first. */
+export const thisWeekKeys = (now = new Date()) => {
+  const monday = addDays(now, -((now.getDay() + 6) % 7));
+  return Array.from({ length: 7 }, (_, i) => todayKey(addDays(monday, i)));
+};

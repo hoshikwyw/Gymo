@@ -1,16 +1,4 @@
 /* Shared Gymo UI building blocks used across pages. */
-.gymo-logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 800;
-  font-size: 28px;
-  letter-spacing: -0.5px;
-}
-.gymo-logo img {
-  width: 40px;
-  height: 40px;
-}
 
 .card {
   background: var(--gymo-card);
@@ -25,7 +13,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.4px;
-  color: #6b6d76;
+  color: var(--gymo-muted);
   margin: 0 0 8px;
 }
 html.lang-my .card-title {
@@ -40,11 +28,15 @@ html.lang-my .card-title {
 }
 
 .muted {
-  color: #6b6d76;
+  color: var(--gymo-muted);
 }
 
+/* White text needs 4.5:1, so the card uses the deeper oranges; the bright brand orange glows
+   in the top-right corner, away from the text. */
 .hero {
-  background: linear-gradient(135deg, #ff5a1f 0%, #ff8a3d 100%);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 138, 61, 0.55) 0, rgba(255, 138, 61, 0) 55%),
+    linear-gradient(135deg, var(--gymo-orange-deep) 0%, var(--gymo-orange-deeper) 100%);
   color: #fff;
   border-radius: 24px;
   padding: 20px;
@@ -69,7 +61,7 @@ html.lang-my .card-title {
 
 .empty {
   text-align: center;
-  color: #8b8d96;
+  color: var(--gymo-muted);
   padding: 24px 16px;
 }
 
@@ -86,7 +78,7 @@ ion-avatar.initials {
   align-items: center;
   justify-content: center;
   background: rgba(255, 90, 31, 0.12);
-  color: var(--gymo-orange);
+  color: var(--gymo-orange-deep);
   font-weight: 700;
   font-size: 18px;
 }
@@ -107,13 +99,14 @@ ion-avatar.initials {
   background: #fff7e6;
 }
 .stat-value {
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.5px;
+  font-family: var(--gymo-display-font);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
 }
 .stat-label {
   font-size: 13px;
-  color: #6b6d76;
+  color: var(--gymo-muted);
   margin-top: 2px;
 }
 
@@ -124,10 +117,16 @@ ion-avatar.initials {
 }
 
 .big-number {
-  font-size: 34px;
-  font-weight: 800;
-  letter-spacing: -1px;
-  line-height: 1.1;
+  font-family: var(--gymo-display-font);
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+/* Burmese has no glyphs in the condensed face; keep its size readable but not huge. */
+html.lang-my .big-number {
+  font-size: 30px;
+  line-height: 1.35;
 }
 
 /* Keep "Call" / "ဖုန်းခေါ်" on one line next to the Viber button. */
@@ -185,7 +184,7 @@ ion-avatar.initials {
   margin-top: 16px;
   padding: 12px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(0, 0, 0, 0.18);
   font-weight: 700;
 }
 .checked-in-pill ion-icon {
@@ -195,7 +194,7 @@ ion-avatar.initials {
 /* Ticked-off exercise in today's checklist. */
 ion-label.done h3 {
   text-decoration: line-through;
-  color: #8b8d96;
+  color: var(--gymo-muted);
 }
 
 .avatar-lg {
@@ -206,7 +205,7 @@ ion-label.done h3 {
   align-items: center;
   justify-content: center;
   background: rgba(255, 90, 31, 0.12);
-  color: var(--gymo-orange);
+  color: var(--gymo-orange-deep);
   font-weight: 800;
   font-size: 24px;
   flex-shrink: 0;
@@ -244,7 +243,7 @@ ion-thumbnail.food-thumb {
   justify-content: center;
   border-radius: 50%;
   background: rgba(255, 90, 31, 0.12);
-  color: var(--gymo-orange);
+  color: var(--gymo-orange-deep);
   font-weight: 700;
   flex-shrink: 0;
 }
@@ -322,3 +321,137 @@ button.composer {
 /* Owner's member page: whether the member uses the app */
 .app-status { margin-top: 12px; gap: 8px; font-size: 14px; align-items: center; }
 .app-status ion-icon { font-size: 18px; flex-shrink: 0; }
+
+/* ---------- Brand ---------- */
+.wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--gymo-ink);
+}
+.wordmark img {
+  width: 0.62em;
+  height: 0.62em;
+  margin-left: 0.04em;
+}
+.wordmark-light {
+  color: #fff;
+}
+.mascot {
+  display: block;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+/* Empty list or screen: mascot, message, optional button. */
+.empty-state {
+  text-align: center;
+  color: var(--gymo-muted);
+  padding: 16px 24px 24px;
+}
+.empty-state p {
+  margin: 12px auto 0;
+  max-width: 28ch;
+  text-wrap: balance;
+}
+.empty-state ion-button {
+  margin-top: 12px;
+}
+
+/* ---------- Touch targets: at least 44px (iOS) for everything tappable ---------- */
+ion-segment-button {
+  min-height: 44px;
+}
+ion-chip {
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+  margin-block: 0;
+}
+ion-button.button-small {
+  min-height: 44px;
+}
+/* Icon-only buttons (delete, remove photo): a 44px square around the icon. */
+ion-button.button-has-icon-only {
+  min-width: 44px;
+  min-height: 44px;
+}
+ion-back-button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* Tab labels: Ionic's 10px is too small, especially for Burmese script. */
+ion-tab-button ion-label {
+  font-size: 11px;
+}
+html.lang-my ion-tab-button ion-label {
+  font-size: 12px;
+}
+
+/* Headlines wrap into even lines instead of leaving one word (or one Burmese syllable) alone. */
+h1, h2, h3, .section-title, .hero-greeting {
+  text-wrap: balance;
+}
+
+/* Visible keyboard focus for our own controls (Ionic draws its own). */
+button.composer:focus-visible,
+.week-dots:focus-visible {
+  outline: 3px solid var(--gymo-orange-deep);
+  outline-offset: 2px;
+}
+
+/* ---------- Member card ---------- */
+.hero-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.hero-greeting {
+  flex: 1;
+  min-width: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+.hero-top ion-badge {
+  flex-shrink: 0;
+  white-space: nowrap;
+  margin-top: 4px;
+}
+
+/* This week's visits: one dot per day, Monday first. */
+.week {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+.week-dots {
+  display: flex;
+  gap: 6px;
+}
+.week-dots span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+}
+.week-dots span.on {
+  background: #fff;
+  border-color: #fff;
+}
+.week-dots span.today {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+/* Small icon before a post type or goal (replaces emoji, which look different on every phone). */
+.inline-icon {
+  vertical-align: -2px;
+  margin-right: 4px;
+  font-size: 1em;
+}
+ion-chip ion-icon {
+  margin-inline-start: 0;
+}
