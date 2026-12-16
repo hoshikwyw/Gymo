@@ -79,6 +79,11 @@ export function createSeed(): Db {
     ],
     users: [
       { id: 'u_owner', gymId: GYM, role: 'owner', name: 'Ko Zaw', phone: '09 123 456 789', createdAt: iso(-200) },
+      // Front-desk staff. Same as supabase/seed.sql.
+      {
+        id: 'u_hnin', gymId: GYM, role: 'staff', name: 'Ma Hnin', phone: '09 450 888 999', createdAt: iso(-150),
+        membershipEnd: null, planId: null, planDay: 0,
+      },
       {
         id: 'u_thiri', gymId: GYM, role: 'member', name: 'Ma Thiri', phone: '09 250 111 222', createdAt: iso(-90),
         membershipEnd: iso(42), planId: 'plan_fullbody', planDay: 1, goal: 'Lose 5 kg before Thingyan',

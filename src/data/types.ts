@@ -1,6 +1,7 @@
 // Domain model for Gymo. These shapes map 1:1 to future Supabase tables.
 
-export type Role = 'owner' | 'member';
+/** staff: front desk. They use the owner's screens without money, settings or staff management. */
+export type Role = 'owner' | 'staff' | 'member';
 export type PaymentMethod = 'cash' | 'kbzpay' | 'wavepay' | 'ayapay';
 export type MuscleGroup = 'chest' | 'back' | 'legs' | 'shoulders' | 'arms' | 'core' | 'cardio' | 'full';
 export type Level = 'beginner' | 'intermediate' | 'advanced';

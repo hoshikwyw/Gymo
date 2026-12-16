@@ -3,19 +3,21 @@
 -- they can and cannot do. Everything is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(133);
+select plan(162);
 
 -- Ids from seed.sql
 --   gym       10000000-…-01  Power House Gym (code POWER1)
 --   accounts  30000000-…-01 Ko Zaw (owner), -02 Ma Thiri, -03 Ko Htet, -04 Aung Paing (expired)
 --   check-in code BAHAN234
 --   profiles  20000000-…-01 Ko Zaw, -02 Ma Thiri, -04 Aung Paing, -05 Su Myat (no account yet)
+--   staff     30000000-…-09 / 20000000-…-09 Ma Hnin (front desk)
 
 -- Fresh accounts that do not belong to a gym yet.
 insert into auth.users (id, aud, role, email) values
   ('30000000-0000-4000-8000-0000000000a1', 'authenticated', 'authenticated', '959960777888@phone.gymo.app'),
   ('30000000-0000-4000-8000-0000000000a2', 'authenticated', 'authenticated', '959777666555@phone.gymo.app'),
-  ('30000000-0000-4000-8000-0000000000a3', 'authenticated', 'authenticated', '959999888777@phone.gymo.app');
+  ('30000000-0000-4000-8000-0000000000a3', 'authenticated', 'authenticated', '959999888777@phone.gymo.app'),
+  ('30000000-0000-4000-8000-0000000000a4', 'authenticated', 'authenticated', '959333222111@phone.gymo.app');
 
 -- Ma Thiri has checked in today (the seed's check-in may be from an earlier day).
 insert into public.check_ins (gym_id, member_id)
@@ -47,7 +49,7 @@ set local role authenticated;
 set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000002", "role": "authenticated"}';
 
 select results_eq('select count(*)::int from public.profiles', array[1], 'a member sees only their own profile');
-select results_eq('select count(*)::int from public.list_gym_people()', array[8], 'a member sees everyone''s names');
+select results_eq('select count(*)::int from public.list_gym_people()', array[9], 'a member sees everyone''s names');
 select results_eq('select count(*)::int from public.payments', array[1], 'a member sees only their own payments');
 select results_eq('select count(*)::int from public.body_logs', array[4], 'a member sees their own body logs');
 select results_eq('select count(*)::int from public.plans', array[2], 'a member sees the gym''s plans');
@@ -168,7 +170,7 @@ reset role;
 set local role authenticated;
 set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001", "role": "authenticated"}';
 
-select results_eq('select count(*)::int from public.profiles', array[8], 'the owner sees every member');
+select results_eq('select count(*)::int from public.profiles', array[9], 'the owner sees everyone in the gym, staff included');
 select results_eq('select count(*)::int from public.payments', array[6], 'the owner sees every payment');
 select is_empty('select 1 from public.food_logs', 'food logs stay private to the member');
 select is_empty('select 1 from public.progress_photos', 'the owner cannot see members'' progress photos');
@@ -356,6 +358,82 @@ select throws_ok($$select public.join_gym('POWER1', 'Copycat', '09 250 111 222')
   'a phone already linked to an account cannot join again');
 select results_eq($$select role::text from public.join_gym('POWER1', 'Mg Mg', '09 777 666 555')$$, array['member'],
   'a new person joins as a member');
+reset role;
+
+-- ---------------------------------------------------------------- front-desk staff (Ma Hnin)
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000009", "role": "authenticated"}';
+select ok((select count(*) >= 8 from public.profiles where role = 'member'), 'staff see the gym''s members');
+select ok((select count(*) > 0 from public.payments), 'staff see payments');
+select ok((select count(*) = 1 from public.gym_checkin_codes), 'staff can show the check-in QR');
+select is_empty('select 1 from public.body_logs', 'staff cannot see members'' body logs');
+select lives_ok(
+  $$insert into public.profiles (id, gym_id, role, name, phone) values ('20000000-0000-4000-8000-0000000000b1',
+    '10000000-0000-4000-8000-000000000001', 'member', 'Walk In', '09 111 000 222')$$,
+  'staff add a member');
+select throws_ok(
+  $$insert into public.profiles (gym_id, role, name, phone) values
+    ('10000000-0000-4000-8000-000000000001', 'staff', 'Sneaky', '09 111 000 333')$$,
+  '42501', null, 'staff cannot add staff');
+select ok((select membership_end > now() from public.renew_membership('20000000-0000-4000-8000-0000000000b1', 1, 50000, 'cash')),
+  'staff renew a membership');
+select results_eq($$select member_id from public.owner_check_in('20000000-0000-4000-8000-0000000000b1')$$,
+  array['20000000-0000-4000-8000-0000000000b1'::uuid], 'staff check a member in');
+select ok((select paused_until is not null from public.pause_membership('20000000-0000-4000-8000-0000000000b1', 7, 'Trip')),
+  'staff pause a membership');
+select ok((select paused_until is null from public.resume_membership('20000000-0000-4000-8000-0000000000b1')),
+  'staff resume a membership');
+select results_eq(
+  $$update public.profiles set plan_id = '50000000-0000-4000-8000-000000000001'
+    where id = '20000000-0000-4000-8000-0000000000b1' returning plan_id$$,
+  array['50000000-0000-4000-8000-000000000001'::uuid], 'staff assign a plan');
+select ok((select public.reset_member_password('20000000-0000-4000-8000-000000000004') ~ '^\d{8}$'),
+  'staff reset a member''s password');
+select is_empty($$update public.profiles set name = 'Hacked' where id = '20000000-0000-4000-8000-000000000001' returning id$$,
+  'staff cannot edit the owner');
+select is_empty($$update public.gyms set name = 'Hacked' returning id$$, 'staff cannot change gym settings or prices');
+select is_empty($$delete from public.profiles where id = '20000000-0000-4000-8000-0000000000b1' returning id$$,
+  'staff cannot remove members');
+select throws_ok($$select public.gym_report(current_date)$$, 'P0001', 'errors.notAllowed', 'staff cannot see reports');
+select throws_ok($$select * from public.member_activity()$$, 'P0001', 'errors.notAllowed', 'staff cannot export');
+select throws_ok($$select public.rotate_checkin_code()$$, 'P0001', 'errors.notAllowed', 'staff cannot change the check-in code');
+select throws_ok($$select public.unlink_member_account('20000000-0000-4000-8000-000000000002')$$,
+  'P0001', 'errors.notAllowed', 'staff cannot unlink app accounts');
+select throws_ok($$select public.add_staff('Daw Khin', '09 333 222 111')$$, 'P0001', 'errors.notAllowed', 'staff cannot add staff');
+select throws_ok($$select public.remove_staff('20000000-0000-4000-8000-000000000009')$$,
+  'P0001', 'errors.notAllowed', 'staff cannot remove staff');
+select throws_ok(
+  $$insert into public.announcements (gym_id, title) values ('10000000-0000-4000-8000-000000000001', 'Hi')$$,
+  '42501', null, 'staff cannot post announcements');
+reset role;
+
+-- ---------------------------------------------------------------- the owner adds and removes staff
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001", "role": "authenticated"}';
+select results_eq($$select role::text from public.add_staff('Daw Khin', '09 333 222 111')$$, array['staff'],
+  'the owner adds a staff member');
+select throws_ok($$select public.add_staff('Copy', '09 250 111 222')$$, 'P0001', 'errors.phoneTaken',
+  'a phone already in the gym cannot be added as staff');
+select throws_ok($$select public.remove_staff('20000000-0000-4000-8000-000000000002')$$,
+  'P0001', 'errors.notAllowed', 'remove_staff cannot remove a member');
+reset role;
+
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-0000000000a4", "role": "authenticated"}';
+select results_eq($$select role::text from public.join_gym('POWER1', 'Daw Khin', '09 333 222 111')$$, array['staff'],
+  'staff join with the gym code and the phone the owner added');
+select ok((select count(*) = 1 from public.gym_checkin_codes), 'a joined staff member has front-desk access');
+reset role;
+
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001", "role": "authenticated"}';
+select lives_ok($$select public.remove_staff((select id from public.profiles where name = 'Daw Khin'))$$,
+  'the owner removes a staff member');
+reset role;
+
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-0000000000a4", "role": "authenticated"}';
+select is_empty('select 1 from public.profiles where role = ''member''', 'removed staff lose access at once');
 reset role;
 
 -- ---------------------------------------------------------------- another gym

@@ -20,6 +20,11 @@ export const useMembers = () => {
   return useQuery({ queryKey: ['members', gymId], queryFn: () => api.listMembers(gymId!), enabled: !!gymId });
 };
 
+export const useStaff = () => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['staff', gymId], queryFn: () => api.listStaff(gymId!), enabled: !!gymId });
+};
+
 export const useMember = (memberId?: string) =>
   useQuery({ queryKey: ['user', memberId], queryFn: () => api.getUser(memberId!), enabled: !!memberId });
 

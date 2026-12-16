@@ -8,7 +8,8 @@ import { useTranslation } from 'react-i18next';
 import ContactButtons from '../../components/ContactButtons';
 import StatusBadge from '../../components/StatusBadge';
 import { useCheckIns, useGym, useMe, useMembers, usePayments } from '../../data/queries';
-import { daysLeft, formatMMK, membershipStatus, membershipText, todayKey } from '../../lib/dates';
+import { daysLeft, formatMMK, isPaused, membershipStatus, membershipText, todayKey } from '../../lib/dates';
+import { useIsOwner } from '../../store/session';
 
 /** How far back an expired member still shows in "Renew soon", so owners can chase them. */
 const RECENTLY_EXPIRED_DAYS = 14;
@@ -16,6 +17,7 @@ const RECENTLY_EXPIRED_DAYS = 14;
 export default function Dashboard() {
   const { t, i18n } = useTranslation();
   const qc = useQueryClient();
+  const isOwner = useIsOwner();
   const { data: me } = useMe();
   const { data: gym } = useGym();
   const { data: members = [] } = useMembers();
@@ -46,7 +48,10 @@ export default function Dashboard() {
     { label: t('dashboard.activeMembers'), value: active.length },
     { label: t('dashboard.checkInsToday'), value: todayCheckIns.length },
     { label: t('dashboard.expiringSoon'), value: expiring.length, warn: expiring.length > 0 },
-    { label: t('dashboard.incomeMonth'), value: formatMMK(income) },
+    // Money is the owner's business: front-desk staff see who is paused instead.
+    isOwner
+      ? { label: t('dashboard.incomeMonth'), value: formatMMK(income) }
+      : { label: t('dashboard.pausedNow'), value: members.filter((m) => isPaused(m.pausedUntil)).length },
   ];
 
   return (
@@ -63,7 +68,7 @@ export default function Dashboard() {
 
         <div className="hero">
           <div style={{ fontSize: 22, fontWeight: 800 }}>{t('today.hello', { name: me?.name ?? '' })}</div>
-          <div style={{ opacity: 0.9 }}>{t('app.slogan')}</div>
+          <div style={{ opacity: 0.9 }}>{isOwner ? t('app.slogan') : t('staff.deskHint')}</div>
         </div>
 
         <div className="stats">
@@ -75,15 +80,17 @@ export default function Dashboard() {
           ))}
         </div>
 
-        <IonList inset>
-          <IonItem routerLink="/owner/dashboard/report" detail>
-            <IonIcon slot="start" icon={barChartOutline} color="primary" aria-hidden="true" />
-            <IonLabel>
-              <h3>{t('report.title')}</h3>
-              <p>{t('report.linkHint')}</p>
-            </IonLabel>
-          </IonItem>
-        </IonList>
+        {isOwner && (
+          <IonList inset>
+            <IonItem routerLink="/owner/dashboard/report" detail>
+              <IonIcon slot="start" icon={barChartOutline} color="primary" aria-hidden="true" />
+              <IonLabel>
+                <h3>{t('report.title')}</h3>
+                <p>{t('report.linkHint')}</p>
+              </IonLabel>
+            </IonItem>
+          </IonList>
+        )}
 
         <h2 className="section-title">{t('dashboard.expiringList')}</h2>
         {renewSoon.length === 0 ? (

@@ -1,0 +1,126 @@
+import {
+  IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList, IonModal, IonTitle,
+  IonToolbar, useIonAlert,
+} from '@ionic/react';
+import { personAddOutline, phonePortraitOutline, trashOutline } from 'ionicons/icons';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { api } from '../../data/api';
+import { useStaff } from '../../data/queries';
+import type { Gym, User } from '../../data/types';
+import i18n from '../../i18n';
+import { toast, useAction } from '../../lib/notify';
+
+/**
+ * The owner's front-desk staff. Staff add members, take payments and check members in,
+ * but never see income or reports and cannot change prices, settings or staff.
+ */
+export default function StaffCard({ gym }: { gym: Gym }) {
+  const { t } = useTranslation();
+  const { data: staff = [] } = useStaff();
+  const { run, busy } = useAction();
+  const [presentAlert] = useIonAlert();
+  const [adding, setAdding] = useState(false);
+
+  const confirmRemove = (person: User) =>
+    presentAlert({
+      header: t('staff.removeTitle', { name: person.name }),
+      message: t('staff.removeConfirm'),
+      buttons: [
+        { text: t('common.cancel'), role: 'cancel' },
+        {
+          text: t('staff.remove'),
+          role: 'destructive',
+          handler: () => void run(() => api.removeStaff(person.id), { success: 'toast.staffRemoved' }),
+        },
+      ],
+    });
+
+  return (
+    <>
+      <div className="row" style={{ paddingRight: 8 }}>
+        <h2 className="section-title">{t('staff.title')}</h2>
+        <span className="spacer" />
+        <IonButton fill="clear" size="small" onClick={() => setAdding(true)}>
+          <IonIcon slot="start" icon={personAddOutline} />
+          {t('staff.add')}
+        </IonButton>
+      </div>
+      <p className="muted pad" style={{ marginTop: 0 }}>{t('staff.hint')}</p>
+      {staff.length === 0 ? (
+        <div className="empty">{t('staff.none')}</div>
+      ) : (
+        <IonList inset className="staff-list">
+          {staff.map((s) => (
+            <IonItem key={s.id}>
+              <span slot="start" className="avatar-sm">{s.name.slice(0, 1)}</span>
+              <IonLabel className="ion-text-wrap">
+                <h3>{s.name}</h3>
+                <p>{s.phone}</p>
+                {/* Only the server backend has app accounts; the offline demo leaves this undefined. */}
+                {s.appLinked !== undefined && (
+                  <p className="row app-state">
+                    <IonIcon icon={s.appLinked ? phonePortraitOutline : personAddOutline} color={s.appLinked ? 'success' : 'medium'} aria-hidden="true" />
+                    {s.appLinked ? t('members.appLinked') : t('staff.joinHint', { code: gym.joinCode })}
+                  </p>
+                )}
+              </IonLabel>
+              <IonButton slot="end" fill="clear" color="medium" disabled={busy}
+                aria-label={t('staff.removeTitle', { name: s.name })} onClick={() => confirmRemove(s)}>
+                <IonIcon slot="icon-only" icon={trashOutline} />
+              </IonButton>
+            </IonItem>
+          ))}
+        </IonList>
+      )}
+      <AddStaffModal gym={gym} isOpen={adding} onClose={() => setAdding(false)} />
+    </>
+  );
+}
+
+function AddStaffModal({ gym, isOpen, onClose }: { gym: Gym; isOpen: boolean; onClose: () => void }) {
+  const { t } = useTranslation();
+  const { run, busy } = useAction();
+  const [form, setForm] = useState({ name: '', phone: '' });
+
+  const save = async () => {
+    if (!form.name.trim() || !form.phone.trim()) {
+      toast.warning(t('errors.required'));
+      return;
+    }
+    const added = await run(() => api.addStaff(gym.id, form), {
+      loading: 'toast.saving',
+      success: (person) => i18n.t('toast.staffAdded', { name: person.name }),
+    });
+    if (added) {
+      setForm({ name: '', phone: '' });
+      onClose();
+    }
+  };
+
+  return (
+    <IonModal isOpen={isOpen} onDidDismiss={onClose} initialBreakpoint={0.6} breakpoints={[0, 0.6, 1]}>
+      <IonHeader>
+        <IonToolbar>
+          <IonButtons slot="start">
+            <IonButton onClick={onClose}>{t('common.cancel')}</IonButton>
+          </IonButtons>
+          <IonTitle>{t('staff.add')}</IonTitle>
+          <IonButtons slot="end">
+            <IonButton strong disabled={busy} onClick={save}>{t('common.save')}</IonButton>
+          </IonButtons>
+        </IonToolbar>
+      </IonHeader>
+      <IonContent className="ion-padding">
+        <div className="stack">
+          <IonInput label={t('auth.name')} labelPlacement="stacked" fill="outline" autocomplete="off" value={form.name}
+            onIonInput={(e) => setForm({ ...form, name: String(e.detail.value ?? '') })} />
+          <IonInput label={t('auth.phone')} labelPlacement="stacked" fill="outline" type="tel" inputmode="tel"
+            placeholder="09 xxx xxx xxx" value={form.phone}
+            onIonInput={(e) => setForm({ ...form, phone: String(e.detail.value ?? '') })} />
+          <p className="muted" style={{ margin: 0 }}>{t('staff.joinHint', { code: gym.joinCode })}</p>
+        </div>
+      </IonContent>
+    </IonModal>
+  );
+}

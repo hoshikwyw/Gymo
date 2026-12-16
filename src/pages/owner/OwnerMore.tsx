@@ -11,13 +11,18 @@ import { useAnnouncements, useGym } from '../../data/queries';
 import type { Gym, PricingOption } from '../../data/types';
 import { formatMMK, timeAgo } from '../../lib/dates';
 import { toast, useAction } from '../../lib/notify';
-import { useSession } from '../../store/session';
+import { useIsOwner, useSession } from '../../store/session';
+import StaffCard from './StaffCard';
 
-/** Owner "More" tab: join code, gym info and prices, announcements, account settings. */
+/**
+ * "More" tab: join code, check-in QR, prices and announcements. The owner also edits the gym,
+ * timetable and prices, exports data and manages staff; front-desk staff only see and share.
+ */
 export default function OwnerMore() {
   const { t } = useTranslation();
   const { data: gym } = useGym();
   const { data: announcements = [] } = useAnnouncements();
+  const isOwner = useIsOwner();
   const { run, busy } = useAction();
   const [presentAlert] = useIonAlert();
   const [editingGym, setEditingGym] = useState(false);
@@ -94,32 +99,38 @@ export default function OwnerMore() {
               </IonButton>
             </div>
 
-            <div className="card">
-              <p className="card-title">{t('timetable.editorTitle')}</p>
-              <p className="muted" style={{ marginTop: 0 }}>{t('timetable.moreHint')}</p>
-              <IonButton expand="block" fill="outline" routerLink="/owner/more/timetable">
-                <IonIcon slot="start" icon={calendarOutline} />
-                {t('timetable.open')}
-              </IonButton>
-            </div>
+            {isOwner && (
+              <>
+                <div className="card">
+                  <p className="card-title">{t('timetable.editorTitle')}</p>
+                  <p className="muted" style={{ marginTop: 0 }}>{t('timetable.moreHint')}</p>
+                  <IonButton expand="block" fill="outline" routerLink="/owner/more/timetable">
+                    <IonIcon slot="start" icon={calendarOutline} />
+                    {t('timetable.open')}
+                  </IonButton>
+                </div>
 
-            <div className="card">
-              <p className="card-title">{t('export.title')}</p>
-              <p className="muted" style={{ marginTop: 0 }}>{t('export.moreHint')}</p>
-              <IonButton expand="block" fill="outline" routerLink="/owner/more/export">
-                <IonIcon slot="start" icon={downloadOutline} />
-                {t('export.open')}
-              </IonButton>
-            </div>
+                <div className="card">
+                  <p className="card-title">{t('export.title')}</p>
+                  <p className="muted" style={{ marginTop: 0 }}>{t('export.moreHint')}</p>
+                  <IonButton expand="block" fill="outline" routerLink="/owner/more/export">
+                    <IonIcon slot="start" icon={downloadOutline} />
+                    {t('export.open')}
+                  </IonButton>
+                </div>
+              </>
+            )}
 
             <div className="card">
               <div className="row">
                 <p className="card-title" style={{ margin: 0 }}>{t('more.pricing')}</p>
                 <span className="spacer" />
-                <IonButton fill="clear" size="small" onClick={() => setEditingGym(true)}>
-                  <IonIcon slot="start" icon={createOutline} />
-                  {t('common.edit')}
-                </IonButton>
+                {isOwner && (
+                  <IonButton fill="clear" size="small" onClick={() => setEditingGym(true)}>
+                    <IonIcon slot="start" icon={createOutline} />
+                    {t('common.edit')}
+                  </IonButton>
+                )}
               </div>
               {gym.pricing.map((p) => (
                 <div className="row" key={p.months} style={{ padding: '6px 0' }}>
@@ -135,10 +146,12 @@ export default function OwnerMore() {
         <div className="row" style={{ paddingRight: 8 }}>
           <h2 className="section-title">{t('more.announcements')}</h2>
           <span className="spacer" />
-          <IonButton fill="clear" size="small" onClick={() => setAnnouncing(true)}>
-            <IonIcon slot="start" icon={add} />
-            {t('more.newAnnouncement')}
-          </IonButton>
+          {isOwner && (
+            <IonButton fill="clear" size="small" onClick={() => setAnnouncing(true)}>
+              <IonIcon slot="start" icon={add} />
+              {t('more.newAnnouncement')}
+            </IonButton>
+          )}
         </div>
         {announcements.length === 0 ? (
           <div className="empty">{t('more.noAnnouncements')}</div>
@@ -151,13 +164,17 @@ export default function OwnerMore() {
                   <p>{a.body}</p>
                   <IonNote style={{ fontSize: 12 }}>{timeAgo(a.createdAt)}</IonNote>
                 </IonLabel>
-                <IonButton slot="end" fill="clear" color="medium" aria-label={t('common.delete')} onClick={() => removeAnnouncement(a.id)}>
-                  <IonIcon slot="icon-only" icon={trashOutline} />
-                </IonButton>
+                {isOwner && (
+                  <IonButton slot="end" fill="clear" color="medium" aria-label={t('common.delete')} onClick={() => removeAnnouncement(a.id)}>
+                    <IonIcon slot="icon-only" icon={trashOutline} />
+                  </IonButton>
+                )}
               </IonItem>
             ))}
           </IonList>
         )}
+
+        {isOwner && gym && <StaffCard gym={gym} />}
 
         <AccountSettings />
         <div style={{ height: 24 }} />

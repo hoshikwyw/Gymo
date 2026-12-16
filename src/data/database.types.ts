@@ -744,6 +744,33 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      add_staff: {
+        Args: { staff_name: string; staff_phone: string };
+        Returns: {
+          auth_user_id: string | null;
+          created_at: string;
+          goal: string | null;
+          goal_weight_kg: number | null;
+          gym_id: string;
+          height_cm: number | null;
+          id: string;
+          membership_end: string | null;
+          must_change_password: boolean;
+          name: string;
+          paused_until: string | null;
+          phone: string;
+          phone_key: string | null;
+          plan_day: number;
+          plan_id: string | null;
+          role: Database["public"]["Enums"]["app_role"];
+        };
+        SetofOptions: {
+          from: "*";
+          to: "profiles";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       check_in: {
         Args: { code: string };
         Returns: {
@@ -942,6 +969,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      remove_staff: { Args: { staff_id: string }; Returns: string };
       renew_membership: {
         Args: {
           amount: number;
@@ -1033,7 +1061,7 @@ export type Database = {
       };
     };
     Enums: {
-      app_role: "owner" | "member";
+      app_role: "owner" | "member" | "staff";
       meal: "breakfast" | "lunch" | "dinner" | "snack";
       muscle_group: "chest" | "back" | "legs" | "shoulders" | "arms" | "core" | "cardio" | "full";
       payment_method: "cash" | "kbzpay" | "wavepay" | "ayapay";
@@ -1154,7 +1182,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["owner", "member"],
+      app_role: ["owner", "member", "staff"],
       meal: ["breakfast", "lunch", "dinner", "snack"],
       muscle_group: ["chest", "back", "legs", "shoulders", "arms", "core", "cardio", "full"],
       payment_method: ["cash", "kbzpay", "wavepay", "ayapay"],

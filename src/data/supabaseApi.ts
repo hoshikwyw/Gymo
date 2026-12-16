@@ -340,6 +340,15 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
 
     deleteClass: async (classId) => deleted(sb.from('gym_classes').delete().eq('id', classId).select('id'), classId),
 
+    // ---------- Staff ----------
+    listStaff: async (gymId) =>
+      (await q(sb.from('profiles').select('*').eq('gym_id', gymId).eq('role', 'staff').order('name'))).map(toUser),
+
+    addStaff: async (_gymId, input) =>
+      toUser(await q(sb.rpc('add_staff', { staff_name: input.name.trim(), staff_phone: input.phone.trim() }).single())),
+
+    removeStaff: async (staffId) => q(sb.rpc('remove_staff', { staff_id: staffId })),
+
     // ---------- Members ----------
     listMembers: async (gymId) =>
       (await q(sb.from('profiles').select('*').eq('gym_id', gymId).eq('role', 'member').order('name'))).map(toUser),

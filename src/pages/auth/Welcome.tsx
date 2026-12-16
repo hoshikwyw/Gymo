@@ -12,7 +12,7 @@ import { useDemoUsers } from '../../data/queries';
 import type { User } from '../../data/types';
 import { toast, useAction } from '../../lib/notify';
 import { isMyanmarMobile } from '../../lib/phone';
-import { useSession } from '../../store/session';
+import { homePath, useSession } from '../../store/session';
 import i18n from '../../i18n';
 
 type Mode = 'login' | 'join' | 'create';
@@ -32,7 +32,7 @@ export default function Welcome() {
 
   // Logging in changes the role, which remounts the router (see App.tsx); /welcome then redirects home.
   const enter = (user: User) => {
-    window.history.replaceState(null, '', user.role === 'owner' ? '/owner/dashboard' : '/member/today');
+    window.history.replaceState(null, '', homePath(user.role));
     login(user);
   };
 
@@ -81,6 +81,7 @@ export default function Welcome() {
   };
 
   const owners = users.filter((u) => u.role === 'owner');
+  const staff = users.filter((u) => u.role === 'staff').slice(0, 1);
   const members = users.filter((u) => u.role === 'member').slice(0, 4);
 
   return (
@@ -147,15 +148,15 @@ export default function Welcome() {
             <h2 className="section-title">{t('auth.demoTitle')}</h2>
             <p className="muted pad" style={{ marginTop: 0 }}>{t('auth.demoHint')}</p>
             <IonList inset>
-              {[...owners, ...members].map((u) => (
+              {[...owners, ...staff, ...members].map((u) => (
                 <IonItem key={u.id} button detail onClick={() => demoLogin(u)}>
                   <IonAvatar slot="start" className="initials">{u.name.slice(0, 1)}</IonAvatar>
                   <IonLabel>
                     <h3>{u.name}</h3>
                     <p>{u.phone}</p>
                   </IonLabel>
-                  <IonBadge slot="end" color={u.role === 'owner' ? 'secondary' : 'primary'}>
-                    {u.role === 'owner' ? t('auth.owner') : t('auth.member')}
+                  <IonBadge slot="end" color={u.role === 'member' ? 'primary' : u.role === 'owner' ? 'secondary' : 'tertiary'}>
+                    {t(`auth.${u.role}`)}
                   </IonBadge>
                 </IonItem>
               ))}

@@ -110,7 +110,8 @@ export const mockApi = {
     write((db) => {
       const gym = db.gyms.find((g) => g.joinCode === input.code.trim().toUpperCase());
       if (!gym) throw new AppError('errors.invalidCode');
-      const added = db.users.find((u) => u.gymId === gym.id && u.role === 'member' && samePhone(u.phone, input.phone));
+      // The owner may have added this phone as a member or as front-desk staff.
+      const added = db.users.find((u) => u.gymId === gym.id && u.role !== 'owner' && samePhone(u.phone, input.phone));
       if (added) return added;
       const user: User = {
         id: id('u'), gymId: gym.id, role: 'member', name: input.name.trim(), phone: input.phone.trim(),
@@ -186,6 +187,30 @@ export const mockApi = {
       must(db.classes?.find((c) => c.id === classId));
       db.classes = db.classes!.filter((c) => c.id !== classId);
       return classId;
+    }),
+
+  // ---------- Staff ----------
+  listStaff: (gymId: string) =>
+    read((db) => db.users.filter((u) => u.gymId === gymId && u.role === 'staff').sort((a, b) => a.name.localeCompare(b.name))),
+
+  /** The owner adds front-desk staff; they join with the gym code and this phone. */
+  addStaff: (gymId: string, input: { name: string; phone: string }) =>
+    write((db) => {
+      if (!input.name.trim() || !input.phone.trim()) throw new AppError('errors.required');
+      if (db.users.some((u) => u.gymId === gymId && samePhone(u.phone, input.phone))) throw new AppError('errors.phoneTaken');
+      const user: User = {
+        id: id('u'), gymId, role: 'staff', name: input.name.trim(), phone: input.phone.trim(),
+        createdAt: new Date().toISOString(), membershipEnd: null, planId: null, planDay: 0,
+      };
+      db.users.push(user);
+      return user;
+    }),
+
+  removeStaff: (staffId: string) =>
+    write((db) => {
+      must(db.users.find((u) => u.id === staffId && u.role === 'staff'));
+      db.users = db.users.filter((u) => u.id !== staffId);
+      return staffId;
     }),
 
   // ---------- Members ----------

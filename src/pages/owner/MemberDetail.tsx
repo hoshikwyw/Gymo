@@ -17,6 +17,7 @@ import type { PaymentMethod, User } from '../../data/types';
 import { addMonths, formatDate, formatMMK, membershipStatus, membershipText, todayKey } from '../../lib/dates';
 import { useAction } from '../../lib/notify';
 import i18n from '../../i18n';
+import { useIsOwner } from '../../store/session';
 
 const METHODS: PaymentMethod[] = ['cash', 'kbzpay', 'wavepay', 'ayapay'];
 
@@ -24,6 +25,7 @@ export default function MemberDetail() {
   const { t, i18n: { language: lang } } = useTranslation();
   const { id } = useParams();
   const router = useIonRouter();
+  const isOwner = useIsOwner();
   const [presentAlert] = useIonAlert();
   const { data: workoutLogs = [] } = useMemberWorkoutLogs(id);
   // Its own hook: one hook shows one alert at a time, and the confirm alert is still closing when the code arrives.
@@ -141,9 +143,11 @@ export default function MemberDetail() {
                     <IonIcon slot="start" icon={keyOutline} aria-hidden="true" />
                     {t('members.resetPassword')}
                   </IonButton>
-                  <IonButton fill="clear" size="small" color="danger" disabled={busy} onClick={confirmUnlink}>
-                    {t('members.unlinkApp')}
-                  </IonButton>
+                  {isOwner && (
+                    <IonButton fill="clear" size="small" color="danger" disabled={busy} onClick={confirmUnlink}>
+                      {t('members.unlinkApp')}
+                    </IonButton>
+                  )}
                 </div>
               )}
             </div>
@@ -225,12 +229,16 @@ export default function MemberDetail() {
               </IonList>
             )}
 
-            <div className="pad" style={{ margin: '24px 0 40px' }}>
-              <IonButton expand="block" fill="clear" color="danger" disabled={busy} onClick={confirmRemove}>
-                <IonIcon slot="start" icon={trashOutline} />
-                {t('members.remove')}
-              </IonButton>
-            </div>
+            {isOwner ? (
+              <div className="pad" style={{ margin: '24px 0 40px' }}>
+                <IonButton expand="block" fill="clear" color="danger" disabled={busy} onClick={confirmRemove}>
+                  <IonIcon slot="start" icon={trashOutline} />
+                  {t('members.remove')}
+                </IonButton>
+              </div>
+            ) : (
+              <div style={{ height: 40 }} />
+            )}
 
             <RenewModal member={member} isOpen={renewing} onClose={() => setRenewing(false)} />
           </>

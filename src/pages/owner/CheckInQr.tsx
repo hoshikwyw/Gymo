@@ -11,7 +11,7 @@ import { api } from '../../data/api';
 import { useGym } from '../../data/queries';
 import { formatCode, qrText } from '../../lib/checkInCode';
 import { useAction } from '../../lib/notify';
-import { useSession } from '../../store/session';
+import { useIsOwner, useSession } from '../../store/session';
 
 /**
  * The front-desk check-in QR. Print it or show this screen at the desk; members scan it with
@@ -20,6 +20,7 @@ import { useSession } from '../../store/session';
 export default function CheckInQr() {
   const { t } = useTranslation();
   const gymId = useSession((s) => s.gymId);
+  const isOwner = useIsOwner();
   const qc = useQueryClient();
   const { data: gym } = useGym();
   const { data: code } = useQuery({
@@ -82,10 +83,12 @@ export default function CheckInQr() {
             <IonIcon slot="start" icon={printOutline} />
             {t('checkInQr.print')}
           </IonButton>
-          <IonButton expand="block" fill="outline" color="danger" disabled={busy || !code} onClick={rotate}>
-            <IonIcon slot="start" icon={refreshOutline} />
-            {t('checkInQr.changeCode')}
-          </IonButton>
+          {isOwner && (
+            <IonButton expand="block" fill="outline" color="danger" disabled={busy || !code} onClick={rotate}>
+              <IonIcon slot="start" icon={refreshOutline} />
+              {t('checkInQr.changeCode')}
+            </IonButton>
+          )}
         </div>
         <div style={{ height: 24 }} />
       </IonContent>

@@ -30,3 +30,9 @@ export const useSession = create<SessionState>()(
     { name: 'gymo-session' },
   ),
 );
+
+/** Where each role starts: owner and front-desk staff share the gym screens. */
+export const homePath = (role: Role) => (role === 'member' ? '/member/today' : '/owner/dashboard');
+
+/** True for the gym owner; false for front-desk staff, who don't see money, settings or staff management. */
+export const useIsOwner = () => useSession((s) => s.role === 'owner');

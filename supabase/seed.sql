@@ -6,6 +6,7 @@
 --   Ma Thiri              09 250 111 222
 --   Ko Htet (3 days left) 09 420 333 444
 --   Aung Paing (expired)  09 790 555 666
+--   Ma Hnin (front desk)  09 450 888 999
 -- Su Myat, Nay Lin, Thura and Ei Mon were added by the owner and have no app
 -- account yet: joining with code POWER1 and their phone links the account.
 --
@@ -25,7 +26,8 @@ from (values
   ('30000000-0000-4000-8000-000000000001'::uuid, '959123456789@phone.gymo.app'),
   ('30000000-0000-4000-8000-000000000002'::uuid, '959250111222@phone.gymo.app'),
   ('30000000-0000-4000-8000-000000000003'::uuid, '959420333444@phone.gymo.app'),
-  ('30000000-0000-4000-8000-000000000004'::uuid, '959790555666@phone.gymo.app')
+  ('30000000-0000-4000-8000-000000000004'::uuid, '959790555666@phone.gymo.app'),
+  ('30000000-0000-4000-8000-000000000009'::uuid, '959450888999@phone.gymo.app')
 ) as u(id, email);
 
 insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -106,7 +108,8 @@ insert into public.plans (id, gym_id, name, level, days) values
       {"exerciseId": "40000000-0000-4000-8000-000000000011", "sets": 3, "reps": "60s"}]}
   ]');
 
--- People (profile ids: 01 owner, 02 Thiri, 03 Htet, 04 Paing, 05 Su Myat, 06 Nay Lin, 07 Thura, 08 Ei Mon)
+-- People (profile ids: 01 owner, 02 Thiri, 03 Htet, 04 Paing, 05 Su Myat, 06 Nay Lin, 07 Thura, 08 Ei Mon,
+-- 09 Ma Hnin, front-desk staff)
 insert into public.profiles
   (id, gym_id, auth_user_id, role, name, phone, created_at, membership_end, plan_id, plan_day, goal, goal_weight_kg, height_cm)
 values
@@ -131,7 +134,9 @@ values
    '50000000-0000-4000-8000-000000000001', 0, null, null, 170),
   ('20000000-0000-4000-8000-000000000008', '10000000-0000-4000-8000-000000000001', null,
    'member', 'Ei Mon', '09 795 444 333', now() - interval '10 days', now() + interval '80 days',
-   null, 0, 'Run 5 km without stopping', null, 155);
+   null, 0, 'Run 5 km without stopping', null, 155),
+  ('20000000-0000-4000-8000-000000000009', '10000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000009',
+   'staff', 'Ma Hnin', '09 450 888 999', now() - interval '150 days', null, null, 0, null, null, null);
 
 insert into public.payments (gym_id, member_id, amount, method, months, paid_at) values
   ('10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000002', 135000, 'kbzpay', 3, now() - interval '48 days'),

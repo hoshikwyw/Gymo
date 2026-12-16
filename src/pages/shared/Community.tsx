@@ -120,6 +120,7 @@ function PostCard({ post, authorOf }: { post: Post; authorOf: (id: string) => Au
           <div className="row" style={{ gap: 6 }}>
             <strong>{author.name}</strong>
             {author.role === 'owner' && <IonBadge color="secondary">{t('community.coach')}</IonBadge>}
+            {author.role === 'staff' && <IonBadge color="tertiary">{t('auth.staff')}</IonBadge>}
           </div>
           <div className="muted" style={{ fontSize: 12 }}>
             {timeAgo(post.createdAt)} · <IonIcon className="inline-icon" icon={KIND_ICONS[post.kind]} aria-hidden="true" />
