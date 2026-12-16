@@ -3,7 +3,7 @@
 -- they can and cannot do. Everything is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(47);
+select plan(51);
 
 -- Ids from seed.sql
 --   gym       10000000-…-01  Power House Gym (code POWER1)
@@ -15,6 +15,10 @@ insert into auth.users (id, aud, role, email) values
   ('30000000-0000-4000-8000-0000000000a1', 'authenticated', 'authenticated', '959960777888@phone.gymo.app'),
   ('30000000-0000-4000-8000-0000000000a2', 'authenticated', 'authenticated', '959777666555@phone.gymo.app'),
   ('30000000-0000-4000-8000-0000000000a3', 'authenticated', 'authenticated', '959999888777@phone.gymo.app');
+
+-- Ma Thiri has checked in today (the seed's check-in may be from an earlier day).
+insert into public.check_ins (gym_id, member_id)
+  values ('10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000002');
 
 -- ---------------------------------------------------------------- signed out
 set local role anon;
@@ -124,6 +128,23 @@ select results_eq(
   array['20000000-0000-4000-8000-000000000005'::uuid],
   'joining with a phone the owner added links to that member');
 select results_eq('select count(*)::int from public.payments', array[1], 'the linked member sees their payment history');
+select throws_ok($$select public.unlink_member_account('20000000-0000-4000-8000-000000000003')$$,
+  'P0001', 'errors.notAllowed', 'a member cannot unlink someone else''s account');
+reset role;
+
+-- ---------------------------------------------------------------- the owner unlinks Su Myat's account
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001", "role": "authenticated"}';
+select results_eq(
+  $$select auth_user_id from public.unlink_member_account('20000000-0000-4000-8000-000000000005')$$,
+  array[null::uuid], 'the owner can unlink a member''s app account');
+reset role;
+
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-0000000000a1", "role": "authenticated"}';
+select is_empty('select 1 from public.posts', 'an unlinked account loses access to the gym');
+select results_eq($$select id from public.join_gym('POWER1', 'Su Myat', '09 960 777 888')$$,
+  array['20000000-0000-4000-8000-000000000005'::uuid], 'an unlinked member can join again');
 reset role;
 
 -- ---------------------------------------------------------------- a new member

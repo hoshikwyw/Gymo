@@ -28,6 +28,8 @@ export interface User {
   name: string;
   phone: string;
   createdAt: string;
+  /** True when the person signs in with the app (false: added by the owner, no account yet). */
+  appLinked?: boolean;
   // Member-only fields
   membershipEnd?: string | null; // ISO date; null = never paid
   planId?: string | null;

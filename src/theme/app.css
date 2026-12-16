@@ -318,3 +318,7 @@ button.composer {
 .post img.post-photo {
   max-width: none; /* Ionic sets img { max-width: 100% }, which stops the photo reaching the card edges */
 }
+
+/* Owner's member page: whether the member uses the app */
+.app-status { margin-top: 12px; gap: 8px; font-size: 14px; align-items: center; }
+.app-status ion-icon { font-size: 18px; flex-shrink: 0; }

@@ -2,6 +2,7 @@ import { IonButton } from '@ionic/react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import LanguageToggle from './LanguageToggle';
+import { api } from '../data/api';
 import { useSession } from '../store/session';
 import { toast } from '../lib/notify';
 
@@ -24,6 +25,7 @@ export default function AccountSettings() {
           window.history.replaceState(null, '', '/welcome');
           logout();
           qc.clear();
+          void api.logout();
           toast.info(t('toast.loggedOut'));
         }}
       >

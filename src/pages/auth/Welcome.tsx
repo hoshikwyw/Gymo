@@ -1,22 +1,32 @@
 import {
-  IonAvatar, IonBadge, IonButton, IonContent, IonInput, IonItem, IonLabel, IonList, IonPage,
+  IonAvatar, IonBadge, IonButton, IonContent, IonInput, IonInputPasswordToggle, IonItem, IonLabel, IonList, IonPage,
+  IonSegment, IonSegmentButton,
 } from '@ionic/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import LanguageToggle from '../../components/LanguageToggle';
-import { api } from '../../data/api';
+import { api, backend } from '../../data/api';
 import { useDemoUsers } from '../../data/queries';
 import type { User } from '../../data/types';
 import { toast, useAction } from '../../lib/notify';
+import { isMyanmarMobile } from '../../lib/phone';
 import { useSession } from '../../store/session';
 import i18n from '../../i18n';
+
+type Mode = 'login' | 'join' | 'create';
+
+const empty = { code: '', gymName: '', name: '', phone: '', password: '' };
 
 export default function Welcome() {
   const { t } = useTranslation();
   const login = useSession((s) => s.login);
   const { data: users = [] } = useDemoUsers();
   const { run, busy } = useAction();
-  const [form, setForm] = useState({ code: '', name: '', phone: '' });
+  const [mode, setMode] = useState<Mode>('login');
+  const [form, setForm] = useState(empty);
+
+  const set = (field: keyof typeof empty) => (e: CustomEvent<{ value?: string | null }>) =>
+    setForm((f) => ({ ...f, [field]: String(e.detail.value ?? '') }));
 
   // Logging in changes the role, which remounts the router (see App.tsx); /welcome then redirects home.
   const enter = (user: User) => {
@@ -24,25 +34,48 @@ export default function Welcome() {
     login(user);
   };
 
+  /** Checks the form before anything is sent, so mistakes show at once and no account is half made. */
+  const valid = () => {
+    const needed = { login: ['phone', 'password'], join: ['code', 'name', 'phone', 'password'], create: ['gymName', 'name', 'phone', 'password'] }[mode];
+    if (needed.some((f) => !form[f as keyof typeof empty].trim())) return toast.warning(t('errors.required')), false;
+    if (!isMyanmarMobile(form.phone)) return toast.warning(t('errors.phoneInvalid')), false;
+    if (mode !== 'login' && form.password.length < 8) return toast.warning(t('errors.weakPassword')), false;
+    return true;
+  };
+
+  const submit = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (busy || !valid()) return;
+    if (mode === 'login') {
+      const user = await run(() => api.login(form.phone, form.password), {
+        loading: 'toast.working',
+        success: (u) => i18n.t('toast.welcome', { name: u.name }),
+      });
+      if (user) enter(user);
+    } else if (mode === 'join') {
+      const res = await run(
+        async () => {
+          const user = await api.joinGym(form);
+          return { user, gym: await api.getGym(user.gymId) };
+        },
+        { loading: 'toast.working', success: ({ gym }) => i18n.t('toast.joined', { gym: gym.name }) },
+      );
+      if (res) enter(res.user);
+    } else {
+      const res = await run(
+        async () => {
+          const user = await api.createGym(form);
+          return { user, gym: await api.getGym(user.gymId) };
+        },
+        { loading: 'toast.working', success: ({ gym }) => i18n.t('toast.gymCreated', { gym: gym.name, code: gym.joinCode }) },
+      );
+      if (res) enter(res.user);
+    }
+  };
+
   const demoLogin = (user: User) => {
     toast.success(i18n.t('toast.welcome', { name: user.name }));
     enter(user);
-  };
-
-  const join = async () => {
-    if (!form.code.trim() || !form.name.trim() || !form.phone.trim()) {
-      toast.warning(t('errors.required'));
-      return;
-    }
-    const user = await run(
-      async () => {
-        const u = await api.joinGym(form);
-        const gym = await api.getGym(u.gymId);
-        return { u, gym };
-      },
-      { loading: 'toast.working', success: ({ gym }) => i18n.t('toast.joined', { gym: gym.name }) },
-    );
-    if (user) enter(user.u);
   };
 
   const owners = users.filter((u) => u.role === 'owner');
@@ -63,65 +96,80 @@ export default function Welcome() {
           <LanguageToggle />
         </div>
 
-        <h2 className="section-title">{t('auth.joinTitle')}</h2>
-        <p className="muted pad" style={{ marginTop: 0 }}>{t('auth.joinHint')}</p>
-        <div className="card">
-          <IonInput
-            label={t('auth.code')}
-            labelPlacement="stacked"
-            placeholder="POWER1"
-            value={form.code}
-            autocapitalize="characters"
-            onIonInput={(e) => setForm({ ...form, code: String(e.detail.value ?? '') })}
-          />
-          <IonInput
-            label={t('auth.name')}
-            labelPlacement="stacked"
-            value={form.name}
-            onIonInput={(e) => setForm({ ...form, name: String(e.detail.value ?? '') })}
-          />
-          <IonInput
-            label={t('auth.phone')}
-            labelPlacement="stacked"
-            type="tel"
-            inputmode="tel"
-            placeholder="09 xxx xxx xxx"
-            value={form.phone}
-            onIonInput={(e) => setForm({ ...form, phone: String(e.detail.value ?? '') })}
-          />
-          <IonButton expand="block" className="ion-margin-top" disabled={busy} onClick={join}>
-            {t('auth.join')}
-          </IonButton>
+        <div className="pad" style={{ marginTop: 16 }}>
+          <IonSegment value={mode} onIonChange={(e) => setMode(e.detail.value as Mode)}>
+            <IonSegmentButton value="login"><IonLabel>{t('auth.tabLogin')}</IonLabel></IonSegmentButton>
+            <IonSegmentButton value="join"><IonLabel>{t('auth.tabJoin')}</IonLabel></IonSegmentButton>
+            <IonSegmentButton value="create"><IonLabel>{t('auth.tabCreate')}</IonLabel></IonSegmentButton>
+          </IonSegment>
         </div>
 
-        <h2 className="section-title">{t('auth.demoTitle')}</h2>
-        <p className="muted pad" style={{ marginTop: 0 }}>{t('auth.demoHint')}</p>
-        <IonList inset>
-          {[...owners, ...members].map((u) => (
-            <IonItem key={u.id} button detail onClick={() => demoLogin(u)}>
-              <IonAvatar slot="start" className="initials">{u.name.slice(0, 1)}</IonAvatar>
-              <IonLabel>
-                <h3>{u.name}</h3>
-                <p>{u.phone}</p>
-              </IonLabel>
-              <IonBadge slot="end" color={u.role === 'owner' ? 'secondary' : 'primary'}>
-                {u.role === 'owner' ? t('auth.owner') : t('auth.member')}
-              </IonBadge>
-            </IonItem>
-          ))}
-        </IonList>
+        <h2 className="section-title">
+          {t(mode === 'login' ? 'auth.loginTitle' : mode === 'join' ? 'auth.joinTitle' : 'auth.createTitle')}
+        </h2>
+        <p className="muted pad" style={{ marginTop: 0 }}>
+          {t(mode === 'login' ? 'auth.loginHint' : mode === 'join' ? 'auth.joinHint' : 'auth.createHint')}
+        </p>
 
-        <div className="ion-text-center">
-          <IonButton
-            fill="clear"
-            size="small"
-            color="medium"
-            disabled={busy}
-            onClick={() => run(api.resetDemo, { success: 'toast.demoReset' })}
+        <form className="card" onSubmit={submit} noValidate>
+          {mode === 'join' && (
+            <IonInput
+              label={t('auth.code')} labelPlacement="stacked" placeholder="POWER1" autocapitalize="characters"
+              value={form.code} onIonInput={set('code')}
+            />
+          )}
+          {mode === 'create' && (
+            <IonInput label={t('auth.gymName')} labelPlacement="stacked" value={form.gymName} onIonInput={set('gymName')} />
+          )}
+          {mode !== 'login' && (
+            <IonInput label={t('auth.name')} labelPlacement="stacked" autocomplete="name" value={form.name} onIonInput={set('name')} />
+          )}
+          <IonInput
+            label={t('auth.phone')} labelPlacement="stacked" type="tel" inputmode="tel" autocomplete="tel"
+            placeholder="09 xxx xxx xxx" value={form.phone} onIonInput={set('phone')}
+          />
+          <IonInput
+            label={t('auth.password')} labelPlacement="stacked" type="password"
+            autocomplete={mode === 'login' ? 'current-password' : 'new-password'}
+            helperText={mode === 'login' ? undefined : t('auth.passwordHint')}
+            value={form.password} onIonInput={set('password')}
           >
-            {t('auth.resetDemo')}
+            <IonInputPasswordToggle slot="end" />
+          </IonInput>
+          <IonButton type="submit" expand="block" className="ion-margin-top" disabled={busy}>
+            {t(mode === 'login' ? 'auth.login' : mode === 'join' ? 'auth.join' : 'auth.create')}
           </IonButton>
-        </div>
+        </form>
+
+        {backend === 'demo' && (
+          <>
+            <h2 className="section-title">{t('auth.demoTitle')}</h2>
+            <p className="muted pad" style={{ marginTop: 0 }}>{t('auth.demoHint')}</p>
+            <IonList inset>
+              {[...owners, ...members].map((u) => (
+                <IonItem key={u.id} button detail onClick={() => demoLogin(u)}>
+                  <IonAvatar slot="start" className="initials">{u.name.slice(0, 1)}</IonAvatar>
+                  <IonLabel>
+                    <h3>{u.name}</h3>
+                    <p>{u.phone}</p>
+                  </IonLabel>
+                  <IonBadge slot="end" color={u.role === 'owner' ? 'secondary' : 'primary'}>
+                    {u.role === 'owner' ? t('auth.owner') : t('auth.member')}
+                  </IonBadge>
+                </IonItem>
+              ))}
+            </IonList>
+
+            <div className="ion-text-center">
+              <IonButton
+                fill="clear" size="small" color="medium" disabled={busy}
+                onClick={() => run(api.resetDemo, { success: 'toast.demoReset' })}
+              >
+                {t('auth.resetDemo')}
+              </IonButton>
+            </div>
+          </>
+        )}
       </IonContent>
     </IonPage>
   );

@@ -1,0 +1,469 @@
+/**
+ * Supabase backend. Same functions and return shapes as mockApi.ts, so screens do not know
+ * which one runs. Security is enforced by the database (supabase/migrations): this file only
+ * maps rows to app types, uploads photos, and turns server errors into translated AppErrors.
+ */
+import type { AuthError, PostgrestError, SupabaseClient } from '@supabase/supabase-js';
+import { isMyanmarMobile, loginEmail } from '../lib/phone';
+import { useSession } from '../store/session';
+import type { Database, Json } from './database.types';
+import { AppError } from './errors';
+import type { CreateGymInput, GymoApi, JoinInput } from './mockApi';
+import type {
+  Announcement, BodyLog, CheckIn, Exercise, FoodLog, Gym, Payment, PlanDay, Post, PricingOption, User,
+  WorkoutLog, WorkoutPlan,
+} from './types';
+
+type Tables = Database['public']['Tables'];
+type Row<T extends keyof Tables> = Tables[T]['Row'];
+
+// ---------------------------------------------------------------------------
+// Errors
+// ---------------------------------------------------------------------------
+
+/** Server errors raised by our SQL use an i18n key as the message; others are mapped here. */
+type ServerError = Pick<PostgrestError | AuthError | Error, 'message'> & { code?: string };
+type Result<T> = { data: T; error: null } | { data: null; error: ServerError };
+
+function toAppError(e: ServerError): Error {
+  const msg = e.message ?? '';
+  if (msg.startsWith('errors.')) return new AppError(msg);
+  if (e.code === '23505') return new AppError('errors.phoneTaken');
+  if (e.code === '42501') return new AppError('errors.notAllowed');
+  if (e.code === 'PGRST116') return new AppError('errors.notFound');
+  if (e.code === 'invalid_credentials') return new AppError('errors.wrongLogin');
+  if (e.code === 'weak_password') return new AppError('errors.weakPassword');
+  if (e.code === 'over_request_rate_limit' || e.code === 'over_email_send_rate_limit') return new AppError('errors.tooMany');
+  if (/fetch|network|load failed/i.test(msg)) return new AppError('errors.network');
+  return Object.assign(new Error(msg || 'Unknown server error'), { cause: e });
+}
+
+/** Unwraps a Supabase response, throwing a translated error on failure. */
+async function qMaybe<T>(req: PromiseLike<Result<T>>): Promise<T | null> {
+  let res: Result<T>;
+  try {
+    res = await req;
+  } catch (e) {
+    throw toAppError(e as Error);
+  }
+  if (res.error) throw toAppError(res.error);
+  return res.data;
+}
+
+/** Like qMaybe, for results that must be there (lists, single rows). */
+async function q<T>(req: PromiseLike<Result<T>>): Promise<NonNullable<T>> {
+  const data = await qMaybe(req);
+  if (data === null || data === undefined) throw new AppError('errors.notFound');
+  return data as NonNullable<T>;
+}
+
+/** App objects stored in jsonb columns (plan days, gym pricing). */
+const json = (value: unknown) => value as NonNullable<Json>;
+
+/** For deletes: the policies silently skip rows you may not delete, so zero rows means "not allowed". */
+async function deleted(req: PromiseLike<Result<{ id: string }[]>>, id: string) {
+  const rows = await q(req);
+  if (!rows?.length) throw new AppError('errors.notAllowed');
+  return id;
+}
+
+// ---------------------------------------------------------------------------
+// Rows → app types
+// ---------------------------------------------------------------------------
+
+const toUser = (r: Row<'profiles'>): User => ({
+  id: r.id,
+  gymId: r.gym_id,
+  role: r.role,
+  name: r.name,
+  phone: r.phone,
+  createdAt: r.created_at,
+  appLinked: r.auth_user_id !== null,
+  membershipEnd: r.membership_end,
+  planId: r.plan_id,
+  planDay: r.plan_day,
+  goal: r.goal ?? undefined,
+  goalWeightKg: r.goal_weight_kg ?? undefined,
+  heightCm: r.height_cm ?? undefined,
+});
+
+const toGym = (r: Row<'gyms'>): Gym => ({
+  id: r.id, name: r.name, joinCode: r.join_code, phone: r.phone, address: r.address,
+  pricing: r.pricing as unknown as PricingOption[],
+});
+
+const toExercise = (r: Row<'exercises'>): Exercise => ({
+  id: r.id, gymId: r.gym_id, name: r.name, nameMy: r.name_my ?? undefined, muscle: r.muscle,
+  videoUrl: r.video_url ?? undefined, notes: r.notes ?? undefined,
+});
+
+const toPlan = (r: Row<'plans'>): WorkoutPlan => ({
+  id: r.id, gymId: r.gym_id, name: r.name, level: r.level, days: r.days as unknown as PlanDay[],
+});
+
+const toPayment = (r: Row<'payments'>): Payment => ({
+  id: r.id, gymId: r.gym_id, memberId: r.member_id, amount: r.amount, method: r.method, months: r.months, paidAt: r.paid_at,
+});
+
+const toWorkoutLog = (r: Row<'workout_logs'>): WorkoutLog => ({
+  id: r.id, memberId: r.member_id, planId: r.plan_id ?? '', dayIndex: r.day_index, completed: r.completed, doneAt: r.done_at,
+});
+
+const toCheckIn = (r: Row<'check_ins'>): CheckIn => ({ id: r.id, gymId: r.gym_id, memberId: r.member_id, at: r.at });
+
+const toBodyLog = (r: Row<'body_logs'>): BodyLog => ({
+  id: r.id, memberId: r.member_id, date: r.date, weightKg: r.weight_kg, waistCm: r.waist_cm ?? undefined,
+});
+
+const toAnnouncement = (r: Row<'announcements'>): Announcement => ({
+  id: r.id, gymId: r.gym_id, title: r.title, body: r.body, createdAt: r.created_at,
+});
+
+// ---------------------------------------------------------------------------
+// Photos: private bucket, shown through short-lived signed links
+// ---------------------------------------------------------------------------
+
+const BUCKET = 'photos';
+const LINK_SECONDS = 60 * 60;
+/** Signed links are cached so a refetch keeps the same URL and the browser does not download the photo again. */
+const links = new Map<string, { url: string; expires: number }>();
+
+const uuid = () =>
+  typeof crypto.randomUUID === 'function'
+    ? crypto.randomUUID()
+    : Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+
+// ---------------------------------------------------------------------------
+// The API
+// ---------------------------------------------------------------------------
+
+export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
+  const photos = sb.storage.from(BUCKET);
+
+  async function signedUrls(paths: (string | null)[]) {
+    const soon = Date.now() + 5 * 60 * 1000;
+    const need = [...new Set(paths.filter((p): p is string => !!p))].filter((p) => (links.get(p)?.expires ?? 0) < soon);
+    if (need.length) {
+      const { data } = await photos.createSignedUrls(need, LINK_SECONDS);
+      // A missing photo should not break the whole list, so errors here just leave the photo out.
+      for (const d of data ?? []) {
+        if (d.path && d.signedUrl) links.set(d.path, { url: d.signedUrl, expires: Date.now() + LINK_SECONDS * 1000 });
+      }
+    }
+    return (path: string | null) => (path ? links.get(path)?.url : undefined);
+  }
+
+  /** Uploads a photo (a data: URL from compressImage, or a link to an existing photo) and returns its path. */
+  async function uploadPhoto(photo: string) {
+    const { userId, gymId } = useSession.getState();
+    if (!userId || !gymId) throw new AppError('errors.notAllowed');
+    let blob: Blob;
+    try {
+      blob = await (await fetch(photo)).blob();
+    } catch {
+      throw new AppError('errors.photo');
+    }
+    const path = `${gymId}/${userId}/${uuid()}.jpg`;
+    await q(photos.upload(path, blob, { contentType: blob.type || 'image/jpeg', upsert: false }));
+    return path;
+  }
+
+  const removePhoto = (path: string | null | undefined) => {
+    // Best effort: a leftover file is harmless, a failed delete must not undo the user's action.
+    if (path) void photos.remove([path]);
+  };
+
+  async function myProfile(): Promise<User | null> {
+    const { data } = await sb.auth.getSession();
+    if (!data.session) return null;
+    const row = await qMaybe(sb.from('profiles').select('*').eq('auth_user_id', data.session.user.id).maybeSingle());
+    return row ? toUser(row) : null;
+  }
+
+  /** Signs up a new phone, or signs in if the phone already has an account (for example an earlier join that failed half way). */
+  async function signUpOrIn(phone: string, password: string) {
+    if (!isMyanmarMobile(phone)) throw new AppError('errors.phoneInvalid');
+    if (password.length < 8) throw new AppError('errors.weakPassword');
+    const email = loginEmail(phone);
+    const up = await sb.auth.signUp({ email, password }).catch((e: Error) => { throw toAppError(e); });
+    if (up.error?.code === 'user_already_exists') {
+      const inRes = await sb.auth.signInWithPassword({ email, password });
+      if (inRes.error) throw inRes.error.code === 'invalid_credentials' ? new AppError('errors.alreadyInGym') : toAppError(inRes.error);
+      return;
+    }
+    if (up.error) throw toAppError(up.error);
+    // Hosted projects confirm emails by default; these addresses cannot receive mail, so that must be off.
+    if (!up.data.session) throw new AppError('errors.authSetup');
+  }
+
+  /** Runs the gym step after signing in; if it fails, signs out so no half-joined session stays. */
+  async function withAccount(phone: string, password: string, then: () => Promise<Row<'profiles'>>) {
+    await signUpOrIn(phone, password);
+    try {
+      return toUser(await then());
+    } catch (e) {
+      await sb.auth.signOut({ scope: 'local' });
+      throw e;
+    }
+  }
+
+  const api: GymoApi = {
+    // ---------- Auth ----------
+    demoUsers: async () => [],
+
+    login: async (phone, password) => {
+      if (!isMyanmarMobile(phone)) throw new AppError('errors.phoneInvalid');
+      const res = await sb.auth.signInWithPassword({ email: loginEmail(phone), password })
+        .catch((e: Error) => { throw toAppError(e); });
+      if (res.error) throw toAppError(res.error);
+      const me = await myProfile();
+      if (!me) {
+        await sb.auth.signOut({ scope: 'local' });
+        throw new AppError('errors.noGym');
+      }
+      return me;
+    },
+
+    gymByCode: async (code) => {
+      const rows = await q(sb.rpc('gym_by_code', { code }));
+      if (!rows.length) throw new AppError('errors.invalidCode');
+      return rows[0].name;
+    },
+
+    joinGym: async (input: JoinInput) => {
+      // Check the code first, so a typo does not create an account.
+      await api.gymByCode(input.code);
+      return withAccount(input.phone, input.password, () =>
+        q(sb.rpc('join_gym', { code: input.code, member_name: input.name, member_phone: input.phone }).single()));
+    },
+
+    createGym: async (input: CreateGymInput) =>
+      withAccount(input.phone, input.password, () =>
+        q(sb.rpc('create_gym', { gym_name: input.gymName, owner_name: input.name, owner_phone: input.phone }).single())),
+
+    logout: async () => {
+      links.clear();
+      await sb.auth.signOut({ scope: 'local' });
+    },
+
+    /** Who is signed in: a user, null (signed out or removed from the gym), or undefined when offline. */
+    restore: async () => {
+      try {
+        return await myProfile();
+      } catch (e) {
+        if (e instanceof AppError && e.message === 'errors.network') return undefined;
+        throw e;
+      }
+    },
+
+    onSignedOut: (cb) => {
+      const { data } = sb.auth.onAuthStateChange((event) => {
+        if (event === 'SIGNED_OUT') cb();
+      });
+      return () => data.subscription.unsubscribe();
+    },
+
+    getUser: async (userId) => toUser(await q(sb.from('profiles').select('*').eq('id', userId).single())),
+
+    resetDemo: async () => {},
+
+    // ---------- Gym ----------
+    getGym: async (gymId) => toGym(await q(sb.from('gyms').select('*').eq('id', gymId).single())),
+
+    updateGym: async (gymId, patch) =>
+      toGym(await q(sb.from('gyms').update({
+        name: patch.name, phone: patch.phone, address: patch.address,
+        pricing: patch.pricing && json(patch.pricing),
+      }).eq('id', gymId).select().single())),
+
+    // ---------- Members ----------
+    listMembers: async (gymId) =>
+      (await q(sb.from('profiles').select('*').eq('gym_id', gymId).eq('role', 'member').order('name'))).map(toUser),
+
+    listGymUsers: async () => q(sb.rpc('list_gym_people')),
+
+    addMember: async (gymId, input) =>
+      toUser(await q(sb.from('profiles').insert({
+        gym_id: gymId, role: 'member', name: input.name.trim(), phone: input.phone.trim(),
+      }).select().single())),
+
+    updateMember: async (memberId, patch) =>
+      toUser(await q(sb.from('profiles').update({
+        name: patch.name, phone: patch.phone,
+        // Cleared fields come in as undefined and must be stored as null, not skipped.
+        ...('goal' in patch ? { goal: patch.goal || null } : {}),
+        ...('goalWeightKg' in patch ? { goal_weight_kg: patch.goalWeightKg ?? null } : {}),
+        ...('heightCm' in patch ? { height_cm: patch.heightCm ?? null } : {}),
+      }).eq('id', memberId).select().single())),
+
+    unlinkApp: async (memberId) =>
+      toUser(await q(sb.rpc('unlink_member_account', { member_id: memberId }).single())),
+
+    removeMember: async (memberId) => deleted(sb.from('profiles').delete().eq('id', memberId).select('id'), memberId),
+
+    renewMembership: async (memberId, input) =>
+      toUser(await q(sb.rpc('renew_membership', {
+        member_id: memberId, months: input.months, amount: input.amount, method: input.method,
+      }).single())),
+
+    listPayments: async (gymId, memberId) => {
+      let req = sb.from('payments').select('*').eq('gym_id', gymId);
+      if (memberId) req = req.eq('member_id', memberId);
+      return (await q(req.order('paid_at', { ascending: false }))).map(toPayment);
+    },
+
+    // ---------- Exercises & plans ----------
+    listExercises: async (gymId) =>
+      (await q(sb.from('exercises').select('*').eq('gym_id', gymId).order('name'))).map(toExercise),
+
+    saveExercise: async (exercise) => {
+      const fields = {
+        name: exercise.name.trim(), name_my: exercise.nameMy || null, muscle: exercise.muscle,
+        video_url: exercise.videoUrl || null, notes: exercise.notes || null,
+      };
+      const req = exercise.id
+        ? sb.from('exercises').update(fields).eq('id', exercise.id)
+        : sb.from('exercises').insert({ ...fields, gym_id: exercise.gymId });
+      return toExercise(await q(req.select().single()));
+    },
+
+    deleteExercise: async (exerciseId) =>
+      deleted(sb.from('exercises').delete().eq('id', exerciseId).select('id'), exerciseId),
+
+    listPlans: async (gymId) => (await q(sb.from('plans').select('*').eq('gym_id', gymId).order('created_at'))).map(toPlan),
+
+    getPlan: async (planId) => {
+      const row = await qMaybe(sb.from('plans').select('*').eq('id', planId).maybeSingle());
+      return row ? toPlan(row) : null;
+    },
+
+    savePlan: async (plan) => {
+      const fields = { name: plan.name.trim(), level: plan.level, days: json(plan.days) };
+      const req = plan.id
+        ? sb.from('plans').update(fields).eq('id', plan.id)
+        : sb.from('plans').insert({ ...fields, gym_id: plan.gymId });
+      return toPlan(await q(req.select().single()));
+    },
+
+    deletePlan: async (planId) => deleted(sb.from('plans').delete().eq('id', planId).select('id'), planId),
+
+    assignPlan: async (memberId, planId) =>
+      toUser(await q(sb.from('profiles').update({ plan_id: planId, plan_day: 0 }).eq('id', memberId).select().single())),
+
+    // ---------- Workouts ----------
+    finishWorkout: async (_memberId, completed) => toUser(await q(sb.rpc('finish_workout', { completed }).single())),
+
+    listWorkoutLogs: async (memberId) =>
+      (await q(sb.from('workout_logs').select('*').eq('member_id', memberId).order('done_at', { ascending: false })))
+        .map(toWorkoutLog),
+
+    // ---------- Check-ins ----------
+    checkIn: async () => toCheckIn(await q(sb.rpc('check_in').single())),
+
+    listMemberCheckIns: async (memberId) =>
+      (await q(sb.from('check_ins').select('*').eq('member_id', memberId).order('at', { ascending: false }))).map(toCheckIn),
+
+    listCheckIns: async (gymId) =>
+      (await q(sb.from('check_ins').select('*').eq('gym_id', gymId).order('at', { ascending: false }).limit(1000)))
+        .map(toCheckIn),
+
+    // ---------- Body progress ----------
+    listBodyLogs: async (memberId) =>
+      (await q(sb.from('body_logs').select('*').eq('member_id', memberId).order('date'))).map(toBodyLog),
+
+    addBodyLog: async (log) =>
+      toBodyLog(await q(sb.from('body_logs').insert({
+        member_id: log.memberId, weight_kg: log.weightKg, waist_cm: log.waistCm ?? null,
+      }).select().single())),
+
+    // ---------- Food ----------
+    listFoodLogs: async (memberId, date) => {
+      const rows = await q(sb.from('food_logs').select('*').eq('member_id', memberId).eq('date', date).order('created_at'));
+      const url = await signedUrls(rows.map((r) => r.photo_path));
+      return rows.map((r): FoodLog => ({
+        id: r.id, memberId: r.member_id, date: r.date, meal: r.meal, name: r.name,
+        kcal: r.kcal ?? undefined, photo: url(r.photo_path),
+      }));
+    },
+
+    addFoodLog: async (log) => {
+      const photoPath = log.photo ? await uploadPhoto(log.photo) : null;
+      const r: Row<'food_logs'> = await q(sb.from('food_logs').insert({
+        member_id: log.memberId, date: log.date, meal: log.meal, name: log.name.trim(),
+        kcal: log.kcal ?? null, photo_path: photoPath,
+      }).select().single());
+      return { id: r.id, memberId: r.member_id, date: r.date, meal: r.meal, name: r.name, kcal: r.kcal ?? undefined, photo: log.photo };
+    },
+
+    deleteFoodLog: async (foodId) => {
+      const rows = await q(sb.from('food_logs').delete().eq('id', foodId).select('id, photo_path'));
+      if (!rows.length) throw new AppError('errors.notAllowed');
+      removePhoto(rows[0].photo_path);
+      return foodId;
+    },
+
+    // ---------- Community ----------
+    listPosts: async (gymId) => {
+      const rows = await q(
+        sb.from('posts')
+          .select('*, post_likes(profile_id), comments(id, author_id, text, created_at)')
+          .eq('gym_id', gymId)
+          .order('created_at', { ascending: false })
+          .order('created_at', { referencedTable: 'comments' })
+          .limit(100),
+      );
+      const url = await signedUrls(rows.map((r) => r.photo_path));
+      return rows.map((r): Post => ({
+        id: r.id, gymId: r.gym_id, authorId: r.author_id, kind: r.kind, text: r.text, photo: url(r.photo_path),
+        createdAt: r.created_at,
+        likes: r.post_likes.map((l) => l.profile_id),
+        comments: r.comments.map((c) => ({ id: c.id, authorId: c.author_id, text: c.text, createdAt: c.created_at })),
+      }));
+    },
+
+    createPost: async (input) => {
+      const photoPath = input.photo ? await uploadPhoto(input.photo) : null;
+      const r: Row<'posts'> = await q(sb.from('posts').insert({
+        gym_id: input.gymId, author_id: input.authorId, kind: input.kind, text: input.text.trim(), photo_path: photoPath,
+      }).select().single());
+      return {
+        id: r.id, gymId: r.gym_id, authorId: r.author_id, kind: r.kind, text: r.text, photo: input.photo,
+        createdAt: r.created_at, likes: [], comments: [],
+      };
+    },
+
+    toggleLike: async (postId) => {
+      await q(sb.rpc('toggle_like', { post_id: postId }));
+      return postId;
+    },
+
+    addComment: async (postId, authorId, text) => {
+      await q(sb.from('comments').insert({ post_id: postId, author_id: authorId, text: text.trim() }).select('id').single());
+      return postId;
+    },
+
+    deleteComment: async (_postId, commentId) =>
+      deleted(sb.from('comments').delete().eq('id', commentId).select('id'), commentId),
+
+    deletePost: async (postId) => {
+      const rows = await q(sb.from('posts').delete().eq('id', postId).select('id, photo_path'));
+      if (!rows.length) throw new AppError('errors.notAllowed');
+      removePhoto(rows[0].photo_path);
+      return postId;
+    },
+
+    // ---------- Announcements ----------
+    listAnnouncements: async (gymId) =>
+      (await q(sb.from('announcements').select('*').eq('gym_id', gymId).order('created_at', { ascending: false })))
+        .map(toAnnouncement),
+
+    createAnnouncement: async (input) =>
+      toAnnouncement(await q(sb.from('announcements').insert({
+        gym_id: input.gymId, title: input.title.trim(), body: input.body.trim(),
+      }).select().single())),
+
+    deleteAnnouncement: async (announcementId) =>
+      deleted(sb.from('announcements').delete().eq('id', announcementId).select('id'), announcementId),
+  };
+  return api;
+}

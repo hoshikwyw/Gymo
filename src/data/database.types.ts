@@ -707,6 +707,31 @@ export type Database = {
         };
       };
       toggle_like: { Args: { post_id: string }; Returns: boolean };
+      unlink_member_account: {
+        Args: { member_id: string };
+        Returns: {
+          auth_user_id: string | null;
+          created_at: string;
+          goal: string | null;
+          goal_weight_kg: number | null;
+          gym_id: string;
+          height_cm: number | null;
+          id: string;
+          membership_end: string | null;
+          name: string;
+          phone: string;
+          phone_key: string | null;
+          plan_day: number;
+          plan_id: string | null;
+          role: Database["public"]["Enums"]["app_role"];
+        };
+        SetofOptions: {
+          from: "*";
+          to: "profiles";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
     };
     Enums: {
       app_role: "owner" | "member";

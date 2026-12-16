@@ -1,0 +1,359 @@
+/**
+ * Offline demo backend: the whole database lives in localStorage, so the app runs with no
+ * server. Used when no Supabase project is configured (see api.ts). supabaseApi.ts implements
+ * the same functions against Supabase. Passwords are not checked here.
+ */
+import { addMonths, todayKey } from '../lib/dates';
+import { phoneKey } from '../lib/phone';
+import { AppError } from './errors';
+import { createSeed } from './seed';
+import type {
+  Announcement, BodyLog, Db, Exercise, FoodLog, Gym, PaymentMethod, Post, PostKind, User, WorkoutPlan,
+} from './types';
+
+const KEY = 'gymo-db-v1';
+
+const load = (): Db => {
+  const raw = localStorage.getItem(KEY);
+  if (raw) return JSON.parse(raw) as Db;
+  const seed = createSeed();
+  localStorage.setItem(KEY, JSON.stringify(seed));
+  return seed;
+};
+
+const save = (db: Db) => {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(db));
+  } catch {
+    throw new AppError('errors.storageFull');
+  }
+};
+
+const id = (prefix: string) => `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+const wait = (ms = 350) => new Promise((r) => setTimeout(r, ms));
+
+/** Read-only access with simulated network latency. */
+async function read<T>(fn: (db: Db) => T): Promise<T> {
+  await wait(150);
+  return structuredClone(fn(load()));
+}
+
+/** Read-modify-write with simulated network latency. Deletes return the deleted id, so callers can tell success from failure. */
+async function write<T>(fn: (db: Db) => T): Promise<T> {
+  await wait();
+  const db = load();
+  const result = fn(db);
+  save(db);
+  return structuredClone(result);
+}
+
+const must = <T>(v: T | undefined, key = 'errors.notFound'): T => {
+  if (v === undefined) throw new AppError(key);
+  return v;
+};
+
+const samePhone = (a: string, b: string) => phoneKey(a) !== '' && phoneKey(a) === phoneKey(b);
+
+const newCode = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
+
+export interface JoinInput { code: string; name: string; phone: string; password: string }
+export interface CreateGymInput { gymName: string; name: string; phone: string; password: string }
+
+export const mockApi = {
+  // ---------- Auth ----------
+  /** All demo people, for the one-tap demo logins on the welcome screen. */
+  demoUsers: () => read((db) => db.users),
+
+  login: (phone: string, _password: string) =>
+    read((db) => {
+      const user = db.users.find((u) => samePhone(u.phone, phone));
+      if (!user) throw new AppError('errors.wrongLogin');
+      return user;
+    }),
+
+  /** Checks the code before an account is created; returns the gym's name. */
+  gymByCode: (code: string) =>
+    read((db) => {
+      const gym = db.gyms.find((g) => g.joinCode === code.trim().toUpperCase());
+      if (!gym) throw new AppError('errors.invalidCode');
+      return gym.name;
+    }),
+
+  joinGym: (input: JoinInput) =>
+    write((db) => {
+      const gym = db.gyms.find((g) => g.joinCode === input.code.trim().toUpperCase());
+      if (!gym) throw new AppError('errors.invalidCode');
+      const added = db.users.find((u) => u.gymId === gym.id && u.role === 'member' && samePhone(u.phone, input.phone));
+      if (added) return added;
+      const user: User = {
+        id: id('u'), gymId: gym.id, role: 'member', name: input.name.trim(), phone: input.phone.trim(),
+        createdAt: new Date().toISOString(), membershipEnd: null, planId: null, planDay: 0,
+      };
+      db.users.push(user);
+      return user;
+    }),
+
+  createGym: (input: CreateGymInput) =>
+    write((db) => {
+      if (db.users.some((u) => samePhone(u.phone, input.phone))) throw new AppError('errors.alreadyInGym');
+      const gym: Gym = {
+        id: id('gym'), name: input.gymName.trim(), joinCode: newCode(), phone: input.phone.trim(), address: '',
+        pricing: [{ months: 1, price: 50000 }, { months: 3, price: 135000 }, { months: 6, price: 250000 }, { months: 12, price: 450000 }],
+      };
+      const owner: User = {
+        id: id('u'), gymId: gym.id, role: 'owner', name: input.name.trim(), phone: input.phone.trim(),
+        createdAt: new Date().toISOString(),
+      };
+      db.gyms.push(gym);
+      db.users.push(owner);
+      return owner;
+    }),
+
+  logout: async () => {},
+
+  /** The signed-in person, or null when signed out. The demo keeps no server session. */
+  restore: async (): Promise<User | null | undefined> => undefined,
+
+  /** Calls back when the server session ends (for example an expired login). */
+  onSignedOut: (_cb: () => void) => () => {},
+
+  getUser: (userId: string) => read((db) => must(db.users.find((u) => u.id === userId))),
+
+  resetDemo: async () => {
+    await wait();
+    localStorage.setItem(KEY, JSON.stringify(createSeed()));
+  },
+
+  // ---------- Gym ----------
+  getGym: (gymId: string) => read((db) => must(db.gyms.find((g) => g.id === gymId))),
+
+  updateGym: (gymId: string, patch: Partial<Omit<Gym, 'id'>>) =>
+    write((db) => Object.assign(must(db.gyms.find((g) => g.id === gymId)), patch)),
+
+  // ---------- Members ----------
+  listMembers: (gymId: string) =>
+    read((db) =>
+      db.users
+        .filter((u) => u.gymId === gymId && u.role === 'member')
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    ),
+
+  /** Everyone in the gym (owner and members), for showing names on posts and comments. */
+  listGymUsers: (gymId: string) =>
+    read((db) => db.users.filter((u) => u.gymId === gymId).map(({ id, name, role }) => ({ id, name, role }))),
+
+  addMember: (gymId: string, input: { name: string; phone: string }) =>
+    write((db) => {
+      if (db.users.some((u) => u.gymId === gymId && samePhone(u.phone, input.phone))) throw new AppError('errors.phoneTaken');
+      const user: User = {
+        id: id('u'), gymId, role: 'member', name: input.name.trim(), phone: input.phone.trim(),
+        createdAt: new Date().toISOString(), membershipEnd: null, planId: null, planDay: 0,
+      };
+      db.users.push(user);
+      return user;
+    }),
+
+  updateMember: (memberId: string, patch: Partial<Pick<User, 'name' | 'phone' | 'goal' | 'goalWeightKg' | 'heightCm'>>) =>
+    write((db) => Object.assign(must(db.users.find((u) => u.id === memberId)), patch)),
+
+  /** Not used by the demo (it has no accounts), kept so both backends match. */
+  unlinkApp: (memberId: string) => read((db) => must(db.users.find((u) => u.id === memberId))),
+
+  removeMember: (memberId: string) =>
+    write((db) => {
+      db.users = db.users.filter((u) => u.id !== memberId);
+      return memberId;
+    }),
+
+  /** Records a payment and extends membership from today or from the current end date, whichever is later. */
+  renewMembership: (memberId: string, input: { months: number; amount: number; method: PaymentMethod }) =>
+    write((db) => {
+      const member = must(db.users.find((u) => u.id === memberId));
+      const current = member.membershipEnd ? new Date(member.membershipEnd) : new Date(0);
+      const from = current > new Date() ? current : new Date();
+      member.membershipEnd = addMonths(from, input.months).toISOString();
+      db.payments.push({
+        id: id('p'), gymId: member.gymId, memberId, amount: input.amount, method: input.method,
+        months: input.months, paidAt: new Date().toISOString(),
+      });
+      return member;
+    }),
+
+  listPayments: (gymId: string, memberId?: string) =>
+    read((db) =>
+      db.payments
+        .filter((p) => p.gymId === gymId && (!memberId || p.memberId === memberId))
+        .sort((a, b) => b.paidAt.localeCompare(a.paidAt)),
+    ),
+
+  // ---------- Exercises & plans ----------
+  listExercises: (gymId: string) =>
+    read((db) => db.exercises.filter((e) => e.gymId === gymId).sort((a, b) => a.name.localeCompare(b.name))),
+
+  saveExercise: (exercise: Omit<Exercise, 'id'> & { id?: string }) =>
+    write((db) => {
+      if (exercise.id) return Object.assign(must(db.exercises.find((e) => e.id === exercise.id)), exercise);
+      const created = { ...exercise, id: id('ex') } as Exercise;
+      db.exercises.push(created);
+      return created;
+    }),
+
+  deleteExercise: (exerciseId: string) =>
+    write((db) => {
+      if (db.plans.some((p) => p.days.some((d) => d.items.some((i) => i.exerciseId === exerciseId)))) {
+        throw new AppError('errors.exerciseInUse');
+      }
+      db.exercises = db.exercises.filter((e) => e.id !== exerciseId);
+      return exerciseId;
+    }),
+
+  listPlans: (gymId: string) => read((db) => db.plans.filter((p) => p.gymId === gymId)),
+
+  getPlan: (planId: string) => read((db) => db.plans.find((p) => p.id === planId) ?? null),
+
+  savePlan: (plan: Omit<WorkoutPlan, 'id'> & { id?: string }) =>
+    write((db) => {
+      if (plan.id) return Object.assign(must(db.plans.find((p) => p.id === plan.id)), plan);
+      const created = { ...plan, id: id('plan') } as WorkoutPlan;
+      db.plans.push(created);
+      return created;
+    }),
+
+  deletePlan: (planId: string) =>
+    write((db) => {
+      db.plans = db.plans.filter((p) => p.id !== planId);
+      db.users.forEach((u) => {
+        if (u.planId === planId) u.planId = null;
+      });
+      return planId;
+    }),
+
+  assignPlan: (memberId: string, planId: string | null) =>
+    write((db) => {
+      const member = must(db.users.find((u) => u.id === memberId));
+      member.planId = planId;
+      member.planDay = 0;
+      return member;
+    }),
+
+  // ---------- Workouts ----------
+  finishWorkout: (memberId: string, completed: string[]) =>
+    write((db) => {
+      const member = must(db.users.find((u) => u.id === memberId));
+      const plan = must(db.plans.find((p) => p.id === member.planId), 'errors.noPlan');
+      const dayIndex = (member.planDay ?? 0) % plan.days.length;
+      db.workoutLogs.push({ id: id('w'), memberId, planId: plan.id, dayIndex, completed, doneAt: new Date().toISOString() });
+      member.planDay = (dayIndex + 1) % plan.days.length;
+      return member;
+    }),
+
+  listWorkoutLogs: (memberId: string) =>
+    read((db) => db.workoutLogs.filter((w) => w.memberId === memberId).sort((a, b) => b.doneAt.localeCompare(a.doneAt))),
+
+  // ---------- Check-ins ----------
+  checkIn: (memberId: string) =>
+    write((db) => {
+      const member = must(db.users.find((u) => u.id === memberId));
+      if (!member.membershipEnd || new Date(member.membershipEnd) < new Date()) throw new AppError('errors.expired');
+      const today = todayKey();
+      if (db.checkIns.some((c) => c.memberId === memberId && todayKey(new Date(c.at)) === today)) {
+        throw new AppError('errors.alreadyCheckedIn');
+      }
+      const ci = { id: id('ci'), gymId: member.gymId, memberId, at: new Date().toISOString() };
+      db.checkIns.push(ci);
+      return ci;
+    }),
+
+  listMemberCheckIns: (memberId: string) =>
+    read((db) => db.checkIns.filter((c) => c.memberId === memberId).sort((a, b) => b.at.localeCompare(a.at))),
+
+  listCheckIns: (gymId: string) =>
+    read((db) => db.checkIns.filter((c) => c.gymId === gymId).sort((a, b) => b.at.localeCompare(a.at))),
+
+  // ---------- Body progress ----------
+  listBodyLogs: (memberId: string) =>
+    read((db) => db.bodyLogs.filter((b) => b.memberId === memberId).sort((a, b) => a.date.localeCompare(b.date))),
+
+  addBodyLog: (log: Omit<BodyLog, 'id' | 'date'>) =>
+    write((db) => {
+      const created = { ...log, id: id('b'), date: new Date().toISOString() };
+      db.bodyLogs.push(created);
+      return created;
+    }),
+
+  // ---------- Food ----------
+  listFoodLogs: (memberId: string, date: string) =>
+    read((db) => db.foodLogs.filter((f) => f.memberId === memberId && f.date === date)),
+
+  addFoodLog: (log: Omit<FoodLog, 'id'>) =>
+    write((db) => {
+      const created = { ...log, id: id('f') };
+      db.foodLogs.push(created);
+      return created;
+    }),
+
+  deleteFoodLog: (foodId: string) =>
+    write((db) => {
+      db.foodLogs = db.foodLogs.filter((f) => f.id !== foodId);
+      return foodId;
+    }),
+
+  // ---------- Community ----------
+  listPosts: (gymId: string) =>
+    read((db) => db.posts.filter((p) => p.gymId === gymId).sort((a, b) => b.createdAt.localeCompare(a.createdAt))),
+
+  createPost: (input: { gymId: string; authorId: string; kind: PostKind; text: string; photo?: string }) =>
+    write((db) => {
+      const post: Post = { ...input, id: id('post'), createdAt: new Date().toISOString(), likes: [], comments: [] };
+      db.posts.push(post);
+      return post;
+    }),
+
+  toggleLike: (postId: string, userId: string) =>
+    write((db) => {
+      const post = must(db.posts.find((p) => p.id === postId));
+      post.likes = post.likes.includes(userId) ? post.likes.filter((l) => l !== userId) : [...post.likes, userId];
+      return postId;
+    }),
+
+  addComment: (postId: string, authorId: string, text: string) =>
+    write((db) => {
+      const post = must(db.posts.find((p) => p.id === postId));
+      post.comments.push({ id: id('c'), authorId, text: text.trim(), createdAt: new Date().toISOString() });
+      return postId;
+    }),
+
+  deleteComment: (postId: string, commentId: string) =>
+    write((db) => {
+      const post = must(db.posts.find((p) => p.id === postId));
+      post.comments = post.comments.filter((c) => c.id !== commentId);
+      return commentId;
+    }),
+
+  deletePost: (postId: string) =>
+    write((db) => {
+      db.posts = db.posts.filter((p) => p.id !== postId);
+      return postId;
+    }),
+
+  // ---------- Announcements ----------
+  listAnnouncements: (gymId: string) =>
+    read((db) =>
+      db.announcements.filter((a) => a.gymId === gymId).sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+    ),
+
+  createAnnouncement: (input: Omit<Announcement, 'id' | 'createdAt'>) =>
+    write((db) => {
+      const created = { ...input, id: id('a'), createdAt: new Date().toISOString() };
+      db.announcements.push(created);
+      return created;
+    }),
+
+  deleteAnnouncement: (announcementId: string) =>
+    write((db) => {
+      db.announcements = db.announcements.filter((a) => a.id !== announcementId);
+      return announcementId;
+    }),
+};
+
+export type GymoApi = typeof mockApi;

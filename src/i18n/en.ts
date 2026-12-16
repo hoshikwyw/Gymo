@@ -9,12 +9,17 @@ const en = {
   auth: {
     welcome: 'Welcome to Gymo',
     demoTitle: 'Demo accounts',
-    demoHint: 'Pick an account to try the app. Real login comes when the backend is connected.',
+    demoHint: 'Pick an account to try the app. This demo runs on your phone, without a server.',
     owner: 'Gym owner', member: 'Member',
     joinTitle: 'Join your gym',
     joinHint: 'Ask your gym for its join code.',
     code: 'Gym code', name: 'Your name', phone: 'Phone number',
     join: 'Join gym', resetDemo: 'Reset demo data',
+    tabLogin: 'Log in', tabJoin: 'Join a gym', tabCreate: 'New gym',
+    loginTitle: 'Welcome back', loginHint: 'Log in with your phone number and password.', login: 'Log in',
+    password: 'Password', passwordHint: 'At least 8 characters',
+    createTitle: 'Start your gym on Gymo', createHint: 'For gym owners. You get a join code to share with your members.',
+    gymName: 'Gym name', create: 'Create my gym',
   },
   tabs: {
     dashboard: 'Home', members: 'Members', workouts: 'Workouts', more: 'More',
@@ -37,6 +42,9 @@ const en = {
     month: '1 month', amount: 'Amount (Ks)', method: 'Paid with', payments: 'Payment history', noPayments: 'No payments yet.',
     plan: 'Workout plan', assignPlan: 'Assign plan', noPlan: 'No plan', remove: 'Remove member', goal: 'Goal',
     joined: 'Joined {{date}}', newEnd: 'New end date',
+    appLinked: 'Uses the Gymo app', appNotLinked: 'Not on the app yet: they can join with your gym code and this phone number.',
+    unlinkApp: 'Unlink app account',
+    unlinkConfirm: 'Their app account loses access to your gym. Their history stays, and they can join again with the gym code.',
   },
   pay: { cash: 'Cash', kbzpay: 'KBZPay', wavepay: 'WavePay', ayapay: 'AYA Pay' },
   workouts: {
@@ -104,6 +112,7 @@ const en = {
     foodAdded: 'Food added', foodDeleted: 'Food removed', posted: 'Posted to the community',
     postDeleted: 'Post deleted', commentDeleted: 'Comment deleted', commented: 'Comment added', liked: 'Liked', unliked: 'Like removed',
     codeCopied: 'Code copied', demoReset: 'Demo data reset', languageChanged: 'Language changed',
+    gymCreated: '{{gym}} is ready! Share code {{code}} with your members.', appUnlinked: 'App account unlinked',
     gymSaved: 'Gym info saved', profileSaved: 'Profile saved', compressing: 'Preparing photo…', photoReady: 'Photo ready',
   },
   errors: {
@@ -111,6 +120,14 @@ const en = {
     alreadyCheckedIn: 'You already checked in today.', exerciseInUse: 'This exercise is used in a plan. Remove it from the plan first.',
     noPlan: 'No workout plan assigned.', storageFull: 'Storage is full. Try a smaller photo.', required: 'Please fill in all fields.',
     photo: 'Could not read that photo.',
+    wrongLogin: 'Wrong phone number or password.', weakPassword: 'The password needs at least 8 characters.',
+    phoneInvalid: 'Enter a Myanmar mobile number, like 09 123 456 789.',
+    phoneTaken: 'This phone number is already used in this gym.',
+    alreadyInGym: 'This phone number already has a Gymo account. Log in, or check the password.',
+    noGym: 'This account is not in a gym any more. Join with your gym code.',
+    notAllowed: 'You are not allowed to do that.', invalidInput: 'Please check the values and try again.',
+    network: 'No internet connection. Please try again.', tooMany: 'Too many tries. Please wait a minute.',
+    authSetup: 'Sign-up is not set up on the server (email confirmation must be off).',
   },
 };
 

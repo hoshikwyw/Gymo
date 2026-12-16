@@ -10,7 +10,25 @@ export const toIntl = (phone: string) => {
   return `+${d}`;
 };
 
-export const telLink = (phone: string) => `tel:${digits(phone)}`;
+/**
+ * Digits starting with 959, for matching numbers however they were typed.
+ * Must match private.phone_key() in the database.
+ */
+export const phoneKey = (phone: string) => {
+  const d = digits(phone);
+  return d.startsWith('09') ? `959${d.slice(2)}` : d;
+};
+
+/** A Myanmar mobile number: 09 followed by 7 to 9 digits (or the same with +95). */
+export const isMyanmarMobile = (phone: string) => /^959\d{7,9}$/.test(phoneKey(phone));
+
+/**
+ * Accounts sign in with phone + password. Supabase's password login needs an email (phone login
+ * needs paid SMS), so each phone gets an internal address that is never shown or mailed.
+ */
+export const loginEmail = (phone: string) => `${phoneKey(phone)}@phone.gymo.app`;
+
+export const telLink =(phone: string) => `tel:${digits(phone)}`;
 
 /** Opens a Viber chat with the number (Viber is the most used messenger in Myanmar). */
 export const viberLink = (phone: string) => `viber://chat?number=${encodeURIComponent(toIntl(phone))}`;

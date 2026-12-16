@@ -7,7 +7,7 @@ import { toast } from '@yusufceng1z/ding-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 import i18n from '../i18n';
-import { AppError } from '../data/api';
+import { AppError } from '../data/errors';
 
 export { toast };
 

@@ -45,6 +45,12 @@ The native projects live in `android/` and `ios/` (Capacitor 9, app id `com.gymo
 The schema, security rules and server functions are in `supabase/migrations/`; local demo data is in
 `supabase/seed.sql`. A local Supabase needs Docker Desktop running.
 
+**Which backend the app uses:** with `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` set (copy
+`.env.example` to `.env.local`) the app uses Supabase, with real accounts. Without them it runs the offline
+demo, which keeps everything in the browser and offers one-tap demo accounts. `npm run dev:demo` and
+`npm run build:demo` force the demo even when `.env.local` exists. Screens call `src/data/api.ts`, which picks
+`supabaseApi.ts` or `mockApi.ts`; both have the same functions.
+
 | Command | What it does |
 | --- | --- |
 | `npm run db:start` | Start the local Supabase (API on port 55321, Studio on http://127.0.0.1:55323) |
@@ -70,7 +76,7 @@ The schema, security rules and server functions are in `supabase/migrations/`; l
 | UI | React 19, TypeScript, Vite, Ionic React 9 (iOS look on every platform) |
 | Routing | React Router 7 through `@ionic/react-router` |
 | Native | Capacitor (`capacitor.config.ts`, app id `com.gymo.app`) |
-| Data | TanStack Query over `src/data/api.ts` (a localStorage mock for now, Supabase later) |
+| Data | Supabase (Postgres, auth, storage) through `src/data/api.ts`, with TanStack Query; offline demo without a server |
 | State | Zustand (`src/store/session.ts`: logged-in user, role, language) |
 | Languages | i18next, English and Burmese (`src/i18n/en.ts`, `src/i18n/my.ts`) |
 | Toasts | [Ding](https://ding.yusufcengiz.dev/) (`@yusufceng1z/ding-react`) |
@@ -82,9 +88,12 @@ src/
   App.tsx              routes by role: /welcome, /owner/*, /member/* (each loaded on demand)
   native.ts            Android / iOS / PWA platform setup
   data/
-    types.ts           domain model (maps to future database tables)
-    api.ts             all reads and writes; swap this file for Supabase
-    seed.ts            demo gym, members, exercises, plans, posts
+    types.ts           domain model used by every screen
+    api.ts             all reads and writes: picks Supabase or the offline demo
+    supabaseApi.ts     Supabase version: maps rows to types, uploads photos, translates errors
+    mockApi.ts         offline demo version (localStorage), with seed.ts
+    supabase.ts        Supabase client (null when not configured)
+    database.types.ts  generated from the schema by npm run db:types
     queries.ts         React Query hooks used by screens
   lib/
     notify.ts          runAction / useAction: every action shows a Ding toast
@@ -103,6 +112,6 @@ src/
 
 - **Every user action goes through `useAction().run(fn, { loading, success })`** in `src/lib/notify.ts`.
   It shows a Ding loading toast, then a success toast or a translated error, and refreshes cached data.
-- To show a translated error, throw `new AppError('errors.someKey')` from `api.ts`.
+- To show a translated error, throw `new AppError('errors.someKey')`; in SQL, `raise exception 'errors.someKey'`.
 - Add every new UI string to both `en.ts` and `my.ts`. TypeScript fails the build if `my.ts` is missing a key.
 - Burmese translations should be reviewed by a native speaker before launch.

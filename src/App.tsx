@@ -2,6 +2,8 @@ import { IonApp, IonRouterOutlet, IonSpinner, useIonRouter } from '@ionic/react'
 import { IonReactRouter } from '@ionic/react-router';
 import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import { api } from './data/api';
 import { handleAndroidBack, hideSplash } from './native';
 import { useSession } from './store/session';
 
@@ -38,10 +40,35 @@ function NativeBridge() {
   return null;
 }
 
+/**
+ * Keeps the saved role in step with the server session. Logs out when the session is gone
+ * (expired, or the member was removed or unlinked), and refreshes the role if it changed.
+ * Offline, nothing changes: the app keeps working with what it has.
+ */
+function AuthSync() {
+  const qc = useQueryClient();
+  useEffect(() => {
+    const signOut = () => {
+      if (!useSession.getState().role) return;
+      window.history.replaceState(null, '', '/welcome');
+      useSession.getState().logout();
+      qc.clear();
+    };
+    void api.restore().then((user) => {
+      const s = useSession.getState();
+      if (user === null) signOut();
+      else if (user && (user.id !== s.userId || user.role !== s.role || user.gymId !== s.gymId)) s.login(user);
+    }, () => {});
+    return api.onSignedOut(signOut);
+  }, [qc]);
+  return null;
+}
+
 export default function App() {
   const role = useSession((s) => s.role);
   return (
     <IonApp>
+      <AuthSync />
       {/* Keyed by role: logging in or out remounts the router, so the previous
           role's tab stack never stays mounted (it breaks the new role's tabs). */}
       <IonReactRouter key={role ?? 'guest'}>

@@ -84,7 +84,7 @@ function PostCard({ post, authorOf }: { post: Post; authorOf: (id: string) => Au
   const like = () =>
     run(() => api.toggleLike(post.id, userId!), {
       loading: 'toast.working',
-      success: (p) => i18n.t(p.likes.includes(userId!) ? 'toast.liked' : 'toast.unliked'),
+      success: () => i18n.t(liked ? 'toast.unliked' : 'toast.liked'),
     });
 
   const sendComment = async () => {

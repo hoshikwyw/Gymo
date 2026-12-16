@@ -3,7 +3,7 @@ import {
   IonList, IonModal, IonNote, IonPage, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonTitle,
   IonToolbar, useIonAlert, useIonRouter,
 } from '@ionic/react';
-import { trashOutline } from 'ionicons/icons';
+import { personAddOutline, phonePortraitOutline, trashOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
@@ -50,6 +50,20 @@ export default function MemberDetail() {
       ],
     });
 
+  const confirmUnlink = () =>
+    presentAlert({
+      header: t('members.unlinkApp'),
+      message: t('members.unlinkConfirm'),
+      buttons: [
+        { text: t('common.cancel'), role: 'cancel' },
+        {
+          text: t('members.unlinkApp'),
+          role: 'destructive',
+          handler: () => void run(() => api.unlinkApp(id!), { success: 'toast.appUnlinked' }),
+        },
+      ],
+    });
+
   return (
     <IonPage>
       <IonHeader translucent>
@@ -76,6 +90,21 @@ export default function MemberDetail() {
               <div style={{ marginTop: 12 }}>
                 <ContactButtons phone={member.phone} />
               </div>
+              {/* Only the server backend has app accounts; the offline demo leaves this undefined. */}
+              {member.appLinked !== undefined && (
+                <div className="row app-status">
+                  <IonIcon icon={member.appLinked ? phonePortraitOutline : personAddOutline} color={member.appLinked ? 'success' : 'medium'} />
+                  <span className="muted">{t(member.appLinked ? 'members.appLinked' : 'members.appNotLinked')}</span>
+                  {member.appLinked && (
+                    <>
+                      <span className="spacer" />
+                      <IonButton fill="clear" size="small" color="danger" disabled={busy} onClick={confirmUnlink}>
+                        {t('members.unlinkApp')}
+                      </IonButton>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="card">
