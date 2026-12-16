@@ -84,6 +84,11 @@ const en = {
     noMembership: 'No active membership', setsReps: '{{sets}} sets × {{reps}}',
   },
   progress: {
+    photosTitle: 'Progress photos', photosPrivate: 'Only you can see these. Not other members, not your coach.',
+    photosEmpty: 'Take your first photo now. Later you can put it next to a new one and see the change.',
+    photosTip: 'Same spot, same light, same pose each time makes the change easier to see.',
+    addProgressPhoto: 'Add a photo', deletePhoto: 'Delete photo', first: 'First', latest: 'Latest',
+    compare: 'First and latest photo', photoOf: 'Progress photo, {{date}}',
     body: 'Body', food: 'Food', weight: 'Weight', waist: 'Waist', logWeight: 'Log weight', goal: 'My goal',
     goalText: 'What is your goal?', goalWeight: 'Goal weight (kg)', setGoal: 'Set goal', noLogs: 'No weight logged yet.',
     change: '{{value}} kg since start', toGoal: '{{value}} kg to goal', height: 'Height (cm)',
@@ -125,6 +130,7 @@ const en = {
   kind: { food: 'Food', progress: 'Progress', goal: 'Goal', general: 'General' },
   me: { profile: 'Profile', name: 'Name', phone: 'Phone', gym: 'My gym', workoutsDone: 'Workouts done', editProfile: 'Edit profile', visits: 'Gym visits', myPayments: 'My payments' },
   toast: {
+    photoSaved: 'Photo saved. Only you can see it.', photoDeleted: 'Photo deleted',
     checkInCodeChanged: 'New check-in code ready. Print the new QR.', memberCheckedIn: 'Checked in',
     working: 'Working…', saving: 'Saving…', saved: 'Saved', error: 'Something went wrong. Please try again.',
     welcome: 'Welcome, {{name}}!', joined: 'You joined {{gym}}!', loggedOut: 'Logged out',

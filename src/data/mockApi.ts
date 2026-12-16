@@ -9,7 +9,8 @@ import { phoneKey } from '../lib/phone';
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  Announcement, BodyLog, Db, Exercise, FoodLog, Gym, LeaderboardRow, PaymentMethod, Post, PostKind, User, WorkoutPlan,
+  Announcement, BodyLog, Db, Exercise, FoodLog, Gym, LeaderboardRow, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  WorkoutPlan,
 } from './types';
 
 const KEY = 'gymo-db-v1';
@@ -335,6 +336,23 @@ export const mockApi = {
       const created = { ...log, id: id('b'), date: new Date().toISOString() };
       db.bodyLogs.push(created);
       return created;
+    }),
+
+  // ---------- Progress photos (private to the member) ----------
+  listProgressPhotos: (memberId: string) =>
+    read((db) => (db.progressPhotos ?? []).filter((p) => p.memberId === memberId).sort((a, b) => b.takenAt.localeCompare(a.takenAt))),
+
+  addProgressPhoto: (input: { memberId: string; photo: string }) =>
+    write((db) => {
+      const created: ProgressPhoto = { id: id('pp'), memberId: input.memberId, takenAt: new Date().toISOString(), photo: input.photo };
+      db.progressPhotos = [...(db.progressPhotos ?? []), created];
+      return created;
+    }),
+
+  deleteProgressPhoto: (photoId: string) =>
+    write((db) => {
+      db.progressPhotos = (db.progressPhotos ?? []).filter((p) => p.id !== photoId);
+      return photoId;
     }),
 
   // ---------- Food ----------

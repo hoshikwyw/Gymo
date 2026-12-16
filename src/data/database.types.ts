@@ -540,6 +540,46 @@ export type Database = {
           },
         ];
       };
+      progress_photos: {
+        Row: {
+          gym_id: string;
+          id: string;
+          member_id: string;
+          photo_path: string;
+          taken_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          gym_id?: string;
+          id?: string;
+          member_id?: string;
+          photo_path: string;
+          taken_at?: string;
+        };
+        Update: {
+          gym_id?: string;
+          id?: string;
+          member_id?: string;
+          photo_path?: string;
+          taken_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "progress_photos_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "progress_photos_member_id_fkey";
+            columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       workout_logs: {
         Row: {
           completed: string[];

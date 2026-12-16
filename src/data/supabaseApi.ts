@@ -10,7 +10,7 @@ import type { Database, Json } from './database.types';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  Announcement, BodyLog, CheckIn, Exercise, FoodLog, Gym, Payment, PlanDay, Post, PricingOption, User,
+  Announcement, BodyLog, CheckIn, Exercise, FoodLog, Gym, Payment, PlanDay, Post, PricingOption, ProgressPhoto, User,
   WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -155,8 +155,11 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
     return (path: string | null) => (path ? links.get(path)?.url : undefined);
   }
 
-  /** Uploads a photo (a data: URL from compressImage, or a link to an existing photo) and returns its path. */
-  async function uploadPhoto(photo: string) {
+  /**
+   * Uploads a photo (a data: URL from compressImage, or a link to an existing photo) and returns its path.
+   * Private photos go under <gym>/<me>/private/, which storage lets only me read.
+   */
+  async function uploadPhoto(photo: string, privateToMe = false) {
     const { userId, gymId } = useSession.getState();
     if (!userId || !gymId) throw new AppError('errors.notAllowed');
     let blob: Blob;
@@ -165,7 +168,7 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
     } catch {
       throw new AppError('errors.photo');
     }
-    const path = `${gymId}/${userId}/${uuid()}.jpg`;
+    const path = `${gymId}/${userId}/${privateToMe ? 'private/' : ''}${uuid()}.jpg`;
     await q(photos.upload(path, blob, { contentType: blob.type || 'image/jpeg', upsert: false }));
     return path;
   }
@@ -414,6 +417,35 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
       toBodyLog(await q(sb.from('body_logs').insert({
         member_id: log.memberId, weight_kg: log.weightKg, waist_cm: log.waistCm ?? null,
       }).select().single())),
+
+    // ---------- Progress photos (private to the member) ----------
+    listProgressPhotos: async (memberId) => {
+      const rows = await q(sb.from('progress_photos').select('*').eq('member_id', memberId).order('taken_at', { ascending: false }));
+      const url = await signedUrls(rows.map((r) => r.photo_path));
+      // A photo whose file is missing is left out rather than shown broken.
+      return rows.flatMap((r): ProgressPhoto[] => {
+        const photo = url(r.photo_path);
+        return photo ? [{ id: r.id, memberId: r.member_id, takenAt: r.taken_at, photo }] : [];
+      });
+    },
+
+    addProgressPhoto: async (input) => {
+      const path = await uploadPhoto(input.photo, true);
+      try {
+        const r: Row<'progress_photos'> = await q(sb.from('progress_photos').insert({ member_id: input.memberId, photo_path: path }).select().single());
+        return { id: r.id, memberId: r.member_id, takenAt: r.taken_at, photo: input.photo };
+      } catch (e) {
+        removePhoto(path);
+        throw e;
+      }
+    },
+
+    deleteProgressPhoto: async (photoId) => {
+      const rows = await q(sb.from('progress_photos').delete().eq('id', photoId).select('id, photo_path'));
+      if (!rows.length) throw new AppError('errors.notAllowed');
+      removePhoto(rows[0].photo_path);
+      return photoId;
+    },
 
     // ---------- Food ----------
     listFoodLogs: async (memberId, date) => {

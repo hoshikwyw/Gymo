@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '../../components/Mascot';
 import PostModal from '../../components/PostModal';
+import ProgressPhotos from '../../components/ProgressPhotos';
 import WeightChart from '../../components/WeightChart';
 import { api } from '../../data/api';
 import { MYANMAR_FOODS, mealForNow } from '../../data/myanmarFoods';
@@ -160,6 +161,8 @@ function BodyTab() {
           </IonButton>
         )}
       </div>
+
+      <ProgressPhotos />
 
       {logs.length > 0 && (
         <>

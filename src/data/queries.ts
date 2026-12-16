@@ -93,3 +93,8 @@ export const usePosts = () => {
   const gymId = useSession((s) => s.gymId);
   return useQuery({ queryKey: ['posts', gymId], queryFn: () => api.listPosts(gymId!), enabled: !!gymId });
 };
+
+export const useProgressPhotos = () => {
+  const userId = useSession((s) => s.userId);
+  return useQuery({ queryKey: ['progressPhotos', userId], queryFn: () => api.listProgressPhotos(userId!), enabled: !!userId });
+};

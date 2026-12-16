@@ -3,7 +3,7 @@
 -- they can and cannot do. Everything is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(67);
+select plan(76);
 
 -- Ids from seed.sql
 --   gym       10000000-…-01  Power House Gym (code POWER1)
@@ -20,6 +20,11 @@ insert into auth.users (id, aud, role, email) values
 -- Ma Thiri has checked in today (the seed's check-in may be from an earlier day).
 insert into public.check_ins (gym_id, member_id)
   values ('10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000002');
+
+-- Photo files: one of Ma Thiri's private progress photos and one of her food photos.
+insert into storage.objects (bucket_id, name) values
+  ('photos', '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000002/private/70000000-0000-4000-8000-000000000001.jpg'),
+  ('photos', '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000002/70000000-0000-4000-8000-000000000002.jpg');
 
 -- ---------------------------------------------------------------- signed out
 set local role anon;
@@ -91,6 +96,30 @@ select throws_ok(
   'P0001', 'errors.notAllowed', 'a member cannot record payments');
 reset role;
 
+-- ---------------------------------------------------------------- Ma Thiri's progress photos
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000002", "role": "authenticated"}';
+select lives_ok(
+  $$insert into public.progress_photos (photo_path) values ('10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000002/private/70000000-0000-4000-8000-000000000001.jpg')$$,
+  'a member saves a progress photo in their private folder');
+select throws_ok(
+  $$insert into public.progress_photos (photo_path) values ('10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000003/private/x.jpg')$$,
+  '42501', null, 'a member cannot file a photo under someone else''s folder');
+select results_eq('select count(*)::int from public.progress_photos', array[1], 'a member sees their own progress photos');
+select results_eq($$select count(*)::int from storage.objects where name like '%/private/%'$$, array[1],
+  'a member can open their own private photo file');
+reset role;
+
+-- Ko Htet, another member of the same gym
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000003", "role": "authenticated"}';
+select is_empty('select 1 from public.progress_photos', 'other members cannot see someone''s progress photos');
+select is_empty($$select 1 from storage.objects where name like '%/private/%'$$,
+  'other members cannot open someone''s private photo file');
+select results_eq($$select count(*)::int from storage.objects where name like '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000002/7%'$$, array[1],
+  'other members can still open gym photos (food and posts)');
+reset role;
+
 -- ---------------------------------------------------------------- Aung Paing (expired)
 set local role authenticated;
 set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000004", "role": "authenticated"}';
@@ -113,6 +142,9 @@ set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001
 select results_eq('select count(*)::int from public.profiles', array[8], 'the owner sees every member');
 select results_eq('select count(*)::int from public.payments', array[6], 'the owner sees every payment');
 select is_empty('select 1 from public.food_logs', 'food logs stay private to the member');
+select is_empty('select 1 from public.progress_photos', 'the owner cannot see members'' progress photos');
+select is_empty($$select 1 from storage.objects where name like '%/private/%'$$,
+  'the owner cannot open members'' private photo files');
 select results_eq('select code from public.gym_checkin_codes', array['BAHAN234'], 'the owner reads the check-in code');
 select lives_ok($$select public.owner_check_in('20000000-0000-4000-8000-000000000005')$$,
   'the owner checks in a member who has no app');

@@ -95,6 +95,15 @@ export interface BodyLog {
   waistCm?: number;
 }
 
+/** A private body photo: only the member who took it can see it, not even the gym owner. */
+export interface ProgressPhoto {
+  id: string;
+  memberId: string;
+  takenAt: string;
+  /** Image address (a short-lived link on Supabase, a data: URL in the demo). */
+  photo: string;
+}
+
 export interface FoodLog {
   id: string;
   memberId: string;
@@ -155,6 +164,8 @@ export interface Db {
   plans: WorkoutPlan[];
   workoutLogs: WorkoutLog[];
   bodyLogs: BodyLog[];
+  /** Missing in demo data saved before progress photos. */
+  progressPhotos?: ProgressPhoto[];
   foodLogs: FoodLog[];
   posts: Post[];
   announcements: Announcement[];

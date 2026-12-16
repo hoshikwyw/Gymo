@@ -646,3 +646,71 @@ ion-chip ion-icon {
   letter-spacing: 2px;
   text-transform: uppercase;
 }
+
+/* ---------- Private progress photos ---------- */
+.private-note {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--gymo-muted);
+}
+.private-note ion-icon {
+  flex-shrink: 0;
+  font-size: 16px;
+  margin-top: 1px;
+}
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.compare-side,
+.photo-grid button {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: #e9e9ee;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+}
+.compare-side img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+.compare-label {
+  display: block;
+  padding: 6px 8px;
+  font-size: 13px;
+  background: #fff;
+  color: var(--ion-text-color);
+  text-align: left;
+}
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.photo-grid button {
+  aspect-ratio: 1;
+  min-height: 44px;
+}
+.photo-grid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo-viewer ion-content {
+  --background: #000;
+}
+.viewer-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
