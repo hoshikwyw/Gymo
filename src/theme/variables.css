@@ -1,5 +1,30 @@
-/* Gymo brand theme for Ionic. https://ionicframework.com/docs/theming/colors */
+/* Gymo theme for Ionic, in the iOS 27 style: system grouped backgrounds, SF Pro on Apple
+   devices, Liquid Glass for navigation and controls (see ios.css), solid content.
+   https://ionicframework.com/docs/theming/colors */
 :root {
+  /* ---- iOS system tokens ---- */
+  --ios-bg: #f2f2f7;               /* systemGroupedBackground */
+  --ios-card: #ffffff;             /* secondarySystemGroupedBackground */
+  --ios-fill: rgba(118, 118, 128, 0.12);        /* tertiarySystemFill: tracks, chips, inputs */
+  --ios-fill-strong: rgba(118, 118, 128, 0.2);
+  --ios-separator: rgba(60, 60, 67, 0.22);
+  --ios-label: #000000;
+  /* iOS's own secondary label (#3c3c4399) is under 4.5:1; this one keeps it on white and gray. */
+  --ios-label-2: #6c6c70;
+  --ios-label-3: #3c3c43;
+  --r-card: 26px;      /* cards and inset grouped lists */
+  --r-control: 14px;   /* inputs, small tiles */
+  --r-sheet: 34px;     /* sheets and alerts */
+
+  /* ---- Liquid Glass (navigation and controls only; content stays solid) ---- */
+  --glass-bg: rgba(255, 255, 255, 0.6);
+  --glass-bg-solid: #f9f9fb;       /* Reduce Transparency, or no backdrop-filter */
+  --glass-blur: blur(24px) saturate(190%);
+  /* Bright top-edge highlight and the darker outer edge iOS 27 added for separation. */
+  --glass-highlight: inset 0 1px 0.5px rgba(255, 255, 255, 0.95), inset 0 -0.5px 0.5px rgba(255, 255, 255, 0.4);
+  --glass-edge: 0 0 0 0.5px rgba(0, 0, 0, 0.1);
+  --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06);
+
   /* Brand orange: logo, icons, chart lines and other non-text marks (3:1 on white). */
   --gymo-orange: #ff5a1f;
   /* Deeper orange for text and for backgrounds behind white text: 4.5:1 with white, so it stays
@@ -7,28 +32,32 @@
   --gymo-orange-deep: #d6420e;
   --gymo-orange-deeper: #b9330a;
   /* Secondary text: 5:1 on the light background. */
-  --gymo-muted: #6b6d76;
-  --gymo-ink: #15161c;
-  --gymo-surface: #f6f6f8;
-  --gymo-card: #ffffff;
-  --gymo-radius: 18px;
+  --gymo-muted: var(--ios-label-2);
+  --gymo-ink: #111114;
+  --gymo-surface: var(--ios-bg);
+  --gymo-card: var(--ios-card);
+  --gymo-radius: var(--r-card);
 
-  /* Sporty condensed face for big numbers and headlines; Burmese falls back to Noto Sans Myanmar. */
-  --gymo-display-font: 'Barlow Condensed', 'Inter', 'Noto Sans Myanmar', system-ui, sans-serif;
-  --ion-font-family: 'Inter', 'Noto Sans Myanmar', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* SF Pro on iPhone and Mac, Inter elsewhere; Burmese always uses Noto Sans Myanmar (SF has no
+     Myanmar glyphs, so the browser moves down the list for them). Big numbers use SF Pro Rounded
+     like Apple Fitness, falling back to heavy Inter. */
+  --gymo-display-font: ui-rounded, 'SF Pro Rounded', -apple-system, 'Inter', 'Noto Sans Myanmar', system-ui, sans-serif;
+  --ion-font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Noto Sans Myanmar', system-ui, 'Segoe UI', Roboto, sans-serif;
   --ion-background-color: var(--gymo-surface);
   --ion-text-color: var(--gymo-ink);
   --ion-toolbar-background: var(--gymo-surface);
-  --ion-tab-bar-background: #ffffff;
+  --ion-tab-bar-background: var(--glass-bg);
+  --ion-border-color: var(--ios-separator);
   --ion-item-background: var(--gymo-card);
 
-  /* Primary carries text (white on it, or it on white), so it uses the deeper orange. */
-  --ion-color-primary: #d6420e;
-  --ion-color-primary-rgb: 214, 66, 14;
+  /* Primary carries text (white on it, or it on white or the gray background), so it is a deep
+     orange: 5:1 on white, 4.5:1 on gray. The shade is the text color on tinted buttons. */
+  --ion-color-primary: #c93d0c;
+  --ion-color-primary-rgb: 201, 61, 12;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #bc3a0c;
-  --ion-color-primary-tint: #da5526;
+  --ion-color-primary-shade: #ad330a;
+  --ion-color-primary-tint: #ce5024;
 
   --ion-color-secondary: #15161c;
   --ion-color-secondary-rgb: 21, 22, 28;
@@ -41,7 +70,7 @@
   --ion-color-success-rgb: 21, 128, 61;
   --ion-color-success-contrast: #ffffff;
   --ion-color-success-contrast-rgb: 255, 255, 255;
-  --ion-color-success-shade: #127136;
+  --ion-color-success-shade: #116632;
   --ion-color-success-tint: #2c8d50;
 
   --ion-color-warning: #f59e0b;
@@ -56,14 +85,14 @@
   --ion-color-tertiary-rgb: 115, 96, 242;
   --ion-color-tertiary-contrast: #ffffff;
   --ion-color-tertiary-contrast-rgb: 255, 255, 255;
-  --ion-color-tertiary-shade: #6554d5;
+  --ion-color-tertiary-shade: #5443c9;
   --ion-color-tertiary-tint: #8170f3;
 
   --ion-color-danger: #dc2626;
   --ion-color-danger-rgb: 220, 38, 38;
   --ion-color-danger-contrast: #ffffff;
   --ion-color-danger-contrast-rgb: 255, 255, 255;
-  --ion-color-danger-shade: #c22121;
+  --ion-color-danger-shade: #b91c1c;
   --ion-color-danger-tint: #e03c3c;
 }
 

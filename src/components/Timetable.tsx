@@ -46,7 +46,7 @@ export function WeekTimetable({ isOpen, onClose }: { isOpen: boolean; onClose: (
   const today = isoWeekday();
   const order = [...WEEKDAYS.slice(today - 1), ...WEEKDAYS.slice(0, today - 1)];
   return (
-    <IonModal isOpen={isOpen} onDidDismiss={onClose} initialBreakpoint={0.9} breakpoints={[0, 0.9, 1]}>
+    <IonModal isOpen={isOpen} onDidDismiss={onClose} expandToScroll={false} initialBreakpoint={0.9} breakpoints={[0, 0.9, 1]}>
       <IonHeader>
         <IonToolbar>
           <IonTitle>{t('timetable.week')}</IonTitle>

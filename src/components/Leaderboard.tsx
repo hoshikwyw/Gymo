@@ -40,7 +40,7 @@ export default function LeaderboardCard() {
         </p>
       )}
 
-      <IonModal isOpen={open} onDidDismiss={() => setOpen(false)} initialBreakpoint={0.75} breakpoints={[0, 0.75, 1]}>
+      <IonModal isOpen={open} onDidDismiss={() => setOpen(false)} expandToScroll={false} initialBreakpoint={0.75} breakpoints={[0, 0.75, 1]}>
         <IonHeader>
           <IonToolbar>
             <IonTitle>{t('leaderboard.sheetTitle')}</IonTitle>

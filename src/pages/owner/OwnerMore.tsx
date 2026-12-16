@@ -287,7 +287,7 @@ function AnnouncementModal({ isOpen, onClose }: { isOpen: boolean; onClose: () =
   };
 
   return (
-    <IonModal isOpen={isOpen} onDidDismiss={onClose} initialBreakpoint={0.7} breakpoints={[0, 0.7, 1]}>
+    <IonModal isOpen={isOpen} onDidDismiss={onClose} expandToScroll={false} initialBreakpoint={0.7} breakpoints={[0, 0.7, 1]}>
       <IonHeader>
         <IonToolbar>
           <IonButtons slot="start">

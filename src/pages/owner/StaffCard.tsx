@@ -99,7 +99,7 @@ function AddStaffModal({ gym, isOpen, onClose }: { gym: Gym; isOpen: boolean; on
   };
 
   return (
-    <IonModal isOpen={isOpen} onDidDismiss={onClose} initialBreakpoint={0.6} breakpoints={[0, 0.6, 1]}>
+    <IonModal isOpen={isOpen} onDidDismiss={onClose} expandToScroll={false} initialBreakpoint={0.6} breakpoints={[0, 0.6, 1]}>
       <IonHeader>
         <IonToolbar>
           <IonButtons slot="start">

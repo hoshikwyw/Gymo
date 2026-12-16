@@ -51,7 +51,7 @@ export default function LiftList({ logs, emptyText, limit }: { logs: WorkoutLog[
         </IonButton>
       )}
 
-      <IonModal isOpen={!!open} onDidDismiss={() => setOpenId(undefined)} initialBreakpoint={0.75} breakpoints={[0, 0.75, 1]}>
+      <IonModal isOpen={!!open} onDidDismiss={() => setOpenId(undefined)} expandToScroll={false} initialBreakpoint={0.75} breakpoints={[0, 0.75, 1]}>
         <IonHeader>
           <IonToolbar>
             <IonTitle>{open?.name}</IonTitle>

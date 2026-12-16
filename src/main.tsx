@@ -13,6 +13,7 @@ import '@ionic/react/css/flex-utils.css';
 import '@ionic/react/css/display.css';
 import './theme/variables.css';
 import './theme/app.css';
+import './theme/ios.css';
 
 import './i18n';
 import App from './App';

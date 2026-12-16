@@ -52,7 +52,7 @@ export function ChangePasswordButton() {
         <IonIcon slot="start" icon={keyOutline} aria-hidden="true" />
         {t('password.change')}
       </IonButton>
-      <IonModal isOpen={open} onDidDismiss={() => setOpen(false)} initialBreakpoint={0.6} breakpoints={[0, 0.6, 1]}>
+      <IonModal isOpen={open} onDidDismiss={() => setOpen(false)} expandToScroll={false} initialBreakpoint={0.6} breakpoints={[0, 0.6, 1]}>
         <IonHeader>
           <IonToolbar>
             <IonTitle>{t('password.change')}</IonTitle>

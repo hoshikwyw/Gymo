@@ -113,7 +113,7 @@ function PauseModal({ member, isOpen, onClose }: { member: User; isOpen: boolean
   };
 
   return (
-    <IonModal isOpen={isOpen} onDidDismiss={onClose} initialBreakpoint={0.85} breakpoints={[0, 0.85, 1]}>
+    <IonModal isOpen={isOpen} onDidDismiss={onClose} expandToScroll={false} initialBreakpoint={0.85} breakpoints={[0, 0.85, 1]}>
       <IonHeader>
         <IonToolbar>
           <IonButtons slot="start"><IonButton onClick={onClose}>{t('common.cancel')}</IonButton></IonButtons>

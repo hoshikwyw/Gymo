@@ -300,7 +300,7 @@ function RenewModal({ member, isOpen, onClose }: { member: User; isOpen: boolean
   };
 
   return (
-    <IonModal isOpen={isOpen} onDidDismiss={onClose} initialBreakpoint={0.75} breakpoints={[0, 0.75, 1]}>
+    <IonModal isOpen={isOpen} onDidDismiss={onClose} expandToScroll={false} initialBreakpoint={0.75} breakpoints={[0, 0.75, 1]}>
       <IonHeader>
         <IonToolbar>
           <IonButtons slot="start">

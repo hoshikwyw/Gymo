@@ -25,7 +25,7 @@ export default function ReminderModal({ member, onClose }: { member: User | null
   const [lang, setLang] = useState<Lang>('my');
 
   return (
-    <IonModal isOpen={!!member} onDidDismiss={onClose} initialBreakpoint={0.85} breakpoints={[0, 0.85, 1]}>
+    <IonModal isOpen={!!member} onDidDismiss={onClose} expandToScroll={false} initialBreakpoint={0.85} breakpoints={[0, 0.85, 1]}>
       <IonHeader>
         <IonToolbar>
           <IonButtons slot="start">
