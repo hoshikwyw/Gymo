@@ -2,7 +2,7 @@ import {
   IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList, IonModal, IonNote,
   IonPage, IonTextarea, IonTitle, IonToolbar, useIonAlert,
 } from '@ionic/react';
-import { add, copyOutline, createOutline, qrCodeOutline, shareSocialOutline, trashOutline } from 'ionicons/icons';
+import { add, copyOutline, createOutline, downloadOutline, qrCodeOutline, shareSocialOutline, trashOutline } from 'ionicons/icons';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import AccountSettings from '../../components/AccountSettings';
@@ -91,6 +91,15 @@ export default function OwnerMore() {
               <IonButton expand="block" routerLink="/owner/more/checkin-qr">
                 <IonIcon slot="start" icon={qrCodeOutline} />
                 {t('checkInQr.open')}
+              </IonButton>
+            </div>
+
+            <div className="card">
+              <p className="card-title">{t('export.title')}</p>
+              <p className="muted" style={{ marginTop: 0 }}>{t('export.moreHint')}</p>
+              <IonButton expand="block" fill="outline" routerLink="/owner/more/export">
+                <IonIcon slot="start" icon={downloadOutline} />
+                {t('export.open')}
               </IonButton>
             </div>
 

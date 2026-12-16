@@ -416,6 +416,9 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
     listMemberCheckIns: async (memberId) =>
       (await q(sb.from('check_ins').select('*').eq('member_id', memberId).order('at', { ascending: false }))).map(toCheckIn),
 
+    memberActivity: async () =>
+      (await q(sb.rpc('member_activity'))).map((r) => ({ memberId: r.member_id, lastVisit: r.last_visit, visits30d: r.visits_30d })),
+
     report: async (_gymId, month) => {
       const r = (await q(sb.rpc('gym_report', { month: `${month}-01` }))) as unknown as {
         income: number; income_prev: number; payments: number; new_members: number; visits: number; visitors: number;

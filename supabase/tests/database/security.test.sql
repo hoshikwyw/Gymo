@@ -3,7 +3,7 @@
 -- they can and cannot do. Everything is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(99);
+select plan(104);
 
 -- Ids from seed.sql
 --   gym       10000000-…-01  Power House Gym (code POWER1)
@@ -37,6 +37,8 @@ select throws_ok($$select public.join_gym('POWER1', 'X', '09 1')$$, '42501', nul
   'signed-out visitors cannot join a gym');
 select throws_ok('select * from public.gym_leaderboard()', '42501', null,
   'signed-out visitors cannot read the leaderboard');
+select throws_ok('select * from public.member_activity()', '42501', null,
+  'signed-out visitors cannot read member activity');
 reset role;
 
 -- ---------------------------------------------------------------- Ma Thiri (member)
@@ -62,6 +64,7 @@ select throws_ok(
   '42501', null, 'a member cannot add exercises');
 select throws_ok($$select public.check_in('BAHAN234')$$, 'P0001', 'errors.alreadyCheckedIn', 'a member checks in only once a day');
 select throws_ok('select public.gym_report(current_date)', 'P0001', 'errors.notAllowed', 'a member cannot open reports');
+select throws_ok('select * from public.member_activity()', 'P0001', 'errors.notAllowed', 'a member cannot read other members'' activity');
 select throws_ok($$select public.check_in('WRONG234')$$, 'P0001', 'errors.wrongCheckInCode', 'a wrong check-in code is refused');
 select is_empty('select 1 from public.gym_checkin_codes', 'a member cannot read the check-in code');
 select throws_ok('select public.rotate_checkin_code()', 'P0001', 'errors.notAllowed', 'a member cannot change the check-in code');
@@ -206,6 +209,15 @@ select results_eq($$select must_change_password from public.profiles where id = 
   'the member must choose a new password');
 select throws_ok($$update public.profiles set must_change_password = false where id = '20000000-0000-4000-8000-000000000002'$$, 'P0001', 'errors.notAllowed',
   'the owner cannot clear the flag directly');
+
+-- Member activity (for the export)
+select results_eq('select count(*)::int from public.member_activity()',
+  $$select count(*)::int from public.profiles where gym_id = '10000000-0000-4000-8000-000000000001' and role = 'member'$$,
+  'member activity has one row per member');
+select results_eq($$select visits_30d from public.member_activity() where member_id = '20000000-0000-4000-8000-000000000002'$$,
+  array[15], 'Ma Thiri: 13 earlier visits, today''s, and the one added at the top of this file');
+select ok((select last_visit > now() - interval '1 hour' from public.member_activity()
+           where member_id = '20000000-0000-4000-8000-000000000002'), 'her last visit is today''s check-in');
 
 -- Reports
 create temp table month_edge on commit drop as

@@ -9,7 +9,7 @@ import { phoneKey } from '../lib/phone';
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  Announcement, BodyLog, CheckIn, Db, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  Announcement, BodyLog, CheckIn, Db, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   WorkoutPlan,
 } from './types';
 
@@ -336,6 +336,20 @@ export const mockApi = {
 
   listCheckIns: (gymId: string) =>
     read((db) => db.checkIns.filter((c) => c.gymId === gymId).sort((a, b) => b.at.localeCompare(a.at))),
+
+  /** Each member's last visit and visits in the last 30 days, like member_activity() on Supabase. */
+  memberActivity: (gymId: string) =>
+    read((db): MemberActivity[] => {
+      const since = Date.now() - 30 * 86_400_000;
+      return db.users.filter((u) => u.gymId === gymId && u.role === 'member').map((u) => {
+        const visits = db.checkIns.filter((c) => c.memberId === u.id).map((c) => c.at).sort();
+        return {
+          memberId: u.id,
+          lastVisit: visits.at(-1) ?? null,
+          visits30d: visits.filter((at) => new Date(at).getTime() >= since).length,
+        };
+      });
+    }),
 
   /** The owner's report for a month (yyyy-mm), like gym_report() on Supabase, in the phone's time zone. */
   report: (gymId: string, month: string) =>

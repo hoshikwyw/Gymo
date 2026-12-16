@@ -155,6 +155,13 @@ export interface CheckIn {
 }
 
 /** The owner's monthly report. Amounts in MMK. */
+/** For the owner's export: when each member last came, and how often lately. */
+export interface MemberActivity {
+  memberId: string;
+  lastVisit: string | null;
+  visits30d: number;
+}
+
 export interface GymReport {
   /** yyyy-mm */
   month: string;

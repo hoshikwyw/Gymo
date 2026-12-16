@@ -762,6 +762,14 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"];
         }[];
       };
+      member_activity: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          last_visit: string;
+          member_id: string;
+          visits_30d: number;
+        }[];
+      };
       owner_check_in: {
         Args: { member_id: string };
         Returns: {

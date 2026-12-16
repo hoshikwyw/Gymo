@@ -843,3 +843,14 @@ ion-chip ion-icon {
 .lift-best span { font-size: 13px; color: var(--ion-color-medium-shade); }
 .lift-best ion-note { display: block; font-size: 12px; }
 .lifts-intro { margin: 12px 0 0; }
+
+/* ---------- Export ---------- */
+.export-intro { margin: 12px 0 0; }
+.export-head { gap: 8px; align-items: center; }
+.export-head ion-icon { font-size: 22px; }
+.export-head .card-title { margin: 0; }
+.export-periods { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.export-periods ion-button { margin: 0; min-height: 44px; }
+.export-summary { font-weight: 700; font-variant-numeric: tabular-nums; margin: 12px 0 4px; }
+.export-note { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; }
+.export-note ion-icon { font-size: 18px; flex-shrink: 0; margin-top: 2px; }
