@@ -219,6 +219,8 @@ export function createSeed(): Db {
       id: 'pz1', memberId: 'u_eimon', starts: todayKey(addDays(now, -3)), ends: todayKey(addDays(now, 10)), days: 14,
       reason: 'Visiting family in Mandalay', resumedOn: null, createdAt: iso(-3),
     }],
+    // Same as supabase/seed.sql.
+    reminders: [{ id: 'rm1', memberId: 'u_paing', sentBy: 'u_hnin', channel: 'viber', createdAt: iso(-1) }],
     // Same timetable as supabase/seed.sql.
     classes: ([
       ['06:30', 60, 'Boxing basics', 'Ko Zaw', [2, 4, 6]],

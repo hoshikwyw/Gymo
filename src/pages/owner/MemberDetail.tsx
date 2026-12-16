@@ -3,16 +3,21 @@ import {
   IonList, IonModal, IonNote, IonPage, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonTitle,
   IonToolbar, useIonAlert, useIonRouter,
 } from '@ionic/react';
-import { checkmarkCircle, flagOutline, keyOutline, logInOutline, personAddOutline, phonePortraitOutline, trashOutline } from 'ionicons/icons';
+import {
+  checkmarkCircle, flagOutline, keyOutline, logInOutline, notificationsOutline, personAddOutline, phonePortraitOutline, timeOutline,
+  trashOutline,
+} from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import ContactButtons from '../../components/ContactButtons';
 import LiftList from '../../components/LiftList';
 import { PauseControls } from '../../components/MembershipPause';
+import ReminderModal from '../../components/ReminderModal';
 import StatusBadge from '../../components/StatusBadge';
 import { api } from '../../data/api';
-import { useCheckIns, useGym, useMember, useMemberWorkoutLogs, usePayments, usePlans } from '../../data/queries';
+import { useCheckIns, useGym, useGymUsers, useMember, useMemberWorkoutLogs, usePayments, usePlans, useReminders } from '../../data/queries';
+import { lastReminder, reminderLine } from '../../lib/reminder';
 import type { PaymentMethod, User } from '../../data/types';
 import { addMonths, formatDate, formatMMK, membershipStatus, membershipText, todayKey } from '../../lib/dates';
 import { useAction } from '../../lib/notify';
@@ -34,6 +39,10 @@ export default function MemberDetail() {
   const { data: plans = [] } = usePlans();
   const { data: payments = [] } = usePayments(id);
   const { data: checkIns = [] } = useCheckIns();
+  const { data: reminders = [] } = useReminders();
+  const { data: people = [] } = useGymUsers();
+  const [reminding, setReminding] = useState(false);
+  const last = id ? lastReminder(reminders, id) : undefined;
   const { run, busy } = useAction();
   const status = membershipStatus(member?.membershipEnd, member?.pausedUntil);
   const canTrain = status === 'active' || status === 'expiring';
@@ -177,6 +186,20 @@ export default function MemberDetail() {
                   {t('members.checkInNow')}
                 </IonButton>
               )}
+              {(status === 'expiring' || status === 'expired') && (
+                <>
+                  <IonButton expand="block" fill="outline" onClick={() => setReminding(true)}>
+                    <IonIcon slot="start" icon={notificationsOutline} />
+                    {t('reminder.open')}
+                  </IonButton>
+                  {last && (
+                    <div className="row reminder-last">
+                      <IonIcon icon={timeOutline} aria-hidden="true" />
+                      <span>{reminderLine(last, people)}</span>
+                    </div>
+                  )}
+                </>
+              )}
               <PauseControls member={member} />
             </div>
 
@@ -241,6 +264,7 @@ export default function MemberDetail() {
             )}
 
             <RenewModal member={member} isOpen={renewing} onClose={() => setRenewing(false)} />
+            <ReminderModal member={reminding ? member : null} onClose={() => setReminding(false)} />
           </>
         )}
       </IonContent>

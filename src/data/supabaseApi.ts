@@ -11,7 +11,7 @@ import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
   Announcement, BodyLog, CheckIn, ClassInput, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
-  WeekHours, WorkoutLog, WorkoutPlan,
+  Reminder, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
 type Tables = Database['public']['Tables'];
@@ -72,6 +72,10 @@ async function deleted(req: PromiseLike<Result<{ id: string }[]>>, id: string) {
 // ---------------------------------------------------------------------------
 // Rows → app types
 // ---------------------------------------------------------------------------
+
+const toReminder = (r: Row<'reminders'>): Reminder => ({
+  id: r.id, memberId: r.member_id, sentBy: r.sent_by, channel: r.channel as Reminder['channel'], createdAt: r.created_at,
+});
 
 const toUser = (r: Row<'profiles'>): User => ({
   id: r.id,
@@ -339,6 +343,16 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
     },
 
     deleteClass: async (classId) => deleted(sb.from('gym_classes').delete().eq('id', classId).select('id'), classId),
+
+    // ---------- Renewal reminders ----------
+    // The last 60 days are enough to show who was chased recently.
+    listReminders: async (gymId) =>
+      (await q(sb.from('reminders').select('*').eq('gym_id', gymId)
+        .gte('created_at', new Date(Date.now() - 60 * 86_400_000).toISOString())
+        .order('created_at', { ascending: false }))).map(toReminder),
+
+    logReminder: async (memberId, channel) =>
+      toReminder(await q(sb.rpc('log_reminder', { member_id: memberId, channel }).single())),
 
     // ---------- Staff ----------
     listStaff: async (gymId) =>

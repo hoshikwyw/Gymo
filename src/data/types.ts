@@ -177,6 +177,17 @@ export interface CheckIn {
 
 /** The owner's monthly report. Amounts in MMK. */
 /** A membership pause: the days from starts to ends (yyyy-mm-dd) were added to the end date. */
+export type ReminderChannel = 'sms' | 'viber';
+
+/** A renewal reminder the owner or front desk sent from their phone's SMS or Viber. */
+export interface Reminder {
+  id: string;
+  memberId: string;
+  sentBy: string | null; // who sent it; null if they were removed since
+  channel: ReminderChannel;
+  createdAt: string;
+}
+
 export interface MembershipPause {
   id: string;
   memberId: string;
@@ -242,4 +253,5 @@ export interface Db {
   classes?: GymClass[];
   /** Missing in demo data saved before membership pauses. */
   pauses?: MembershipPause[];
+  reminders?: Reminder[];
 }

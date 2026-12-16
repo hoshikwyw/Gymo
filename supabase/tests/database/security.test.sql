@@ -3,7 +3,7 @@
 -- they can and cannot do. Everything is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(162);
+select plan(169);
 
 -- Ids from seed.sql
 --   gym       10000000-…-01  Power House Gym (code POWER1)
@@ -405,6 +405,29 @@ select throws_ok($$select public.remove_staff('20000000-0000-4000-8000-000000000
 select throws_ok(
   $$insert into public.announcements (gym_id, title) values ('10000000-0000-4000-8000-000000000001', 'Hi')$$,
   '42501', null, 'staff cannot post announcements');
+select results_eq(
+  $$select sent_by from public.log_reminder('20000000-0000-4000-8000-000000000003', 'viber')$$,
+  array['20000000-0000-4000-8000-000000000009'::uuid], 'staff log a renewal reminder, signed with their name');
+select throws_ok($$select public.log_reminder('20000000-0000-4000-8000-000000000003', 'email')$$,
+  'P0001', 'errors.invalidInput', 'a reminder must be sent by SMS or Viber');
+select throws_ok($$select public.log_reminder('20000000-0000-4000-8000-000000000001', 'sms')$$,
+  'P0001', 'errors.notAllowed', 'reminders go to members only');
+select throws_ok(
+  $$insert into public.reminders (gym_id, member_id, channel) values
+    ('10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000003', 'sms')$$,
+  '42501', null, 'reminders cannot be written directly');
+reset role;
+
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001", "role": "authenticated"}';
+select results_eq('select count(*)::int from public.reminders', array[2], 'the owner sees the front desk''s reminders');
+reset role;
+
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000003", "role": "authenticated"}';
+select is_empty('select 1 from public.reminders', 'members cannot see the reminder list');
+select throws_ok($$select public.log_reminder('20000000-0000-4000-8000-000000000002', 'sms')$$,
+  'P0001', 'errors.notAllowed', 'members cannot log reminders');
 reset role;
 
 -- ---------------------------------------------------------------- the owner adds and removes staff

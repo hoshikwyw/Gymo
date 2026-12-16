@@ -1,13 +1,17 @@
 import {
-  IonAvatar, IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonNote, IonPage, IonRefresher,
+  IonAvatar, IonButton, IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonNote, IonPage, IonRefresher,
   IonRefresherContent, IonTitle, IonToolbar,
 } from '@ionic/react';
 import { useQueryClient } from '@tanstack/react-query';
-import { barChartOutline } from 'ionicons/icons';
+import { barChartOutline, notificationsOutline, timeOutline } from 'ionicons/icons';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ContactButtons from '../../components/ContactButtons';
+import ReminderModal from '../../components/ReminderModal';
 import StatusBadge from '../../components/StatusBadge';
-import { useCheckIns, useGym, useMe, useMembers, usePayments } from '../../data/queries';
+import { useCheckIns, useGym, useGymUsers, useMe, useMembers, usePayments, useReminders } from '../../data/queries';
+import type { User } from '../../data/types';
+import { lastReminder, reminderLine } from '../../lib/reminder';
 import { daysLeft, formatMMK, isPaused, membershipStatus, membershipText, todayKey } from '../../lib/dates';
 import { useIsOwner } from '../../store/session';
 
@@ -23,6 +27,9 @@ export default function Dashboard() {
   const { data: members = [] } = useMembers();
   const { data: payments = [] } = usePayments();
   const { data: checkIns = [] } = useCheckIns();
+  const { data: reminders = [] } = useReminders();
+  const { data: people = [] } = useGymUsers();
+  const [reminding, setReminding] = useState<User | null>(null);
 
   const active = members.filter((m) => ['active', 'expiring'].includes(membershipStatus(m.membershipEnd)));
   const expiring = members.filter((m) => membershipStatus(m.membershipEnd, m.pausedUntil) === 'expiring');
@@ -97,17 +104,35 @@ export default function Dashboard() {
           <div className="empty">{t('dashboard.noExpiring')}</div>
         ) : (
           <IonList inset>
-            {renewSoon.map((m) => (
-              <IonItem key={m.id} routerLink={`/owner/members/${m.id}`} detail={false}>
-                <IonAvatar slot="start" className="initials">{m.name.slice(0, 1)}</IonAvatar>
-                <IonLabel>
-                  <h3>{m.name}</h3>
-                  <p>{membershipText(t, m.membershipEnd)}</p>
-                  <ContactButtons phone={m.phone} />
-                </IonLabel>
-                <StatusBadge slot="end" end={m.membershipEnd} pausedUntil={m.pausedUntil} />
-              </IonItem>
-            ))}
+            {renewSoon.map((m) => {
+              const last = lastReminder(reminders, m.id);
+              return (
+                <IonItem key={m.id} routerLink={`/owner/members/${m.id}`} detail={false} className="renew-row">
+                  <IonAvatar slot="start" className="initials">{m.name.slice(0, 1)}</IonAvatar>
+                  <IonLabel className="ion-text-wrap">
+                    {/* The badge sits by the name, not at the row's end, so the buttons get the full width. */}
+                    <div className="row renew-head">
+                      <h3>{m.name}</h3>
+                      <StatusBadge end={m.membershipEnd} pausedUntil={m.pausedUntil} />
+                    </div>
+                    <p>{membershipText(t, m.membershipEnd)}</p>
+                    {last && (
+                      <p className="row reminder-last">
+                        <IonIcon icon={timeOutline} aria-hidden="true" />
+                        {reminderLine(last, people)}
+                      </p>
+                    )}
+                    <ContactButtons phone={m.phone}>
+                      {/* preventDefault too: the row is a link, and a tap inside it would also open the member. */}
+                      <IonButton size="small" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setReminding(m); }}>
+                        <IonIcon slot="start" icon={notificationsOutline} />
+                        {t('reminder.remind')}
+                      </IonButton>
+                    </ContactButtons>
+                  </IonLabel>
+                </IonItem>
+              );
+            })}
           </IonList>
         )}
 
@@ -126,6 +151,7 @@ export default function Dashboard() {
           </IonList>
         )}
         <div style={{ height: 24 }} />
+        <ReminderModal member={reminding} onClose={() => setReminding(null)} />
       </IonContent>
     </IonPage>
   );

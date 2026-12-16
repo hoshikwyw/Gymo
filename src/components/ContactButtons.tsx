@@ -5,9 +5,10 @@ import { telLink, viberLink } from '../lib/phone';
 
 /** One-tap Call and Viber buttons for reminding a member to renew. */
 /** `onDark`: white buttons for use on a dark or coloured card. */
+/** `children`: more buttons for the same row (the dashboard adds "Remind"). */
 export default function ContactButtons({
-  phone, size = 'small', onDark = false,
-}: { phone: string; size?: 'small' | 'default'; onDark?: boolean }) {
+  phone, size = 'small', onDark = false, children,
+}: { phone: string; size?: 'small' | 'default'; onDark?: boolean; children?: React.ReactNode }) {
   const { t } = useTranslation();
   // Stop the click from also opening the list row the buttons sit in.
   const stop = (e: React.MouseEvent) => e.stopPropagation();
@@ -21,6 +22,7 @@ export default function ContactButtons({
         <IonIcon slot="start" icon={chatbubbleEllipsesOutline} />
         {t('common.viber')}
       </IonButton>
+      {children}
     </div>
   );
 }

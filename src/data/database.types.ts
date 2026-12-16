@@ -683,6 +683,56 @@ export type Database = {
           },
         ];
       };
+      reminders: {
+        Row: {
+          channel: string;
+          created_at: string;
+          gym_id: string;
+          id: string;
+          member_id: string;
+          sent_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          channel: string;
+          created_at?: string;
+          gym_id: string;
+          id?: string;
+          member_id: string;
+          sent_by?: string | null;
+        };
+        Update: {
+          channel?: string;
+          created_at?: string;
+          gym_id?: string;
+          id?: string;
+          member_id?: string;
+          sent_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "reminders_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reminders_member_id_fkey";
+            columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reminders_sent_by_fkey";
+            columns: ["sent_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       workout_logs: {
         Row: {
           completed: string[];
@@ -891,6 +941,23 @@ export type Database = {
           name: string;
           role: Database["public"]["Enums"]["app_role"];
         }[];
+      };
+      log_reminder: {
+        Args: { channel: string; member_id: string };
+        Returns: {
+          channel: string;
+          created_at: string;
+          gym_id: string;
+          id: string;
+          member_id: string;
+          sent_by: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "reminders";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       member_activity: {
         Args: Record<PropertyKey, never>;

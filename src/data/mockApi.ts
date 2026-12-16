@@ -10,7 +10,7 @@ import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
   Announcement, BodyLog, CheckIn, ClassInput, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
-  WorkoutPlan,
+  Reminder, ReminderChannel, WorkoutPlan,
 } from './types';
 
 const KEY = 'gymo-db-v1';
@@ -187,6 +187,21 @@ export const mockApi = {
       must(db.classes?.find((c) => c.id === classId));
       db.classes = db.classes!.filter((c) => c.id !== classId);
       return classId;
+    }),
+
+  // ---------- Renewal reminders ----------
+  listReminders: (gymId: string) =>
+    read((db) => (db.reminders ?? [])
+      .filter((r) => db.users.some((u) => u.id === r.memberId && u.gymId === gymId))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))),
+
+  /** Records that the owner or front desk (`userId`) reminded a member to renew. */
+  logReminder: (memberId: string, channel: ReminderChannel, userId: string) =>
+    write((db) => {
+      must(db.users.find((u) => u.id === memberId && u.role === 'member'));
+      const reminder: Reminder = { id: id('rm'), memberId, sentBy: userId, channel, createdAt: new Date().toISOString() };
+      db.reminders = [...(db.reminders ?? []), reminder];
+      return reminder;
     }),
 
   // ---------- Staff ----------

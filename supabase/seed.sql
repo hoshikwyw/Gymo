@@ -231,3 +231,8 @@ update public.profiles set paused_until = (now() at time zone 'Asia/Yangon')::da
 insert into public.membership_pauses (gym_id, member_id, starts, ends, days, reason) values
   ('10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000008',
    (now() at time zone 'Asia/Yangon')::date - 3, (now() at time zone 'Asia/Yangon')::date + 10, 14, 'Visiting family in Mandalay');
+
+-- Ma Hnin (front desk) sent Aung Paing a renewal reminder on Viber yesterday. Same as src/data/seed.ts.
+insert into public.reminders (gym_id, member_id, sent_by, channel, created_at) values
+  ('10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000004',
+   '20000000-0000-4000-8000-000000000009', 'viber', now() - interval '1 day');
