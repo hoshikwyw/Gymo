@@ -5,6 +5,7 @@ import { Navigate, Route } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { api } from './data/api';
 import { useLiveUpdates } from './data/live';
+import { PasswordGate } from './components/PasswordForm';
 import { handleAndroidBack, hideSplash } from './native';
 import { useSession } from './store/session';
 
@@ -77,6 +78,7 @@ export default function App() {
     <IonApp>
       <AuthSync />
       <LiveUpdates />
+      {role && <PasswordGate />}
       {/* Keyed by role: logging in or out remounts the router, so the previous
           role's tab stack never stays mounted (it breaks the new role's tabs). */}
       <IonReactRouter key={role ?? 'guest'}>

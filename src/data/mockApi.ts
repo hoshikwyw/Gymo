@@ -191,6 +191,25 @@ export const mockApi = {
   /** Not used by the demo (it has no accounts), kept so both backends match. */
   unlinkApp: (memberId: string) => read((db) => must(db.users.find((u) => u.id === memberId))),
 
+  /** Gives a member who uses the app a one-time 8-digit code to log in with; they must then choose a new password. */
+  resetMemberPassword: (memberId: string) =>
+    write((db) => {
+      const member = must(db.users.find((u) => u.id === memberId));
+      if (member.role !== 'member') throw new AppError('errors.notAllowed');
+      if (!member.appLinked) throw new AppError('errors.noAppAccount');
+      member.mustChangePassword = true;
+      return String(Math.floor(Math.random() * 1e8)).padStart(8, '0');
+    }),
+
+  /** Sets the signed-in person's new password (the demo keeps no passwords) and clears a front-desk reset. */
+  changePassword: (userId: string, password: string) =>
+    write((db) => {
+      if (password.length < 8) throw new AppError('errors.weakPassword');
+      const user = must(db.users.find((u) => u.id === userId));
+      delete user.mustChangePassword;
+      return user;
+    }),
+
   removeMember: (memberId: string) =>
     write((db) => {
       db.users = db.users.filter((u) => u.id !== memberId);

@@ -321,6 +321,20 @@ button.composer {
 /* Owner's member page: whether the member uses the app */
 .app-status, .checkin-status { margin-top: 12px; gap: 8px; font-size: 14px; align-items: center; }
 .app-status ion-icon, .checkin-status ion-icon { font-size: 18px; flex-shrink: 0; }
+.app-actions { margin-top: 8px; gap: 8px; flex-wrap: wrap; }
+.app-actions ion-button { min-height: 44px; margin: 0; }
+
+/* ---------- Password ---------- */
+.forgot-hint { font-size: 14px; text-align: center; margin: 12px 0 0; }
+.code-alert .alert-sub-title {
+  font-size: 34px; font-weight: 800; letter-spacing: 0.06em; font-variant-numeric: tabular-nums;
+  color: var(--ion-text-color); margin-top: 8px;
+}
+.password-gate .gate-body { max-width: 420px; margin: 0 auto; padding-top: calc(var(--ion-safe-area-top, 0px) + 48px); text-align: center; }
+.password-gate .gate-body form { text-align: start; }
+.password-gate .gate-icon { font-size: 48px; display: block; margin: 0 auto 8px; }
+.password-gate h1 { font-size: 24px; font-weight: 800; margin: 0 0 8px; }
+.password-gate .gate-body > p { margin: 0 16px 8px; line-height: 1.5; }
 
 /* ---------- Brand ---------- */
 .wordmark {

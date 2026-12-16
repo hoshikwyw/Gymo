@@ -3,7 +3,7 @@
 -- they can and cannot do. Everything is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(84);
+select plan(93);
 
 -- Ids from seed.sql
 --   gym       10000000-…-01  Power House Gym (code POWER1)
@@ -181,6 +181,18 @@ select results_eq(
 select results_eq(
   $$with d as (delete from public.posts where id = '60000000-0000-4000-8000-000000000002' returning 1) select count(*)::int from d$$,
   array[1], 'the owner can remove any post in the gym');
+-- Password reset
+select throws_ok($$select public.reset_member_password('20000000-0000-4000-8000-000000000005')$$, 'P0001', 'errors.noAppAccount',
+  'a member without the app has no password to reset');
+select throws_ok($$select public.reset_member_password('20000000-0000-4000-8000-000000000001')$$, 'P0001', 'errors.notAllowed',
+  'the owner cannot reset an owner''s password this way');
+create temp table reset_code on commit drop as select public.reset_member_password('20000000-0000-4000-8000-000000000002') as code;
+select ok((select code ~ '^[0-9]{8}$' from reset_code), 'the owner gets an 8-digit one-time code');
+select results_eq($$select must_change_password from public.profiles where id = '20000000-0000-4000-8000-000000000002'$$, array[true],
+  'the member must choose a new password');
+select throws_ok($$update public.profiles set must_change_password = false where id = '20000000-0000-4000-8000-000000000002'$$, 'P0001', 'errors.notAllowed',
+  'the owner cannot clear the flag directly');
+
 -- Reports
 create temp table month_edge on commit drop as
   select date_trunc('month', now() at time zone 'Asia/Yangon') at time zone 'Asia/Yangon' as t;
@@ -211,6 +223,26 @@ select is(
   'removing a member does not change income or visit totals');
 select throws_ok($$select public.create_gym('Second gym', 'Ko Zaw', '09 1')$$, 'P0001', 'errors.alreadyInGym',
   'an account belongs to one gym only');
+reset role;
+
+-- ---------------------------------------------------------------- Ma Thiri logs in with the code
+select ok((select u.encrypted_password = extensions.crypt(r.code, u.encrypted_password)
+           from auth.users u, reset_code r where u.id = '30000000-0000-4000-8000-000000000002'),
+  'the one-time code is now Ma Thiri''s password');
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000002", "role": "authenticated"}';
+select throws_ok($$update public.profiles set must_change_password = false where id = '20000000-0000-4000-8000-000000000002'$$, 'P0001', 'errors.notAllowed',
+  'a member cannot clear the flag without a new password');
+select throws_ok('select public.password_changed()', 'P0001', 'errors.samePassword',
+  'keeping the one-time code as the password does not count');
+reset role;
+-- She sets a new password (what supabase.auth.updateUser does).
+update auth.users set encrypted_password = extensions.crypt('new-pass-123', extensions.gen_salt('bf'))
+  where id = '30000000-0000-4000-8000-000000000002';
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000002", "role": "authenticated"}';
+select results_eq('select must_change_password from public.password_changed()', array[false],
+  'after a real change the flag is cleared');
 reset role;
 
 -- ---------------------------------------------------------------- Su Myat installs the app

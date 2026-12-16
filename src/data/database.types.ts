@@ -483,6 +483,7 @@ export type Database = {
           height_cm: number | null;
           id: string;
           membership_end: string | null;
+          must_change_password: boolean;
           name: string;
           phone: string;
           phone_key: string | null;
@@ -500,6 +501,7 @@ export type Database = {
           height_cm?: number | null;
           id?: string;
           membership_end?: string | null;
+          must_change_password?: boolean;
           name: string;
           phone?: string;
           phone_key?: never;
@@ -516,6 +518,7 @@ export type Database = {
           height_cm?: number | null;
           id?: string;
           membership_end?: string | null;
+          must_change_password?: boolean;
           name?: string;
           phone?: string;
           phone_key?: never;
@@ -664,6 +667,7 @@ export type Database = {
           height_cm: number | null;
           id: string;
           membership_end: string | null;
+          must_change_password: boolean;
           name: string;
           phone: string;
           phone_key: string | null;
@@ -689,6 +693,7 @@ export type Database = {
           height_cm: number | null;
           id: string;
           membership_end: string | null;
+          must_change_password: boolean;
           name: string;
           phone: string;
           phone_key: string | null;
@@ -731,6 +736,7 @@ export type Database = {
           height_cm: number | null;
           id: string;
           membership_end: string | null;
+          must_change_password: boolean;
           name: string;
           phone: string;
           phone_key: string | null;
@@ -768,6 +774,32 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      password_changed: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          auth_user_id: string | null;
+          created_at: string;
+          goal: string | null;
+          goal_weight_kg: number | null;
+          gym_id: string;
+          height_cm: number | null;
+          id: string;
+          membership_end: string | null;
+          must_change_password: boolean;
+          name: string;
+          phone: string;
+          phone_key: string | null;
+          plan_day: number;
+          plan_id: string | null;
+          role: Database["public"]["Enums"]["app_role"];
+        };
+        SetofOptions: {
+          from: "*";
+          to: "profiles";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       renew_membership: {
         Args: {
           amount: number;
@@ -784,6 +816,7 @@ export type Database = {
           height_cm: number | null;
           id: string;
           membership_end: string | null;
+          must_change_password: boolean;
           name: string;
           phone: string;
           phone_key: string | null;
@@ -798,6 +831,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      reset_member_password: { Args: { member_id: string }; Returns: string };
       rotate_checkin_code: { Args: Record<PropertyKey, never>; Returns: string };
       toggle_like: { Args: { post_id: string }; Returns: boolean };
       unlink_member_account: {
@@ -811,6 +845,7 @@ export type Database = {
           height_cm: number | null;
           id: string;
           membership_end: string | null;
+          must_change_password: boolean;
           name: string;
           phone: string;
           phone_key: string | null;

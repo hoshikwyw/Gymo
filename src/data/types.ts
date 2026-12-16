@@ -30,6 +30,8 @@ export interface User {
   createdAt: string;
   /** True when the person signs in with the app (false: added by the owner, no account yet). */
   appLinked?: boolean;
+  /** Set after the front desk reset the password: the person must choose a new one before going on. */
+  mustChangePassword?: boolean;
   // Member-only fields
   membershipEnd?: string | null; // ISO date; null = never paid
   planId?: string | null;

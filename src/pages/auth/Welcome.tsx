@@ -139,6 +139,7 @@ export default function Welcome() {
           <IonButton type="submit" expand="block" className="ion-margin-top" disabled={busy}>
             {t(mode === 'login' ? 'auth.login' : mode === 'join' ? 'auth.join' : 'auth.create')}
           </IonButton>
+          {mode === 'login' && backend === 'supabase' && <p className="muted forgot-hint">{t('auth.forgotHint')}</p>}
         </form>
 
         {backend === 'demo' && (

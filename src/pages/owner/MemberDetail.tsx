@@ -3,7 +3,7 @@ import {
   IonList, IonModal, IonNote, IonPage, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonTitle,
   IonToolbar, useIonAlert, useIonRouter,
 } from '@ionic/react';
-import { checkmarkCircle, flagOutline, logInOutline, personAddOutline, phonePortraitOutline, trashOutline } from 'ionicons/icons';
+import { checkmarkCircle, flagOutline, keyOutline, logInOutline, personAddOutline, phonePortraitOutline, trashOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
@@ -23,6 +23,8 @@ export default function MemberDetail() {
   const { id } = useParams();
   const router = useIonRouter();
   const [presentAlert] = useIonAlert();
+  // Its own hook: one hook shows one alert at a time, and the confirm alert is still closing when the code arrives.
+  const [presentCode] = useIonAlert();
   const { data: member } = useMember(id);
   const { data: plans = [] } = usePlans();
   const { data: payments = [] } = usePayments(id);
@@ -70,6 +72,33 @@ export default function MemberDetail() {
       ],
     });
 
+  const showCode = (code: string, name: string) =>
+    presentCode({
+      cssClass: 'code-alert',
+      header: t('members.resetCodeTitle'),
+      subHeader: `${code.slice(0, 4)} ${code.slice(4)}`,
+      message: t('members.resetCodeHint', { name }),
+      buttons: [{ text: t('common.done'), role: 'cancel' }],
+    });
+
+  const confirmReset = () =>
+    presentAlert({
+      header: t('members.resetPassword'),
+      message: t('members.resetConfirm', { name: member?.name }),
+      buttons: [
+        { text: t('common.cancel'), role: 'cancel' },
+        {
+          text: t('members.resetPassword'),
+          handler: () => {
+            const name = member?.name ?? '';
+            void run(() => api.resetMemberPassword(id!), { success: 'toast.passwordReset' }).then((code) => {
+              if (code) void showCode(code, name);
+            });
+          },
+        },
+      ],
+    });
+
   return (
     <IonPage>
       <IonHeader translucent>
@@ -101,14 +130,17 @@ export default function MemberDetail() {
                 <div className="row app-status">
                   <IonIcon icon={member.appLinked ? phonePortraitOutline : personAddOutline} color={member.appLinked ? 'success' : 'medium'} />
                   <span className="muted">{t(member.appLinked ? 'members.appLinked' : 'members.appNotLinked')}</span>
-                  {member.appLinked && (
-                    <>
-                      <span className="spacer" />
-                      <IonButton fill="clear" size="small" color="danger" disabled={busy} onClick={confirmUnlink}>
-                        {t('members.unlinkApp')}
-                      </IonButton>
-                    </>
-                  )}
+                </div>
+              )}
+              {member.appLinked && (
+                <div className="row app-actions">
+                  <IonButton fill="outline" size="small" disabled={busy} onClick={confirmReset}>
+                    <IonIcon slot="start" icon={keyOutline} aria-hidden="true" />
+                    {t('members.resetPassword')}
+                  </IonButton>
+                  <IonButton fill="clear" size="small" color="danger" disabled={busy} onClick={confirmUnlink}>
+                    {t('members.unlinkApp')}
+                  </IonButton>
                 </div>
               )}
             </div>

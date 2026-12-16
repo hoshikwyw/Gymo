@@ -33,6 +33,8 @@ function toAppError(e: ServerError): Error {
   if (e.code === 'PGRST116') return new AppError('errors.notFound');
   if (e.code === 'invalid_credentials') return new AppError('errors.wrongLogin');
   if (e.code === 'weak_password') return new AppError('errors.weakPassword');
+  if (e.code === 'same_password') return new AppError('errors.samePassword');
+  if (e.code === 'session_not_found') return new AppError('errors.sessionEnded');
   if (e.code === 'over_request_rate_limit' || e.code === 'over_email_send_rate_limit') return new AppError('errors.tooMany');
   if (/fetch|network|load failed/i.test(msg)) return new AppError('errors.network');
   return Object.assign(new Error(msg || 'Unknown server error'), { cause: e });
@@ -79,6 +81,7 @@ const toUser = (r: Row<'profiles'>): User => ({
   phone: r.phone,
   createdAt: r.created_at,
   appLinked: r.auth_user_id !== null,
+  mustChangePassword: r.must_change_password,
   membershipEnd: r.membership_end,
   planId: r.plan_id,
   planDay: r.plan_day,
@@ -331,6 +334,15 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
 
     unlinkApp: async (memberId) =>
       toUser(await q(sb.rpc('unlink_member_account', { member_id: memberId }).single())),
+
+    resetMemberPassword: async (memberId) => q(sb.rpc('reset_member_password', { member_id: memberId })),
+
+    changePassword: async (_userId, password) => {
+      if (password.length < 8) throw new AppError('errors.weakPassword');
+      const res = await sb.auth.updateUser({ password }).catch((e: Error) => { throw toAppError(e); });
+      if (res.error) throw toAppError(res.error);
+      return toUser(await q(sb.rpc('password_changed').single()));
+    },
 
     removeMember: async (memberId) => deleted(sb.from('profiles').delete().eq('id', memberId).select('id'), memberId),
 

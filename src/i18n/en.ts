@@ -20,6 +20,12 @@ const en = {
     password: 'Password', passwordHint: 'At least 8 characters',
     createTitle: 'Start your gym on Gymo', createHint: 'For gym owners. You get a join code to share with your members.',
     gymName: 'Gym name', create: 'Create my gym',
+    forgotHint: 'Forgot your password? Ask your gym’s front desk for a one-time code.',
+  },
+  password: {
+    change: 'Change password', new: 'New password', save: 'Save password',
+    forcedTitle: 'Choose a new password',
+    forcedHint: 'You logged in with a one-time code from your gym. Choose your own password to keep using Gymo.',
   },
   tabs: {
     dashboard: 'Home', members: 'Members', workouts: 'Workouts', more: 'More',
@@ -45,6 +51,10 @@ const en = {
     joined: 'Joined {{date}}', newEnd: 'New end date',
     appLinked: 'Uses the Gymo app', appNotLinked: 'Not on the app yet: they can join with your gym code and this phone number.',
     unlinkApp: 'Unlink app account',
+    resetPassword: 'Reset password',
+    resetConfirm: '{{name}} gets a one-time code to log in with, then chooses a new password. The old password stops working and the app logs out on their phone.',
+    resetCodeTitle: 'One-time code',
+    resetCodeHint: 'Give this code to {{name}} in person. They log in with their phone number and this code, then choose a new password.',
     unlinkConfirm: 'Their app account loses access to your gym. Their history stays, and they can join again with the gym code.',
   },
   pay: { cash: 'Cash', kbzpay: 'KBZPay', wavepay: 'WavePay', ayapay: 'AYA Pay' },
@@ -155,6 +165,7 @@ const en = {
     postDeleted: 'Post deleted', commentDeleted: 'Comment deleted', commented: 'Comment added', liked: 'Liked', unliked: 'Like removed',
     codeCopied: 'Code copied', demoReset: 'Demo data reset', languageChanged: 'Language changed',
     gymCreated: '{{gym}} is ready! Share code {{code}} with your members.', appUnlinked: 'App account unlinked',
+    passwordReset: 'One-time code ready', passwordChanged: 'Password changed',
     gymSaved: 'Gym info saved', profileSaved: 'Profile saved', compressing: 'Preparing photo…', photoReady: 'Photo ready',
   },
   errors: {
@@ -170,6 +181,9 @@ const en = {
     noGym: 'This account is not in a gym any more. Join with your gym code.',
     notAllowed: 'You are not allowed to do that.', invalidInput: 'Please check the values and try again.',
     network: 'No internet connection. Please try again.', tooMany: 'Too many tries. Please wait a minute.',
+    noAppAccount: 'This member does not use the app yet, so there is no password to reset.',
+    samePassword: 'Choose a password different from the current one.',
+    sessionEnded: 'Your login has ended. Please log in again.',
     authSetup: 'Sign-up is not set up on the server (email confirmation must be off).',
   },
 };
