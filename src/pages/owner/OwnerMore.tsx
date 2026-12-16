@@ -2,6 +2,7 @@ import {
   IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList, IonModal, IonNote,
   IonPage, IonTextarea, IonTitle, IonToolbar, useIonAlert,
 } from '@ionic/react';
+import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import { add, calendarOutline, copyOutline, createOutline, downloadOutline, qrCodeOutline, shareSocialOutline, trashOutline } from 'ionicons/icons';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -60,12 +61,9 @@ export default function OwnerMore() {
 
   return (
     <IonPage>
-      <IonHeader translucent>
-        <IonToolbar>
-          <IonTitle>{t('tabs.more')}</IonTitle>
-        </IonToolbar>
-      </IonHeader>
+      <TabHeader title={t('tabs.more')} />
       <IonContent fullscreen>
+        <LargeTitle title={t('tabs.more')} />
         {gym && (
           <>
             <div className="hero">

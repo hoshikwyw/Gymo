@@ -1,7 +1,7 @@
 import {
-  IonBadge, IonButton, IonChip, IonContent, IonFab, IonFabButton, IonHeader, IonIcon, IonItem, IonLabel, IonList,
-  IonPage, IonSearchbar, IonSegment, IonSegmentButton, IonTitle, IonToolbar, useIonRouter,
+  IonBadge, IonButton, IonChip, IonContent, IonFab, IonFabButton, IonIcon, IonItem, IonLabel, IonList, IonPage, IonSearchbar, IonSegment, IonSegmentButton, IonToolbar, useIonRouter,
 } from '@ionic/react';
+import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import { add, playCircleOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -24,22 +24,20 @@ export default function Workouts() {
 
   return (
     <IonPage>
-      <IonHeader translucent>
-        <IonToolbar>
-          <IonTitle>{t('tabs.workouts')}</IonTitle>
-        </IonToolbar>
-        <IonToolbar>
-          <IonSegment value={tab} onIonChange={(e) => setTab(e.detail.value as Tab)}>
-            <IonSegmentButton value="exercises">
-              <IonLabel>{t('workouts.exercises')}</IonLabel>
-            </IonSegmentButton>
-            <IonSegmentButton value="plans">
-              <IonLabel>{t('workouts.plans')}</IonLabel>
-            </IonSegmentButton>
-          </IonSegment>
-        </IonToolbar>
-      </IonHeader>
+      <TabHeader title={t('tabs.workouts')} />
       <IonContent fullscreen>
+        <LargeTitle title={t('tabs.workouts')}>
+          <IonToolbar>
+            <IonSegment value={tab} onIonChange={(e) => setTab(e.detail.value as Tab)}>
+              <IonSegmentButton value="exercises">
+                <IonLabel>{t('workouts.exercises')}</IonLabel>
+              </IonSegmentButton>
+              <IonSegmentButton value="plans">
+                <IonLabel>{t('workouts.plans')}</IonLabel>
+              </IonSegmentButton>
+            </IonSegment>
+          </IonToolbar>
+        </LargeTitle>
         {tab === 'exercises' ? (
           <ExerciseList onOpen={(exercise) => setEditing({ open: true, exercise })} />
         ) : (

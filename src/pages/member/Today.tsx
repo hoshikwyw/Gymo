@@ -1,7 +1,7 @@
 import {
-  IonButton, IonCheckbox, IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonNote, IonPage,
-  IonProgressBar, IonRefresher, IonRefresherContent, IonTitle, IonToolbar, useIonAlert,
+  IonButton, IonCheckbox, IonContent, IonIcon, IonItem, IonLabel, IonList, IonNote, IonPage, IonProgressBar, IonRefresher, IonRefresherContent, useIonAlert,
 } from '@ionic/react';
+import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import { useQueryClient } from '@tanstack/react-query';
 import { barbellOutline, checkmarkCircle, flame, megaphoneOutline, playCircleOutline, qrCodeOutline } from 'ionicons/icons';
 import { useState } from 'react';
@@ -50,12 +50,9 @@ export default function Today() {
 
   return (
     <IonPage>
-      <IonHeader translucent>
-        <IonToolbar>
-          <IonTitle>{gym?.name ?? 'Gymo'}</IonTitle>
-        </IonToolbar>
-      </IonHeader>
+      <TabHeader title={gym?.name ?? 'Gymo'} />
       <IonContent fullscreen>
+        <LargeTitle title={gym?.name ?? 'Gymo'} />
         <IonRefresher slot="fixed" onIonRefresh={async (e) => { await qc.invalidateQueries(); e.detail.complete(); }}>
           <IonRefresherContent />
         </IonRefresher>

@@ -2,6 +2,7 @@ import {
   IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList, IonModal, IonNote,
   IonPage, IonTitle, IonToolbar,
 } from '@ionic/react';
+import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import { createOutline } from 'ionicons/icons';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -29,12 +30,9 @@ export default function MemberMe() {
 
   return (
     <IonPage>
-      <IonHeader translucent>
-        <IonToolbar>
-          <IonTitle>{t('tabs.me')}</IonTitle>
-        </IonToolbar>
-      </IonHeader>
+      <TabHeader title={t('tabs.me')} />
       <IonContent fullscreen>
+        <LargeTitle title={t('tabs.me')} />
         {me && (
           <>
             <div className="card">

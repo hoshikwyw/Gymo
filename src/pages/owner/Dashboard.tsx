@@ -1,7 +1,7 @@
 import {
-  IonAvatar, IonButton, IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonNote, IonPage, IonRefresher,
-  IonRefresherContent, IonTitle, IonToolbar,
+  IonAvatar, IonButton, IonContent, IonIcon, IonItem, IonLabel, IonList, IonNote, IonPage, IonRefresher, IonRefresherContent,
 } from '@ionic/react';
+import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import { useQueryClient } from '@tanstack/react-query';
 import { barChartOutline, notificationsOutline, timeOutline } from 'ionicons/icons';
 import { useState } from 'react';
@@ -63,12 +63,9 @@ export default function Dashboard() {
 
   return (
     <IonPage>
-      <IonHeader translucent>
-        <IonToolbar>
-          <IonTitle>{gym?.name ?? 'Gymo'}</IonTitle>
-        </IonToolbar>
-      </IonHeader>
+      <TabHeader title={gym?.name ?? 'Gymo'} />
       <IonContent fullscreen>
+        <LargeTitle title={gym?.name ?? 'Gymo'} />
         <IonRefresher slot="fixed" onIonRefresh={async (e) => { await qc.invalidateQueries(); e.detail.complete(); }}>
           <IonRefresherContent />
         </IonRefresher>

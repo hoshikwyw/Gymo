@@ -2,6 +2,7 @@ import {
   IonBadge, IonButton, IonButtons, IonChip, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList,
   IonModal, IonNote, IonPage, IonSegment, IonSegmentButton, IonThumbnail, IonTitle, IonToolbar,
 } from '@ionic/react';
+import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import { add, cameraOutline, chevronBack, chevronForward, closeCircle, flagOutline, shareSocialOutline, trashOutline } from 'ionicons/icons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -26,25 +27,25 @@ export default function Progress() {
   const [tab, setTab] = useState<Tab>('body');
   return (
     <IonPage>
-      <IonHeader translucent>
-        <IonToolbar>
-          <IonTitle>{t('tabs.progress')}</IonTitle>
-        </IonToolbar>
-        <IonToolbar>
-          <IonSegment value={tab} onIonChange={(e) => setTab(e.detail.value as Tab)}>
-            <IonSegmentButton value="body">
-              <IonLabel>{t('progress.body')}</IonLabel>
-            </IonSegmentButton>
-            <IonSegmentButton value="lifts">
-              <IonLabel>{t('lifts.tab')}</IonLabel>
-            </IonSegmentButton>
-            <IonSegmentButton value="food">
-              <IonLabel>{t('progress.food')}</IonLabel>
-            </IonSegmentButton>
-          </IonSegment>
-        </IonToolbar>
-      </IonHeader>
-      <IonContent fullscreen>{tab === 'body' ? <BodyTab /> : tab === 'lifts' ? <LiftsTab /> : <FoodTab />}</IonContent>
+      <TabHeader title={t('tabs.progress')} />
+      <IonContent fullscreen>
+        <LargeTitle title={t('tabs.progress')}>
+          <IonToolbar>
+            <IonSegment value={tab} onIonChange={(e) => setTab(e.detail.value as Tab)}>
+              <IonSegmentButton value="body">
+                <IonLabel>{t('progress.body')}</IonLabel>
+              </IonSegmentButton>
+              <IonSegmentButton value="lifts">
+                <IonLabel>{t('lifts.tab')}</IonLabel>
+              </IonSegmentButton>
+              <IonSegmentButton value="food">
+                <IonLabel>{t('progress.food')}</IonLabel>
+              </IonSegmentButton>
+            </IonSegment>
+          </IonToolbar>
+        </LargeTitle>
+        {tab === 'body' ? <BodyTab /> : tab === 'lifts' ? <LiftsTab /> : <FoodTab />}
+      </IonContent>
     </IonPage>
   );
 }

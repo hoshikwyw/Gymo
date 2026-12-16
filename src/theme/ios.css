@@ -72,18 +72,73 @@ ion-fab-button {
   --box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 24px rgba(var(--ion-color-primary-rgb), 0.35);
 }
 
-/* ---------- Navigation bars: glass, no hairline (iOS 27 uses a soft scroll edge) ---------- */
+/* ---------- Navigation bars ----------
+   iOS 27: the bar itself has no fill or hairline. Content scrolling under it is blurred and
+   faded out by a soft "scroll edge", and the bar's buttons are separate glass controls. */
 ion-header ion-toolbar {
-  --background: rgba(242, 242, 247, 0.72);
+  --background: transparent;
   --border-width: 0 !important;
   --min-height: 52px;
 }
 ion-header.header-ios { box-shadow: none; }
-ion-header:not(.header-translucent) ion-toolbar {
+/* The scroll edge: blur plus a gray wash that fades out at the bottom. */
+ion-header.header-translucent .header-background {
+  background: linear-gradient(to bottom, rgba(242, 242, 247, 0.88) 55%, rgba(242, 242, 247, 0));
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  bottom: -14px;
+}
+/* Headers that don't overlay content (sheets) are simply the page color. */
+ion-header:not(.header-translucent) { background: var(--ion-background-color); }
+ion-title { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+
+/* Large titles (tab screens): iOS Large Title, heavy and tight. */
+ion-header.header-collapse-condense ion-toolbar { --background: var(--ion-background-color); }
+ion-title.title-large {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  padding-inline: 20px;
+  padding-bottom: 6px;
+}
+/* Burmese stacks vowels above and below the line: smaller and taller so nothing is clipped. */
+html.lang-my ion-title.title-large { font-size: 28px; line-height: 1.6; letter-spacing: 0; }
+html.lang-my ion-title { line-height: 1.6; }
+/* The bars under a large title (segmented control, search) sit on the page, not in glass. */
+ion-header.header-collapse-condense ion-toolbar:not(:first-of-type) { --padding-start: 16px; --padding-end: 16px; }
+ion-header.header-collapse-condense ion-searchbar { --background: var(--ios-fill); --border-radius: 12px; padding-inline: 0; }
+
+/* ---------- Bar buttons: glass circles and capsules ---------- */
+ion-toolbar ion-back-button::part(native),
+ion-toolbar ion-buttons ion-button::part(native) {
+  min-height: 44px;
+  border-radius: 999px;
+  background: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-highlight), var(--glass-edge), 0 4px 14px rgba(0, 0, 0, 0.08);
 }
-ion-title { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+/* Back: a 44px glass circle with just the chevron (iOS 26 and later drop the text). */
+ion-toolbar ion-back-button { --icon-margin-start: 0; --icon-margin-end: 0; --icon-font-size: 26px; margin-inline-start: 8px; }
+ion-toolbar ion-back-button::part(native) { width: 44px; padding: 0; justify-content: center; }
+ion-toolbar ion-back-button::part(text) { display: none; }
+ion-toolbar ion-back-button::part(icon) { margin: 0 2px 0 0; }
+/* Text buttons (Cancel, Save): capsules; icon-only ones: circles. */
+ion-toolbar ion-buttons ion-button { --padding-start: 16px; --padding-end: 16px; margin-inline: 4px; height: auto; font-size: 17px; }
+ion-toolbar ion-buttons ion-button.button-has-icon-only { --padding-start: 0; --padding-end: 0; }
+ion-toolbar ion-buttons ion-button.button-has-icon-only::part(native) { width: 44px; }
+ion-toolbar ion-buttons[slot='start'] { margin-inline-start: 8px; }
+ion-toolbar ion-buttons[slot='end'] { margin-inline-end: 8px; }
+ion-toolbar ion-buttons ion-button:not(.ion-color) { --color: var(--ios-label); }
+/* The confirming action (Save, Post) is the prominent one. */
+ion-toolbar ion-buttons ion-button.button-strong::part(native) {
+  background: var(--ion-color-primary);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 14px rgba(var(--ion-color-primary-rgb), 0.3);
+}
+ion-toolbar ion-buttons ion-button.button-disabled::part(native) { opacity: 0.5; }
 
 /* ---------- Buttons: capsules. Solid = prominent, outline becomes iOS "tinted" ---------- */
 ion-button {
@@ -171,6 +226,8 @@ ion-select.select-fill-outline {
   --border-color: #d1d1d6;
   --background: var(--ios-card);
   --highlight-color-focused: var(--ion-color-primary);
+  --padding-start: 16px;
+  --padding-end: 16px;
 }
 
 /* ---------- Badges and chips: capsules ---------- */
@@ -195,8 +252,6 @@ ion-modal::part(handle) {
   height: 5px;
   background: rgba(60, 60, 67, 0.3);
 }
-ion-modal ion-header ion-toolbar { --background: transparent; }
-ion-modal ion-header { background: var(--ion-background-color); }
 
 /* ---------- Alerts: glass card with capsule buttons ---------- */
 ion-alert.alert-ios .alert-wrapper {
@@ -252,13 +307,17 @@ ion-action-sheet.action-sheet-ios .action-sheet-group-cancel { border-radius: 99
 @media (prefers-reduced-transparency: reduce) {
   ion-tabs ion-tab-bar,
   .glass { --background: var(--glass-bg-solid); background: var(--glass-bg-solid); backdrop-filter: none; -webkit-backdrop-filter: none; }
-  ion-header ion-toolbar { --background: var(--ios-bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  ion-header.header-translucent .header-background { background: var(--ios-bg); backdrop-filter: none; -webkit-backdrop-filter: none; mask-image: none; -webkit-mask-image: none; bottom: 0; }
   ion-alert.alert-ios .alert-wrapper { background: var(--glass-bg-solid); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  ion-toolbar ion-back-button::part(native),
+  ion-toolbar ion-buttons ion-button:not(.button-strong)::part(native) { background: var(--glass-bg-solid); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   ion-tabs ion-tab-bar, .glass { --background: var(--glass-bg-solid); background: var(--glass-bg-solid); }
-  ion-header ion-toolbar { --background: var(--ios-bg); }
+  ion-header.header-translucent .header-background { background: var(--ios-bg); mask-image: none; -webkit-mask-image: none; bottom: 0; }
   ion-alert.alert-ios .alert-wrapper { background: var(--glass-bg-solid); }
+  ion-toolbar ion-back-button::part(native),
+  ion-toolbar ion-buttons ion-button:not(.button-strong)::part(native) { background: var(--glass-bg-solid); }
 }
 @media (prefers-contrast: more) {
   :root { --glass-edge: 0 0 0 1px rgba(0, 0, 0, 0.45); --ios-separator: rgba(60, 60, 67, 0.5); }

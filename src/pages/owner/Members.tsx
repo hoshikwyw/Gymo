@@ -2,6 +2,7 @@ import {
   IonAvatar, IonButton, IonButtons, IonContent, IonFab, IonFabButton, IonHeader, IonIcon, IonInput, IonItem,
   IonLabel, IonList, IonModal, IonPage, IonSearchbar, IonSegment, IonSegmentButton, IonTitle, IonToolbar,
 } from '@ionic/react';
+import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import { add } from 'ionicons/icons';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -55,31 +56,29 @@ export default function Members() {
 
   return (
     <IonPage>
-      <IonHeader translucent>
-        <IonToolbar>
-          <IonTitle>{t('members.title')}</IonTitle>
-        </IonToolbar>
-        <IonToolbar>
-          <IonSearchbar
-            placeholder={t('common.search')}
-            value={query}
-            debounce={150}
-            onIonInput={(e) => setQuery(String(e.detail.value ?? ''))}
-          />
-        </IonToolbar>
-        <IonToolbar>
-          <IonSegment scrollable value={filter} onIonChange={(e) => setFilter(e.detail.value as Filter)}>
-            {filters.map((f) => (
-              <IonSegmentButton key={f.value} value={f.value}>
-                <IonLabel>
-                  {f.label} ({f.value === 'expired' ? counts.expired + counts.none : counts[f.value]})
-                </IonLabel>
-              </IonSegmentButton>
-            ))}
-          </IonSegment>
-        </IonToolbar>
-      </IonHeader>
+      <TabHeader title={t('members.title')} />
       <IonContent fullscreen>
+        <LargeTitle title={t('members.title')}>
+          <IonToolbar>
+            <IonSearchbar
+              placeholder={t('common.search')}
+              value={query}
+              debounce={150}
+              onIonInput={(e) => setQuery(String(e.detail.value ?? ''))}
+            />
+          </IonToolbar>
+          <IonToolbar>
+            <IonSegment scrollable value={filter} onIonChange={(e) => setFilter(e.detail.value as Filter)}>
+              {filters.map((f) => (
+                <IonSegmentButton key={f.value} value={f.value}>
+                  <IonLabel>
+                    {f.label} ({f.value === 'expired' ? counts.expired + counts.none : counts[f.value]})
+                  </IonLabel>
+                </IonSegmentButton>
+              ))}
+            </IonSegment>
+          </IonToolbar>
+        </LargeTitle>
         {shown.length === 0 ? (
           <EmptyState>{t('members.noMembers')}</EmptyState>
         ) : (

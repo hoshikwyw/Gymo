@@ -1,7 +1,7 @@
 import {
-  IonBadge, IonButton, IonChip, IonContent, IonHeader, IonIcon, IonInput, IonLabel, IonPage, IonRefresher,
-  IonRefresherContent, IonTitle, IonToolbar, useIonAlert,
+  IonBadge, IonButton, IonChip, IonContent, IonIcon, IonInput, IonLabel, IonPage, IonRefresher, IonRefresherContent, useIonAlert,
 } from '@ionic/react';
+import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import { useQueryClient } from '@tanstack/react-query';
 import { chatbubbleOutline, heart, heartOutline, send, trashOutline } from 'ionicons/icons';
 import { useState } from 'react';
@@ -36,12 +36,9 @@ export default function Community() {
 
   return (
     <IonPage>
-      <IonHeader translucent>
-        <IonToolbar>
-          <IonTitle>{t('community.title')}</IonTitle>
-        </IonToolbar>
-      </IonHeader>
+      <TabHeader title={t('community.title')} />
       <IonContent fullscreen>
+        <LargeTitle title={t('community.title')} />
         <IonRefresher slot="fixed" onIonRefresh={async (e) => { await qc.invalidateQueries(); e.detail.complete(); }}>
           <IonRefresherContent />
         </IonRefresher>
