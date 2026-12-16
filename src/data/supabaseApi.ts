@@ -393,6 +393,9 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
     listMemberCheckIns: async (memberId) =>
       (await q(sb.from('check_ins').select('*').eq('member_id', memberId).order('at', { ascending: false }))).map(toCheckIn),
 
+    leaderboard: async () =>
+      (await q(sb.rpc('gym_leaderboard'))).map((r) => ({ memberId: r.member_id, name: r.name, visits: r.visits, rank: r.rank })),
+
     listCheckIns: async (gymId) =>
       (await q(sb.from('check_ins').select('*').eq('gym_id', gymId).order('at', { ascending: false }).limit(1000)))
         .map(toCheckIn),

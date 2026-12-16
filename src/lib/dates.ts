@@ -75,3 +75,23 @@ export const thisWeekKeys = (now = new Date()) => {
   const monday = addDays(now, -((now.getDay() + 6) % 7));
   return Array.from({ length: 7 }, (_, i) => todayKey(addDays(monday, i)));
 };
+
+/** Visits a week needed to keep a streak going. Two, not seven: rest days are part of training. */
+export const STREAK_VISITS = 2;
+
+/**
+ * Weeks in a row (Monday to Sunday) with at least STREAK_VISITS gym visits.
+ * The current week only adds to the streak once it reaches the target, and never breaks it while it is still running.
+ */
+export const weekStreak = (visitIsos: string[], now = new Date()) => {
+  const perWeek = new Map<string, number>();
+  for (const iso of visitIsos) {
+    const week = thisWeekKeys(new Date(iso))[0];
+    perWeek.set(week, (perWeek.get(week) ?? 0) + 1);
+  }
+  const monday = new Date(`${thisWeekKeys(now)[0]}T12:00:00`);
+  const thisWeek = perWeek.get(todayKey(monday)) ?? 0;
+  let weeks = thisWeek >= STREAK_VISITS ? 1 : 0;
+  for (let back = 1; (perWeek.get(todayKey(addDays(monday, -7 * back))) ?? 0) >= STREAK_VISITS; back++) weeks++;
+  return { weeks, thisWeek };
+};

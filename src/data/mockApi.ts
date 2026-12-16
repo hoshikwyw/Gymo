@@ -8,7 +8,7 @@ import { phoneKey } from '../lib/phone';
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  Announcement, BodyLog, Db, Exercise, FoodLog, Gym, PaymentMethod, Post, PostKind, User, WorkoutPlan,
+  Announcement, BodyLog, Db, Exercise, FoodLog, Gym, LeaderboardRow, PaymentMethod, Post, PostKind, User, WorkoutPlan,
 } from './types';
 
 const KEY = 'gymo-db-v1';
@@ -277,6 +277,22 @@ export const mockApi = {
 
   listCheckIns: (gymId: string) =>
     read((db) => db.checkIns.filter((c) => c.gymId === gymId).sort((a, b) => b.at.localeCompare(a.at))),
+
+  /** Visits this calendar month per member, most first (the gym_leaderboard() function on Supabase). */
+  leaderboard: (gymId: string) =>
+    read((db): LeaderboardRow[] => {
+      const month = todayKey().slice(0, 7);
+      const visits = new Map<string, number>();
+      for (const c of db.checkIns) {
+        if (c.gymId === gymId && todayKey(new Date(c.at)).startsWith(month)) visits.set(c.memberId, (visits.get(c.memberId) ?? 0) + 1);
+      }
+      const rows = db.users
+        .filter((u) => u.role === 'member' && visits.has(u.id))
+        .map((u) => ({ memberId: u.id, name: u.name, visits: visits.get(u.id)!, rank: 0 }))
+        .sort((a, b) => b.visits - a.visits || a.name.localeCompare(b.name));
+      rows.forEach((r, i) => (r.rank = i > 0 && rows[i - 1].visits === r.visits ? rows[i - 1].rank : i + 1));
+      return rows;
+    }),
 
   // ---------- Body progress ----------
   listBodyLogs: (memberId: string) =>

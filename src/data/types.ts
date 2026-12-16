@@ -139,6 +139,14 @@ export interface CheckIn {
   at: string;
 }
 
+/** One line of the monthly attendance leaderboard. Equal visit counts share a rank. */
+export interface LeaderboardRow {
+  memberId: string;
+  name: string;
+  visits: number;
+  rank: number;
+}
+
 export interface Db {
   gyms: Gym[];
   users: User[];

@@ -10,7 +10,7 @@ const QUERIES: Record<LiveTable, string[]> = {
   comments: ['posts'],
   post_likes: ['posts'],
   announcements: ['announcements'],
-  check_ins: ['checkIns', 'myCheckIns'],
+  check_ins: ['checkIns', 'myCheckIns', 'leaderboard'],
 };
 
 /** Changes often come in bursts (a post and its first likes), so refreshes wait a moment and run once. */

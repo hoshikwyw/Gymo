@@ -643,6 +643,15 @@ export type Database = {
           name: string;
         }[];
       };
+      gym_leaderboard: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          member_id: string;
+          name: string;
+          rank: number;
+          visits: number;
+        }[];
+      };
       join_gym: {
         Args: { code: string; member_name: string; member_phone: string };
         Returns: {

@@ -3,7 +3,7 @@ import {
   IonProgressBar, IonRefresher, IonRefresherContent, IonTitle, IonToolbar,
 } from '@ionic/react';
 import { useQueryClient } from '@tanstack/react-query';
-import { checkmarkCircle, logInOutline, megaphoneOutline, playCircleOutline } from 'ionicons/icons';
+import { checkmarkCircle, flame, logInOutline, megaphoneOutline, playCircleOutline } from 'ionicons/icons';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ContactButtons from '../../components/ContactButtons';
@@ -14,7 +14,9 @@ import {
   useAnnouncements, useExercises, useGym, useMe, useMyCheckIns, usePlan, useWorkoutLogs,
 } from '../../data/queries';
 import type { WorkoutPlan } from '../../data/types';
-import { formatDate, membershipStatus, membershipText, thisWeekKeys, timeAgo, todayKey } from '../../lib/dates';
+import {
+  STREAK_VISITS, formatDate, membershipStatus, membershipText, thisWeekKeys, timeAgo, todayKey, weekStreak,
+} from '../../lib/dates';
 import { toast, useAction } from '../../lib/notify';
 
 export default function Today() {
@@ -35,6 +37,8 @@ export default function Today() {
   const visitedDays = new Set(checkIns.map((c) => todayKey(new Date(c.at))));
   const week = thisWeekKeys();
   const visitsThisWeek = week.filter((d) => visitedDays.has(d)).length;
+  const streak = weekStreak(checkIns.map((c) => c.at));
+  const visitsToKeep = Math.max(0, STREAK_VISITS - streak.thisWeek);
 
   const checkIn = () => run(() => api.checkIn(me!.id), { loading: 'toast.working', success: 'toast.checkedIn' });
 
@@ -72,6 +76,16 @@ export default function Today() {
               </div>
               <span>{t('today.visitsWeek', { count: visitsThisWeek })}</span>
             </div>
+            {canTrain && (
+              <div className="streak">
+                <IonIcon icon={flame} aria-hidden="true" />
+                <span>
+                  {streak.weeks > 0 && <strong>{t('today.streak', { count: streak.weeks })}</strong>}
+                  {streak.weeks > 0 && visitsToKeep > 0 && ' · '}
+                  {visitsToKeep > 0 && (streak.weeks > 0 ? t('today.streakKeep', { count: visitsToKeep }) : t('today.streakStart'))}
+                </span>
+              </div>
+            )}
 
             {canTrain && checkedInToday && (
               <div className="checked-in-pill">

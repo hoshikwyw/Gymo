@@ -155,3 +155,16 @@ insert into public.announcements (gym_id, title, body, created_at) values
 insert into public.check_ins (gym_id, member_id, at) values
   ('10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000002', now() - interval '1 minute'),
   ('10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000006', now() - interval '2 minutes');
+
+-- Earlier visits (never today), for streaks and the monthly leaderboard.
+insert into public.check_ins (gym_id, member_id, at)
+select '10000000-0000-4000-8000-000000000001', v.member_id::uuid, now() - make_interval(days => d)
+from (values
+  ('20000000-0000-4000-8000-000000000002', array[1,3,5,8,10,12,15,17,19,22,24,26,29,31]),
+  ('20000000-0000-4000-8000-000000000003', array[2,5,9,12,16,23]),
+  ('20000000-0000-4000-8000-000000000004', array[9,12,20,27]),
+  ('20000000-0000-4000-8000-000000000005', array[3,10,17]),
+  ('20000000-0000-4000-8000-000000000006', array[1,2,4,6,7,9]),
+  ('20000000-0000-4000-8000-000000000007', array[1,2,3]),
+  ('20000000-0000-4000-8000-000000000008', array[4,8])
+) as v (member_id, days), unnest(v.days) as d;

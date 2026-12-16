@@ -3,7 +3,7 @@
 -- they can and cannot do. Everything is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(51);
+select plan(56);
 
 -- Ids from seed.sql
 --   gym       10000000-…-01  Power House Gym (code POWER1)
@@ -29,6 +29,8 @@ select is_empty($$select 1 from public.gyms$$, 'signed-out visitors cannot read 
 select is_empty($$select 1 from public.posts$$, 'signed-out visitors cannot read posts');
 select throws_ok($$select public.join_gym('POWER1', 'X', '09 1')$$, '42501', null,
   'signed-out visitors cannot join a gym');
+select throws_ok('select * from public.gym_leaderboard()', '42501', null,
+  'signed-out visitors cannot read the leaderboard');
 reset role;
 
 -- ---------------------------------------------------------------- Ma Thiri (member)
@@ -53,6 +55,15 @@ select throws_ok(
   $$insert into public.exercises (gym_id, name, muscle) values ('10000000-0000-4000-8000-000000000001', 'Hack', 'legs')$$,
   '42501', null, 'a member cannot add exercises');
 select throws_ok('select public.check_in()', 'P0001', 'errors.alreadyCheckedIn', 'a member checks in only once a day');
+select results_eq(
+  $$select visits from public.gym_leaderboard() where member_id = '20000000-0000-4000-8000-000000000002'$$,
+  $$select count(*)::int from public.check_ins
+    where date_trunc('month', at at time zone 'Asia/Yangon') = date_trunc('month', now() at time zone 'Asia/Yangon')$$,
+  'the leaderboard counts a member''s visits this month');
+select ok((select count(*) >= 2 from public.gym_leaderboard()),
+  'a member sees other members on the leaderboard, though not their check-ins');
+select is_empty($$select 1 from public.gym_leaderboard() where member_id = '20000000-0000-4000-8000-000000000001'$$,
+  'the owner is not on the leaderboard');
 select results_eq(
   $$select plan_day from public.finish_workout(array['40000000-0000-4000-8000-000000000001'])$$, array[2],
   'finishing a workout moves to the next plan day');
@@ -168,6 +179,7 @@ select ok((select join_code ~ '^[A-HJ-NP-Z2-9]{6}$' from public.gyms),
 select results_eq('select count(*)::int from public.list_gym_people()', array[1],
   'another gym sees none of Power House''s people');
 select is_empty('select 1 from public.posts', 'another gym cannot read Power House''s posts');
+select is_empty('select 1 from public.gym_leaderboard()', 'another gym''s leaderboard leaves out Power House');
 select throws_ok(
   $$insert into public.comments (post_id, text) values ('60000000-0000-4000-8000-000000000001', 'hi')$$,
   '42501', null, 'another gym cannot comment on Power House''s posts');

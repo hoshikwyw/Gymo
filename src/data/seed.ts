@@ -13,6 +13,17 @@ const ex = (id: string, name: string, nameMy: string, muscle: Exercise['muscle']
   muscle,
 });
 
+/** Days ago each member visited, matching supabase/seed.sql. */
+const PAST_VISITS: Record<string, number[]> = {
+  u_thiri: [1, 3, 5, 8, 10, 12, 15, 17, 19, 22, 24, 26, 29, 31],
+  u_htet: [2, 5, 9, 12, 16, 23],
+  u_paing: [9, 12, 20, 27],
+  u_sumyat: [3, 10, 17],
+  u_naylin: [1, 2, 4, 6, 7, 9],
+  u_thura: [1, 2, 3],
+  u_eimon: [4, 8],
+};
+
 /** Demo data for one gym so every screen has something to show before a backend exists. */
 export function createSeed(): Db {
   return {
@@ -164,6 +175,9 @@ export function createSeed(): Db {
     checkIns: [
       { id: 'ci1', gymId: GYM, memberId: 'u_thiri', at: iso(-0.2) },
       { id: 'ci2', gymId: GYM, memberId: 'u_naylin', at: iso(-0.15) },
+      // Earlier visits (never today), for streaks and the monthly leaderboard.
+      ...Object.entries(PAST_VISITS).flatMap(([memberId, days]) =>
+        days.map((d) => ({ id: `ci_${memberId}_${d}`, gymId: GYM, memberId, at: iso(-d) }))),
     ],
   };
 }

@@ -77,8 +77,9 @@ const my: Translation = {
     hello: 'မင်္ဂလာပါ {{name}} 👋', membership: 'အသင်းဝင်သက်တမ်း', daysLeft: '{{count}} ရက် ကျန်', expired: 'သက်တမ်း ကုန်သွားပါပြီ',
     renewHint: 'ကောင်တာတွင် သက်တမ်းတိုးပါ။', checkIn: 'ဝင်ရောက်မည်', checkedIn: 'ယနေ့ ဝင်ရောက်ပြီး',
     workout: 'ယနေ့ လေ့ကျင့်ခန်း', noPlan: 'နည်းပြက အစီအစဉ် မသတ်မှတ်ရသေးပါ။', finish: 'လေ့ကျင့်ခန်း ပြီးပြီ',
-    progress: '{{total}} ခုအနက် {{done}} ခု ပြီး', announcements: 'ဂျင်မှ သတင်း', streak: '{{count}} ရက် ဆက်တိုက် 🔥',
-    visitsMonth: 'ယခုလ {{count}} ကြိမ် လာခဲ့', visitsWeek: 'ဒီအပတ် {{count}} ကြိမ် လာခဲ့', doneToday: 'တော်လိုက်တာ! ယနေ့ လေ့ကျင့်ခန်း ပြီးပါပြီ 🎉', nextUp: 'နောက်တစ်ကြိမ်: {{title}}',
+    progress: '{{total}} ခုအနက် {{done}} ခု ပြီး', announcements: 'ဂျင်မှ သတင်း', 
+    streak: '{{count}} ပတ် ဆက်တိုက်', streakKeep: 'ဆက်တိုက် မပြတ်စေရန် ဒီအပတ် နောက်ထပ် {{count}} ကြိမ် လာပါ',
+    streakStart: 'တစ်ပတ် ၂ ကြိမ် လာပြီး ဆက်တိုက် စတင်ပါ', visitsWeek: 'ဒီအပတ် {{count}} ကြိမ် လာခဲ့', doneToday: 'တော်လိုက်တာ! ယနေ့ လေ့ကျင့်ခန်း ပြီးပါပြီ 🎉', nextUp: 'နောက်တစ်ကြိမ်: {{title}}',
     startAnother: 'နောက်ထပ် လေ့ကျင့်မည်', callGym: 'ဂျင်ကို ဆက်သွယ်ရန်', pickOne: 'လေ့ကျင့်ခန်း အနည်းဆုံး တစ်ခု အမှန်ခြစ်ပါ။',
     noMembership: 'သက်တမ်းရှိ အသင်းဝင်ခြင်း မရှိပါ', setsReps: '{{sets}} ဆက် × {{reps}}',
   },
@@ -95,6 +96,11 @@ const my: Translation = {
     weightKg: 'ကိုယ်အလေးချိန် (ကီလို)', waistCm: 'ခါးလုံး (စင်တီ)', addFirstWeight: 'ဇယား စတင်ရန် အလေးချိန် မှတ်ပါ။',
   },
   meal: { breakfast: 'မနက်စာ', lunch: 'နေ့လည်စာ', dinner: 'ညစာ', snack: 'သရေစာ' },
+  leaderboard: {
+    title: 'ယခုလ အလာအများဆုံး', sheetTitle: 'အလာအများဆုံး', visits: '{{count}} ကြိမ်', you: 'သင်',
+    yourRank: 'ယခုလ သင် နံပါတ် {{rank}}', notYet: 'ယခုလ စာရင်းဝင်ရန် ဂျင်တွင် ဝင်ရောက်ပါ။',
+    empty: 'ယခုလ ဝင်ရောက်မှု မရှိသေးပါ။ ပထမဆုံး ဖြစ်လိုက်ပါ!', seeAll: 'အားလုံး ကြည့်ရန်', rank: 'နံပါတ် {{rank}}',
+  },
   community: {
     title: 'အသိုင်းအဝိုင်း', newPost: 'ပို့စ်အသစ်', whatsUp: 'အစားအစာ၊ တိုးတက်မှု သို့မဟုတ် ပန်းတိုင်ကို မျှဝေပါ…',
     post: 'တင်မည်', addPhoto: 'ဓာတ်ပုံ ထည့်မည်', comments: 'မှတ်ချက်များ', writeComment: 'မှတ်ချက် ရေးပါ…',

@@ -455,3 +455,80 @@ button.composer:focus-visible,
 ion-chip ion-icon {
   margin-inline-start: 0;
 }
+
+/* ---------- Monthly leaderboard ---------- */
+.lb-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.lb-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 4px 0;
+}
+.lb-line + .lb-line {
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+.lb-line.me .lb-name {
+  font-weight: 700;
+}
+/* Rank numbers: dark text on light metal colors keeps 4.5:1; the number itself carries the meaning. */
+.lb-rank {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--gymo-display-font);
+  font-weight: 700;
+  font-size: 16px;
+  color: #3b3d45;
+  background: #eceef1;
+}
+.lb-rank.top1 { background: #f6c945; color: #3d2b00; }
+.lb-rank.top2 { background: #d9dde3; color: #2c2f36; }
+.lb-rank.top3 { background: #ecb487; color: #3f2208; }
+.lb-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lb-you {
+  color: var(--ion-color-primary);
+}
+.lb-visits {
+  flex-shrink: 0;
+  font-weight: 600;
+  color: var(--gymo-muted);
+}
+.lb-mine {
+  margin: 8px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  font-weight: 600;
+  color: var(--ion-color-primary);
+}
+
+/* ---------- Weekly streak on the member card ---------- */
+.streak {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+.streak ion-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.streak strong {
+  font-weight: 800;
+}

@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { chatbubbleOutline, heart, heartOutline, send, trashOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import LeaderboardCard from '../../components/Leaderboard';
 import PostModal from '../../components/PostModal';
 import { EmptyState } from '../../components/Mascot';
 import { KIND_ICONS, POST_KINDS } from '../../lib/postKinds';
@@ -49,6 +50,8 @@ export default function Community() {
           <span className="avatar-sm">{myName.slice(0, 1)}</span>
           <span className="muted">{t('community.whatsUp')}</span>
         </button>
+
+        <LeaderboardCard />
 
         <div className="chips pad">
           <IonChip color={!filter ? 'primary' : 'medium'} outline={!!filter} onClick={() => setFilter(null)}>
