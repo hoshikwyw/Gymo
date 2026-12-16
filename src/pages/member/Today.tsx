@@ -1,10 +1,10 @@
 import {
   IonButton, IonCheckbox, IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonNote, IonPage,
-  IonProgressBar, IonRefresher, IonRefresherContent, IonTitle, IonToolbar,
+  IonProgressBar, IonRefresher, IonRefresherContent, IonTitle, IonToolbar, useIonAlert,
 } from '@ionic/react';
 import { useQueryClient } from '@tanstack/react-query';
-import { checkmarkCircle, flame, megaphoneOutline, playCircleOutline, qrCodeOutline } from 'ionicons/icons';
-import { useEffect, useState } from 'react';
+import { barbellOutline, checkmarkCircle, flame, megaphoneOutline, playCircleOutline, qrCodeOutline } from 'ionicons/icons';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import CheckInScanner from '../../components/CheckInScanner';
 import ContactButtons from '../../components/ContactButtons';
@@ -18,6 +18,7 @@ import type { WorkoutPlan } from '../../data/types';
 import {
   STREAK_VISITS, formatDate, membershipStatus, membershipText, thisWeekKeys, timeAgo, todayKey, weekStreak,
 } from '../../lib/dates';
+import { formatKg, isWeighted, liftStats, newBests, parseKg } from '../../lib/lifts';
 import { toast, useAction } from '../../lib/notify';
 
 export default function Today() {
@@ -138,19 +139,21 @@ export default function Today() {
   );
 }
 
-/** Ticked items survive closing the app: they are kept per member, plan day and date. */
-function useChecklist(key: string) {
-  const [checked, setChecked] = useState<number[]>(() => JSON.parse(localStorage.getItem(key) ?? '[]'));
-  useEffect(() => setChecked(JSON.parse(localStorage.getItem(key) ?? '[]')), [key]);
-  const update = (next: number[]) => {
-    setChecked(next);
+/** Kept in the phone per member, plan day and date, so ticks and weights survive closing the app. */
+function useStored<T>(key: string, empty: T) {
+  const load = (k: string): T => JSON.parse(localStorage.getItem(k) ?? 'null') ?? empty;
+  const [state, setState] = useState(() => ({ key, value: load(key) }));
+  // A new key (a new day or plan day) starts from what is saved under it.
+  const value = state.key === key ? state.value : load(key);
+  const update = (next: T) => {
+    setState({ key, value: next });
     localStorage.setItem(key, JSON.stringify(next));
   };
   const clear = () => {
-    setChecked([]);
+    setState({ key, value: empty });
     localStorage.removeItem(key);
   };
-  return { checked, update, clear };
+  return [value, update, clear] as const;
 }
 
 function WorkoutCard({ memberId, plan, dayIndex }: { memberId: string; plan: WorkoutPlan; dayIndex: number }) {
@@ -158,9 +161,13 @@ function WorkoutCard({ memberId, plan, dayIndex }: { memberId: string; plan: Wor
   const { data: exercises = [] } = useExercises();
   const { data: logs = [] } = useWorkoutLogs();
   const { run, busy } = useAction();
+  const [presentAlert] = useIonAlert();
   const [another, setAnother] = useState(false);
   const day = plan.days[dayIndex];
-  const { checked, update, clear } = useChecklist(`gymo-checklist:${memberId}:${plan.id}:${dayIndex}:${todayKey()}`);
+  const storeKey = `${memberId}:${plan.id}:${dayIndex}:${todayKey()}`;
+  const [checked, setChecked, clearChecked] = useStored<number[]>(`gymo-checklist:${storeKey}`, []);
+  const [weights, setWeights, clearWeights] = useStored<Record<string, number>>(`gymo-weights:${storeKey}`, {});
+  const stats = liftStats(logs);
 
   const doneToday = logs.some((l) => todayKey(new Date(l.doneAt)) === todayKey());
   if (doneToday && !another) {
@@ -174,7 +181,46 @@ function WorkoutCard({ memberId, plan, dayIndex }: { memberId: string; plan: Wor
     );
   }
 
-  const toggle = (i: number, on: boolean) => update(on ? [...new Set([...checked, i])] : checked.filter((x) => x !== i));
+  const toggle = (i: number, on: boolean) => setChecked(on ? [...new Set([...checked, i])] : checked.filter((x) => x !== i));
+
+  /** Asks for the kg lifted, filled in with today's or last time's weight so repeating it is one tap. */
+  const askWeight = (i: number, exerciseId: string, name: string) => {
+    const s = stats.get(exerciseId);
+    const current = weights[exerciseId] ?? s?.last;
+    void presentAlert({
+      header: name,
+      message: s ? t('today.lastBest', { last: formatKg(s.last), best: formatKg(s.best) }) : t('today.firstWeight'),
+      inputs: [{
+        name: 'kg', type: 'number', value: current !== undefined ? formatKg(current) : '', placeholder: 'kg',
+        attributes: { inputmode: 'decimal', step: '0.5', min: '0', 'aria-label': t('today.weightKg') },
+      }],
+      buttons: [
+        { text: t('common.cancel'), role: 'cancel' },
+        ...(weights[exerciseId] !== undefined
+          ? [{
+              text: t('today.clearWeight'), role: 'destructive',
+              handler: () => {
+                const { [exerciseId]: _removed, ...rest } = weights;
+                setWeights(rest);
+              },
+            }]
+          : []),
+        {
+          text: t('common.save'),
+          handler: (data: { kg: string }) => {
+            const kg = parseKg(data.kg ?? '');
+            if (kg === undefined) {
+              toast.warning(t('errors.weightRange'));
+              return false;
+            }
+            setWeights({ ...weights, [exerciseId]: kg });
+            if (!checked.includes(i)) toggle(i, true);
+            return true;
+          },
+        },
+      ],
+    });
+  };
 
   const finish = async () => {
     if (checked.length === 0) {
@@ -182,9 +228,17 @@ function WorkoutCard({ memberId, plan, dayIndex }: { memberId: string; plan: Wor
       return;
     }
     const completed = checked.map((i) => day.items[i]?.exerciseId).filter(Boolean);
-    const ok = await run(() => api.finishWorkout(memberId, completed), { loading: 'toast.saving', success: 'toast.workoutDone' });
+    // Only weights of exercises still ticked.
+    const lifted = Object.fromEntries(Object.entries(weights).filter(([id]) => completed.includes(id)));
+    const bests = newBests(stats, lifted)
+      .map(([id, kg]) => `${exercises.find((e) => e.id === id)?.name ?? ''} ${formatKg(kg)} kg`);
+    const ok = await run(() => api.finishWorkout(memberId, completed, lifted), {
+      loading: 'toast.saving',
+      success: () => (bests.length ? t('toast.newBest', { lifts: bests.join(', ') }) : t('toast.workoutDone')),
+    });
     if (ok) {
-      clear();
+      clearChecked();
+      clearWeights();
       setAnother(false);
     }
   };
@@ -206,6 +260,9 @@ function WorkoutCard({ memberId, plan, dayIndex }: { memberId: string; plan: Wor
         {day.items.map((item, i) => {
           const ex = exercises.find((e) => e.id === item.exerciseId);
           const isOn = checked.includes(i);
+          const s = stats.get(item.exerciseId);
+          const kg = weights[item.exerciseId];
+          const best = kg !== undefined && s !== undefined && kg > s.best;
           return (
             <IonItem key={i} lines={i === day.items.length - 1 ? 'none' : 'full'} style={{ '--padding-start': '0px' }}>
               <IonCheckbox
@@ -220,10 +277,21 @@ function WorkoutCard({ memberId, plan, dayIndex }: { memberId: string; plan: Wor
                   {t('today.setsReps', { sets: item.sets, reps: item.reps })}
                   {ex?.nameMy ? ` · ${ex.nameMy}` : ''}
                 </p>
+                {s && <p className="lift-last">{t('today.lastBest', { last: formatKg(s.last), best: formatKg(s.best) })}</p>}
               </IonLabel>
               {ex?.videoUrl && (
                 <IonButton slot="end" fill="clear" href={ex.videoUrl} target="_blank" aria-label={t('workouts.watchVideo')}>
                   <IonIcon slot="icon-only" icon={playCircleOutline} />
+                </IonButton>
+              )}
+              {isWeighted(ex) && (
+                <IonButton
+                  slot="end" size="small" className="kg-button" fill={kg !== undefined ? 'solid' : 'outline'}
+                  color={best ? 'success' : 'primary'}
+                  aria-label={kg !== undefined ? t('today.weightSet', { name: ex!.name, kg: formatKg(kg) }) : t('today.addWeight', { name: ex!.name })}
+                  onClick={() => askWeight(i, item.exerciseId, ex!.name)}
+                >
+                  {kg !== undefined ? `${formatKg(kg)} kg` : <><IonIcon slot="start" icon={barbellOutline} aria-hidden="true" />kg</>}
                 </IonButton>
               )}
             </IonItem>

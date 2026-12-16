@@ -5,19 +5,20 @@ import {
 import { add, cameraOutline, chevronBack, chevronForward, closeCircle, flagOutline, shareSocialOutline, trashOutline } from 'ionicons/icons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import LiftList from '../../components/LiftList';
 import { EmptyState } from '../../components/Mascot';
 import PostModal from '../../components/PostModal';
 import ProgressPhotos from '../../components/ProgressPhotos';
 import WeightChart from '../../components/WeightChart';
 import { api } from '../../data/api';
 import { MYANMAR_FOODS, mealForNow } from '../../data/myanmarFoods';
-import { useBodyLogs, useFoodLogs, useMe } from '../../data/queries';
+import { useBodyLogs, useFoodLogs, useMe, useWorkoutLogs } from '../../data/queries';
 import type { Meal, User } from '../../data/types';
 import { addDays, formatDate, todayKey } from '../../lib/dates';
 import { compressImage } from '../../lib/image';
 import { runAction, toast, useAction } from '../../lib/notify';
 
-type Tab = 'body' | 'food';
+type Tab = 'body' | 'lifts' | 'food';
 const MEALS: Meal[] = ['breakfast', 'lunch', 'dinner', 'snack'];
 
 export default function Progress() {
@@ -34,14 +35,32 @@ export default function Progress() {
             <IonSegmentButton value="body">
               <IonLabel>{t('progress.body')}</IonLabel>
             </IonSegmentButton>
+            <IonSegmentButton value="lifts">
+              <IonLabel>{t('lifts.tab')}</IonLabel>
+            </IonSegmentButton>
             <IonSegmentButton value="food">
               <IonLabel>{t('progress.food')}</IonLabel>
             </IonSegmentButton>
           </IonSegment>
         </IonToolbar>
       </IonHeader>
-      <IonContent fullscreen>{tab === 'body' ? <BodyTab /> : <FoodTab />}</IonContent>
+      <IonContent fullscreen>{tab === 'body' ? <BodyTab /> : tab === 'lifts' ? <LiftsTab /> : <FoodTab />}</IonContent>
     </IonPage>
+  );
+}
+
+/* ---------------------------------- Lifts --------------------------------- */
+
+function LiftsTab() {
+  const { t } = useTranslation();
+  const { data: logs = [], isLoading } = useWorkoutLogs();
+  if (isLoading) return null;
+  return (
+    <>
+      <p className="muted pad lifts-intro">{t('lifts.intro')}</p>
+      <LiftList logs={logs} emptyText={t('lifts.empty')} />
+      <div style={{ height: 24 }} />
+    </>
   );
 }
 

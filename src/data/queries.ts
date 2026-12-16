@@ -74,6 +74,10 @@ export const useWorkoutLogs = () => {
   return useQuery({ queryKey: ['workoutLogs', userId], queryFn: () => api.listWorkoutLogs(userId!), enabled: !!userId });
 };
 
+/** A member's workouts, for the owner's member page. */
+export const useMemberWorkoutLogs = (memberId?: string) =>
+  useQuery({ queryKey: ['workoutLogs', memberId], queryFn: () => api.listWorkoutLogs(memberId!), enabled: !!memberId });
+
 export const useBodyLogs = () => {
   const userId = useSession((s) => s.userId);
   return useQuery({ queryKey: ['bodyLogs', userId], queryFn: () => api.listBodyLogs(userId!), enabled: !!userId });

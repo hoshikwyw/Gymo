@@ -834,3 +834,12 @@ ion-chip ion-icon {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* ---------- Lifts ---------- */
+.kg-button { min-width: 64px; min-height: 44px; --padding-start: 10px; --padding-end: 10px; font-variant-numeric: tabular-nums; }
+.lift-last { color: var(--ion-color-step-600, #5b5d68) !important; font-size: 13px !important; }
+.lift-best { text-align: end; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.lift-best strong { font-size: 20px; font-weight: 800; }
+.lift-best span { font-size: 13px; color: var(--ion-color-medium-shade); }
+.lift-best ion-note { display: block; font-size: 12px; }
+.lifts-intro { margin: 12px 0 0; }

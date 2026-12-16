@@ -291,12 +291,16 @@ export const mockApi = {
     }),
 
   // ---------- Workouts ----------
-  finishWorkout: (memberId: string, completed: string[]) =>
+  /** Logs the workout with the kg lifted per exercise (only exercises done), and moves to the next plan day. */
+  finishWorkout: (memberId: string, completed: string[], weights: Record<string, number> = {}) =>
     write((db) => {
       const member = must(db.users.find((u) => u.id === memberId));
+      if (Object.entries(weights).some(([ex, kg]) => !completed.includes(ex) || !(kg >= 0.5 && kg <= 500))) {
+        throw new AppError('errors.invalidInput');
+      }
       const plan = must(db.plans.find((p) => p.id === member.planId), 'errors.noPlan');
       const dayIndex = (member.planDay ?? 0) % plan.days.length;
-      db.workoutLogs.push({ id: id('w'), memberId, planId: plan.id, dayIndex, completed, doneAt: new Date().toISOString() });
+      db.workoutLogs.push({ id: id('w'), memberId, planId: plan.id, dayIndex, completed, weights, doneAt: new Date().toISOString() });
       member.planDay = (dayIndex + 1) % plan.days.length;
       return member;
     }),

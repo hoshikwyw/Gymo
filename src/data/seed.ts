@@ -24,6 +24,28 @@ const PAST_VISITS: Record<string, number[]> = {
   u_eimon: [4, 8],
 };
 
+/**
+ * Past workouts with the weights lifted, so "last time" and personal bests have something to show.
+ * [member, plan, days ago (a visit day), plan day, kg by exercise]. Same rows as supabase/seed.sql.
+ */
+const PAST_WORKOUTS: [string, string, number, number, Record<string, number>][] = [
+  ['u_thiri', 'plan_fullbody', 19, 1, { ex_deadlift: 40, ex_ohp: 12.5, ex_lunge: 8 }],
+  ['u_thiri', 'plan_fullbody', 17, 2, {}],
+  ['u_thiri', 'plan_fullbody', 15, 0, { ex_squat: 30, ex_bench: 20, ex_row: 20 }],
+  ['u_thiri', 'plan_fullbody', 12, 1, { ex_deadlift: 45, ex_ohp: 15, ex_lunge: 10 }],
+  ['u_thiri', 'plan_fullbody', 10, 2, {}],
+  ['u_thiri', 'plan_fullbody', 8, 0, { ex_squat: 32.5, ex_bench: 22.5, ex_row: 22.5 }],
+  ['u_thiri', 'plan_fullbody', 5, 1, { ex_deadlift: 47.5, ex_ohp: 15, ex_lunge: 10 }],
+  ['u_thiri', 'plan_fullbody', 3, 2, {}],
+  ['u_thiri', 'plan_fullbody', 1, 0, { ex_squat: 35, ex_bench: 22.5, ex_row: 25 }],
+  ['u_htet', 'plan_ppl', 23, 0, { ex_bench: 70, ex_ohp: 40 }],
+  ['u_htet', 'plan_ppl', 16, 1, { ex_deadlift: 100, ex_row: 60, ex_curl: 12 }],
+  ['u_htet', 'plan_ppl', 12, 2, { ex_squat: 85, ex_lunge: 16 }],
+  ['u_htet', 'plan_ppl', 9, 0, { ex_bench: 75, ex_ohp: 42.5 }],
+  ['u_htet', 'plan_ppl', 5, 1, { ex_deadlift: 105, ex_row: 62.5, ex_curl: 14 }],
+  ['u_htet', 'plan_ppl', 2, 2, { ex_squat: 90, ex_lunge: 18 }],
+];
+
 /** Hours of a typical gym day: early morning, lunch, after work. Same pattern as supabase/seed.sql. */
 const VISIT_HOURS = [6, 6, 7, 7, 8, 12, 17, 17, 18, 18, 18, 19, 19, 20];
 const visitAt = (daysAgo: number, k: number) => {
@@ -34,7 +56,7 @@ const visitAt = (daysAgo: number, k: number) => {
 
 /** Demo data for one gym so every screen has something to show before a backend exists. */
 export function createSeed(): Db {
-  return {
+  const db: Db = {
     gyms: [
       {
         id: GYM,
@@ -189,4 +211,15 @@ export function createSeed(): Db {
         days.map((d) => ({ id: `ci_${memberId}_${d}`, gymId: GYM, memberId, at: visitAt(d, k) }))),
     ],
   };
+  db.workoutLogs = PAST_WORKOUTS.map(([memberId, planId, daysAgo, dayIndex, weights], i) => {
+    const plan = db.plans.find((pl) => pl.id === planId)!;
+    const k = Object.keys(PAST_VISITS).indexOf(memberId);
+    // Finished about 45 minutes after that day's check-in.
+    const doneAt = new Date(new Date(visitAt(daysAgo, k)).getTime() + 45 * 60_000).toISOString();
+    return {
+      id: `w${i + 1}`, memberId, planId, dayIndex, weights,
+      completed: plan.days[dayIndex].items.map((it) => it.exerciseId), doneAt,
+    };
+  });
+  return db;
 }

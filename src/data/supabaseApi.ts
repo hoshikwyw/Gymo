@@ -110,6 +110,7 @@ const toPayment = (r: Row<'payments'>): Payment => ({
 
 const toWorkoutLog = (r: Row<'workout_logs'>): WorkoutLog => ({
   id: r.id, memberId: r.member_id, planId: r.plan_id ?? '', dayIndex: r.day_index, completed: r.completed, doneAt: r.done_at,
+  weights: r.weights as Record<string, number>,
 });
 
 const toCheckIn = (r: Row<'check_ins'>): CheckIn => ({ id: r.id, gymId: r.gym_id, memberId: r.member_id, at: r.at });
@@ -396,7 +397,8 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
       toUser(await q(sb.from('profiles').update({ plan_id: planId, plan_day: 0 }).eq('id', memberId).select().single())),
 
     // ---------- Workouts ----------
-    finishWorkout: async (_memberId, completed) => toUser(await q(sb.rpc('finish_workout', { completed }).single())),
+    finishWorkout: async (_memberId, completed, weights = {}) =>
+      toUser(await q(sb.rpc('finish_workout', { completed, weights }).single())),
 
     listWorkoutLogs: async (memberId) =>
       (await q(sb.from('workout_logs').select('*').eq('member_id', memberId).order('done_at', { ascending: false })))

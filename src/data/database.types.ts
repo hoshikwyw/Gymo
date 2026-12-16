@@ -592,6 +592,7 @@ export type Database = {
           id: string;
           member_id: string;
           plan_id: string | null;
+          weights: NonNullable<Json>;
         };
         ComputedFields: never;
         Insert: {
@@ -602,6 +603,7 @@ export type Database = {
           id?: string;
           member_id: string;
           plan_id?: string | null;
+          weights?: NonNullable<Json>;
         };
         Update: {
           completed?: string[];
@@ -611,6 +613,7 @@ export type Database = {
           id?: string;
           member_id?: string;
           plan_id?: string | null;
+          weights?: NonNullable<Json>;
         };
         Relationships: [
           {
@@ -683,7 +686,7 @@ export type Database = {
         };
       };
       finish_workout: {
-        Args: { completed: string[] };
+        Args: { completed: string[]; weights?: Json };
         Returns: {
           auth_user_id: string | null;
           created_at: string;

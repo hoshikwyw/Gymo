@@ -3,7 +3,7 @@
 -- they can and cannot do. Everything is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(93);
+select plan(99);
 
 -- Ids from seed.sql
 --   gym       10000000-…-01  Power House Gym (code POWER1)
@@ -79,7 +79,21 @@ select is_empty($$select 1 from public.gym_leaderboard() where member_id = '2000
 select results_eq(
   $$select plan_day from public.finish_workout(array['40000000-0000-4000-8000-000000000001'])$$, array[2],
   'finishing a workout moves to the next plan day');
-select results_eq('select count(*)::int from public.workout_logs', array[1], 'the finished workout is logged');
+select results_eq('select count(*)::int from public.workout_logs', array[10], 'the finished workout is logged (after 9 demo workouts)');
+select results_eq(
+  $$select plan_day from public.finish_workout(array['40000000-0000-4000-8000-000000000001', '40000000-0000-4000-8000-000000000002'], '{"40000000-0000-4000-8000-000000000001": 37.46, "40000000-0000-4000-8000-000000000002": 25}')$$, array[0],
+  'a workout can be finished with the weights lifted');
+select results_eq($$select weights from public.workout_logs where done_at = now() and weights <> '{}'$$,
+  array['{"40000000-0000-4000-8000-000000000001": 37.5, "40000000-0000-4000-8000-000000000002": 25}'::jsonb], 'the weights are stored, to one decimal place');
+select throws_ok($$select public.finish_workout(array['40000000-0000-4000-8000-000000000001'], '{"40000000-0000-4000-8000-000000000002": 25}')$$, 'P0001', 'errors.invalidInput',
+  'a weight for an exercise that was not done is refused');
+select throws_ok($$select public.finish_workout(array['40000000-0000-4000-8000-000000000001'], '{"40000000-0000-4000-8000-000000000001": 900}')$$, 'P0001', 'errors.invalidInput',
+  'an impossible weight is refused');
+select throws_ok($$select public.finish_workout(array['40000000-0000-4000-8000-000000000001'], '{"40000000-0000-4000-8000-000000000001": "heavy"}')$$, 'P0001', 'errors.invalidInput',
+  'a weight must be a number');
+select throws_ok($$insert into public.workout_logs (gym_id, member_id, day_index, weights)
+  values ('10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000002', 0, '{"40000000-0000-4000-8000-000000000001": 500}')$$, '42501', null,
+  'a member cannot write workout logs directly');
 select lives_ok($$insert into public.posts (kind, text) values ('general', 'Leg day done')$$, 'a member can post');
 select results_eq($$select public.toggle_like('60000000-0000-4000-8000-000000000003')$$, array[true], 'a member can like a post');
 select results_eq($$select public.toggle_like('60000000-0000-4000-8000-000000000003')$$, array[false], 'liking again removes the like');

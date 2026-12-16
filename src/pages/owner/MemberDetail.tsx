@@ -8,9 +8,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import ContactButtons from '../../components/ContactButtons';
+import LiftList from '../../components/LiftList';
 import StatusBadge from '../../components/StatusBadge';
 import { api } from '../../data/api';
-import { useCheckIns, useGym, useMember, usePayments, usePlans } from '../../data/queries';
+import { useCheckIns, useGym, useMember, useMemberWorkoutLogs, usePayments, usePlans } from '../../data/queries';
 import type { PaymentMethod, User } from '../../data/types';
 import { addMonths, formatDate, formatMMK, membershipStatus, membershipText, todayKey } from '../../lib/dates';
 import { useAction } from '../../lib/notify';
@@ -23,6 +24,7 @@ export default function MemberDetail() {
   const { id } = useParams();
   const router = useIonRouter();
   const [presentAlert] = useIonAlert();
+  const { data: workoutLogs = [] } = useMemberWorkoutLogs(id);
   // Its own hook: one hook shows one alert at a time, and the confirm alert is still closing when the code arrives.
   const [presentCode] = useIonAlert();
   const { data: member } = useMember(id);
@@ -198,6 +200,9 @@ export default function MemberDetail() {
                 </>
               )}
             </div>
+
+            <h2 className="section-title">{t('lifts.ownerTitle')}</h2>
+            <LiftList logs={workoutLogs} emptyText={t('lifts.ownerEmpty')} limit={3} />
 
             <h2 className="section-title">{t('members.payments')}</h2>
             {payments.length === 0 ? (

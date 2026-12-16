@@ -87,6 +87,8 @@ export interface WorkoutLog {
   planId: string;
   dayIndex: number;
   completed: string[]; // exercise ids
+  /** Kg lifted, by exercise id (only exercises the member noted a weight for). */
+  weights?: Record<string, number>;
   doneAt: string;
 }
 
