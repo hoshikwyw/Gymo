@@ -7,7 +7,7 @@ import { supabase } from './supabase';
 import { createSupabaseApi } from './supabaseApi';
 
 export { AppError } from './errors';
-export type { CreateGymInput, GymoApi, JoinInput } from './mockApi';
+export type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 
 export const backend: 'supabase' | 'demo' = supabase ? 'supabase' : 'demo';
 

@@ -10,16 +10,19 @@
     "build:demo": "tsc -b && vite build --mode demo",
     "lint": "oxlint",
     "preview": "vite preview",
-    "sync": "npm run build && npx cap sync",
-    "android": "npm run build && npx cap sync android && npx cap open android",
-    "ios": "npm run build && npx cap sync ios && npx cap open ios",
+    "sync": "node scripts/check-supabase.mjs && npm run build && npx cap sync",
+    "android": "node scripts/check-supabase.mjs && npm run build && npx cap sync android && npx cap open android",
+    "ios": "node scripts/check-supabase.mjs && npm run build && npx cap sync ios && npx cap open ios",
     "assets": "npx @capacitor/assets generate --iconBackgroundColor \"#FF5A1F\" --iconBackgroundColorDark \"#15161C\" --splashBackgroundColor \"#FF5A1F\" --splashBackgroundColorDark \"#15161C\" --android --ios",
     "db:start": "supabase start -x vector,logflare,imgproxy,edge-runtime",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
     "db:lint": "supabase db lint --level warning",
-    "db:types": "supabase gen types typescript --local --schema public > src/data/database.types.ts && oxfmt src/data/database.types.ts"
+    "db:types": "supabase gen types typescript --local --schema public > src/data/database.types.ts && oxfmt src/data/database.types.ts",
+    "db:link": "supabase link",
+    "db:push": "supabase db push",
+    "check:supabase": "node scripts/check-supabase.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",

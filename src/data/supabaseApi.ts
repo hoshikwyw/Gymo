@@ -8,7 +8,7 @@ import { isMyanmarMobile, loginEmail } from '../lib/phone';
 import { useSession } from '../store/session';
 import type { Database, Json } from './database.types';
 import { AppError } from './errors';
-import type { CreateGymInput, GymoApi, JoinInput } from './mockApi';
+import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
   Announcement, BodyLog, CheckIn, Exercise, FoodLog, Gym, Payment, PlanDay, Post, PricingOption, User,
   WorkoutLog, WorkoutPlan,
@@ -122,6 +122,8 @@ const toAnnouncement = (r: Row<'announcements'>): Announcement => ({
 // ---------------------------------------------------------------------------
 // Photos: private bucket, shown through short-lived signed links
 // ---------------------------------------------------------------------------
+
+const LIVE_TABLES: LiveTable[] = ['posts', 'comments', 'post_likes', 'announcements', 'check_ins'];
 
 const BUCKET = 'photos';
 const LINK_SECONDS = 60 * 60;
@@ -261,6 +263,34 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
         if (event === 'SIGNED_OUT') cb();
       });
       return () => data.subscription.unsubscribe();
+    },
+
+    subscribe: (gymId, onChange) => {
+      const channel = sb.channel(`gym-${gymId}`);
+      for (const table of LIVE_TABLES) {
+        // Tables with a gym_id are filtered to this gym. Filters skip delete events, so deletes are
+        // heard unfiltered: they carry only an id, and an extra refresh is harmless.
+        const byGym = table === 'posts' || table === 'announcements' || table === 'check_ins';
+        if (byGym) {
+          channel
+            .on('postgres_changes', { event: 'INSERT', schema: 'public', table, filter: `gym_id=eq.${gymId}` }, () => onChange(table))
+            .on('postgres_changes', { event: 'UPDATE', schema: 'public', table, filter: `gym_id=eq.${gymId}` }, () => onChange(table))
+            .on('postgres_changes', { event: 'DELETE', schema: 'public', table }, () => onChange(table));
+        } else {
+          channel.on('postgres_changes', { event: '*', schema: 'public', table }, () => onChange(table));
+        }
+      }
+      // After a dropped connection (phone asleep, network lost) changes may have been missed,
+      // so a reconnect refreshes everything live.
+      let connectedBefore = false;
+      channel.subscribe((status) => {
+        if (status !== 'SUBSCRIBED') return;
+        if (connectedBefore) LIVE_TABLES.forEach(onChange);
+        connectedBefore = true;
+      });
+      return () => {
+        void sb.removeChannel(channel);
+      };
     },
 
     getUser: async (userId) => toUser(await q(sb.from('profiles').select('*').eq('id', userId).single())),

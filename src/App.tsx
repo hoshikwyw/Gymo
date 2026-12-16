@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { api } from './data/api';
+import { useLiveUpdates } from './data/live';
 import { handleAndroidBack, hideSplash } from './native';
 import { useSession } from './store/session';
 
@@ -64,11 +65,18 @@ function AuthSync() {
   return null;
 }
 
+/** Listens for other people's changes while someone is logged in. */
+function LiveUpdates() {
+  useLiveUpdates();
+  return null;
+}
+
 export default function App() {
   const role = useSession((s) => s.role);
   return (
     <IonApp>
       <AuthSync />
+      <LiveUpdates />
       {/* Keyed by role: logging in or out remounts the router, so the previous
           role's tab stack never stays mounted (it breaks the new role's tabs). */}
       <IonReactRouter key={role ?? 'guest'}>

@@ -58,6 +58,8 @@ const newCode = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ2
 
 export interface JoinInput { code: string; name: string; phone: string; password: string }
 export interface CreateGymInput { gymName: string; name: string; phone: string; password: string }
+/** Tables whose changes other people need to see right away. */
+export type LiveTable = 'posts' | 'comments' | 'post_likes' | 'announcements' | 'check_ins';
 
 export const mockApi = {
   // ---------- Auth ----------
@@ -116,6 +118,12 @@ export const mockApi = {
 
   /** Calls back when the server session ends (for example an expired login). */
   onSignedOut: (_cb: () => void) => () => {},
+
+  /**
+   * Calls back when someone changes shared data in the gym, so screens can refresh.
+   * The demo has no other users, so nothing ever changes. Returns an unsubscribe function.
+   */
+  subscribe: (_gymId: string, _onChange: (table: LiveTable) => void) => () => {},
 
   getUser: (userId: string) => read((db) => must(db.users.find((u) => u.id === userId))),
 

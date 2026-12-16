@@ -69,6 +69,33 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
 - A member the owner added has no account until they join with the gym code and the same phone,
   which links the account to that member.
 
+## Going live: hosted Supabase
+
+Phones cannot reach the local Supabase on your computer, so real users need a hosted project.
+`npm run dev` keeps using the local one (`.env.local`); builds use the hosted one (`.env.production.local`).
+
+1. Sign up at https://supabase.com and create a project. Pick the **Singapore** region (closest to Myanmar)
+   and save the database password somewhere safe.
+2. `npx supabase login` (opens the browser), then `npm run db:link` and choose the project.
+3. `npm run db:push` installs the schema, security rules and storage bucket. It never sends the demo data.
+4. In the dashboard, **Authentication → Sign In / Providers → Email**: turn **off** "Confirm email".
+   Logins use internal `…@phone.gymo.app` addresses that cannot receive mail.
+5. **Project Settings → API Keys**: put the project URL and the **publishable** key in `.env.production.local`
+   (same format as `.env.example`). Never use the secret key in the app.
+6. `npm run check:supabase` checks all of the above. `npm run sync`, `android` and `ios` run it first,
+   so a phone build cannot ship pointing at your computer or with the secret key.
+7. `npm run build` for the web app, `npm run sync` for the phone apps.
+
+Later schema changes: add a new file in `supabase/migrations/`, test it locally with `npm run db:reset`
+and `npm run db:test`, then `npm run db:push`. The free plan pauses a project after a week without use;
+a paid plan adds daily backups.
+
+## Live updates
+
+Posts, likes, comments, announcements and check-ins reach other phones within about a second, through
+Supabase Realtime (`src/data/live.ts`). Realtime applies the same security rules, so nobody hears about
+another gym's data. After a phone wakes up or reconnects, those screens refresh in case something was missed.
+
 ## Stack
 
 | Layer | Choice |
