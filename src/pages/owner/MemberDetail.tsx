@@ -3,16 +3,16 @@ import {
   IonList, IonModal, IonNote, IonPage, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonTitle,
   IonToolbar, useIonAlert, useIonRouter,
 } from '@ionic/react';
-import { flagOutline, personAddOutline, phonePortraitOutline, trashOutline } from 'ionicons/icons';
+import { checkmarkCircle, flagOutline, logInOutline, personAddOutline, phonePortraitOutline, trashOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import ContactButtons from '../../components/ContactButtons';
 import StatusBadge from '../../components/StatusBadge';
 import { api } from '../../data/api';
-import { useGym, useMember, usePayments, usePlans } from '../../data/queries';
+import { useCheckIns, useGym, useMember, usePayments, usePlans } from '../../data/queries';
 import type { PaymentMethod, User } from '../../data/types';
-import { addMonths, formatDate, formatMMK, membershipText } from '../../lib/dates';
+import { addMonths, formatDate, formatMMK, membershipStatus, membershipText, todayKey } from '../../lib/dates';
 import { useAction } from '../../lib/notify';
 import i18n from '../../i18n';
 
@@ -26,7 +26,13 @@ export default function MemberDetail() {
   const { data: member } = useMember(id);
   const { data: plans = [] } = usePlans();
   const { data: payments = [] } = usePayments(id);
+  const { data: checkIns = [] } = useCheckIns();
   const { run, busy } = useAction();
+  const status = membershipStatus(member?.membershipEnd);
+  const canTrain = status === 'active' || status === 'expiring';
+  const checkedInToday = checkIns.some((c) => c.memberId === id && todayKey(new Date(c.at)) === todayKey());
+
+  const checkIn = () => run(() => api.ownerCheckIn(id!), { loading: 'toast.working', success: 'toast.memberCheckedIn' });
   const [renewing, setRenewing] = useState(false);
 
   const confirmRemove = () =>
@@ -120,6 +126,18 @@ export default function MemberDetail() {
               <IonButton expand="block" className="ion-margin-top" onClick={() => setRenewing(true)}>
                 {t('members.renew')}
               </IonButton>
+              {canTrain && checkedInToday && (
+                <div className="row checkin-status">
+                  <IonIcon icon={checkmarkCircle} color="success" aria-hidden="true" />
+                  <span className="muted">{t('today.checkedIn')}</span>
+                </div>
+              )}
+              {canTrain && !checkedInToday && (
+                <IonButton expand="block" fill="outline" disabled={busy} onClick={checkIn}>
+                  <IonIcon slot="start" icon={logInOutline} />
+                  {t('members.checkInNow')}
+                </IonButton>
+              )}
             </div>
 
             <div className="card">

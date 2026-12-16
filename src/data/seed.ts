@@ -172,6 +172,7 @@ export function createSeed(): Db {
         body: 'From next week the gym opens 5:30 AM – 9:30 PM every day.', createdAt: iso(-1),
       },
     ],
+    checkInCodes: { [GYM]: 'BAHAN234' },
     checkIns: [
       { id: 'ci1', gymId: GYM, memberId: 'u_thiri', at: iso(-0.2) },
       { id: 'ci2', gymId: GYM, memberId: 'u_naylin', at: iso(-0.15) },

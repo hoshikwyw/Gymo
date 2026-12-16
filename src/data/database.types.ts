@@ -250,6 +250,33 @@ export type Database = {
           },
         ];
       };
+      gym_checkin_codes: {
+        Row: {
+          code: string;
+          gym_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          gym_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          code?: string;
+          gym_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "gym_checkin_codes_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: true;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       gyms: {
         Row: {
           address: string;
@@ -572,7 +599,7 @@ export type Database = {
     };
     Functions: {
       check_in: {
-        Args: Record<PropertyKey, never>;
+        Args: { code: string };
         Returns: {
           at: string;
           gym_id: string;
@@ -685,6 +712,21 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"];
         }[];
       };
+      owner_check_in: {
+        Args: { member_id: string };
+        Returns: {
+          at: string;
+          gym_id: string;
+          id: string;
+          member_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "check_ins";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       renew_membership: {
         Args: {
           amount: number;
@@ -715,6 +757,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      rotate_checkin_code: { Args: Record<PropertyKey, never>; Returns: string };
       toggle_like: { Args: { post_id: string }; Returns: boolean };
       unlink_member_account: {
         Args: { member_id: string };

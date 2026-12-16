@@ -3,11 +3,12 @@
 -- they can and cannot do. Everything is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(56);
+select plan(67);
 
 -- Ids from seed.sql
 --   gym       10000000-…-01  Power House Gym (code POWER1)
---   accounts  30000000-…-01 Ko Zaw (owner), -02 Ma Thiri, -04 Aung Paing (expired)
+--   accounts  30000000-…-01 Ko Zaw (owner), -02 Ma Thiri, -03 Ko Htet, -04 Aung Paing (expired)
+--   check-in code BAHAN234
 --   profiles  20000000-…-01 Ko Zaw, -02 Ma Thiri, -04 Aung Paing, -05 Su Myat (no account yet)
 
 -- Fresh accounts that do not belong to a gym yet.
@@ -54,7 +55,12 @@ select lives_ok(
 select throws_ok(
   $$insert into public.exercises (gym_id, name, muscle) values ('10000000-0000-4000-8000-000000000001', 'Hack', 'legs')$$,
   '42501', null, 'a member cannot add exercises');
-select throws_ok('select public.check_in()', 'P0001', 'errors.alreadyCheckedIn', 'a member checks in only once a day');
+select throws_ok($$select public.check_in('BAHAN234')$$, 'P0001', 'errors.alreadyCheckedIn', 'a member checks in only once a day');
+select throws_ok($$select public.check_in('WRONG234')$$, 'P0001', 'errors.wrongCheckInCode', 'a wrong check-in code is refused');
+select is_empty('select 1 from public.gym_checkin_codes', 'a member cannot read the check-in code');
+select throws_ok('select public.rotate_checkin_code()', 'P0001', 'errors.notAllowed', 'a member cannot change the check-in code');
+select throws_ok($$select public.owner_check_in('20000000-0000-4000-8000-000000000003')$$, 'P0001', 'errors.notAllowed',
+  'a member cannot check someone else in');
 select results_eq(
   $$select visits from public.gym_leaderboard() where member_id = '20000000-0000-4000-8000-000000000002'$$,
   $$select count(*)::int from public.check_ins
@@ -88,7 +94,16 @@ reset role;
 -- ---------------------------------------------------------------- Aung Paing (expired)
 set local role authenticated;
 set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000004", "role": "authenticated"}';
-select throws_ok('select public.check_in()', 'P0001', 'errors.expired', 'an expired member cannot check in');
+select throws_ok($$select public.check_in('BAHAN234')$$, 'P0001', 'errors.expired', 'an expired member cannot check in');
+reset role;
+
+-- ---------------------------------------------------------------- Ko Htet scans the QR
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000003", "role": "authenticated"}';
+select lives_ok($$select public.check_in(' bahan-234 ')$$, 'a member checks in with the code, typed loosely');
+select results_eq(
+  $$select count(*)::int from public.check_ins where (at at time zone 'Asia/Yangon')::date = (now() at time zone 'Asia/Yangon')::date$$,
+  array[1], 'the check-in is recorded');
 reset role;
 
 -- ---------------------------------------------------------------- Ko Zaw (owner)
@@ -98,6 +113,12 @@ set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001
 select results_eq('select count(*)::int from public.profiles', array[8], 'the owner sees every member');
 select results_eq('select count(*)::int from public.payments', array[6], 'the owner sees every payment');
 select is_empty('select 1 from public.food_logs', 'food logs stay private to the member');
+select results_eq('select code from public.gym_checkin_codes', array['BAHAN234'], 'the owner reads the check-in code');
+select lives_ok($$select public.owner_check_in('20000000-0000-4000-8000-000000000005')$$,
+  'the owner checks in a member who has no app');
+select throws_ok($$select public.owner_check_in('20000000-0000-4000-8000-000000000004')$$, 'P0001', 'errors.expired',
+  'the owner cannot check in an expired member');
+select isnt(public.rotate_checkin_code(), 'BAHAN234', 'the owner can change the check-in code');
 select ok(
   (select membership_end between now() + interval '27 days' and now() + interval '32 days'
    from public.renew_membership('20000000-0000-4000-8000-000000000004', 1, 50000, 'kbzpay')),
@@ -176,6 +197,8 @@ select results_eq($$select role::text from public.create_gym('Iron Club', 'Ko Au
   array['owner'], 'a new owner creates a gym');
 select ok((select join_code ~ '^[A-HJ-NP-Z2-9]{6}$' from public.gyms),
   'the new gym gets a 6-character join code without look-alike letters');
+select ok((select count(*) = 1 and bool_and(code ~ '^[A-HJ-NP-Z2-9]{8}$') from public.gym_checkin_codes),
+  'the new gym gets its own check-in code and sees only that one');
 select results_eq('select count(*)::int from public.list_gym_people()', array[1],
   'another gym sees none of Power House''s people');
 select is_empty('select 1 from public.posts', 'another gym cannot read Power House''s posts');

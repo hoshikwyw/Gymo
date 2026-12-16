@@ -4,6 +4,7 @@
  * the same functions against Supabase. Passwords are not checked here.
  */
 import { addMonths, todayKey } from '../lib/dates';
+import { parseCheckInCode } from '../lib/checkInCode';
 import { phoneKey } from '../lib/phone';
 import { AppError } from './errors';
 import { createSeed } from './seed';
@@ -55,6 +56,28 @@ const must = <T>(v: T | undefined, key = 'errors.notFound'): T => {
 const samePhone = (a: string, b: string) => phoneKey(a) !== '' && phoneKey(a) === phoneKey(b);
 
 const newCode = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
+
+const newCheckInCode = () =>
+  Array.from({ length: 8 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
+
+/** The gym's check-in code, created on first use (new gyms, and demo data saved before QR check-in). */
+const checkInCodeOf = (db: Db, gymId: string) => {
+  db.checkInCodes ??= {};
+  db.checkInCodes[gymId] ??= newCheckInCode();
+  return db.checkInCodes[gymId];
+};
+
+/** Paid-up members only, once a day. */
+const recordCheckIn = (db: Db, member: User) => {
+  if (!member.membershipEnd || new Date(member.membershipEnd) < new Date()) throw new AppError('errors.expired');
+  const today = todayKey();
+  if (db.checkIns.some((c) => c.memberId === member.id && todayKey(new Date(c.at)) === today)) {
+    throw new AppError('errors.alreadyCheckedIn');
+  }
+  const ci = { id: id('ci'), gymId: member.gymId, memberId: member.id, at: new Date().toISOString() };
+  db.checkIns.push(ci);
+  return ci;
+};
 
 export interface JoinInput { code: string; name: string; phone: string; password: string }
 export interface CreateGymInput { gymName: string; name: string; phone: string; password: string }
@@ -259,17 +282,26 @@ export const mockApi = {
     read((db) => db.workoutLogs.filter((w) => w.memberId === memberId).sort((a, b) => b.doneAt.localeCompare(a.doneAt))),
 
   // ---------- Check-ins ----------
-  checkIn: (memberId: string) =>
+  /** The member checks in with the code from the gym's QR (or typed by hand). */
+  checkIn: (memberId: string, code: string) =>
     write((db) => {
       const member = must(db.users.find((u) => u.id === memberId));
       if (!member.membershipEnd || new Date(member.membershipEnd) < new Date()) throw new AppError('errors.expired');
-      const today = todayKey();
-      if (db.checkIns.some((c) => c.memberId === memberId && todayKey(new Date(c.at)) === today)) {
-        throw new AppError('errors.alreadyCheckedIn');
-      }
-      const ci = { id: id('ci'), gymId: member.gymId, memberId, at: new Date().toISOString() };
-      db.checkIns.push(ci);
-      return ci;
+      if (parseCheckInCode(code) !== checkInCodeOf(db, member.gymId)) throw new AppError('errors.wrongCheckInCode');
+      return recordCheckIn(db, member);
+    }),
+
+  /** The owner checks a member in by hand. */
+  ownerCheckIn: (memberId: string) =>
+    write((db) => recordCheckIn(db, must(db.users.find((u) => u.id === memberId && u.role === 'member')))),
+
+  getCheckInCode: (gymId: string) => write((db) => checkInCodeOf(db, gymId)),
+
+  /** A new code; the old QR stops working. */
+  rotateCheckInCode: (gymId: string) =>
+    write((db) => {
+      db.checkInCodes = { ...db.checkInCodes, [gymId]: newCheckInCode() };
+      return db.checkInCodes[gymId];
     }),
 
   listMemberCheckIns: (memberId: string) =>

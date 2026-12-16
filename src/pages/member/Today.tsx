@@ -3,9 +3,10 @@ import {
   IonProgressBar, IonRefresher, IonRefresherContent, IonTitle, IonToolbar,
 } from '@ionic/react';
 import { useQueryClient } from '@tanstack/react-query';
-import { checkmarkCircle, flame, logInOutline, megaphoneOutline, playCircleOutline } from 'ionicons/icons';
+import { checkmarkCircle, flame, megaphoneOutline, playCircleOutline, qrCodeOutline } from 'ionicons/icons';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import CheckInScanner from '../../components/CheckInScanner';
 import ContactButtons from '../../components/ContactButtons';
 import { EmptyState } from '../../components/Mascot';
 import StatusBadge from '../../components/StatusBadge';
@@ -40,7 +41,9 @@ export default function Today() {
   const streak = weekStreak(checkIns.map((c) => c.at));
   const visitsToKeep = Math.max(0, STREAK_VISITS - streak.thisWeek);
 
-  const checkIn = () => run(() => api.checkIn(me!.id), { loading: 'toast.working', success: 'toast.checkedIn' });
+  const [scanning, setScanning] = useState(false);
+  const checkIn = async (code: string) =>
+    (await run(() => api.checkIn(me!.id, code), { loading: 'toast.working', success: 'toast.checkedIn' })) !== undefined;
 
   return (
     <IonPage>
@@ -94,8 +97,8 @@ export default function Today() {
               </div>
             )}
             {canTrain && !checkedInToday && (
-              <IonButton expand="block" color="light" className="ion-margin-top" disabled={busy} onClick={checkIn}>
-                <IonIcon slot="start" icon={logInOutline} />
+              <IonButton expand="block" color="light" className="ion-margin-top" disabled={busy} onClick={() => setScanning(true)}>
+                <IonIcon slot="start" icon={qrCodeOutline} />
                 {t('today.checkIn')}
               </IonButton>
             )}
@@ -129,6 +132,7 @@ export default function Today() {
           </>
         )}
         <div style={{ height: 24 }} />
+        <CheckInScanner isOpen={scanning} onClose={() => setScanning(false)} onCode={checkIn} />
       </IonContent>
     </IonPage>
   );

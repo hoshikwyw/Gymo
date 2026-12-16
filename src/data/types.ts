@@ -159,4 +159,6 @@ export interface Db {
   posts: Post[];
   announcements: Announcement[];
   checkIns: CheckIn[];
+  /** Each gym's secret front-desk check-in code, by gym id. Missing in demo data saved before QR check-in. */
+  checkInCodes?: Record<string, string>;
 }

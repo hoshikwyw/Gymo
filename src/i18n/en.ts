@@ -37,6 +37,7 @@ const en = {
     daysLeft: '{{count}} days left', daysLeft_one: '{{count}} day left', expiredAgo: 'Expired {{count}} days ago', expiredAgo_one: 'Expired yesterday', endsToday: 'Ends today',
   },
   members: {
+    checkInNow: 'Check in now',
     title: 'Members', add: 'Add member', filterAll: 'All', noMembers: 'No members found.',
     membership: 'Membership', endsOn: 'Ends {{date}}', renew: 'Renew membership', months: '{{count}} months', months_one: '{{count}} month',
     month: '1 month', amount: 'Amount (Ks)', method: 'Paid with', payments: 'Payment history', noPayments: 'No payments yet.',
@@ -94,6 +95,20 @@ const en = {
     weightKg: 'Weight (kg)', waistCm: 'Waist (cm)', addFirstWeight: 'Log your weight to start your chart.',
   },
   meal: { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' },
+  checkInQr: {
+    title: 'Check-in QR', moreHint: 'Put this QR at your front desk. Members scan it with Gymo to check in.',
+    open: 'Show check-in QR', scanToCheckIn: 'Scan with Gymo to check in', qrLabel: 'Check-in QR code',
+    orType: 'No camera? Type this code:', print: 'Print', changeCode: 'Change code', change: 'Change',
+    hint: 'Print it for the front desk, or show this screen there. If a photo of it gets shared, change the code: old printouts stop working.',
+    changeConfirm: 'The current QR and any printouts stop working. Print the new one afterwards.',
+  },
+  scan: {
+    title: 'Check in', hint: 'Point your camera at the QR code at the front desk.', typeInstead: 'Type the code instead',
+    typeHint: 'Type the 8-character code printed under the front-desk QR.', code: 'Check-in code',
+    notGymo: 'That isn’t the Gymo check-in QR.',
+    denied: 'Gymo can’t use the camera. Allow camera access in your phone’s settings, or type the code.',
+    unavailable: 'The camera can’t be used here. Type the code instead.',
+  },
   leaderboard: {
     title: 'This month’s top visitors', sheetTitle: 'Top visitors', visits: '{{count}} visits', visits_one: '{{count}} visit', you: 'You',
     yourRank: 'You’re #{{rank}} this month', notYet: 'Check in at the gym to get on this month’s board.',
@@ -110,6 +125,7 @@ const en = {
   kind: { food: 'Food', progress: 'Progress', goal: 'Goal', general: 'General' },
   me: { profile: 'Profile', name: 'Name', phone: 'Phone', gym: 'My gym', workoutsDone: 'Workouts done', editProfile: 'Edit profile', visits: 'Gym visits', myPayments: 'My payments' },
   toast: {
+    checkInCodeChanged: 'New check-in code ready. Print the new QR.', memberCheckedIn: 'Checked in',
     working: 'Working…', saving: 'Saving…', saved: 'Saved', error: 'Something went wrong. Please try again.',
     welcome: 'Welcome, {{name}}!', joined: 'You joined {{gym}}!', loggedOut: 'Logged out',
     memberAdded: 'Member added', memberRemoved: 'Member removed', renewed: 'Membership renewed until {{date}}',
@@ -124,6 +140,7 @@ const en = {
     gymSaved: 'Gym info saved', profileSaved: 'Profile saved', compressing: 'Preparing photo…', photoReady: 'Photo ready',
   },
   errors: {
+    wrongCheckInCode: 'That check-in code isn’t right. Scan the QR at your gym’s front desk.',
     notFound: 'Not found.', invalidCode: 'This gym code does not exist.', expired: 'Your membership has expired.',
     alreadyCheckedIn: 'You already checked in today.', exerciseInUse: 'This exercise is used in a plan. Remove it from the plan first.',
     noPlan: 'No workout plan assigned.', storageFull: 'Storage is full. Try a smaller photo.', required: 'Please fill in all fields.',

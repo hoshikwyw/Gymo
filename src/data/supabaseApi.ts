@@ -388,7 +388,13 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
         .map(toWorkoutLog),
 
     // ---------- Check-ins ----------
-    checkIn: async () => toCheckIn(await q(sb.rpc('check_in').single())),
+    checkIn: async (_memberId, code) => toCheckIn(await q(sb.rpc('check_in', { code }).single())),
+    ownerCheckIn: async (memberId) => toCheckIn(await q(sb.rpc('owner_check_in', { member_id: memberId }).single())),
+    getCheckInCode: async (gymId) => {
+      const r: Row<'gym_checkin_codes'> = await q(sb.from('gym_checkin_codes').select('*').eq('gym_id', gymId).single());
+      return r.code;
+    },
+    rotateCheckInCode: async () => q(sb.rpc('rotate_checkin_code')),
 
     listMemberCheckIns: async (memberId) =>
       (await q(sb.from('check_ins').select('*').eq('member_id', memberId).order('at', { ascending: false }))).map(toCheckIn),

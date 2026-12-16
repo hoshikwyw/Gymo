@@ -37,6 +37,9 @@ where u.email like '%@phone.gymo.app';
 insert into public.gyms (id, name, join_code, phone, address) values
   ('10000000-0000-4000-8000-000000000001', 'Power House Gym', 'POWER1', '09 123 456 789', 'Bahan, Yangon');
 
+-- A fixed check-in code for the demo (real gyms get a random one).
+update public.gym_checkin_codes set code = 'BAHAN234' where gym_id = '10000000-0000-4000-8000-000000000001';
+
 -- Exercises
 insert into public.exercises (id, gym_id, name, name_my, muscle) values
   ('40000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'Barbell Squat', 'ဘားဘဲလ် စကွပ်', 'legs'),

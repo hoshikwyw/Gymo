@@ -8,6 +8,8 @@ import { VitePWA } from 'vite-plugin-pwa';
  */
 const vendorChunk = (id: string): string | null => {
   if (!id.includes('node_modules')) return null;
+  // QR libraries load only on the check-in screens (dynamic import): keep them out of the shared chunks.
+  if (/[\\/](jsqr|qrcode|dijkstrajs|pngjs)[\\/]/.test(id)) return null;
   if (/[\\/](@ionic|ionicons|@stencil)[\\/]/.test(id)) return 'ionic';
   if (/[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/.test(id)) return 'react';
   return 'vendor';
