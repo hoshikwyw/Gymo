@@ -64,7 +64,7 @@ export default function OwnerMore() {
     <IonPage>
       <TabHeader title={t('tabs.more')} />
       <IonContent fullscreen>
-        <LargeTitle title={t('tabs.more')} />
+        <LargeTitle title={t('tabs.more')} plain />
         {gym && (
           <>
             <div className="hero">

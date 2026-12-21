@@ -12,7 +12,7 @@ import { IconTile, Money, StatTile, type Tone } from '../../components/Tiles';
 import { useCheckIns, useGym, useGymUsers, useMe, useMembers, usePayments, useReminders } from '../../data/queries';
 import type { User } from '../../data/types';
 import { lastReminder, reminderLine } from '../../lib/reminder';
-import { daysLeft, formatMMK, isPaused, membershipStatus, membershipText, todayKey } from '../../lib/dates';
+import { daysLeft, formatMMK, formatWeekdayDate, isPaused, membershipStatus, membershipText, todayKey } from '../../lib/dates';
 import { useIsOwner } from '../../store/session';
 import UserAvatar from '../../components/UserAvatar';
 import { bell, chart, clock, coin, hourglass, memberCard, pauseCircle, turnstile } from '../../lib/icons';
@@ -67,7 +67,7 @@ export default function Dashboard() {
     <IonPage>
       <TabHeader title={gym?.name ?? 'Gymo'} />
       <IonContent fullscreen>
-        <LargeTitle title={gym?.name ?? 'Gymo'} />
+        <LargeTitle title={gym?.name ?? 'Gymo'} above={formatWeekdayDate(new Date(), i18n.language)} />
         <IonRefresher slot="fixed" onIonRefresh={async (e) => { await qc.invalidateQueries(); e.detail.complete(); }}>
           <IonRefresherContent />
         </IonRefresher>

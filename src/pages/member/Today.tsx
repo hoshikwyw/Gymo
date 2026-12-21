@@ -17,6 +17,7 @@ import {
 import type { WorkoutPlan } from '../../data/types';
 import {
   STREAK_VISITS, formatDate, formatDay, membershipStatus, membershipText, thisWeekKeys, timeAgo, todayKey, weekStreak,
+  formatWeekdayDate,
 } from '../../lib/dates';
 import { formatKg, isWeighted, liftStats, newBests, parseKg } from '../../lib/lifts';
 import { toast, useAction } from '../../lib/notify';
@@ -53,7 +54,7 @@ export default function Today() {
     <IonPage>
       <TabHeader title={gym?.name ?? 'Gymo'} />
       <IonContent fullscreen>
-        <LargeTitle title={gym?.name ?? 'Gymo'} />
+        <LargeTitle title={gym?.name ?? 'Gymo'} above={formatWeekdayDate(new Date(), i18n.language)} />
         <IonRefresher slot="fixed" onIonRefresh={async (e) => { await qc.invalidateQueries(); e.detail.complete(); }}>
           <IonRefresherContent />
         </IonRefresher>

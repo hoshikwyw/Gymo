@@ -58,6 +58,8 @@ ion-tab-button ion-label { font-weight: 600; margin-top: 2px; }
    slots, so none is cut off on a 375px phone. */
 ion-tab-button { flex: 1 1 auto; min-width: 46px; --padding-start: 4px; --padding-end: 4px; }
 ion-tab-button ion-label { overflow: visible; text-overflow: clip; max-width: none; }
+/* Computers show scrollbars: a thin quiet one instead of the browser's wide gray bar. */
+ion-content::part(scroll) { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
 /* Room under every tab screen so the last row is never hidden behind the floating bar. */
 ion-tabs ion-content::part(scroll) {
   padding-bottom: calc(var(--padding-bottom, 0px) + var(--ion-safe-area-bottom, 0px) + 92px);
@@ -96,21 +98,40 @@ ion-header.header-translucent .header-background {
 ion-header:not(.header-translucent) { background: var(--ion-background-color); }
 ion-title { font-size: var(--fs-h3); font-weight: 600; letter-spacing: -0.02em; }
 
-/* Large titles (tab screens): iOS Large Title, heavy and tight. */
-ion-header.header-collapse-condense, ion-header.header-collapse-condense ion-toolbar { --background: transparent; background: transparent; }
-ion-title.title-large {
-  font-size: var(--fs-display);
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  padding-inline: 20px;
-  padding-bottom: 6px;
+/* Tab screens: the big title starts at the very top of the page. The bar floats above it and only
+   appears once the title has scrolled away (PageHeader sets data-scrolled). */
+ion-header.tab-header {
+  position: absolute; top: 0; left: 0; right: 0;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 180ms ease, visibility 180ms;
 }
-/* Burmese stacks vowels above and below the line: smaller and taller so nothing is clipped. */
-html.lang-my ion-title.title-large { font-size: var(--fs-display); line-height: 1.6; letter-spacing: 0; }
+.ion-page[data-scrolled] > ion-header.tab-header { opacity: 1; visibility: visible; }
+.page-top { padding-top: calc(var(--ion-safe-area-top, 0px) + 14px); }
+.page-top ion-toolbar { --background: transparent; --border-width: 0; --min-height: 52px; --padding-start: 16px; --padding-end: 16px; }
+.page-title { display: flex; align-items: center; gap: 12px; padding: 0 20px 10px; }
+.page-title-text { flex: 1; min-width: 0; }
+.page-title p {
+  margin: 0 0 2px; font-size: var(--fs-body); font-weight: 600; color: var(--ios-label-2);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+/* A long gym name takes two lines at most. */
+.page-title h1 {
+  margin: 0; font-size: var(--fs-display); font-weight: 700; line-height: 1.15; letter-spacing: -0.035em;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; text-wrap: wrap;
+}
+.page-title h1.long { font-size: var(--fs-h1); }
+/* Burmese stacks vowels above and below the line: taller so nothing is clipped. */
+html.lang-my .page-title h1 { line-height: 1.6; letter-spacing: 0; }
+html.lang-my .page-title p { line-height: 1.7; }
+.page-avatar {
+  flex-shrink: 0; display: grid; place-items: center; width: 48px; height: 48px; padding: 0;
+  border: 1px solid var(--line-strong); border-radius: 50%; background: var(--ios-fill);
+}
+.page-avatar:active { transform: scale(0.95); }
+.page-avatar:focus-visible { outline: 3px solid var(--ion-color-primary); outline-offset: 2px; }
 html.lang-my ion-title { line-height: 1.6; }
 /* The bars under a large title (segmented control, search) sit on the page, not in glass. */
-ion-header.header-collapse-condense ion-toolbar:not(:first-of-type) { --padding-start: 16px; --padding-end: 16px; }
-ion-header.header-collapse-condense ion-searchbar { --background: var(--ios-fill); --border-radius: 999px; padding-inline: 0; }
+.page-top ion-searchbar { --background: var(--ios-fill); --border-radius: 999px; padding-inline: 0; }
 
 /* ---------- Bar buttons: frosted, 44px ---------- */
 ion-toolbar ion-back-button::part(native),
@@ -441,13 +462,14 @@ ion-action-sheet.ios .action-sheet-group-cancel { border-radius: var(--r-button)
 }
 @media (prefers-reduced-motion: reduce) {
   ion-button.ion-activated::part(native) { transform: none; }
-  ion-tab-button { transition: none; }
+  ion-tab-button, ion-header.tab-header { transition: none; }
+  .page-avatar:active { transform: none; }
 }
 
 /* ---------- Member screens ---------- */
 
 /* Segmented control in a large-title header fills the width. */
-ion-header.header-collapse-condense ion-segment {
+.page-top ion-segment {
   width: 100%;
 }
 

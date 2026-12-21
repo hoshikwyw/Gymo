@@ -34,7 +34,7 @@ export default function MemberMe() {
     <IonPage>
       <TabHeader title={t('tabs.me')} />
       <IonContent fullscreen>
-        <LargeTitle title={t('tabs.me')} />
+        <LargeTitle title={t('tabs.me')} plain />
         {me && (
           <>
             {/* iOS profile header: big avatar, name, details, then the edit action. */}
