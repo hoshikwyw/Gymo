@@ -3,7 +3,7 @@ import {
 } from '@ionic/react';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import { useQueryClient } from '@tanstack/react-query';
-import { barbellOutline, checkmark, checkmarkCircle, flame, megaphoneOutline, playCircleOutline, qrCodeOutline } from 'ionicons/icons';
+import { barbellOutline, checkmark, checkmarkCircle, flame, megaphoneOutline, playCircleOutline, qrCodeOutline, trophy } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import CheckInScanner from '../../components/CheckInScanner';
@@ -179,8 +179,8 @@ function WorkoutCard({ memberId, plan, dayIndex }: { memberId: string; plan: Wor
   const doneToday = logs.some((l) => todayKey(new Date(l.doneAt)) === todayKey());
   if (doneToday && !another) {
     return (
-      <div className="card" style={{ textAlign: 'center' }}>
-        <div style={{ fontSize: 40 }}>🏆</div>
+      <div className="card done-card">
+        <span className="done-badge" aria-hidden="true"><IonIcon icon={trophy} /></span>
         <div style={{ fontWeight: 700, fontSize: 17 }}>{t('today.doneToday')}</div>
         <div className="muted">{t('today.nextUp', { title: day.title })}</div>
         <IonButton fill="clear" size="small" onClick={() => setAnother(true)}>{t('today.startAnother')}</IonButton>

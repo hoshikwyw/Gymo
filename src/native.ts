@@ -4,20 +4,16 @@
 import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { SplashScreen } from '@capacitor/splash-screen';
-import { StatusBar, Style } from '@capacitor/status-bar';
 
 export const isNative = Capacitor.isNativePlatform();
 
-/** Runs once at startup, before the first render. */
+/** Runs once at startup, before the first render. The status bar follows the theme: see lib/theme.ts. */
 export async function setupPlatform() {
   if (!isNative) {
     // Offline support for the web app: cache the app shell so it opens with no connection.
     const { registerSW } = await import('virtual:pwa-register');
     registerSW({ immediate: true });
-    return;
   }
-  // Dark status bar text on the light app background.
-  await StatusBar.setStyle({ style: Style.Light }).catch(() => undefined);
 }
 
 /** Hides the native splash screen once React has drawn the first screen (launchAutoHide is off). */

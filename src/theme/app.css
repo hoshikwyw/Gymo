@@ -84,9 +84,6 @@ ion-content.gymo-plain {
   border-radius: 22px;
   padding: 14px 16px;
 }
-.stat.warn {
-  background: #fff7e6;
-}
 .stat-value {
   font-family: var(--gymo-display-font);
   font-size: 30px;
@@ -133,7 +130,7 @@ html.lang-my .big-number {
   align-items: center;
   gap: 8px;
   padding: 8px 0;
-  border-bottom: 1px solid #eeeef2;
+  border-bottom: 0.5px solid var(--ios-separator);
 }
 .plan-item-name {
   flex: 1;
@@ -143,9 +140,8 @@ html.lang-my .big-number {
   width: 64px;
   flex: 0 0 64px;
   --padding-start: 6px;
-  background: var(--gymo-surface);
+  background: var(--ios-fill);
   border-radius: 10px;
-  text-align: center;
 }
 
 .join-code {
@@ -238,12 +234,13 @@ button.composer {
   margin: 12px 0 0;
   white-space: pre-wrap;
   word-break: break-word;
-  font-size: 15px;
+  font-size: 16px;
+  line-height: 1.45;
 }
 .post .post-photo {
   display: block;
-  width: calc(100% + 32px);
-  margin: 12px -16px 0;
+  width: calc(100% + 36px);
+  margin: 12px -18px 0;
   max-height: 420px;
   object-fit: cover;
 }
@@ -253,7 +250,7 @@ button.composer {
 }
 
 .comments {
-  border-top: 1px solid #eeeef2;
+  border-top: 0.5px solid var(--ios-separator);
   margin-top: 8px;
   padding-top: 10px;
   display: flex;
@@ -267,17 +264,19 @@ button.composer {
 }
 .comment-bubble {
   flex: 1;
-  background: var(--gymo-surface);
-  border-radius: 14px;
-  padding: 8px 12px;
-  font-size: 14px;
+  background: var(--ios-fill);
+  border-radius: 18px;
+  padding: 8px 14px;
+  font-size: 15px;
   word-break: break-word;
 }
 .comment-input {
   flex: 1;
-  --padding-start: 12px;
-  background: var(--gymo-surface);
-  border-radius: 20px;
+  --padding-start: 16px;
+  --padding-end: 16px;
+  min-height: 44px;
+  background: var(--ios-fill);
+  border-radius: 999px;
 }
 .post img.post-photo {
   max-width: none; /* Ionic sets img { max-width: 100% }, which stops the photo reaching the card edges */
@@ -474,7 +473,7 @@ ion-chip ion-icon {
   padding: 4px 0;
 }
 .lb-line + .lb-line {
-  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  border-top: 0.5px solid var(--ios-separator);
 }
 .lb-line.me .lb-name {
   font-weight: 700;
@@ -491,8 +490,8 @@ ion-chip ion-icon {
   font-family: var(--gymo-display-font);
   font-weight: 700;
   font-size: 16px;
-  color: #3b3d45;
-  background: #eceef1;
+  color: var(--ios-label-3);
+  background: var(--ios-fill);
 }
 .lb-rank.top1 { background: #f6c945; color: #3d2b00; }
 .lb-rank.top2 { background: #d9dde3; color: #2c2f36; }
@@ -505,7 +504,7 @@ ion-chip ion-icon {
   white-space: nowrap;
 }
 .lb-you {
-  color: var(--ion-color-primary);
+  color: var(--text-primary);
 }
 .lb-visits {
   flex-shrink: 0;
@@ -515,9 +514,9 @@ ion-chip ion-icon {
 .lb-mine {
   margin: 8px 0 0;
   padding-top: 10px;
-  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  border-top: 0.5px solid var(--ios-separator);
   font-weight: 600;
-  color: var(--ion-color-primary);
+  color: var(--text-primary);
 }
 
 /* ---------- Weekly streak on the member card ---------- */
@@ -539,6 +538,12 @@ ion-chip ion-icon {
 
 /* ---------- Front-desk check-in QR (owner) ---------- */
 .checkin-poster {
+  /* Always black on white: scanners and printers need it, in dark mode too. */
+  --gymo-ink: #111114;
+  --gymo-muted: #6c6c70;
+  --text-primary: #ad330a;
+  background: #fff;
+  color: #111114;
   text-align: center;
   padding: 24px 16px;
 }
@@ -550,7 +555,7 @@ ion-chip ion-icon {
 .checkin-poster-lead {
   margin: 4px 0 12px;
   font-weight: 600;
-  color: var(--ion-color-primary);
+  color: var(--text-primary);
 }
 .checkin-qr {
   display: flex;
@@ -637,8 +642,8 @@ ion-chip ion-icon {
   margin: 0 0 12px;
   padding: 12px;
   border-radius: 12px;
-  background: #fff4e5;
-  color: #6b3a00;
+  background: rgba(var(--ion-color-warning-rgb), 0.16);
+  color: var(--ios-label);
 }
 .scan-problem ion-icon {
   flex-shrink: 0;
@@ -676,7 +681,7 @@ ion-chip ion-icon {
   display: block;
   padding: 0;
   border: 0;
-  background: #e9e9ee;
+  background: var(--ios-fill-strong);
   border-radius: 12px;
   overflow: hidden;
   cursor: pointer;
@@ -691,7 +696,7 @@ ion-chip ion-icon {
   display: block;
   padding: 6px 8px;
   font-size: 13px;
-  background: #fff;
+  background: var(--ios-card);
   color: var(--ion-text-color);
   text-align: left;
 }
@@ -737,8 +742,8 @@ ion-chip ion-icon {
   font-weight: 600;
   color: var(--gymo-muted);
 }
-.report-delta.up { color: var(--ion-color-success); }
-.report-delta.down { color: var(--ion-color-danger-shade); }
+.report-delta.up { color: var(--text-success); }
+.report-delta.down { color: var(--text-danger); }
 .method-bars {
   list-style: none;
   margin: 0;
@@ -795,7 +800,7 @@ ion-chip ion-icon {
   color: var(--ion-text-color);
 }
 .chart-grid {
-  stroke: #e6e6ea;
+  stroke: var(--chart-grid);
   stroke-width: 1;
 }
 .chart-axis {
@@ -827,10 +832,10 @@ ion-chip ion-icon {
 
 /* ---------- Lifts ---------- */
 .kg-button { min-width: 64px; min-height: 44px; --padding-start: 10px; --padding-end: 10px; font-variant-numeric: tabular-nums; }
-.lift-last { color: var(--ion-color-step-600, #5b5d68) !important; font-size: 13px !important; }
+.lift-last { color: var(--ios-label-2) !important; font-size: 13px !important; }
 .lift-best { text-align: end; font-variant-numeric: tabular-nums; line-height: 1.2; }
 .lift-best strong { font-size: 20px; font-weight: 800; }
-.lift-best span { font-size: 13px; color: var(--ion-color-medium-shade); }
+.lift-best span { font-size: 13px; color: var(--ios-label-2); }
 .lift-best ion-note { display: block; font-size: 12px; }
 .lifts-intro { margin: 12px 0 0; }
 
@@ -847,13 +852,13 @@ ion-chip ion-icon {
 
 /* ---------- Timetable ---------- */
 .gym-state { gap: 8px; align-items: center; font-size: 15px; margin-bottom: 4px; }
-.gym-state > ion-icon { font-size: 20px; color: var(--ion-color-medium-shade); }
+.gym-state > ion-icon { font-size: 20px; color: var(--ios-label-2); }
 .class-list { list-style: none; margin: 8px 0 0; padding: 0; }
-.class-row { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--ion-color-light-shade, #e2e3e8); }
+.class-row { display: flex; gap: 12px; padding: 10px 0; border-top: 0.5px solid var(--ios-separator); }
 .class-row:first-child { border-top: 0; }
 .class-time { width: 88px; flex-shrink: 0; display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
 .class-time strong { font-size: 15px; }
-.class-time span { font-size: 13px; color: var(--ion-color-medium-shade); }
+.class-time span { font-size: 13px; color: var(--ios-label-2); }
 .class-info { min-width: 0; }
 .class-name { font-weight: 700; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .class-done { opacity: 0.55; }
@@ -862,32 +867,32 @@ ion-chip ion-icon {
 .week-day h3 { margin: 0; font-size: 17px; }
 .week-hours { font-size: 14px; font-variant-numeric: tabular-nums; }
 .gym-hours-line { gap: 8px; align-items: center; margin: 12px 0 8px; }
-.gym-hours-line ion-icon { font-size: 18px; color: var(--ion-color-medium-shade); }
+.gym-hours-line ion-icon { font-size: 18px; color: var(--ios-label-2); }
 .hours-grid { display: flex; flex-direction: column; }
-.hours-row { display: flex; flex-direction: column; gap: 4px; padding: 8px 0 12px; border-top: 1px solid var(--ion-color-light-shade, #e2e3e8); }
+.hours-row { display: flex; flex-direction: column; gap: 4px; padding: 8px 0 12px; border-top: 0.5px solid var(--ios-separator); }
 .hours-row:first-child { border-top: 0; padding-top: 0; }
 .hours-row ion-toggle { width: 100%; min-height: 44px; font-weight: 600; }
 .hours-times { display: flex; align-items: center; gap: 8px; }
 .hours-times input { flex: 1; min-width: 0; }
 .hours-times input, .time-input {
   font: inherit; font-size: 16px; min-height: 44px; padding: 0 8px; border-radius: 8px;
-  border: 1px solid var(--ion-color-medium-tint, #c5c6cc); background: var(--ion-background-color, #fff); color: inherit;
+  color: inherit;
 }
 .hours-closed { font-size: 14px; }
 .day-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .day-chips ion-button { margin: 0; min-height: 44px; }
 
 /* ---------- Membership pause ---------- */
-.pause-banner { margin-top: 12px; padding: 12px; border-radius: 12px; background: rgba(var(--ion-color-tertiary-rgb), 0.08); }
+.pause-banner { margin-top: 12px; padding: 12px; border-radius: 12px; background: rgba(var(--ion-color-tertiary-rgb), var(--tint)); }
 .pause-banner .row { gap: 8px; align-items: center; }
 .pause-banner ion-icon { font-size: 22px; flex-shrink: 0; }
 .pause-banner p { margin: 6px 0 8px; font-size: 14px; }
 .pause-history { margin-top: 12px; }
 .pause-history ul { list-style: none; margin: 0; padding: 0; font-size: 14px; }
-.pause-history li { padding: 6px 0; border-top: 1px solid var(--ion-color-light-shade, #e2e3e8); }
+.pause-history li { padding: 6px 0; border-top: 0.5px solid var(--ios-separator); }
 .pause-history li:first-child { border-top: 0; }
 .pause-dates { font-variant-numeric: tabular-nums; }
-.pause-note { gap: 6px; align-items: center; margin-top: 6px; color: var(--ion-color-tertiary-shade, #5b4bd6); font-weight: 600; }
+.pause-note { gap: 6px; align-items: center; margin-top: 6px; color: var(--text-tertiary); font-weight: 600; }
 .pause-days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .pause-days ion-button { margin: 0; min-height: 44px; }
 .pause-reasons { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -904,7 +909,7 @@ ion-badge.ion-color-tertiary { --ion-color-base: var(--ion-color-tertiary-shade)
 .renew-row .renew-head { gap: 8px; align-items: center; flex-wrap: wrap; }
 .renew-row .renew-head h3 { margin: 0; }
 .renew-row .contact-buttons { flex-wrap: wrap; row-gap: 6px; }
-.reminder-last { gap: 6px; align-items: center; font-size: 13px; color: var(--ion-color-medium-shade); margin-top: 6px; }
+.reminder-last { gap: 6px; align-items: center; font-size: 13px; color: var(--ios-label-2); margin-top: 6px; }
 .reminder-last ion-icon { font-size: 15px; flex-shrink: 0; }
 .reminder-form ion-segment { width: 100%; }
 .renew-row .contact-buttons { gap: 6px; }

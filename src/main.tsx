@@ -18,13 +18,18 @@ import './theme/ios.css';
 import './i18n';
 import App from './App';
 import { AppError } from './data/api';
+import { setupTheme, useIsDark } from './lib/theme';
 import { setupPlatform } from './native';
 
 // People who turn on "reduce motion" in their phone settings get no page slide or sheet animations.
 setupIonicReact({ mode: 'ios', animated: !window.matchMedia('(prefers-reduced-motion: reduce)').matches });
 
 // Ding toasts: one place to tune how every action feedback looks and sounds.
-toast.configure({ position: 'top-center', theme: 'light', sound: false });
+toast.configure({ position: 'top-center', sound: false });
+
+function Toasts() {
+  return <Toaster position="top-center" theme={useIsDark() ? 'dark' : 'light'} />;
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -37,13 +42,14 @@ const queryClient = new QueryClient({
   },
 });
 
+setupTheme();
 void setupPlatform();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <App />
-      <Toaster position="top-center" theme="light" />
+      <Toasts />
     </QueryClientProvider>
   </StrictMode>,
 );

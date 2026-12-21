@@ -2,7 +2,7 @@ import {
   IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonLabel, IonModal, IonSegment, IonSegmentButton,
   IonTextarea, IonTitle, IonToolbar,
 } from '@ionic/react';
-import { cameraOutline, closeCircle } from 'ionicons/icons';
+import { cameraOutline, closeCircle, lockClosedOutline } from 'ionicons/icons';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../data/api';
@@ -99,7 +99,10 @@ export default function PostModal({
               {t('community.addPhoto')}
             </IonButton>
           )}
-          <p className="muted" style={{ fontSize: 13, margin: 0 }}>🔒 {t('community.onlyGym')}</p>
+          <p className="private-note">
+            <IonIcon icon={lockClosedOutline} aria-hidden="true" />
+            {t('community.onlyGym')}
+          </p>
         </div>
       </IonContent>
     </IonModal>

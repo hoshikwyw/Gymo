@@ -3,7 +3,7 @@ import {
 } from '@ionic/react';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import { useQueryClient } from '@tanstack/react-query';
-import { chatbubbleOutline, heart, heartOutline, send, trashOutline } from 'ionicons/icons';
+import { arrowUp, chatbubbleOutline, heart, heartOutline, trashOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import LeaderboardCard from '../../components/Leaderboard';
@@ -50,7 +50,7 @@ export default function Community() {
 
         <LeaderboardCard />
 
-        <div className="chips pad">
+        <div className="chips chips-scroll">
           <IonChip color={!filter ? 'primary' : 'medium'} outline={!!filter} onClick={() => setFilter(null)}>
             {t('community.filterAll')}
           </IonChip>
@@ -62,7 +62,11 @@ export default function Community() {
           ))}
         </div>
 
-        {shown.length === 0 && <EmptyState>{t('community.noPosts')}</EmptyState>}
+        {shown.length === 0 && (
+          <EmptyState action={<IonButton onClick={() => setComposing(true)}>{t('community.newPost')}</IonButton>}>
+            {t('community.noPosts')}
+          </EmptyState>
+        )}
         {shown.map((p) => (
           <PostCard key={p.id} post={p} authorOf={authorOf} />
         ))}
@@ -119,7 +123,7 @@ function PostCard({ post, authorOf }: { post: Post; authorOf: (id: string) => Au
             {author.role === 'owner' && <IonBadge color="secondary">{t('community.coach')}</IonBadge>}
             {author.role === 'staff' && <IonBadge color="tertiary">{t('auth.staff')}</IonBadge>}
           </div>
-          <div className="muted" style={{ fontSize: 12 }}>
+          <div className="muted post-meta">
             {timeAgo(post.createdAt)} · <IonIcon className="inline-icon" icon={KIND_ICONS[post.kind]} aria-hidden="true" />
             {t(`kind.${post.kind}`)}
           </div>
@@ -134,11 +138,11 @@ function PostCard({ post, authorOf }: { post: Post; authorOf: (id: string) => Au
       </header>
 
       {post.text && <p className="post-text">{post.text}</p>}
-      {post.photo && <img className="post-photo" src={post.photo} alt="" loading="lazy" />}
+      {post.photo && <img className="post-photo" src={post.photo} alt={t('community.photoBy', { name: author.name })} loading="lazy" />}
 
       <div className="row post-actions">
         <IonButton fill="clear" size="small" color={liked ? 'danger' : 'medium'} disabled={busy} onClick={like}
-          aria-label={t('community.like')} aria-pressed={liked}>
+          aria-pressed={liked}>
           <IonIcon slot="start" icon={liked ? heart : heartOutline} />
           {t('community.likes', { count: post.likes.length })}
         </IonButton>
@@ -155,7 +159,7 @@ function PostCard({ post, authorOf }: { post: Post; authorOf: (id: string) => Au
               <UserAvatar id={c.authorId} size={28} />
               <div className="comment-bubble">
                 <strong>{authorOf(c.authorId).name}</strong> {c.text}
-                <div className="muted" style={{ fontSize: 11 }}>{timeAgo(c.createdAt)}</div>
+                <div className="muted comment-time">{timeAgo(c.createdAt)}</div>
               </div>
               {(c.authorId === userId || canModerate) && (
                 <IonButton fill="clear" color="medium" size="small" aria-label={t('community.deleteComment')}
@@ -165,7 +169,7 @@ function PostCard({ post, authorOf }: { post: Post; authorOf: (id: string) => Au
               )}
             </div>
           ))}
-          <div className="row">
+          <div className="row comment-form">
             <IonInput
               className="comment-input"
               aria-label={t('community.writeComment')}
@@ -175,8 +179,8 @@ function PostCard({ post, authorOf }: { post: Post; authorOf: (id: string) => Au
               onIonInput={(e) => setComment(String(e.detail.value ?? ''))}
               onKeyDown={(e) => e.key === 'Enter' && void sendComment()}
             />
-            <IonButton fill="clear" disabled={busy} aria-label={t('community.send')} onClick={sendComment}>
-              <IonIcon slot="icon-only" icon={send} />
+            <IonButton className="send-button" disabled={busy} aria-label={t('community.send')} onClick={sendComment}>
+              <IonIcon slot="icon-only" icon={arrowUp} />
             </IonButton>
           </div>
         </div>

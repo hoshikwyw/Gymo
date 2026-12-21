@@ -40,7 +40,7 @@ ion-tabs ion-tab-bar {
 ion-tab-button {
   --background: transparent; /* Ionic copies the bar's background onto each button */
   --color: var(--ios-label-3);
-  --color-selected: var(--ion-color-primary-shade);
+  --color-selected: var(--text-primary);
   --ripple-color: transparent;
   --padding-top: 2px;
   --padding-bottom: 2px;
@@ -49,7 +49,7 @@ ion-tab-button {
 }
 /* The selected tab sits in a tinted lens, as in iOS 26 and 27. */
 ion-tab-button.tab-selected {
-  background: rgba(var(--ion-color-primary-rgb), 0.12);
+  background: rgba(var(--ion-color-primary-rgb), var(--tint));
 }
 ion-tab-button ion-icon { font-size: 24px; }
 ion-tab-button ion-label { font-weight: 600; margin-top: 2px; }
@@ -83,7 +83,7 @@ ion-header ion-toolbar {
 ion-header.header-ios { box-shadow: none; }
 /* The scroll edge: blur plus a gray wash that fades out at the bottom. */
 ion-header.header-translucent .header-background {
-  background: linear-gradient(to bottom, rgba(242, 242, 247, 0.88) 55%, rgba(242, 242, 247, 0));
+  background: linear-gradient(to bottom, rgba(var(--scroll-edge), 0.88) 55%, rgba(var(--scroll-edge), 0));
   -webkit-backdrop-filter: blur(16px) saturate(180%);
   backdrop-filter: blur(16px) saturate(180%);
   -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
@@ -161,29 +161,36 @@ ion-button.button-small {
 ion-button.button-solid::part(native) {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
+/* The readable text shade of each color, used by tinted and plain buttons. */
+.ion-color-primary { --text-color: var(--text-primary); }
+.ion-color-success { --text-color: var(--text-success); }
+.ion-color-danger { --text-color: var(--text-danger); }
+.ion-color-tertiary { --text-color: var(--text-tertiary); }
+.ion-color-medium { --text-color: var(--text-medium); }
+ion-button.button-clear:not(.ion-color) { --color: var(--text-primary); }
+ion-back-button { --color: var(--text-primary); }
 /* Tinted: 12% of the color behind, text in its darker shade (5:1 or better). */
 ion-button.button-outline {
   --border-width: 0;
-  --background: rgba(var(--ion-color-primary-rgb), 0.12);
-  --background-activated: rgba(var(--ion-color-primary-rgb), 0.2);
-  --background-focused: rgba(var(--ion-color-primary-rgb), 0.2);
-  --background-hover: rgba(var(--ion-color-primary-rgb), 0.16);
-  --color: var(--ion-color-primary-shade);
+  --background: rgba(var(--ion-color-primary-rgb), var(--tint));
+  --background-activated: rgba(var(--ion-color-primary-rgb), calc(var(--tint) + 0.08));
+  --background-focused: rgba(var(--ion-color-primary-rgb), calc(var(--tint) + 0.08));
+  --background-hover: rgba(var(--ion-color-primary-rgb), calc(var(--tint) + 0.04));
+  --color: var(--text-primary);
 }
 ion-button.button-outline.ion-color::part(native) {
   border: 0;
-  background: rgba(var(--ion-color-base-rgb), 0.12);
-  color: var(--ion-color-shade);
+  background: rgba(var(--ion-color-base-rgb), var(--tint));
+  color: var(--text-color, var(--ion-color-shade));
 }
 /* Plain text buttons use the darker shade too: the base purple and red are under 4.5:1 on gray. */
-ion-button.button-clear.ion-color:not(.ion-color-light)::part(native) { color: var(--ion-color-shade); }
+ion-button.button-clear.ion-color:not(.ion-color-light)::part(native) { color: var(--text-color, var(--ion-color-shade)); }
 /* On the orange hero: frosted white. */
 ion-button.button-outline.ion-color-light::part(native) {
   background: rgba(255, 255, 255, 0.2);
   color: #fff;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
-ion-button.button-outline.ion-color-medium::part(native) { color: var(--ios-label-3); }
 /* Press feedback: a slight squeeze, like iOS buttons. */
 ion-button::part(native) { transition: transform 120ms ease, background-color 120ms ease; }
 ion-button.ion-activated::part(native) { transform: scale(0.97); }
@@ -196,7 +203,7 @@ ion-list.list-ios.list-inset {
 ion-item {
   --min-height: 52px;
   --border-color: var(--ios-separator);
-  --background-activated: #000;
+  --background-activated: var(--ios-label);
   --background-activated-opacity: 0.06;
 }
 ion-list.list-inset ion-item:last-child { --border-width: 0; --inner-border-width: 0; }
@@ -214,10 +221,10 @@ ion-segment {
 ion-segment-button {
   --border-radius: 999px;
   --border-width: 0;
-  --indicator-color: #fff;
-  --indicator-box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04), inset 0 1px 0 #fff;
+  --indicator-color: var(--thumb);
+  --indicator-box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
   --color: var(--ios-label-3);
-  --color-checked: #000;
+  --color-checked: var(--ios-label);
   font-weight: 600;
   letter-spacing: -0.01em;
 }
@@ -227,7 +234,7 @@ ion-input.input-fill-outline,
 ion-textarea.textarea-fill-outline,
 ion-select.select-fill-outline {
   --border-radius: var(--r-control);
-  --border-color: #d1d1d6;
+  --border-color: var(--ios-separator);
   --background: var(--ios-card);
   --highlight-color-focused: var(--ion-color-primary);
   --padding-start: 16px;
@@ -255,26 +262,26 @@ ion-modal.modal-sheet { --border-radius: var(--r-sheet); }
 ion-modal::part(handle) {
   width: 38px;
   height: 5px;
-  background: rgba(60, 60, 67, 0.3);
+  background: var(--ios-fill-strong);
 }
 
 /* ---------- Alerts: glass card with capsule buttons ---------- */
-ion-alert.alert-ios .alert-wrapper {
+ion-alert.ios .alert-wrapper {
   border-radius: var(--r-sheet);
-  background: rgba(250, 250, 252, 0.78);
+  background: var(--alert-bg);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-highlight), var(--glass-edge), 0 20px 60px rgba(0, 0, 0, 0.22);
 }
-ion-alert.alert-ios .alert-head { padding: 22px 20px 6px; }
-ion-alert.alert-ios .alert-title { font-size: 17px; font-weight: 700; }
-ion-alert.alert-ios .alert-message { font-size: 15px; color: var(--ios-label-3); padding: 0 20px 18px; }
-ion-alert.alert-ios .alert-button-group {
+ion-alert.ios .alert-head { padding: 22px 20px 6px; }
+ion-alert.ios .alert-title { font-size: 17px; font-weight: 700; }
+ion-alert.ios .alert-message { font-size: 15px; color: var(--ios-label-3); padding: 0 20px 18px; }
+ion-alert.ios .alert-button-group {
   gap: 8px;
   padding: 0 16px 16px;
   margin: 0;
 }
-ion-alert.alert-ios .alert-button {
+ion-alert.ios .alert-button {
   flex: 1 1 0;
   min-height: 48px;
   margin: 0;
@@ -285,18 +292,19 @@ ion-alert.alert-ios .alert-button {
   font-size: 17px;
   font-weight: 600;
 }
-ion-alert.alert-ios .alert-button-group-vertical .alert-button { flex: 0 0 auto; width: 100%; }
+ion-alert.ios .alert-button-group-vertical .alert-button { flex: 0 0 auto; width: 100%; }
 /* The main (last, non-cancel) action is prominent; destructive actions are red. */
-ion-alert.alert-ios .alert-button:last-child:not(.alert-button-role-cancel) {
+ion-alert.ios .alert-button:last-child:not(.alert-button-role-cancel) {
   background: var(--ion-color-primary);
   color: #fff;
 }
-ion-alert.alert-ios .alert-button.alert-button-role-destructive {
+ion-alert.ios .alert-button.alert-button-role-destructive { color: var(--text-danger); }
+ion-alert.ios .alert-button.alert-button-role-destructive:last-child:not(.alert-button-role-cancel) {
   background: var(--ion-color-danger);
   color: #fff;
 }
-ion-alert.alert-ios .alert-button-inner { justify-content: center; }
-ion-alert.alert-ios .alert-input {
+ion-alert.ios .alert-button-inner { justify-content: center; }
+ion-alert.ios .alert-input {
   border-radius: 12px;
   border: 0;
   background: var(--ios-fill);
@@ -305,27 +313,28 @@ ion-alert.alert-ios .alert-input {
 }
 
 /* ---------- Action sheets ---------- */
-ion-action-sheet.action-sheet-ios .action-sheet-group { border-radius: 28px; }
-ion-action-sheet.action-sheet-ios .action-sheet-group-cancel { border-radius: 999px; }
+ion-action-sheet.ios .action-sheet-group { border-radius: 28px; }
+ion-action-sheet.ios .action-sheet-group-cancel { border-radius: 999px; }
 
 /* ---------- Accessibility fallbacks ---------- */
 @media (prefers-reduced-transparency: reduce) {
   ion-tabs ion-tab-bar,
   .glass { --background: var(--glass-bg-solid); background: var(--glass-bg-solid); backdrop-filter: none; -webkit-backdrop-filter: none; }
   ion-header.header-translucent .header-background { background: var(--ios-bg); backdrop-filter: none; -webkit-backdrop-filter: none; mask-image: none; -webkit-mask-image: none; bottom: 0; }
-  ion-alert.alert-ios .alert-wrapper { background: var(--glass-bg-solid); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  ion-alert.ios .alert-wrapper { background: var(--glass-bg-solid); backdrop-filter: none; -webkit-backdrop-filter: none; }
   ion-toolbar ion-back-button::part(native),
   ion-toolbar ion-buttons ion-button:not(.button-strong)::part(native) { background: var(--glass-bg-solid); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   ion-tabs ion-tab-bar, .glass { --background: var(--glass-bg-solid); background: var(--glass-bg-solid); }
   ion-header.header-translucent .header-background { background: var(--ios-bg); mask-image: none; -webkit-mask-image: none; bottom: 0; }
-  ion-alert.alert-ios .alert-wrapper { background: var(--glass-bg-solid); }
+  ion-alert.ios .alert-wrapper { background: var(--glass-bg-solid); }
   ion-toolbar ion-back-button::part(native),
   ion-toolbar ion-buttons ion-button:not(.button-strong)::part(native) { background: var(--glass-bg-solid); }
 }
 @media (prefers-contrast: more) {
   :root { --glass-edge: 0 0 0 1px rgba(0, 0, 0, 0.45); --ios-separator: rgba(60, 60, 67, 0.5); }
+  :root.dark { --glass-edge: 0 0 0 1px rgba(255, 255, 255, 0.55); --ios-separator: rgba(200, 200, 210, 0.6); --ios-label-2: #c7c7cc; }
 }
 @media (prefers-reduced-motion: reduce) {
   ion-button.ion-activated::part(native) { transform: none; }
@@ -413,11 +422,11 @@ ion-progress-bar.workout-progress {
 .tone-orange { background: var(--ion-color-primary); }
 .tone-green { background: var(--ion-color-success); }
 .tone-amber { background: #b45309; }
-.tone-purple { background: var(--ion-color-tertiary-shade); }
+.tone-purple { background: #5443c9; }
 .tone-blue { background: #0b66c3; }
 .tone-gray { background: var(--ios-label-2); }
 .tone-red { background: var(--ion-color-danger-shade); }
-.danger-row { --color: var(--ion-color-danger-shade); }
+.danger-row { --color: var(--text-danger); }
 
 /* Number tiles: icon and label on top, the number under them (read out number first). */
 .stat-tile { display: flex; flex-direction: column-reverse; justify-content: space-between; gap: 10px; }
@@ -495,3 +504,51 @@ ion-badge.quiet-badge { --background: var(--ios-fill); --color: var(--ios-label-
 /* Plain one-line rows match the size of titled rows. */
 ion-list.list-inset ion-item > ion-label { font-size: 17px; }
 .app-status > ion-label.ios { font-size: 15px; line-height: 1.4; }
+
+/* ---------- Community ---------- */
+.post-meta, .comment-time { font-size: 13px; }
+.post-actions ion-button { font-variant-numeric: tabular-nums; }
+.comment-form { gap: 8px; }
+/* Send: a round button with an arrow, as in Messages. */
+ion-button.send-button { width: 44px; height: 44px; margin: 0; --padding-start: 0; --padding-end: 0; }
+button.composer { min-height: 72px; color: inherit; }
+
+/* Workout finished */
+.done-card { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding-block: 24px; }
+.done-badge {
+  display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; margin-bottom: 8px;
+  border-radius: 50%; font-size: 32px; color: #fff; background: #b45309;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* ---------- Toasts (Ding): glass capsules like iOS banners ---------- */
+:root .tst-viewport {
+  --tst-bg: var(--toast-bg);
+  --tst-fg: var(--ios-label);
+  --tst-success: var(--text-success);
+  --tst-error: var(--text-danger);
+  --tst-shadow: var(--glass-highlight), var(--glass-edge), var(--glass-shadow);
+  font-family: var(--ion-font-family);
+  font-size: 15px;
+}
+:root .tst { -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+html.lang-my .tst-copy { line-height: 1.6; padding-block: 9px; }
+@media (prefers-reduced-transparency: reduce) {
+  :root .tst-viewport { --tst-bg: var(--glass-bg-solid); }
+}
+
+/* Pinch zoom stays available; only the accidental double-tap zoom is off. */
+html { touch-action: manipulation; }
+
+/* ---------- Field help: readable in both appearances ---------- */
+ion-input.ios .input-bottom.input-bottom .helper-text.helper-text,
+ion-textarea.ios .textarea-bottom.textarea-bottom .helper-text.helper-text { color: var(--ios-label-2); }
+ion-input.ios .input-bottom,
+ion-textarea.ios .textarea-bottom { border-top: 0; padding-top: 0; }
+/* Quiet outline chips (reasons, quick picks) use the plain label color. */
+ion-button.ion-color-medium.button-outline::part(native) { color: var(--ios-label-3); }
+ion-chip.ion-color-medium.chip-outline { color: var(--ios-label-3); }
+
+/* Sheet headers are flat, so their buttons need no blur (blur here also breaks the sheet's round corners). */
+ion-modal ion-toolbar ion-buttons ion-button::part(native),
+ion-modal ion-toolbar ion-buttons ion-button.button-strong::part(native) { -webkit-backdrop-filter: none; backdrop-filter: none; }

@@ -9,10 +9,10 @@ interface Point {
 const W = 340;
 const H = 180;
 const PAD = { top: 16, right: 52, bottom: 24, left: 34 };
-const INK_2 = '#6b6d76'; // secondary text
-const GRID = '#eeeef2';
-const LINE = '#ff5a1f'; // brand orange (validated against white)
-const SURFACE = '#ffffff';
+const INK_2 = 'var(--ios-label-2)'; // secondary text
+const GRID = 'var(--chart-grid)';
+const LINE = 'var(--gymo-orange)'; // 3:1 on the white and the dark card
+const SURFACE = 'var(--ios-card)';
 
 /** Rounds the y-range out to clean ticks (step 1, 2 or 5 kg) with a few ticks. */
 function niceTicks(min: number, max: number) {
@@ -122,7 +122,7 @@ export default function WeightChart({
       {/* End dot with surface ring + direct label of the current value */}
       <circle cx={xs[last]} cy={ys[last]} r={4} fill={LINE} stroke={SURFACE} strokeWidth={2} />
       {active === null && (
-        <text x={xs[last] + 8} y={ys[last]} dy="0.32em" fontSize={12} fontWeight={700} fill="#15161c">
+        <text x={xs[last] + 8} y={ys[last]} dy="0.32em" fontSize={12} fontWeight={700} fill="var(--gymo-ink)">
           {values[last]} {unit}
         </text>
       )}
@@ -133,7 +133,7 @@ export default function WeightChart({
           <line x1={tip.px} x2={tip.px} y1={PAD.top} y2={PAD.top + plotH} stroke={INK_2} strokeWidth={1} />
           <circle cx={tip.px} cy={tip.py} r={4} fill={LINE} stroke={SURFACE} strokeWidth={2} />
           <g transform={`translate(${tipX}, 0)`}>
-            <rect width={tipW} height={36} rx={8} fill="#15161c" opacity={0.92} />
+            <rect width={tipW} height={36} rx={8} fill="var(--chart-tip)" />
             <text x={10} y={15} fontSize={13} fontWeight={700} fill="#fff">
               {tip.p.value} {unit}
             </text>
