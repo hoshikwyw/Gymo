@@ -3,7 +3,7 @@
 -- they can and cannot do. Everything is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(210);
+select plan(224);
 
 -- Ids from seed.sql
 --   gym       10000000-…-01  Power House Gym (code POWER1)
@@ -582,6 +582,29 @@ set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-0000000000a3
 select is_empty($$select 1 from storage.objects where name like '%/payments/%'$$, 'another gym cannot open the proofs');
 select throws_ok($$select public.set_payment_proof('00000000-0000-4000-8000-000000000000', null)$$, 'P0001', 'errors.notAllowed',
   'an unknown payment is refused');
+reset role;
+
+-- ---------------------------------------------------------------- transaction numbers
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000009", "role": "authenticated"}';
+select lives_ok($$select public.renew_membership('20000000-0000-4000-8000-000000000002', 1, 77000, 'kbzpay', transaction_no => ' ၀၁၀၀ 1234-abc ')$$, 'staff record a transaction number');
+select results_eq($$select transaction_no from public.payments where amount = 77000$$, array['01001234ABC'], 'it is stored tidy: Latin digits, no spaces');
+select throws_ok($$select public.renew_membership('20000000-0000-4000-8000-000000000003', 1, 50000, 'kbzpay', transaction_no => '0100 1234 ABC')$$, 'P0001', 'errors.transactionUsed',
+  'the same number cannot quietly pay for two members');
+select is_empty($$select 1 from public.payments where amount = 50000 and transaction_no = '01001234ABC'$$, 'and nothing is recorded');
+select lives_ok($$select public.renew_membership('20000000-0000-4000-8000-000000000003', 1, 77002, 'kbzpay', transaction_no => '01001234ABC', allow_repeat => true)$$,
+  'unless the front desk confirms it');
+select lives_ok($$select public.renew_membership('20000000-0000-4000-8000-000000000003', 1, 77001, 'wavepay', transaction_no => '')$$, 'the number is optional');
+select throws_ok($$select public.renew_membership('20000000-0000-4000-8000-000000000003', 1, 50000, 'kbzpay', transaction_no => '12')$$, 'P0001', 'errors.transactionNo', 'a number that is too short is refused');
+select lives_ok($$select public.renew_membership('20000000-0000-4000-8000-000000000003', 1, 77003, 'cash', transaction_no => '01001234ABC')$$, 'cash ignores the number');
+select ok((select transaction_no is null from public.payments where amount = 77003), 'and stores none');
+select lives_ok($$select public.set_transaction_no((select id from public.payments where amount = 77001), '01001234ABC')$$, 'staff add a missing number; another wallet may use the same one');
+select throws_ok($$select public.set_transaction_no((select id from public.payments where amount = 77001), '99999')$$, 'P0001', 'errors.notAllowed', 'staff cannot change a number');
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000003", "role": "authenticated"}';
+select throws_ok($$select public.set_transaction_no((select id from public.payments limit 1), '99999')$$, 'P0001', 'errors.notAllowed', 'a member cannot set a number');
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001", "role": "authenticated"}';
+select lives_ok($$select public.set_transaction_no((select id from public.payments where amount = 77001), '5555 6666')$$, 'the owner corrects a number');
+select lives_ok($$select public.set_transaction_no((select id from public.payments where amount = 77001), null)$$, 'the owner clears a number');
 reset role;
 
 select * from finish();

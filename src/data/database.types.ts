@@ -418,6 +418,7 @@ export type Database = {
           months: number;
           paid_at: string;
           proof_path: string | null;
+          transaction_no: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -429,6 +430,7 @@ export type Database = {
           months: number;
           paid_at?: string;
           proof_path?: string | null;
+          transaction_no?: string | null;
         };
         Update: {
           amount?: number;
@@ -439,6 +441,7 @@ export type Database = {
           months?: number;
           paid_at?: string;
           proof_path?: string | null;
+          transaction_no?: string | null;
         };
         Relationships: [
           {
@@ -1043,11 +1046,13 @@ export type Database = {
       remove_staff: { Args: { staff_id: string }; Returns: string };
       renew_membership: {
         Args: {
+          allow_repeat?: boolean;
           amount: number;
           member_id: string;
           method: Database["public"]["Enums"]["payment_method"];
           months: number;
           proof?: string;
+          transaction_no?: string;
         };
         Returns: {
           auth_user_id: string | null;
@@ -1104,6 +1109,10 @@ export type Database = {
       };
       rotate_checkin_code: { Args: Record<PropertyKey, never>; Returns: string };
       set_payment_proof: { Args: { payment_id: string; proof: string }; Returns: string };
+      set_transaction_no: {
+        Args: { allow_repeat?: boolean; payment_id: string; transaction_no: string };
+        Returns: string;
+      };
       toggle_like: { Args: { post_id: string }; Returns: boolean };
       unlink_member_account: {
         Args: { member_id: string };

@@ -74,8 +74,9 @@ export default function ExportData() {
         day(p.paidAt), name(p)?.name ?? t('export.removedMember'), name(p)?.phone ?? '',
         p.amount, t(`pay.${p.method}`), p.months,
         p.method === 'cash' ? '' : t(p.proof ? 'common.yes' : 'common.no'),
+        p.transactionNo ? { code: p.transactionNo } : '',
       ]);
-      const header = ['date', 'name', 'phone', 'amount', 'method', 'months', 'proof'].map((c) => t(`export.col.${c}`));
+      const header = ['date', 'name', 'phone', 'amount', 'method', 'months', 'proof', 'number'].map((c) => t(`export.col.${c}`));
       return saveTextFile(`gymo-payments-${range.name}.csv`, toCsv(header, rows));
     }, { loading: 'export.preparing', success: doneMessage });
 

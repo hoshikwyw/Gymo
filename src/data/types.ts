@@ -73,6 +73,8 @@ export interface Payment {
   paidAt: string;
   /** The payment screenshot. Open it with api.proofUrl(): this is a storage path, not a link. */
   proof?: string;
+  /** The wallet's transaction number, tidied by cleanTransactionNo(). */
+  transactionNo?: string;
 }
 
 export interface Exercise {

@@ -7,6 +7,7 @@ import type { AuthError, PostgrestError, SupabaseClient } from '@supabase/supaba
 import { isMyanmarMobile, loginEmail } from '../lib/phone';
 import { useSession } from '../store/session';
 import type { Database, Json } from './database.types';
+import { cleanTransactionNo } from '../lib/transactionNo';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
@@ -119,7 +120,7 @@ const toPlan = (r: Row<'plans'>): WorkoutPlan => ({
 
 const toPayment = (r: Row<'payments'>): Payment => ({
   id: r.id, gymId: r.gym_id, memberId: r.member_id, amount: r.amount, method: r.method, months: r.months, paidAt: r.paid_at,
-  proof: r.proof_path ?? undefined,
+  proof: r.proof_path ?? undefined, transactionNo: r.transaction_no ?? undefined,
 });
 
 const toWorkoutLog = (r: Row<'workout_logs'>): WorkoutLog => ({
@@ -418,6 +419,7 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
       try {
         return toUser(await q(sb.rpc('renew_membership', {
           member_id: memberId, months: input.months, amount: input.amount, method: input.method, proof,
+          transaction_no: input.transactionNo, allow_repeat: input.allowRepeat,
         }).single()));
       } catch (e) {
         removePhoto(proof);
@@ -442,6 +444,13 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
         throw e;
       }
     },
+
+    listPaymentsByNumber: async (gymId, method, transactionNo) =>
+      (await q(sb.from('payments').select('*').eq('gym_id', gymId).eq('method', method)
+        .eq('transaction_no', cleanTransactionNo(transactionNo)))).map(toPayment),
+
+    setTransactionNo: async (paymentId, transactionNo, allowRepeat) =>
+      q(sb.rpc('set_transaction_no', { payment_id: paymentId, transaction_no: transactionNo ?? '', allow_repeat: allowRepeat })),
 
     proofUrl: async (proof) => {
       const url = (await signedUrls([proof]))(proof);

@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import ContactButtons from '../../components/ContactButtons';
 import LiftList from '../../components/LiftList';
-import { PaymentList, ProofPicker } from '../../components/PaymentProof';
+import { PaymentList, ProofPicker, useRepeatCheck } from '../../components/PaymentProof';
 import { PauseControls } from '../../components/MembershipPause';
 import ReminderModal from '../../components/ReminderModal';
 import StatusBadge from '../../components/StatusBadge';
@@ -278,6 +278,8 @@ function RenewModal({ member, isOpen, onClose }: { member: User; isOpen: boolean
   const [amount, setAmount] = useState<number | null>(null);
   const [method, setMethod] = useState<PaymentMethod>('cash');
   const [proof, setProof] = useState<string>();
+  const [number, setNumber] = useState('');
+  const { check, checking } = useRepeatCheck();
 
   const priceFor = (m: number) => pricing.find((p) => p.months === m)?.price ?? 0;
   const shownAmount = amount ?? priceFor(months);
@@ -286,14 +288,23 @@ function RenewModal({ member, isOpen, onClose }: { member: User; isOpen: boolean
   const current = member.membershipEnd ? new Date(member.membershipEnd) : new Date(0);
   const newEnd = addMonths(current > new Date() ? current : new Date(), months);
 
+  // A screenshot and its number belong to this payment only: never carry them over to the next one.
+  const forget = () => { setProof(undefined); setNumber(''); };
+
   const save = async () => {
-    const ok = await run(() => api.renewMembership(member.id, { months, amount: shownAmount, method, proof: method === 'cash' ? undefined : proof }), {
+    const wallet = method !== 'cash';
+    const answer = wallet ? await check(member.gymId, method, number) : 'new';
+    if (!answer) return;
+    const ok = await run(() => api.renewMembership(member.id, {
+      months, amount: shownAmount, method, proof: wallet ? proof : undefined, transactionNo: wallet ? number : undefined,
+      allowRepeat: answer === 'repeat',
+    }), {
       loading: 'toast.saving',
       success: (m) => i18n.t('toast.renewed', { date: formatDate(m.membershipEnd!, lang) }),
     });
     if (ok) {
       setAmount(null);
-      setProof(undefined);
+      forget();
       onClose();
     }
   };
@@ -301,8 +312,7 @@ function RenewModal({ member, isOpen, onClose }: { member: User; isOpen: boolean
   return (
     <IonModal
       isOpen={isOpen} expandToScroll={false} initialBreakpoint={0.75}  breakpoints={[0, 0.75, 1]}
-      // A screenshot belongs to this payment only: never carry it over to the next one.
-      onDidDismiss={() => { setProof(undefined); onClose(); }}
+      onDidDismiss={() => { forget(); onClose(); }}
     >
       <IonHeader>
         <IonToolbar>
@@ -311,7 +321,7 @@ function RenewModal({ member, isOpen, onClose }: { member: User; isOpen: boolean
           </IonButtons>
           <IonTitle>{t('members.renew')}</IonTitle>
           <IonButtons slot="end">
-            <IonButton strong disabled={busy || shownAmount <= 0} onClick={save}>{t('common.save')}</IonButton>
+            <IonButton strong disabled={busy || checking || shownAmount <= 0} onClick={save}>{t('common.save')}</IonButton>
           </IonButtons>
         </IonToolbar>
       </IonHeader>
@@ -354,7 +364,15 @@ function RenewModal({ member, isOpen, onClose }: { member: User; isOpen: boolean
             </IonSegment>
           </div>
 
-          {method !== 'cash' && <ProofPicker photo={proof} onChange={setProof} />}
+          {method !== 'cash' && (
+            <>
+              <ProofPicker photo={proof} onChange={setProof} />
+              <IonInput
+                label={t('proof.number')} labelPlacement="stacked" fill="outline" autocomplete="off" autocapitalize="characters"
+                maxlength={60} helperText={t('proof.numberHint')} value={number} onIonInput={(e) => setNumber(e.detail.value ?? '')}
+              />
+            </>
+          )}
 
           <div className="card">
             <div className="muted">{t('members.newEnd')}</div>

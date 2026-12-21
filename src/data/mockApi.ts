@@ -7,6 +7,7 @@ import { addDays, addMonths, daysLeft, isPaused, todayKey } from '../lib/dates';
 import { parseCheckInCode } from '../lib/checkInCode';
 import type { ImportMember } from '../lib/memberImport';
 import { phoneKey } from '../lib/phone';
+import { cleanTransactionNo, isTransactionNo } from '../lib/transactionNo';
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
@@ -91,6 +92,17 @@ export interface JoinInput { code: string; name: string; phone: string; password
 export interface CreateGymInput { gymName: string; name: string; phone: string; password: string }
 /** Tables whose changes other people need to see right away. */
 export type LiveTable = 'posts' | 'comments' | 'post_likes' | 'announcements' | 'check_ins';
+
+/** Tidies a transaction number, and refuses one the gym already used for the same wallet, like the database. */
+function checkTransactionNo(db: Db, gymId: string, method: PaymentMethod, raw?: string | null, allowRepeat = false, exceptId?: string) {
+  const no = cleanTransactionNo(raw ?? '');
+  if (!no) return undefined;
+  if (!isTransactionNo(no)) throw new AppError('errors.transactionNo');
+  if (!allowRepeat && db.payments.some((p) => p.gymId === gymId && p.method === method && p.transactionNo === no && p.id !== exceptId)) {
+    throw new AppError('errors.transactionUsed');
+  }
+  return no;
+}
 
 export const mockApi = {
   // ---------- Auth ----------
@@ -341,15 +353,21 @@ export const mockApi = {
     }),
 
   /** Records a payment and extends membership from today or from the current end date, whichever is later. */
-  renewMembership: (memberId: string, input: { months: number; amount: number; method: PaymentMethod; proof?: string }) =>
+  renewMembership: (memberId: string, input: {
+    months: number; amount: number; method: PaymentMethod; proof?: string; transactionNo?: string;
+    /** The front desk confirmed that this transaction number was used before. */
+    allowRepeat?: boolean;
+  }) =>
     write((db) => {
       const member = must(db.users.find((u) => u.id === memberId));
+      const transactionNo = input.method === 'cash' ? undefined
+        : checkTransactionNo(db, member.gymId, input.method, input.transactionNo, input.allowRepeat);
       const current = member.membershipEnd ? new Date(member.membershipEnd) : new Date(0);
       const from = current > new Date() ? current : new Date();
       member.membershipEnd = addMonths(from, input.months).toISOString();
       db.payments.push({
         id: id('p'), gymId: member.gymId, memberId, amount: input.amount, method: input.method,
-        months: input.months, paidAt: new Date().toISOString(), proof: input.proof,
+        months: input.months, paidAt: new Date().toISOString(), proof: input.proof, transactionNo,
       });
       return member;
     }),
@@ -366,6 +384,18 @@ export const mockApi = {
     write((db) => {
       const payment = must(db.payments.find((p) => p.id === paymentId));
       payment.proof = photo ?? undefined;
+      return paymentId;
+    }),
+
+  /** Payments of one wallet that already carry this transaction number. */
+  listPaymentsByNumber: (gymId: string, method: PaymentMethod, transactionNo: string) =>
+    read((db) => db.payments.filter((p) => p.gymId === gymId && p.method === method && p.transactionNo === cleanTransactionNo(transactionNo))),
+
+  /** Adds the transaction number, or clears it with null. Staff may only add a missing one. */
+  setTransactionNo: (paymentId: string, transactionNo: string | null, allowRepeat = false) =>
+    write((db) => {
+      const payment = must(db.payments.find((p) => p.id === paymentId));
+      payment.transactionNo = checkTransactionNo(db, payment.gymId, payment.method, transactionNo, allowRepeat, paymentId);
       return paymentId;
     }),
 
