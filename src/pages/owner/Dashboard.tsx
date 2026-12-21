@@ -104,21 +104,23 @@ export default function Dashboard() {
               const last = lastReminder(reminders, m.id);
               return (
                 <IonItem key={m.id} routerLink={`/owner/members/${m.id}`} detail={false} className="renew-row">
-                  <UserAvatar slot="start" id={m.id} />
                   <IonLabel className="ion-text-wrap">
-                    {/* The badge sits by the name, not at the row's end, so the buttons get the full width. */}
-                    <div className="row renew-head">
-                      <h3>{m.name}</h3>
+                    {/* Who and how long on top; the three buttons share the full width under them. */}
+                    <div className="renew-head">
+                      <UserAvatar id={m.id} />
+                      <div>
+                        <h3>{m.name}</h3>
+                        <p>{membershipText(t, m.membershipEnd)}</p>
+                      </div>
                       <StatusBadge end={m.membershipEnd} pausedUntil={m.pausedUntil} />
                     </div>
-                    <p>{membershipText(t, m.membershipEnd)}</p>
                     {last && (
                       <p className="row reminder-last">
                         <IonIcon icon={clock} aria-hidden="true" />
                         {reminderLine(last, people)}
                       </p>
                     )}
-                    <ContactButtons phone={m.phone}>
+                    <ContactButtons phone={m.phone} plain>
                       {/* preventDefault too: the row is a link, and a tap inside it would also open the member. */}
                       <IonButton size="small" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setReminding(m); }}>
                         <IonIcon slot="start" icon={bell} />

@@ -550,8 +550,9 @@ html.lang-my .stat-tile .stat-label { line-height: 1.6; }
 .member-end { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: 13px; color: var(--ios-label-2); white-space: nowrap; margin-inline-start: 8px; }
 
 /* Renew soon rows: avatar level with the name, buttons with room above them. */
-.renew-row .user-avatar { align-self: flex-start; margin-top: 12px; }
-.renew-row .contact-buttons { margin-top: 12px; }
+.renew-row .contact-buttons { margin-top: 14px; }
+/* The line between members runs the full width, like the buttons. */
+.renew-row { --inner-padding-end: 16px; }
 /* Burmese labels are longer: without icons the three buttons stay on one line. */
 html.lang-my .renew-row .contact-buttons ion-icon { display: none; }
 
