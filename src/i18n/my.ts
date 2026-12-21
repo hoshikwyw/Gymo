@@ -180,6 +180,16 @@ const my: Translation = {
     onNow: 'ယခု ရှိနေ', finished: 'ပြီးပြီ', noClasses: 'အတန်း မရှိ', noClassesToday: 'ယနေ့ အတန်း မရှိပါ။',
     seeWeek: 'အပတ်စဉ် အချိန်ဇယား', week: 'အချိန်ဇယား', todayHours: 'ယနေ့ ဖွင့်ချိန်:',
   },
+  proof: {
+    title: 'Wallet ငွေပေးချေမှုများ', intro: 'သင့် KBZPay၊ WavePay၊ AYA Pay မှတ်တမ်းနှင့် တိုက်စစ်ပါ။ ငွေပေးချေမှုကို နှိပ်ပြီး screenshot ကြည့်ပါ။',
+    all: 'အားလုံး', missing: 'Screenshot မရှိ', thisMonth: 'ယခုလ', lastMonth: 'ပြီးခဲ့သောလ',
+    summary: 'ငွေပေးချေမှု {{count}} ခု · {{total}}',
+    empty: 'ဤကာလတွင် Wallet ငွေပေးချေမှု မရှိပါ။', noneMissing: 'Wallet ငွေပေးချေမှုတိုင်းတွင် screenshot ရှိပါသည်။',
+    screenshot: 'ငွေလွှဲ screenshot', add: 'Screenshot ထည့်မည်', view: 'Screenshot ကြည့်မည်',
+    hint: 'အသင်းဝင်ထံမှ screenshot တောင်းပါ။ Screenshot ကို ပြင်ဆင်နိုင်သဖြင့် ငွေပမာဏ၊ ရက်စွဲနှင့် လုပ်ငန်းစဉ်နံပါတ်ကို သင့် Wallet App တွင်လည်း စစ်ပါ။',
+    replace: 'အစားထိုးမည်', remove: 'ဖယ်ရှားမည်', removeConfirm: 'ငွေပေးချေမှု ကျန်ရှိမည်ဖြစ်ပြီး screenshot သာ ဖယ်ရှားပါမည်။',
+    saved: 'Screenshot သိမ်းပြီးပါပြီ', removed: 'Screenshot ဖယ်ရှားပြီးပါပြီ',
+  },
   import: {
     title: 'စာရင်း ထည့်သွင်းမည်', emptyGym: 'အသင်းဝင် မရှိသေးပါ။ တစ်ဦးချင်း ထည့်ပါ သို့မဟုတ် ရှိပြီးသား စာရင်းကို ထည့်သွင်းပါ။',
     intro: 'Excel၊ Google Sheets သို့မဟုတ် CSV ဖိုင်မှ အသင်းဝင်စာရင်းကို ထည့်သွင်းနိုင်ပါသည်။ အရင်ကြည့်ရှုစစ်ဆေးရပြီး အတည်ပြုမှသာ ထည့်ပါမည်။',
@@ -215,7 +225,7 @@ const my: Translation = {
     col: {
       name: 'အမည်', phone: 'ဖုန်း', status: 'အခြေအနေ', ends: 'သက်တမ်းကုန်ရက်', plan: 'အစီအစဉ်', goal: 'ပန်းတိုင်', joined: 'ဝင်ခဲ့သည့်ရက်',
       app: 'App သုံး', lastVisit: 'နောက်ဆုံး လာရောက်ရက်', visits30d: 'လာရောက်မှု (၃၀ ရက်)', totalPaid: 'စုစုပေါင်း ပေးချေငွေ (ကျပ်)',
-      date: 'ရက်စွဲ', amount: 'ပမာဏ (ကျပ်)', method: 'ပေးချေနည်း', months: 'လ',
+      date: 'ရက်စွဲ', amount: 'ပမာဏ (ကျပ်)', method: 'ပေးချေနည်း', months: 'လ', proof: 'Screenshot',
     },
   },
   checkInQr: {
@@ -278,6 +288,7 @@ const my: Translation = {
     gymSaved: 'ဂျင်အချက်အလက် သိမ်းပြီးပါပြီ', profileSaved: 'ကိုယ်ရေး သိမ်းပြီးပါပြီ', compressing: 'ဓာတ်ပုံ ပြင်ဆင်နေသည်…', photoReady: 'ဓာတ်ပုံ အဆင်သင့်',
   },
   errors: {
+    photoMissing: 'ဤဓာတ်ပုံကို ဖွင့်၍ မရပါ။ ထပ်စမ်းပါ။',
     wrongCheckInCode: 'ဝင်ရောက်ကုဒ် မှားနေပါသည်။ ဂျင်ကောင်တာရှိ QR ကို စကင်ဖတ်ပါ။',
     notFound: 'ရှာမတွေ့ပါ။', invalidCode: 'ဤဂျင်ကုဒ် မရှိပါ။', expired: 'သင့်အသင်းဝင်သက်တမ်း ကုန်သွားပါပြီ။',
     alreadyCheckedIn: 'ယနေ့ ဝင်ရောက်ပြီးသား ဖြစ်ပါသည်။',

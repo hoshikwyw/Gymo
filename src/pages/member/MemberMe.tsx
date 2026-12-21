@@ -1,11 +1,12 @@
 import {
-  IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList, IonModal, IonNote,
+  IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonModal,
   IonPage, IonTitle, IonToolbar,
 } from '@ionic/react';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import AccountSettings from '../../components/AccountSettings';
+import { PaymentList } from '../../components/PaymentProof';
 import ContactButtons from '../../components/ContactButtons';
 import StatusBadge from '../../components/StatusBadge';
 import { api } from '../../data/api';
@@ -13,7 +14,7 @@ import { PausedNote } from '../../components/MembershipPause';
 import { GymHoursLine } from '../../components/Timetable';
 import { useGym, useMe, useMyCheckIns, usePayments, useWorkoutLogs } from '../../data/queries';
 import type { User } from '../../data/types';
-import { formatDate, formatMMK, membershipText } from '../../lib/dates';
+import { formatDate, membershipText } from '../../lib/dates';
 import { toast, useAction } from '../../lib/notify';
 import UserAvatar from '../../components/UserAvatar';
 import { edit } from '../../lib/icons';
@@ -78,17 +79,7 @@ export default function MemberMe() {
             {payments.length === 0 ? (
               <div className="empty">{t('members.noPayments')}</div>
             ) : (
-              <IonList inset>
-                {payments.map((p) => (
-                  <IonItem key={p.id}>
-                    <IonLabel>
-                      <h3>{formatMMK(p.amount)}</h3>
-                      <p>{t(`pay.${p.method}`)} · {t('members.months', { count: p.months })}</p>
-                    </IonLabel>
-                    <IonNote slot="end">{formatDate(p.paidAt, lang)}</IonNote>
-                  </IonItem>
-                ))}
-              </IonList>
+              <PaymentList payments={payments} />
             )}
 
             {gym && (

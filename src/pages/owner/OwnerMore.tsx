@@ -14,7 +14,7 @@ import { toast, useAction } from '../../lib/notify';
 import { useIsOwner, useSession } from '../../store/session';
 import { IconTile, SectionHead } from '../../components/Tiles';
 import StaffCard from './StaffCard';
-import { add, calendar, copy, edit, qr, receipt, share, trash, upload } from '../../lib/icons';
+import { add, calendar, coin, copy, edit, qr, receipt, share, trash, upload } from '../../lib/icons';
 
 /**
  * "More" tab: join code, check-in QR, prices and announcements. The owner also edits the gym,
@@ -98,6 +98,12 @@ export default function OwnerMore() {
                 <IonItem routerLink="/owner/more/timetable" detail>
                   <IconTile slot="start" icon={calendar} tone="blue" />
                   <IonLabel>{t('timetable.editorTitle')}</IonLabel>
+                </IonItem>
+              )}
+              {isOwner && (
+                <IonItem routerLink="/owner/more/payments" detail>
+                  <IconTile slot="start" icon={coin} tone="amber" />
+                  <IonLabel>{t('proof.title')}</IonLabel>
                 </IonItem>
               )}
               {isOwner && (

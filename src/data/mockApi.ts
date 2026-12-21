@@ -341,7 +341,7 @@ export const mockApi = {
     }),
 
   /** Records a payment and extends membership from today or from the current end date, whichever is later. */
-  renewMembership: (memberId: string, input: { months: number; amount: number; method: PaymentMethod }) =>
+  renewMembership: (memberId: string, input: { months: number; amount: number; method: PaymentMethod; proof?: string }) =>
     write((db) => {
       const member = must(db.users.find((u) => u.id === memberId));
       const current = member.membershipEnd ? new Date(member.membershipEnd) : new Date(0);
@@ -349,7 +349,7 @@ export const mockApi = {
       member.membershipEnd = addMonths(from, input.months).toISOString();
       db.payments.push({
         id: id('p'), gymId: member.gymId, memberId, amount: input.amount, method: input.method,
-        months: input.months, paidAt: new Date().toISOString(),
+        months: input.months, paidAt: new Date().toISOString(), proof: input.proof,
       });
       return member;
     }),
@@ -360,6 +360,17 @@ export const mockApi = {
         .filter((p) => p.gymId === gymId && (!memberId || p.memberId === memberId))
         .sort((a, b) => b.paidAt.localeCompare(a.paidAt)),
     ),
+
+  /** Adds the payment screenshot (a data: URL), or removes it with null. Staff may only add a missing one. */
+  setPaymentProof: (paymentId: string, photo: string | null) =>
+    write((db) => {
+      const payment = must(db.payments.find((p) => p.id === paymentId));
+      payment.proof = photo ?? undefined;
+      return paymentId;
+    }),
+
+  /** A link that shows the screenshot of a payment. */
+  proofUrl: (proof: string): Promise<string> => Promise.resolve(proof),
 
   // ---------- Exercises & plans ----------
   listExercises: (gymId: string) =>

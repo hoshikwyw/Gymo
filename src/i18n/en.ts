@@ -179,6 +179,16 @@ const en = {
     onNow: 'On now', finished: 'finished', noClasses: 'No classes', noClassesToday: 'No classes today.',
     seeWeek: 'Week timetable', week: 'Timetable', todayHours: 'Open today:',
   },
+  proof: {
+    title: 'Wallet payments', intro: 'Compare these with your KBZPay, WavePay and AYA Pay history. Tap a payment to see its screenshot.',
+    all: 'All', missing: 'No screenshot', thisMonth: 'This month', lastMonth: 'Last month',
+    summary: '{{count}} payments · {{total}}', summary_one: '1 payment · {{total}}',
+    empty: 'No wallet payments in this period.', noneMissing: 'Every wallet payment has a screenshot.',
+    screenshot: 'Payment screenshot', add: 'Add screenshot', view: 'See screenshot',
+    hint: 'Ask the member to send it to you. Check the amount, date and transaction number in your own wallet app too: a screenshot can be edited.',
+    replace: 'Replace', remove: 'Remove', removeConfirm: 'The payment stays, but without its screenshot.',
+    saved: 'Screenshot saved', removed: 'Screenshot removed',
+  },
   import: {
     title: 'Import members', emptyGym: 'No members yet. Add them one by one, or bring in the list you already have.',
     intro: 'Bring your member list from Excel, Google Sheets or a CSV file. You see everything first; nothing is added until you confirm.',
@@ -214,7 +224,7 @@ const en = {
     col: {
       name: 'Name', phone: 'Phone', status: 'Status', ends: 'Membership ends', plan: 'Plan', goal: 'Goal', joined: 'Joined',
       app: 'Uses app', lastVisit: 'Last visit', visits30d: 'Visits (30 days)', totalPaid: 'Total paid (Ks)',
-      date: 'Date', amount: 'Amount (Ks)', method: 'Paid with', months: 'Months',
+      date: 'Date', amount: 'Amount (Ks)', method: 'Paid with', months: 'Months', proof: 'Screenshot',
     },
   },
   checkInQr: {
@@ -284,7 +294,7 @@ const en = {
     fileUnreadable: 'Could not read this file. Save it as .xlsx or .csv and try again.',
     listEmpty: 'No rows found in this list.', tooManyRows: 'Too many members at once. Import up to 2,000 at a time.',
     noPlan: 'No workout plan assigned.', storageFull: 'Storage is full. Try a smaller photo.', required: 'Please fill in all fields.',
-    photo: 'Could not read that photo.',
+    photo: 'Could not read that photo.', photoMissing: 'This photo could not be opened. Please try again.',
     wrongLogin: 'Wrong phone number or password.', weakPassword: 'The password needs at least 8 characters.',
     phoneInvalid: 'Enter a Myanmar mobile number, like 09 123 456 789.',
     phoneTaken: 'This phone number is already used in this gym.',

@@ -119,6 +119,7 @@ const toPlan = (r: Row<'plans'>): WorkoutPlan => ({
 
 const toPayment = (r: Row<'payments'>): Payment => ({
   id: r.id, gymId: r.gym_id, memberId: r.member_id, amount: r.amount, method: r.method, months: r.months, paidAt: r.paid_at,
+  proof: r.proof_path ?? undefined,
 });
 
 const toWorkoutLog = (r: Row<'workout_logs'>): WorkoutLog => ({
@@ -174,9 +175,10 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
 
   /**
    * Uploads a photo (a data: URL from compressImage, or a link to an existing photo) and returns its path.
-   * Private photos go under <gym>/<me>/private/, which storage lets only me read.
+   * Storage rules depend on the folder: only I can read <gym>/<me>/private/, and only the gym's staff
+   * and the member who paid can read <gym>/<me>/payments/.
    */
-  async function uploadPhoto(photo: string, privateToMe = false) {
+  async function uploadPhoto(photo: string, folder?: 'private' | 'payments') {
     const { userId, gymId } = useSession.getState();
     if (!userId || !gymId) throw new AppError('errors.notAllowed');
     let blob: Blob;
@@ -185,7 +187,7 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
     } catch {
       throw new AppError('errors.photo');
     }
-    const path = `${gymId}/${userId}/${privateToMe ? 'private/' : ''}${uuid()}.jpg`;
+    const path = `${gymId}/${userId}/${folder ? `${folder}/` : ''}${uuid()}.jpg`;
     await q(photos.upload(path, blob, { contentType: blob.type || 'image/jpeg', upsert: false }));
     return path;
   }
@@ -411,15 +413,40 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
 
     removeMember: async (memberId) => deleted(sb.from('profiles').delete().eq('id', memberId).select('id'), memberId),
 
-    renewMembership: async (memberId, input) =>
-      toUser(await q(sb.rpc('renew_membership', {
-        member_id: memberId, months: input.months, amount: input.amount, method: input.method,
-      }).single())),
+    renewMembership: async (memberId, input) => {
+      const proof = input.proof ? await uploadPhoto(input.proof, 'payments') : undefined;
+      try {
+        return toUser(await q(sb.rpc('renew_membership', {
+          member_id: memberId, months: input.months, amount: input.amount, method: input.method, proof,
+        }).single()));
+      } catch (e) {
+        removePhoto(proof);
+        throw e;
+      }
+    },
 
     listPayments: async (gymId, memberId) => {
       let req = sb.from('payments').select('*').eq('gym_id', gymId);
       if (memberId) req = req.eq('member_id', memberId);
       return (await q(req.order('paid_at', { ascending: false }))).map(toPayment);
+    },
+
+    setPaymentProof: async (paymentId, photo) => {
+      const proof = photo ? await uploadPhoto(photo, 'payments') : null;
+      try {
+        // The generated types do not know that this argument may be null.
+        removePhoto(await qMaybe(sb.rpc('set_payment_proof', { payment_id: paymentId, proof: proof as string })));
+        return paymentId;
+      } catch (e) {
+        removePhoto(proof);
+        throw e;
+      }
+    },
+
+    proofUrl: async (proof) => {
+      const url = (await signedUrls([proof]))(proof);
+      if (!url) throw new AppError('errors.photoMissing');
+      return url;
     },
 
     // ---------- Exercises & plans ----------
@@ -522,7 +549,7 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
     },
 
     addProgressPhoto: async (input) => {
-      const path = await uploadPhoto(input.photo, true);
+      const path = await uploadPhoto(input.photo, 'private');
       try {
         const r: Row<'progress_photos'> = await q(sb.from('progress_photos').insert({ member_id: input.memberId, photo_path: path }).select().single());
         return { id: r.id, memberId: r.member_id, takenAt: r.taken_at, photo: input.photo };

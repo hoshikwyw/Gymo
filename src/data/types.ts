@@ -71,6 +71,8 @@ export interface Payment {
   method: PaymentMethod;
   months: number;
   paidAt: string;
+  /** The payment screenshot. Open it with api.proofUrl(): this is a storage path, not a link. */
+  proof?: string;
 }
 
 export interface Exercise {

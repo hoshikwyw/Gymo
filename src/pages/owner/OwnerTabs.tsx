@@ -11,6 +11,7 @@ import Community from '../shared/Community';
 import CheckInQr from './CheckInQr';
 import ExportData from './ExportData';
 import ImportMembers from './ImportMembers';
+import WalletPayments from './WalletPayments';
 import TimetableEditor from './TimetableEditor';
 import Reports from './Reports';
 import { useIsOwner } from '../../store/session';
@@ -38,6 +39,7 @@ export default function OwnerTabs() {
         <Route path="/owner/more/checkin-qr" element={<CheckInQr />} />
         <Route path="/owner/more/export" element={<OwnerOnly><ExportData /></OwnerOnly>} />
         <Route path="/owner/more/import" element={<OwnerOnly><ImportMembers /></OwnerOnly>} />
+        <Route path="/owner/more/payments" element={<OwnerOnly><WalletPayments /></OwnerOnly>} />
         <Route path="/owner/more/timetable" element={<OwnerOnly><TimetableEditor /></OwnerOnly>} />
         <Route path="/owner" element={<Navigate to="/owner/dashboard" replace />} />
       </IonRouterOutlet>

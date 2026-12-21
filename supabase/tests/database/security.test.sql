@@ -3,7 +3,7 @@
 -- they can and cannot do. Everything is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(190);
+select plan(210);
 
 -- Ids from seed.sql
 --   gym       10000000-…-01  Power House Gym (code POWER1)
@@ -538,6 +538,50 @@ select lives_ok($$select public.pause_membership((select id from public.profiles
   'a membership can still be paused on its last day');
 select throws_ok($$select public.owner_check_in((select id from public.profiles where phone_key = '959555000111'))$$,
   'P0001', 'errors.paused', 'and then the member cannot be checked in');
+reset role;
+
+-- ---------------------------------------------------------------- payment proof
+insert into storage.objects (bucket_id, name) values
+  ('photos', '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000009/payments/90000000-0000-4000-8000-000000000001.jpg'), ('photos', '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000009/payments/90000000-0000-4000-8000-000000000002.jpg'), ('photos', '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000009/payments/90000000-0000-4000-8000-000000000003.jpg'), ('photos', '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000001/payments/90000000-0000-4000-8000-000000000004.jpg'), ('photos', '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000002/payments/90000000-0000-4000-8000-000000000005.jpg');
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000009", "role": "authenticated"}';
+select throws_ok($$select public.renew_membership('20000000-0000-4000-8000-000000000002', 1, 50000, 'kbzpay', '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000009/payments/90000000-0000-4000-8000-000000000009.jpg')$$, 'P0001', 'errors.invalidInput',
+  'a proof that was never uploaded is refused');
+select throws_ok($$select public.renew_membership('20000000-0000-4000-8000-000000000002', 1, 50000, 'kbzpay', '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000001/payments/90000000-0000-4000-8000-000000000004.jpg')$$, 'P0001', 'errors.invalidInput',
+  'a proof uploaded by someone else is refused');
+select lives_ok($$select public.renew_membership('20000000-0000-4000-8000-000000000002', 1, 50000, 'kbzpay', '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000009/payments/90000000-0000-4000-8000-000000000001.jpg')$$, 'staff record a payment with its screenshot');
+select throws_ok($$select public.renew_membership('20000000-0000-4000-8000-000000000002', 1, 50000, 'kbzpay', '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000009/payments/90000000-0000-4000-8000-000000000001.jpg')$$, 'P0001', 'errors.invalidInput',
+  'the same file cannot prove two payments');
+select lives_ok($$select public.renew_membership('20000000-0000-4000-8000-000000000002', 1, 50000, 'wavepay')$$, 'a payment can be recorded without a proof');
+select is(public.set_payment_proof((select id from public.payments where method = 'wavepay' and paid_at = now()), '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000009/payments/90000000-0000-4000-8000-000000000002.jpg'), null,
+  'staff add a missing proof later');
+select throws_ok($$select public.set_payment_proof((select id from public.payments where proof_path = '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000009/payments/90000000-0000-4000-8000-000000000002.jpg'), '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000009/payments/90000000-0000-4000-8000-000000000003.jpg')$$,
+  'P0001', 'errors.notAllowed', 'staff cannot replace a proof');
+select throws_ok($$select public.set_payment_proof((select id from public.payments where proof_path = '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000009/payments/90000000-0000-4000-8000-000000000002.jpg'), null)$$,
+  'P0001', 'errors.notAllowed', 'staff cannot remove a proof');
+select is_empty($$update public.payments set proof_path = null where proof_path is not null returning id$$, 'nor by changing the payment directly');
+select results_eq($$select count(*)::int from storage.objects where name like '%/payments/%'$$, array[5], 'staff can open the gym''s proofs');
+select ok(private.is_payment_proof('10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000009/payments/90000000-0000-4000-8000-000000000001.jpg') and not private.is_payment_proof('10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000009/payments/90000000-0000-4000-8000-000000000003.jpg'), 'only proofs in use are protected from deletion');
+
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000002", "role": "authenticated"}';
+select results_eq($$select count(*)::int from storage.objects where name in ('10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000009/payments/90000000-0000-4000-8000-000000000001.jpg', '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000009/payments/90000000-0000-4000-8000-000000000002.jpg')$$, array[2],
+  'a member can open the proofs of their own payments');
+select is_empty($$select 1 from storage.objects where name in ('10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000009/payments/90000000-0000-4000-8000-000000000003.jpg', '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000001/payments/90000000-0000-4000-8000-000000000004.jpg')$$, 'but no other proof files');
+select throws_ok($$select public.set_payment_proof((select id from public.payments limit 1), '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000002/payments/90000000-0000-4000-8000-000000000005.jpg')$$, 'P0001', 'errors.notAllowed',
+  'a member cannot add a proof');
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000003", "role": "authenticated"}';
+select is_empty($$select 1 from storage.objects where name like '%/payments/%'$$, 'another member cannot open anyone''s proof');
+
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001", "role": "authenticated"}';
+select is(public.set_payment_proof((select id from public.payments where proof_path = '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000009/payments/90000000-0000-4000-8000-000000000002.jpg'), '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000001/payments/90000000-0000-4000-8000-000000000004.jpg'), '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000009/payments/90000000-0000-4000-8000-000000000002.jpg',
+  'the owner replaces a proof and learns which file it was');
+select is(public.set_payment_proof((select id from public.payments where proof_path = '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000001/payments/90000000-0000-4000-8000-000000000004.jpg'), null), '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000001/payments/90000000-0000-4000-8000-000000000004.jpg',
+  'the owner removes a proof');
+select results_eq($$select count(*)::int from public.payments where proof_path is not null$$, array[1], 'one proof is left');
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-0000000000a3", "role": "authenticated"}';
+select is_empty($$select 1 from storage.objects where name like '%/payments/%'$$, 'another gym cannot open the proofs');
+select throws_ok($$select public.set_payment_proof('00000000-0000-4000-8000-000000000000', null)$$, 'P0001', 'errors.notAllowed',
+  'an unknown payment is refused');
 reset role;
 
 select * from finish();

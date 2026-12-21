@@ -1,6 +1,6 @@
 import {
   IonBackButton, IonButton, IonButtons, IonChip, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel,
-  IonList, IonModal, IonNote, IonPage, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonTitle,
+  IonList, IonModal, IonPage, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonTitle,
   IonToolbar, useIonAlert, useIonRouter,
 } from '@ionic/react';
 import { useState } from 'react';
@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import ContactButtons from '../../components/ContactButtons';
 import LiftList from '../../components/LiftList';
+import { PaymentList, ProofPicker } from '../../components/PaymentProof';
 import { PauseControls } from '../../components/MembershipPause';
 import ReminderModal from '../../components/ReminderModal';
 import StatusBadge from '../../components/StatusBadge';
@@ -220,19 +221,7 @@ export default function MemberDetail() {
             {payments.length === 0 ? (
               <div className="empty">{t('members.noPayments')}</div>
             ) : (
-              <IonList inset>
-                {payments.map((p) => (
-                  <IonItem key={p.id}>
-                    <IonLabel>
-                      <h3>{formatMMK(p.amount)}</h3>
-                      <p>
-                        {t(`pay.${p.method}`)} · {t('members.months', { count: p.months })}
-                      </p>
-                    </IonLabel>
-                    <IonNote slot="end">{formatDate(p.paidAt, lang)}</IonNote>
-                  </IonItem>
-                ))}
-              </IonList>
+              <PaymentList payments={payments} editable />
             )}
 
             {/* Only the server backend has app accounts; the offline demo leaves this undefined. */}
@@ -288,6 +277,7 @@ function RenewModal({ member, isOpen, onClose }: { member: User; isOpen: boolean
   const [months, setMonths] = useState(1);
   const [amount, setAmount] = useState<number | null>(null);
   const [method, setMethod] = useState<PaymentMethod>('cash');
+  const [proof, setProof] = useState<string>();
 
   const priceFor = (m: number) => pricing.find((p) => p.months === m)?.price ?? 0;
   const shownAmount = amount ?? priceFor(months);
@@ -297,18 +287,23 @@ function RenewModal({ member, isOpen, onClose }: { member: User; isOpen: boolean
   const newEnd = addMonths(current > new Date() ? current : new Date(), months);
 
   const save = async () => {
-    const ok = await run(() => api.renewMembership(member.id, { months, amount: shownAmount, method }), {
+    const ok = await run(() => api.renewMembership(member.id, { months, amount: shownAmount, method, proof: method === 'cash' ? undefined : proof }), {
       loading: 'toast.saving',
       success: (m) => i18n.t('toast.renewed', { date: formatDate(m.membershipEnd!, lang) }),
     });
     if (ok) {
       setAmount(null);
+      setProof(undefined);
       onClose();
     }
   };
 
   return (
-    <IonModal isOpen={isOpen} onDidDismiss={onClose} expandToScroll={false} initialBreakpoint={0.75} breakpoints={[0, 0.75, 1]}>
+    <IonModal
+      isOpen={isOpen} expandToScroll={false} initialBreakpoint={0.75}  breakpoints={[0, 0.75, 1]}
+      // A screenshot belongs to this payment only: never carry it over to the next one.
+      onDidDismiss={() => { setProof(undefined); onClose(); }}
+    >
       <IonHeader>
         <IonToolbar>
           <IonButtons slot="start">
@@ -358,6 +353,8 @@ function RenewModal({ member, isOpen, onClose }: { member: User; isOpen: boolean
               ))}
             </IonSegment>
           </div>
+
+          {method !== 'cash' && <ProofPicker photo={proof} onChange={setProof} />}
 
           <div className="card">
             <div className="muted">{t('members.newEnd')}</div>
