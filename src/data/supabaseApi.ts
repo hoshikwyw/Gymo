@@ -374,6 +374,8 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
         gym_id: gymId, role: 'member', name: input.name.trim(), phone: input.phone.trim(),
       }).select().single())),
 
+    importMembers: async (_gymId, members) => q(sb.rpc('import_members', { members: json(members) })),
+
     updateMember: async (memberId, patch) =>
       toUser(await q(sb.from('profiles').update({
         name: patch.name, phone: patch.phone,

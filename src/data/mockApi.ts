@@ -3,8 +3,9 @@
  * server. Used when no Supabase project is configured (see api.ts). supabaseApi.ts implements
  * the same functions against Supabase. Passwords are not checked here.
  */
-import { addDays, addMonths, isPaused, membershipStatus, todayKey } from '../lib/dates';
+import { addDays, addMonths, daysLeft, isPaused, todayKey } from '../lib/dates';
 import { parseCheckInCode } from '../lib/checkInCode';
+import type { ImportMember } from '../lib/memberImport';
 import { phoneKey } from '../lib/phone';
 import { AppError } from './errors';
 import { createSeed } from './seed';
@@ -68,10 +69,15 @@ const checkInCodeOf = (db: Db, gymId: string) => {
   return db.checkInCodes[gymId];
 };
 
+/** Refuses members who are not paid up or are paused. A membership lasts through its last day. */
+const mustBePaidUp = (member: User) => {
+  if (daysLeft(member.membershipEnd) < 0) throw new AppError('errors.expired');
+  if (isPaused(member.pausedUntil)) throw new AppError('errors.paused');
+};
+
 /** Paid-up members only, once a day. */
 const recordCheckIn = (db: Db, member: User): CheckIn => {
-  if (!member.membershipEnd || new Date(member.membershipEnd) < new Date()) throw new AppError('errors.expired');
-  if (isPaused(member.pausedUntil)) throw new AppError('errors.paused');
+  mustBePaidUp(member);
   const today = todayKey();
   if (db.checkIns.some((c) => c.memberId === member.id && todayKey(new Date(c.at)) === today)) {
     throw new AppError('errors.alreadyCheckedIn');
@@ -251,6 +257,21 @@ export const mockApi = {
       return user;
     }),
 
+  /** Adds members from the owner's old list. Phones already in the gym are left as they are. Returns how many were added. */
+  importMembers: (gymId: string, members: ImportMember[]) =>
+    write((db) => {
+      const known = new Set(db.users.filter((u) => u.gymId === gymId).map((u) => phoneKey(u.phone)));
+      const now = new Date().toISOString();
+      const noon = (day: string) => new Date(`${day}T12:00:00`).toISOString();
+      const fresh = members.filter((m) => !known.has(phoneKey(m.phone)));
+      db.users.push(...fresh.map((m): User => ({
+        id: id('u'), gymId, role: 'member', name: m.name, phone: m.phone,
+        createdAt: m.joined && noon(m.joined) < now ? noon(m.joined) : now,
+        membershipEnd: m.ends && noon(m.ends), planId: null, planDay: 0,
+      })));
+      return fresh.length;
+    }),
+
   updateMember: (memberId: string, patch: Partial<Pick<User, 'name' | 'phone' | 'goal' | 'goalWeightKg' | 'heightCm'>>) =>
     write((db) => Object.assign(must(db.users.find((u) => u.id === memberId)), patch)),
 
@@ -262,15 +283,15 @@ export const mockApi = {
     write((db) => {
       const m = must(db.users.find((u) => u.id === memberId && u.role === 'member'));
       if (!Number.isInteger(days) || days < 1 || days > 90 || reason.length > 100) throw new AppError('errors.invalidInput');
-      if (!m.membershipEnd || new Date(m.membershipEnd) < new Date()) throw new AppError('errors.expired');
       if (isPaused(m.pausedUntil)) throw new AppError('errors.alreadyPaused');
+      mustBePaidUp(m);
       const starts = todayKey();
       const ends = todayKey(addDays(new Date(), days - 1));
       db.pauses = [...(db.pauses ?? []), {
         id: id('pz'), memberId, starts, ends, days, reason: reason.trim(), resumedOn: null, createdAt: new Date().toISOString(),
       }];
       m.pausedUntil = ends;
-      m.membershipEnd = addDays(new Date(m.membershipEnd), days).toISOString();
+      m.membershipEnd = addDays(new Date(m.membershipEnd!), days).toISOString();
       return m;
     }),
 
@@ -398,9 +419,7 @@ export const mockApi = {
       if (Object.entries(weights).some(([ex, kg]) => !completed.includes(ex) || !(kg >= 0.5 && kg <= 500))) {
         throw new AppError('errors.invalidInput');
       }
-      const status = membershipStatus(member.membershipEnd, member.pausedUntil);
-      if (status === 'paused') throw new AppError('errors.paused');
-      if (status === 'expired' || status === 'none') throw new AppError('errors.expired');
+      mustBePaidUp(member);
       const plan = must(db.plans.find((p) => p.id === member.planId), 'errors.noPlan');
       const dayIndex = (member.planDay ?? 0) % plan.days.length;
       db.workoutLogs.push({ id: id('w'), memberId, planId: plan.id, dayIndex, completed, weights, doneAt: new Date().toISOString() });
@@ -416,8 +435,7 @@ export const mockApi = {
   checkIn: (memberId: string, code: string) =>
     write((db) => {
       const member = must(db.users.find((u) => u.id === memberId));
-      if (!member.membershipEnd || new Date(member.membershipEnd) < new Date()) throw new AppError('errors.expired');
-      if (isPaused(member.pausedUntil)) throw new AppError('errors.paused');
+      mustBePaidUp(member);
       if (parseCheckInCode(code) !== checkInCodeOf(db, member.gymId)) throw new AppError('errors.wrongCheckInCode');
       return recordCheckIn(db, member);
     }),

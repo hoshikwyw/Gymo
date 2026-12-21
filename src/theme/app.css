@@ -873,6 +873,13 @@ ion-chip ion-icon {
 .export-note { display: flex; gap: 8px; align-items: flex-start; font-size: var(--fs-body); }
 .export-note ion-icon { font-size: 18px; flex-shrink: 0; margin-top: 2px; }
 
+/* ---------- Member import ---------- */
+.import-source { overflow-wrap: anywhere; }
+.import-counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 16px; text-align: center; font-size: var(--fs-caption); color: var(--gymo-muted); }
+.import-counts strong { display: block; font-size: var(--fs-h2); font-variant-numeric: tabular-nums; color: var(--ion-text-color); }
+.import-preview [slot='end'] { font-size: var(--fs-caption); color: var(--gymo-muted); white-space: nowrap; }
+.import-hint { margin: 0 0 8px; }
+
 /* ---------- Timetable ---------- */
 .gym-state { gap: 8px; align-items: center; font-size: var(--fs-body); margin-bottom: 4px; }
 .gym-state > ion-icon { font-size: 20px; color: var(--ios-label-2); }

@@ -3,7 +3,7 @@
 -- they can and cannot do. Everything is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(177);
+select plan(190);
 
 -- Ids from seed.sql
 --   gym       10000000-…-01  Power House Gym (code POWER1)
@@ -165,7 +165,9 @@ update public.profiles set membership_end = (now() at time zone 'Asia/Yangon')::
   where id = '20000000-0000-4000-8000-000000000004';
 set local role authenticated;
 select isnt_empty('select 1 from public.plans', 'a member can still read the plans on the last day');
+select lives_ok($$select public.check_in('BAHAN234')$$, 'a member can still check in on the last day');
 reset role;
+delete from public.check_ins where member_id = '20000000-0000-4000-8000-000000000004' and at = now();
 update public.profiles set membership_end = now() - interval '5 days' where id = '20000000-0000-4000-8000-000000000004';
 set local role authenticated;
 reset role;
@@ -395,6 +397,12 @@ select throws_ok(
   $$insert into public.profiles (gym_id, role, name, phone) values
     ('10000000-0000-4000-8000-000000000001', 'staff', 'Sneaky', '09 111 000 333')$$,
   '42501', null, 'staff cannot add staff');
+select throws_ok(
+  $$insert into public.profiles (gym_id, role, name, phone, membership_end) values
+    ('10000000-0000-4000-8000-000000000001', 'member', 'Freebie', '09 111 000 444', now() + interval '1 year')$$,
+  '42501', null, 'staff cannot add a member who is already paid up');
+select throws_ok($$select public.import_members('[{"name": "Freebie", "phone": "09 111 000 444", "ends": "2027-01-01"}]')$$,
+  'P0001', 'errors.notAllowed', 'staff cannot import members');
 select ok((select membership_end > now() from public.renew_membership('20000000-0000-4000-8000-0000000000b1', 1, 50000, 'cash')),
   'staff renew a membership');
 select results_eq($$select member_id from public.owner_check_in('20000000-0000-4000-8000-0000000000b1')$$,
@@ -497,6 +505,39 @@ select is_empty('select 1 from public.membership_pauses', 'another gym cannot se
 select throws_ok(
   $$insert into public.comments (post_id, text) values ('60000000-0000-4000-8000-000000000001', 'hi')$$,
   '42501', null, 'another gym cannot comment on Power House''s posts');
+reset role;
+
+-- ---------------------------------------------------------------- the owner imports an old member list
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001", "role": "authenticated"}';
+select results_eq(
+  $$select public.import_members('[
+    {"name": " Daw Mya ", "phone": "09 555 000 111", "ends": "2027-03-05", "joined": "2025-01-31"},
+    {"name": "U Ba", "phone": "+95 9 555 000 222", "ends": null},
+    {"name": "Not Thiri", "phone": "09250111222", "ends": "2030-01-01"}]')$$,
+  array[2], 'the owner imports members; a phone already in the gym is skipped');
+select results_eq(
+  $$select name || ' ' || (membership_end at time zone 'Asia/Yangon')::date || ' ' || (created_at at time zone 'Asia/Yangon')::date
+    from public.profiles where phone_key = '959555000111'$$,
+  array['Daw Mya 2027-03-05 2025-01-31'], 'the end date and join date are kept');
+select results_eq($$select name from public.profiles where phone_key = '959250111222'$$, array['Ma Thiri'],
+  'a member already in the gym is not changed by an import');
+select is_empty($$select 1 from public.payments p join public.profiles m on m.id = p.member_id where m.phone_key like '959555000%'$$,
+  'an import records no payments');
+select ok((select membership_end is null from public.profiles where phone_key = '959555000222'), 'without an end date a member is not paid yet');
+select throws_ok($$select public.import_members('[{"name": "Ok", "phone": "09 555 000 333"}, {"name": "Bad", "phone": "12"}]')$$,
+  'P0001', 'errors.invalidInput', 'an import with a wrong phone number is refused');
+select throws_ok($$select public.import_members('[{"name": "Bad", "phone": "09 555 000 333", "ends": "2027-02-31"}]')$$,
+  'P0001', 'errors.invalidInput', 'an import with a date that does not exist is refused');
+select throws_ok($$select public.import_members('[]')$$, 'P0001', 'errors.invalidInput', 'an empty import is refused');
+reset role;
+update public.profiles set membership_end = (now() at time zone 'Asia/Yangon')::date::timestamp at time zone 'Asia/Yangon'
+  where phone_key = '959555000111';
+set local role authenticated;
+select lives_ok($$select public.pause_membership((select id from public.profiles where phone_key = '959555000111'), 7)$$,
+  'a membership can still be paused on its last day');
+select throws_ok($$select public.owner_check_in((select id from public.profiles where phone_key = '959555000111'))$$,
+  'P0001', 'errors.paused', 'and then the member cannot be checked in');
 reset role;
 
 select * from finish();

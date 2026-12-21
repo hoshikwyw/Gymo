@@ -907,6 +907,7 @@ export type Database = {
         }[];
       };
       gym_report: { Args: { month: string }; Returns: Json };
+      import_members: { Args: { members: Json }; Returns: number };
       join_gym: {
         Args: { code: string; member_name: string; member_phone: string };
         Returns: {

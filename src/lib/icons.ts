@@ -92,6 +92,7 @@ export const edit = icon(line('M15.2 4.3a1.9 1.9 0 0 1 2.7 0l1.8 1.8a1.9 1.9 0 0
 export const trash = icon(line('M4 6.5h16M9.5 6.5V4.8a1.3 1.3 0 0 1 1.3-1.3h2.4a1.3 1.3 0 0 1 1.3 1.3v1.7M6 6.5l.8 12.1a2 2 0 0 0 2 1.9h6.4a2 2 0 0 0 2-1.9L18 6.5M10 10.5v6M14 10.5v6'));
 export const copy = icon(box(8.5, 8.5, 12, 12, 2) + line('M5.5 15.5H5A1.5 1.5 0 0 1 3.5 14V5A1.5 1.5 0 0 1 5 3.5h9A1.5 1.5 0 0 1 15.5 5v.5'));
 export const download = icon(line('M12 3.5V15M7.5 10.5L12 15l4.5-4.5M4 17v1.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V17'));
+export const upload = icon(line('M12 15V3.5M7.5 8L12 3.5 16.5 8M4 17v1.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V17'));
 export const camera = icon(line('M3 8.5a2 2 0 0 1 2-2h2.3l1.3-2h6.8l1.3 2H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z') + circle(12, 12.9, 3.7));
 export const cameraOff = icon(line('M9.7 4.5h5.7l1.3 2H19a2 2 0 0 1 2 2V17M18 19.5H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2M9.3 10.3a3.7 3.7 0 0 0 5.2 5.2M3.5 3.5l17 17'));
 export const clear = icon(RING + line('M9 9l6 6M15 9l-6 6'));

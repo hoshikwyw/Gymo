@@ -12,7 +12,7 @@ import { api } from '../../data/api';
 import { useMembers } from '../../data/queries';
 import { daysLeft, membershipStatus, membershipText, type MembershipStatus } from '../../lib/dates';
 import { toast, useAction } from '../../lib/notify';
-import { useSession } from '../../store/session';
+import { useIsOwner, useSession } from '../../store/session';
 import UserAvatar from '../../components/UserAvatar';
 import { add, clear, search } from '../../lib/icons';
 
@@ -24,6 +24,7 @@ export default function Members() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [adding, setAdding] = useState(false);
+  const isOwner = useIsOwner();
 
   const counts = useMemo(() => {
     const c: Record<Filter, number> = { all: members.length, active: 0, paused: 0, expiring: 0, expired: 0, none: 0 };
@@ -85,7 +86,14 @@ export default function Members() {
         ) : isError ? (
           <ErrorState onRetry={() => void refetch()} />
         ) : shown.length === 0 ? (
-          <EmptyState pose="search">{t('members.noMembers')}</EmptyState>
+          members.length === 0 && isOwner ? (
+            // A new gym: most owners already have a list somewhere.
+            <EmptyState pose="welcome" action={<IonButton routerLink="/owner/more/import">{t('import.title')}</IonButton>}>
+              {t('import.emptyGym')}
+            </EmptyState>
+          ) : (
+            <EmptyState pose="search">{t('members.noMembers')}</EmptyState>
+          )
         ) : (
           <IonList inset>
             {shown.map((m) => (
