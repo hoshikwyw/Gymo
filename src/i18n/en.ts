@@ -6,7 +6,7 @@ const en = {
     save: 'Save', cancel: 'Cancel', delete: 'Delete', add: 'Add', edit: 'Edit', close: 'Close', search: 'Search',
     call: 'Call', viber: 'Viber', done: 'Done', today: 'Today', kg: 'kg', cm: 'cm', kcal: 'kcal', optional: 'optional',
     confirmDelete: 'Delete this? This cannot be undone.', yes: 'Yes', no: 'No', none: 'None', days: '{{count}} days', days_one: '{{count}} day',
-    language: 'Language', logout: 'Log out', loading: 'Loading…',
+    language: 'Language', settings: 'Settings', logout: 'Log out', loading: 'Loading…',
   },
   oops: {
     title: 'Something went wrong', hint: 'Check your internet connection, then try again.', retry: 'Try again',

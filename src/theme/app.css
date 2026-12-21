@@ -928,9 +928,15 @@ ion-chip ion-icon {
 .hours-grid { display: flex; flex-direction: column; }
 .hours-row { display: flex; flex-direction: column; gap: 4px; padding: 8px 0 12px; border-top: 1px solid var(--ios-separator); }
 .hours-row:first-child { border-top: 0; padding-top: 0; }
-.sound-toggle { width: 100%; min-height: 44px; }
-.sound-toggle .card-title { margin: 0; }
-.sound-toggle .muted { margin: 2px 0 0; font-size: var(--fs-caption); white-space: normal; }
+/* Settings list: name on the left, a compact switch on the right, every row the same height. */
+.settings-list ion-item { --min-height: 64px; }
+.settings-list h3 { margin: 0; font-size: var(--fs-h3); font-weight: 500; letter-spacing: -0.015em; color: var(--ion-text-color); }
+.settings-list p { margin: 2px 0 0; font-size: var(--fs-caption); color: var(--ios-label-2); white-space: normal; }
+.settings-list ion-segment { width: auto; flex-shrink: 0; margin: 0; }
+.settings-list ion-segment:not(.segment-scrollable) ion-segment-button { min-width: 44px; min-height: 40px; --padding-start: 9px; --padding-end: 9px; }
+.settings-list ion-segment-button ion-icon { font-size: 20px; margin: 0; }
+.settings-list .sound-toggle { width: 100%; min-height: 44px; }
+.settings-list.log-out h3 { color: var(--text-danger); font-weight: 600; }
 
 .hours-row ion-toggle { width: 100%; min-height: 44px; font-weight: 600; }
 .hours-times { display: flex; align-items: center; gap: 8px; }
@@ -979,3 +985,38 @@ ion-chip ion-icon {
 .renew-row .contact-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .renew-row .contact-buttons ion-button { --padding-start: 4px; --padding-end: 4px; margin: 0; min-width: 0; }
 .reminder-form textarea { line-height: 1.7 !important; }
+
+/* ---------- Welcome: orange hero with the bear, and the form on a sheet over it ---------- */
+.welcome-inner { position: relative; max-width: 520px; margin: 0 auto; }
+.welcome-hero {
+  padding: calc(var(--ion-safe-area-top, 0px) + 12px) 20px 0;
+  color: #fff;
+  background:
+    radial-gradient(circle at 85% 70%, rgba(255, 138, 61, 0.7) 0, rgba(255, 138, 61, 0) 60%),
+    linear-gradient(135deg, var(--gymo-orange-deep) 0%, var(--gymo-orange-deeper) 100%);
+}
+.welcome-hero .welcome-inner { height: 236px; }
+.welcome-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.welcome-bar h1 { margin: 0; line-height: 1; }
+.welcome-bar .logo { color: #fff; }
+.welcome-bar ion-segment { width: auto; margin: 0; --background: rgba(0, 0, 0, 0.22); border-color: rgba(255, 255, 255, 0.28); }
+.welcome-bar ion-segment:not(.segment-scrollable) ion-segment-button {
+  min-width: 44px; min-height: 40px; --padding-start: 10px; --padding-end: 10px;
+  --color: #fff; --color-checked: #1c1c1e; --indicator-color: #fff;
+}
+.welcome-slogan {
+  margin: 36px 0 0; width: calc(100% - 148px);
+  font-size: clamp(21px, 6.2vw, 30px); font-weight: 700; line-height: 1.15; letter-spacing: -0.03em; text-wrap: balance;
+}
+html.lang-my .welcome-slogan { margin-top: 28px; font-size: clamp(20px, 6vw, 26px); line-height: 1.7; letter-spacing: 0; }
+/* The sheet covers the bear's feet, so it looks like it stands behind it. */
+.welcome-hero .mascot { position: absolute; right: 0; bottom: 4px; margin: 0; }
+.welcome-sheet {
+  position: relative; margin-top: -24px; padding: 20px 0 calc(var(--ion-safe-area-bottom, 0px) + 24px);
+  min-height: calc(100vh - var(--ion-safe-area-top, 0px) - 224px); box-sizing: border-box;
+  border-radius: 28px 28px 0 0; background: var(--ion-background-color);
+}
+.auth-form ion-input > ion-icon[slot='start'] { font-size: 22px; margin-inline-end: 12px; color: var(--ios-label-2); }
+.auth-form ion-input.has-focus > ion-icon[slot='start'] { color: var(--ion-color-primary); }
+/* Burmese stacks vowels under the line: taller fields so the label and the text both fit. */
+html.lang-my .auth-form .form-group ion-input, html.lang-my ion-input.input-fill-outline { min-height: 70px; }

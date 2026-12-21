@@ -9,7 +9,7 @@ const my: Translation = {
     save: 'သိမ်းမည်', cancel: 'မလုပ်တော့ပါ', delete: 'ဖျက်မည်', add: 'ထည့်မည်', edit: 'ပြင်မည်', close: 'ပိတ်မည်',
     search: 'ရှာရန်', call: 'ဖုန်းခေါ်', viber: 'Viber', done: 'ပြီးပြီ', today: 'ယနေ့', kg: 'ကီလို', cm: 'စင်တီ',
     kcal: 'ကယ်လိုရီ', optional: 'မဖြစ်မနေမဟုတ်', confirmDelete: 'ဖျက်မှာ သေချာပါသလား။ ပြန်ယူလို့ မရပါ။',
-    yes: 'ဟုတ်ကဲ့', no: 'မဟုတ်ပါ', none: 'မရှိ', days: '{{count}} ရက်', language: 'ဘာသာစကား', logout: 'ထွက်မည်', loading: 'ဖွင့်နေသည်…',
+    yes: 'ဟုတ်ကဲ့', no: 'မဟုတ်ပါ', none: 'မရှိ', days: '{{count}} ရက်', language: 'ဘာသာစကား', settings: 'ဆက်တင်များ', logout: 'ထွက်မည်', loading: 'ဖွင့်နေသည်…',
   },
   oops: {
     title: 'တစ်ခုခု မှားယွင်းသွားသည်', hint: 'အင်တာနက်ကို စစ်ဆေးပြီး ထပ်စမ်းကြည့်ပါ။', retry: 'ထပ်စမ်းမည်',

@@ -502,12 +502,6 @@ ion-progress-bar.workout-progress {
   font-variant-numeric: tabular-nums;
 }
 
-/* Welcome: compact language switch under the logo. */
-.lang-pill {
-  max-width: 240px;
-  margin: 16px auto 0;
-}
-
 /* Login form: one box per field, the button below. */
 .auth-form {
   margin: 0 16px;

@@ -1,8 +1,9 @@
 import {
-  IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonInputPasswordToggle, IonModal, IonTitle, IonToolbar,
+  IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonInputPasswordToggle, IonItem, IonLabel, IonModal, IonTitle, IonToolbar,
 } from '@ionic/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { IconTile } from './Tiles';
 import { api } from '../data/api';
 import { useMe } from '../data/queries';
 import { toast, useAction } from '../lib/notify';
@@ -42,16 +43,16 @@ function PasswordForm({ onDone }: { onDone?: () => void }) {
   );
 }
 
-/** "Change password" button for settings; opens a sheet with the form. */
-export function ChangePasswordButton() {
+/** "Change password" row for the settings list; opens a sheet with the form. */
+export function ChangePasswordItem() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
     <>
-      <IonButton fill="outline" expand="block" onClick={() => setOpen(true)}>
-        <IonIcon slot="start" icon={key} aria-hidden="true" />
-        {t('password.change')}
-      </IonButton>
+      <IonItem button detail onClick={() => setOpen(true)}>
+        <IconTile slot="start" icon={key} tone="amber" />
+        <IonLabel><h3>{t('password.change')}</h3></IonLabel>
+      </IonItem>
       <IonModal isOpen={open} onDidDismiss={() => setOpen(false)} expandToScroll={false} initialBreakpoint={0.6} breakpoints={[0, 0.6, 1]}>
         <IonHeader>
           <IonToolbar>

@@ -1,5 +1,5 @@
 import {
-  IonBadge, IonButton, IonContent, IonInput, IonInputPasswordToggle, IonItem, IonLabel, IonList, IonPage,
+  IonBadge, IonButton, IonContent, IonIcon, IonInput, IonInputPasswordToggle, IonItem, IonLabel, IonList, IonPage,
   IonSegment, IonSegmentButton,
 } from '@ionic/react';
 import { useState } from 'react';
@@ -11,7 +11,7 @@ import { api, backend } from '../../data/api';
 import { useDemoUsers } from '../../data/queries';
 import type { User } from '../../data/types';
 import { toast, useAction } from '../../lib/notify';
-import { eye, eyeOff } from '../../lib/icons';
+import { call, dumbbell, eye, eyeOff, key, person, qr } from '../../lib/icons';
 import { isMyanmarMobile } from '../../lib/phone';
 import { homePath, useSession } from '../../store/session';
 import i18n from '../../i18n';
@@ -88,18 +88,21 @@ export default function Welcome() {
 
   return (
     <IonPage>
-      <IonContent fullscreen className="ion-padding-vertical">
-        <div style={{ textAlign: 'center', padding: '20px 16px 4px' }}>
-          <Mascot pose={mode === 'login' ? 'wave' : 'welcome'} height={156} />
-          <h1 style={{ margin: '12px 0 0' }}><Logo size={44} /></h1>
-          <p className="muted" style={{ margin: '6px 0 0' }}>{t('app.slogan')}</p>
-        </div>
+      <IonContent fullscreen className="welcome">
+        <header className="welcome-hero">
+          <div className="welcome-inner">
+            <div className="welcome-bar">
+              <h1><Logo size={26} /></h1>
+              <LanguageToggle />
+            </div>
+            <p className="welcome-slogan">{t('app.slogan')}</p>
+            <Mascot pose={mode === 'login' ? 'wave' : 'welcome'} height={176} />
+          </div>
+        </header>
 
-        <div className="lang-pill">
-          <LanguageToggle />
-        </div>
-
-        <div className="pad" style={{ marginTop: 16 }}>
+        <div className="welcome-sheet">
+        <div className="welcome-inner">
+        <div className="pad">
           <IonSegment value={mode} onIonChange={(e) => setMode(e.detail.value as Mode)}>
             <IonSegmentButton value="login"><IonLabel>{t('auth.tabLogin')}</IonLabel></IonSegmentButton>
             <IonSegmentButton value="join"><IonLabel>{t('auth.tabJoin')}</IonLabel></IonSegmentButton>
@@ -121,24 +124,33 @@ export default function Welcome() {
             <IonInput
               label={t('auth.code')} labelPlacement="stacked" placeholder="POWER1" autocapitalize="characters"
               value={form.code} onIonInput={set('code')}
-            />
+            >
+              <IonIcon slot="start" icon={qr} aria-hidden="true" />
+            </IonInput>
           )}
           {mode === 'create' && (
-            <IonInput label={t('auth.gymName')} labelPlacement="stacked" value={form.gymName} onIonInput={set('gymName')} />
+            <IonInput label={t('auth.gymName')} labelPlacement="stacked" value={form.gymName} onIonInput={set('gymName')}>
+              <IonIcon slot="start" icon={dumbbell} aria-hidden="true" />
+            </IonInput>
           )}
           {mode !== 'login' && (
-            <IonInput label={t('auth.name')} labelPlacement="stacked" autocomplete="name" value={form.name} onIonInput={set('name')} />
+            <IonInput label={t('auth.name')} labelPlacement="stacked" autocomplete="name" value={form.name} onIonInput={set('name')}>
+              <IonIcon slot="start" icon={person} aria-hidden="true" />
+            </IonInput>
           )}
           <IonInput
             label={t('auth.phone')} labelPlacement="stacked" type="tel" inputmode="tel" autocomplete="tel"
             placeholder="09 xxx xxx xxx" value={form.phone} onIonInput={set('phone')}
-          />
+          >
+            <IonIcon slot="start" icon={call} aria-hidden="true" />
+          </IonInput>
           <IonInput
             label={t('auth.password')} labelPlacement="stacked" type="password"
             autocomplete={mode === 'login' ? 'current-password' : 'new-password'}
             helperText={mode === 'login' ? undefined : t('auth.passwordHint')}
             value={form.password} onIonInput={set('password')}
           >
+            <IonIcon slot="start" icon={key} aria-hidden="true" />
             <IonInputPasswordToggle slot="end" showIcon={eye} hideIcon={eyeOff} />
           </IonInput>
           </div>
@@ -177,6 +189,8 @@ export default function Welcome() {
             </div>
           </>
         )}
+        </div>
+        </div>
       </IonContent>
     </IonPage>
   );

@@ -102,4 +102,14 @@ export const arrowRight = icon(line('M4.5 12h15M13 5.5l6.5 6.5-6.5 6.5'));
 export const arrowUp = icon(line('M12 19.5v-15M5.5 11L12 4.5l6.5 6.5'));
 export const arrowDown = icon(line('M12 4.5v15M5.5 13l6.5 6.5 6.5-6.5'));
 export const chevronLeft = icon(line('M15 5l-7 7 7 7'));
+
+// ---------- Settings ----------
+export const globe = icon(RING + line('M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3z'));
+export const sun = icon(circle(12, 12, 4) + line('M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4'));
+export const moon = icon(line('M20 14.3A8.3 8.3 0 0 1 9.7 4a8.3 8.3 0 1 0 10.3 10.3z'));
+/** Half light, half dark: follows the phone. */
+export const contrast = icon(RING + solid('M12 3a9 9 0 0 1 0 18z'));
+export const speaker = icon(line('M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11'));
+export const signOut = icon(line('M10 20.5H6a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2h4M15.5 16.5 20 12l-4.5-4.5M20 12H9.5'));
+
 export const chevronRight = icon(line('M9 5l7 7-7 7'));

@@ -19,8 +19,8 @@ export default function SoundToggle() {
         toast.success(t(next ? 'sound.on' : 'sound.off'));
       }}
     >
-      <p className="card-title">{t('sound.title')}</p>
-      <p className="muted">{t('sound.hint')}</p>
+      <h3>{t('sound.title')}</h3>
+      <p>{t('sound.hint')}</p>
     </IonToggle>
   );
 }
