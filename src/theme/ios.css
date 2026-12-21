@@ -662,3 +662,27 @@ ion-modal ion-toolbar ion-title { position: relative; padding-inline: 4px; }
 html.lang-my ion-modal ion-toolbar ion-title { font-size: var(--fs-body); line-height: 1.5; }
 html.lang-my ion-modal ion-toolbar ion-buttons ion-button { font-size: var(--fs-body); --padding-start: 12px; --padding-end: 12px; }
 html.lang-my ion-modal ion-toolbar ion-buttons ion-button:not(.button-has-icon-only)::part(native) { padding-inline: 12px; }
+
+/* ---------- Narrow phones (360px, common on Android): keep every word whole ---------- */
+.day-chips ion-button::part(native) { padding-inline: 2px; }
+.card > .row > ion-button { flex-shrink: 0; white-space: nowrap; }
+ion-segment:not(.segment-scrollable) ion-segment-button { --padding-start: 4px; --padding-end: 4px; }
+@media (max-width: 374px) {
+  ion-modal ion-toolbar ion-title { padding-inline: 0; font-size: var(--fs-body); }
+  ion-modal ion-toolbar ion-buttons ion-button:not(.button-has-icon-only)::part(native) { padding-inline: 11px; }
+  html.lang-my ion-modal ion-toolbar ion-title,
+  html.lang-my ion-modal ion-toolbar ion-buttons ion-button { font-size: var(--fs-caption); }
+  ion-tabs ion-tab-bar { left: 6px; right: 6px; padding: 4px; }
+  ion-tab-button { min-width: 44px; --padding-start: 2px; --padding-end: 2px; }
+  html.lang-my ion-tab-button ion-label { font-size: 11.5px; letter-spacing: -0.02em; }
+  ion-item > .user-avatar[slot='start'] { margin-inline-end: 12px; }
+  .member-end { margin-inline-start: 0; font-size: 12px; }
+  /* A phone number on one line. */
+  ion-item:has(.member-end) { --inner-padding-end: 8px; }
+  ion-item:has(.member-end) ion-label { margin-inline-end: 4px; }
+  ion-item:has(.member-end) ion-label p { font-size: 13px; white-space: nowrap; }
+  html.lang-my .day-chips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hours-times { gap: 6px; }
+  .hours-times input { padding: 0 8px; font-size: var(--fs-body); }
+  .hours-times input::-webkit-calendar-picker-indicator { margin-inline-start: 0; }
+}

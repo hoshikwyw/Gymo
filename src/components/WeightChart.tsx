@@ -43,7 +43,8 @@ export default function WeightChart({
   const times = points.map((p) => new Date(p.date).getTime());
   const t0 = times[0];
   const t1 = times[times.length - 1];
-  const plotW = W - PAD.left - PAD.right;
+  // Room for the labels at the line's end; the Burmese words are longer.
+  const plotW = W - PAD.left - (lang === 'my' ? 74 : PAD.right);
   const plotH = H - PAD.top - PAD.bottom;
   const x = (t: number) => PAD.left + (t1 === t0 ? plotW / 2 : ((t - t0) / (t1 - t0)) * plotW);
   const y = (v: number) => PAD.top + (1 - (v - lo) / (hi - lo || 1)) * plotH;

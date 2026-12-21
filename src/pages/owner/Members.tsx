@@ -152,7 +152,7 @@ function AddMemberModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => v
       </IonHeader>
       <IonContent className="ion-padding">
         <IonInput
-          label={t('auth.name')}
+          label={t('me.name')}
           labelPlacement="stacked"
           fill="outline"
           value={form.name}
