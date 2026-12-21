@@ -2,7 +2,6 @@ import {
   IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList, IonModal, IonTitle,
   IonToolbar, useIonAlert,
 } from '@ionic/react';
-import { add, personAddOutline, phonePortraitOutline, trashOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../data/api';
@@ -12,6 +11,7 @@ import type { Gym, User } from '../../data/types';
 import i18n from '../../i18n';
 import { toast, useAction } from '../../lib/notify';
 import UserAvatar from '../../components/UserAvatar';
+import { add, personAdd, phone, trash } from '../../lib/icons';
 
 /**
  * The owner's front-desk staff. Staff add members, take payments and check members in,
@@ -60,14 +60,14 @@ export default function StaffCard({ gym }: { gym: Gym }) {
                 {/* Only the server backend has app accounts; the offline demo leaves this undefined. */}
                 {s.appLinked !== undefined && (
                   <p className="row app-state">
-                    <IonIcon icon={s.appLinked ? phonePortraitOutline : personAddOutline} color={s.appLinked ? 'success' : 'medium'} aria-hidden="true" />
+                    <IonIcon icon={s.appLinked ? phone : personAdd} color={s.appLinked ? 'success' : 'medium'} aria-hidden="true" />
                     {s.appLinked ? t('members.appLinked') : t('staff.joinHint', { code: gym.joinCode })}
                   </p>
                 )}
               </IonLabel>
               <IonButton slot="end" fill="clear" color="medium" disabled={busy}
                 aria-label={t('staff.removeTitle', { name: s.name })} onClick={() => confirmRemove(s)}>
-                <IonIcon slot="icon-only" icon={trashOutline} />
+                <IonIcon slot="icon-only" icon={trash} />
               </IonButton>
             </IonItem>
           ))}

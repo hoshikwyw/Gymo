@@ -3,7 +3,6 @@ import {
   IonSpinner, IonTitle, IonToolbar,
 } from '@ionic/react';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
-import { arrowDown, arrowUp, card, chevronBack, chevronForward, logIn, people, personAdd } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import BarChart from '../../components/BarChart';
@@ -12,6 +11,7 @@ import { api } from '../../data/api';
 import type { GymReport } from '../../data/types';
 import { formatMMK, formatMonth, formatWeekdayDate, todayKey } from '../../lib/dates';
 import { useSession } from '../../store/session';
+import { arrowDown, arrowUp, chevronLeft, chevronRight, people, personAdd, receipt, turnstile } from '../../lib/icons';
 
 const shiftMonth = (month: string, by: number) => {
   const [y, m] = month.split('-').map(Number);
@@ -53,11 +53,11 @@ export default function Reports() {
         <IonToolbar>
           <div className="month-switch">
             <IonButton fill="outline" aria-label={t('report.prevMonth')} onClick={() => setMonth(shiftMonth(month, -1))}>
-              <IonIcon slot="icon-only" icon={chevronBack} />
+              <IonIcon slot="icon-only" icon={chevronLeft} />
             </IonButton>
             <strong aria-live="polite">{monthName}</strong>
             <IonButton fill="outline" aria-label={t('report.nextMonth')} disabled={month >= thisMonth} onClick={() => setMonth(shiftMonth(month, 1))}>
-              <IonIcon slot="icon-only" icon={chevronForward} />
+              <IonIcon slot="icon-only" icon={chevronRight} />
             </IonButton>
           </div>
         </IonToolbar>
@@ -120,9 +120,9 @@ function IncomeCard({ report }: { report: GymReport }) {
       </div>
 
       <div className="stats">
-        <StatTile icon={card} tone="orange" value={report.payments} label={t('report.payments')} />
+        <StatTile icon={receipt} tone="orange" value={report.payments} label={t('report.payments')} />
         <StatTile icon={personAdd} tone="green" value={report.newMembers} label={t('report.newMembers')} />
-        <StatTile icon={logIn} tone="blue" value={report.visits} label={t('report.visits')} />
+        <StatTile icon={turnstile} tone="blue" value={report.visits} label={t('report.visits')} />
         <StatTile icon={people} tone="purple" value={report.visitors} label={t('report.visitors')} />
       </div>
     </>

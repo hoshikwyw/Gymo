@@ -2,7 +2,6 @@ import {
   IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonList, IonModal, IonTitle, IonToolbar,
   useIonAlert,
 } from '@ionic/react';
-import { pauseCircleOutline, playCircleOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../data/api';
@@ -10,6 +9,7 @@ import { usePauses } from '../data/queries';
 import type { User } from '../data/types';
 import { addDays, formatDate, formatDay, isPaused, membershipStatus, todayKey } from '../lib/dates';
 import { toast, useAction } from '../lib/notify';
+import { pauseCircle, playCircle } from '../lib/icons';
 
 const QUICK_DAYS = [7, 14, 30];
 const REASONS = ['travel', 'sick', 'thingyan', 'work'] as const;
@@ -24,7 +24,7 @@ export function PausedNote({ member }: { member: User }) {
   if (!isPaused(member.pausedUntil)) return null;
   return (
     <div className="row pause-note">
-      <IonIcon icon={pauseCircleOutline} aria-hidden="true" />
+      <IonIcon icon={pauseCircle} aria-hidden="true" />
       <span>{t('pause.until', { date: formatDay(member.pausedUntil!, i18n.language) })}</span>
     </div>
   );
@@ -58,19 +58,19 @@ export function PauseControls({ member }: { member: User }) {
       {paused && (
         <div className="pause-banner">
           <div className="row">
-            <IonIcon icon={pauseCircleOutline} color="tertiary" aria-hidden="true" />
+            <IonIcon icon={pauseCircle} color="tertiary" aria-hidden="true" />
             <strong>{t('pause.until', { date: formatDay(member.pausedUntil!, lang) })}</strong>
           </div>
           <p className="muted">{t('pause.ownerHint')}</p>
           <IonButton fill="outline" color="tertiary" expand="block" disabled={busy} onClick={resume}>
-            <IonIcon slot="start" icon={playCircleOutline} aria-hidden="true" />
+            <IonIcon slot="start" icon={playCircle} aria-hidden="true" />
             {t('pause.resume')}
           </IonButton>
         </div>
       )}
       {(status === 'active' || status === 'expiring') && (
         <IonButton fill="clear" color="tertiary" expand="block" disabled={busy} onClick={() => setOpen(true)}>
-          <IonIcon slot="start" icon={pauseCircleOutline} aria-hidden="true" />
+          <IonIcon slot="start" icon={pauseCircle} aria-hidden="true" />
           {t('pause.pause')}
         </IonButton>
       )}

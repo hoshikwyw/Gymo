@@ -3,7 +3,6 @@ import {
 } from '@ionic/react';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import { useQueryClient } from '@tanstack/react-query';
-import { arrowUp, chatbubbleOutline, heart, heartOutline, trashOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import LeaderboardCard from '../../components/Leaderboard';
@@ -18,6 +17,7 @@ import { toast, useAction } from '../../lib/notify';
 import { useSession } from '../../store/session';
 import i18n from '../../i18n';
 import UserAvatar from '../../components/UserAvatar';
+import { arrowUp, heart, heartFilled, reply, trash } from '../../lib/icons';
 
 type Author = { id: string; name: string; role: Role };
 
@@ -132,7 +132,7 @@ function PostCard({ post, authorOf }: { post: Post; authorOf: (id: string) => Au
         {(post.authorId === userId || canModerate) && (
           <IonButton fill="clear" color="medium" size="small" aria-label={t('community.deletePost')}
             onClick={() => confirm(t('community.deletePost'), () => void run(() => api.deletePost(post.id), { success: 'toast.postDeleted' }))}>
-            <IonIcon slot="icon-only" icon={trashOutline} />
+            <IonIcon slot="icon-only" icon={trash} />
           </IonButton>
         )}
       </header>
@@ -143,11 +143,11 @@ function PostCard({ post, authorOf }: { post: Post; authorOf: (id: string) => Au
       <div className="row post-actions">
         <IonButton fill="clear" size="small" color={liked ? 'danger' : 'medium'} disabled={busy} onClick={like}
           aria-pressed={liked}>
-          <IonIcon slot="start" icon={liked ? heart : heartOutline} />
+          <IonIcon slot="start" icon={liked ? heartFilled : heart} />
           {t('community.likes', { count: post.likes.length })}
         </IonButton>
         <IonButton fill="clear" size="small" color="medium" onClick={() => setOpen(!open)} aria-expanded={open}>
-          <IonIcon slot="start" icon={chatbubbleOutline} />
+          <IonIcon slot="start" icon={reply} />
           {t('community.commentsCount', { count: post.comments.length })}
         </IonButton>
       </div>
@@ -164,7 +164,7 @@ function PostCard({ post, authorOf }: { post: Post; authorOf: (id: string) => Au
               {(c.authorId === userId || canModerate) && (
                 <IonButton fill="clear" color="medium" size="small" aria-label={t('community.deleteComment')}
                   onClick={() => confirm(t('community.deleteComment'), () => void run(() => api.deleteComment(post.id, c.id), { success: 'toast.commentDeleted' }))}>
-                  <IonIcon slot="icon-only" icon={trashOutline} />
+                  <IonIcon slot="icon-only" icon={trash} />
                 </IonButton>
               )}
             </div>

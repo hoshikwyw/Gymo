@@ -3,7 +3,6 @@ import {
 } from '@ionic/react';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import { useQueryClient } from '@tanstack/react-query';
-import { arrowForward, barbellOutline, checkmark, checkmarkCircle, flame, megaphoneOutline, playCircleOutline, qrCodeOutline, trophy } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import CheckInScanner from '../../components/CheckInScanner';
@@ -21,6 +20,7 @@ import {
 } from '../../lib/dates';
 import { formatKg, isWeighted, liftStats, newBests, parseKg } from '../../lib/lifts';
 import { toast, useAction } from '../../lib/notify';
+import { arrowRight, check, checkCircle, dumbbell, flame, megaphone, playCircle, scan, trophy } from '../../lib/icons';
 
 export default function Today() {
   const { t, i18n } = useTranslation();
@@ -79,7 +79,7 @@ export default function Today() {
                 {week.map((d, i) => (
                   <span key={d} className={`wk-day${visitedDays.has(d) ? ' on' : ''}${d === today ? ' today' : ''}`}>
                     <small>{t('today.weekLetters').split(',')[i]}</small>
-                    <i>{visitedDays.has(d) && <IonIcon icon={checkmark} />}</i>
+                    <i>{visitedDays.has(d) && <IonIcon icon={check} />}</i>
                   </span>
                 ))}
               </div>
@@ -98,13 +98,13 @@ export default function Today() {
 
             {canTrain && checkedInToday && (
               <div className="checked-in-pill">
-                <IonIcon icon={checkmarkCircle} />
+                <IonIcon icon={checkCircle} />
                 {t('today.checkedIn')}
               </div>
             )}
             {canTrain && !checkedInToday && (
               <IonButton expand="block" color="light" className="ion-margin-top" disabled={busy} onClick={() => setScanning(true)}>
-                <IonIcon slot="start" icon={qrCodeOutline} />
+                <IonIcon slot="start" icon={scan} />
                 {t('today.checkIn')}
               </IonButton>
             )}
@@ -130,7 +130,7 @@ export default function Today() {
               {announcements.slice(0, 3).map((a) => (
                 <IonItem key={a.id}>
                   <IonLabel className="ion-text-wrap">
-                    <h3><IonIcon className="inline-icon" icon={megaphoneOutline} aria-hidden="true" />{a.title}</h3>
+                    <h3><IonIcon className="inline-icon" icon={megaphone} aria-hidden="true" />{a.title}</h3>
                     <p>{a.body}</p>
                     <IonNote style={{ fontSize: 'var(--fs-caption)' }}>{timeAgo(a.createdAt)}</IonNote>
                   </IonLabel>
@@ -183,7 +183,7 @@ function WorkoutCard({ memberId, plan, dayIndex }: { memberId: string; plan: Wor
         <span className="done-badge" aria-hidden="true"><IonIcon icon={trophy} /></span>
         <div style={{ fontWeight: 700, fontSize: 'var(--fs-h3)' }}>{t('today.doneToday')}</div>
         <div className="muted">{t('today.nextUp', { title: day.title })}</div>
-        <IonButton fill="clear" size="small" onClick={() => setAnother(true)}>{t('today.startAnother')}<IonIcon slot="end" icon={arrowForward} aria-hidden="true" /></IonButton>
+        <IonButton fill="clear" size="small" onClick={() => setAnother(true)}>{t('today.startAnother')}<IonIcon slot="end" icon={arrowRight} aria-hidden="true" /></IonButton>
       </div>
     );
   }
@@ -288,7 +288,7 @@ function WorkoutCard({ memberId, plan, dayIndex }: { memberId: string; plan: Wor
               </IonLabel>
               {ex?.videoUrl && (
                 <IonButton slot="end" fill="clear" href={ex.videoUrl} target="_blank" aria-label={t('workouts.watchVideo')}>
-                  <IonIcon slot="icon-only" icon={playCircleOutline} />
+                  <IonIcon slot="icon-only" icon={playCircle} />
                 </IonButton>
               )}
               {isWeighted(ex) && (
@@ -298,7 +298,7 @@ function WorkoutCard({ memberId, plan, dayIndex }: { memberId: string; plan: Wor
                   aria-label={kg !== undefined ? t('today.weightSet', { name: ex!.name, kg: formatKg(kg) }) : t('today.addWeight', { name: ex!.name })}
                   onClick={() => askWeight(i, item.exerciseId, ex!.name)}
                 >
-                  {kg !== undefined ? `${formatKg(kg)} kg` : <><IonIcon slot="start" icon={barbellOutline} aria-hidden="true" />kg</>}
+                  {kg !== undefined ? `${formatKg(kg)} kg` : <><IonIcon slot="start" icon={dumbbell} aria-hidden="true" />kg</>}
                 </IonButton>
               )}
             </IonItem>

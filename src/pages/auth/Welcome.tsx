@@ -11,6 +11,7 @@ import { api, backend } from '../../data/api';
 import { useDemoUsers } from '../../data/queries';
 import type { User } from '../../data/types';
 import { toast, useAction } from '../../lib/notify';
+import { eye, eyeOff } from '../../lib/icons';
 import { isMyanmarMobile } from '../../lib/phone';
 import { homePath, useSession } from '../../store/session';
 import i18n from '../../i18n';
@@ -138,7 +139,7 @@ export default function Welcome() {
             helperText={mode === 'login' ? undefined : t('auth.passwordHint')}
             value={form.password} onIonInput={set('password')}
           >
-            <IonInputPasswordToggle slot="end" />
+            <IonInputPasswordToggle slot="end" showIcon={eye} hideIcon={eyeOff} />
           </IonInput>
           </div>
           <IonButton type="submit" expand="block" disabled={busy}>

@@ -1,5 +1,4 @@
 import { IonIcon, IonLabel, IonRouterOutlet, IonTabBar, IonTabButton, IonTabs } from '@ionic/react';
-import { barbellOutline, chatbubblesOutline, ellipsisHorizontalOutline, homeOutline, peopleOutline } from 'ionicons/icons';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Route } from 'react-router-dom';
 import OwnerMore from './OwnerMore';
@@ -14,6 +13,7 @@ import ExportData from './ExportData';
 import TimetableEditor from './TimetableEditor';
 import Reports from './Reports';
 import { useIsOwner } from '../../store/session';
+import { dumbbell, feed, home, more, people } from '../../lib/icons';
 
 /** Owner-only screens: front-desk staff opening one by link land on the dashboard. */
 function OwnerOnly({ children }: { children: React.ReactNode }) {
@@ -41,25 +41,25 @@ export default function OwnerTabs() {
       </IonRouterOutlet>
       <IonTabBar slot="bottom">
         <IonTabButton tab="dashboard" href="/owner/dashboard">
-          <IonIcon icon={homeOutline} />
+          <IonIcon icon={home} />
           <IonLabel>{t('tabs.dashboard')}</IonLabel>
         </IonTabButton>
         <IonTabButton tab="members" href="/owner/members">
-          <IonIcon icon={peopleOutline} />
+          <IonIcon icon={people} />
           <IonLabel>{t('tabs.members')}</IonLabel>
         </IonTabButton>
         {isOwner && (
           <IonTabButton tab="workouts" href="/owner/workouts">
-            <IonIcon icon={barbellOutline} />
+            <IonIcon icon={dumbbell} />
             <IonLabel>{t('tabs.workouts')}</IonLabel>
           </IonTabButton>
         )}
         <IonTabButton tab="community" href="/owner/community">
-          <IonIcon icon={chatbubblesOutline} />
+          <IonIcon icon={feed} />
           <IonLabel>{t('tabs.community')}</IonLabel>
         </IonTabButton>
         <IonTabButton tab="more" href="/owner/more">
-          <IonIcon icon={ellipsisHorizontalOutline} />
+          <IonIcon icon={more} />
           <IonLabel>{t('tabs.more')}</IonLabel>
         </IonTabButton>
       </IonTabBar>

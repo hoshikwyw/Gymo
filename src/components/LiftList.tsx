@@ -1,7 +1,6 @@
 import { IonIcon,
   IonButton, IonButtons, IonContent, IonHeader, IonItem, IonLabel, IonList, IonModal, IonNote, IonTitle, IonToolbar,
 } from '@ionic/react';
-import { arrowForward } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useExercises } from '../data/queries';
@@ -10,6 +9,7 @@ import { formatDate } from '../lib/dates';
 import { formatKg, liftStats } from '../lib/lifts';
 import { EmptyState } from './Mascot';
 import WeightChart from './WeightChart';
+import { arrowRight } from '../lib/icons';
 
 /**
  * Each lift's best and latest weight, most recently trained first. Tapping a lift shows its
@@ -48,7 +48,7 @@ export default function LiftList({ logs, emptyText, limit }: { logs: WorkoutLog[
       </IonList>
       {limit && lifts.length > limit && !showAll && (
         <IonButton fill="clear" expand="block" onClick={() => setShowAll(true)}>
-          {t('lifts.showAll', { count: lifts.length })}<IonIcon slot="end" icon={arrowForward} aria-hidden="true" />
+          {t('lifts.showAll', { count: lifts.length })}<IonIcon slot="end" icon={arrowRight} aria-hidden="true" />
         </IonButton>
       )}
 

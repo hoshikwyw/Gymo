@@ -1,11 +1,11 @@
 import { IonIcon, IonButton, IonButtons, IonContent, IonHeader, IonModal, IonTitle, IonToolbar } from '@ionic/react';
-import { arrowForward } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLeaderboard } from '../data/queries';
 import type { LeaderboardRow } from '../data/types';
 import { useSession } from '../store/session';
 import UserAvatar from './UserAvatar';
+import { arrowRight } from '../lib/icons';
 
 /**
  * Monthly attendance leaderboard: a card with the top three and the member's own place,
@@ -24,7 +24,7 @@ export default function LeaderboardCard() {
         <h2 id="leaderboard-title" className="card-title" style={{ margin: 0 }}>{t('leaderboard.title')}</h2>
         <span className="spacer" />
         {rows.length > 3 && (
-          <IonButton fill="clear" size="small" onClick={() => setOpen(true)}>{t('leaderboard.seeAll')}<IonIcon slot="end" icon={arrowForward} aria-hidden="true" /></IonButton>
+          <IonButton fill="clear" size="small" onClick={() => setOpen(true)}>{t('leaderboard.seeAll')}<IonIcon slot="end" icon={arrowRight} aria-hidden="true" /></IonButton>
         )}
       </div>
 

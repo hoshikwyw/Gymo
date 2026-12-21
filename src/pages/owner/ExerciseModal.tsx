@@ -2,13 +2,13 @@ import {
   IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonModal, IonSelect, IonSelectOption,
   IonTextarea, IonTitle, IonToolbar, useIonAlert,
 } from '@ionic/react';
-import { trashOutline } from 'ionicons/icons';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../data/api';
 import type { Exercise, MuscleGroup } from '../../data/types';
 import { toast, useAction } from '../../lib/notify';
 import { useSession } from '../../store/session';
+import { trash } from '../../lib/icons';
 
 export const MUSCLES: MuscleGroup[] = ['chest', 'back', 'legs', 'shoulders', 'arms', 'core', 'cardio', 'full'];
 
@@ -125,7 +125,7 @@ export default function ExerciseModal({
           />
           {exercise && (
             <IonButton fill="clear" color="danger" disabled={busy} onClick={remove}>
-              <IonIcon slot="start" icon={trashOutline} />
+              <IonIcon slot="start" icon={trash} />
               {t('workouts.deleteExercise')}
             </IonButton>
           )}

@@ -3,9 +3,6 @@ import {
   IonList, IonModal, IonNote, IonPage, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonTitle,
   IonToolbar, useIonAlert, useIonRouter,
 } from '@ionic/react';
-import {
-  checkmarkCircle, flagOutline, key, logInOutline, notificationsOutline, personAdd, phonePortrait, timeOutline, trashOutline, unlink,
-} from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
@@ -24,6 +21,7 @@ import { useAction } from '../../lib/notify';
 import i18n from '../../i18n';
 import { useIsOwner } from '../../store/session';
 import UserAvatar from '../../components/UserAvatar';
+import { bell, checkCircle, clock, flag, key, personAdd, phone, trash, turnstile, unlink } from '../../lib/icons';
 
 const METHODS: PaymentMethod[] = ['cash', 'kbzpay', 'wavepay', 'ayapay'];
 
@@ -155,25 +153,25 @@ export default function MemberDetail() {
                 </IonButton>
                 {canTrain && checkedInToday && (
                   <div className="row checkin-status">
-                    <IonIcon icon={checkmarkCircle} color="success" aria-hidden="true" />
+                    <IonIcon icon={checkCircle} color="success" aria-hidden="true" />
                     <span className="muted">{t('today.checkedIn')}</span>
                   </div>
                 )}
                 {canTrain && !checkedInToday && (
                   <IonButton expand="block" fill="outline" disabled={busy} onClick={checkIn}>
-                    <IonIcon slot="start" icon={logInOutline} />
+                    <IonIcon slot="start" icon={turnstile} />
                     {t('members.checkInNow')}
                   </IonButton>
                 )}
                 {(status === 'expiring' || status === 'expired') && (
                   <>
                     <IonButton expand="block" fill="outline" onClick={() => setReminding(true)}>
-                      <IonIcon slot="start" icon={notificationsOutline} />
+                      <IonIcon slot="start" icon={bell} />
                       {t('reminder.open')}
                     </IonButton>
                     {last && (
                       <div className="row reminder-last">
-                        <IonIcon icon={timeOutline} aria-hidden="true" />
+                        <IonIcon icon={clock} aria-hidden="true" />
                         <span>{reminderLine(last, people)}</span>
                       </div>
                     )}
@@ -205,7 +203,7 @@ export default function MemberDetail() {
               {member.goal && (
                 <>
                   <p className="card-title" style={{ marginTop: 16 }}>{t('members.goal')}</p>
-                  <div><IonIcon className="inline-icon" icon={flagOutline} color="primary" aria-hidden="true" />{member.goal}</div>
+                  <div><IonIcon className="inline-icon" icon={flag} color="primary" aria-hidden="true" />{member.goal}</div>
                 </>
               )}
             </div>
@@ -238,7 +236,7 @@ export default function MemberDetail() {
                 <h2 className="section-title">{t('members.appTitle')}</h2>
                 <IonList inset>
                   <IonItem className="app-status">
-                    <IconTile slot="start" icon={member.appLinked ? phonePortrait : personAdd} tone={member.appLinked ? 'green' : 'gray'} />
+                    <IconTile slot="start" icon={member.appLinked ? phone : personAdd} tone={member.appLinked ? 'green' : 'gray'} />
                     <IonLabel className="ion-text-wrap">{t(member.appLinked ? 'members.appLinked' : 'members.appNotLinked')}</IonLabel>
                   </IonItem>
                   {member.appLinked && (
@@ -260,7 +258,7 @@ export default function MemberDetail() {
             {isOwner ? (
               <div className="pad" style={{ margin: '24px 0 40px' }}>
                 <IonButton expand="block" fill="outline" color="danger" disabled={busy} onClick={confirmRemove}>
-                  <IonIcon slot="start" icon={trashOutline} />
+                  <IonIcon slot="start" icon={trash} />
                   {t('members.remove')}
                 </IonButton>
               </div>

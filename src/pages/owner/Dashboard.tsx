@@ -3,7 +3,6 @@ import {
 } from '@ionic/react';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import { useQueryClient } from '@tanstack/react-query';
-import { barChart, cash, hourglass, logIn, notificationsOutline, pause, people as peopleIcon, timeOutline } from 'ionicons/icons';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import ContactButtons from '../../components/ContactButtons';
@@ -16,6 +15,7 @@ import { lastReminder, reminderLine } from '../../lib/reminder';
 import { daysLeft, formatMMK, isPaused, membershipStatus, membershipText, todayKey } from '../../lib/dates';
 import { useIsOwner } from '../../store/session';
 import UserAvatar from '../../components/UserAvatar';
+import { bell, chart, clock, coin, hourglass, memberCard, pauseCircle, turnstile } from '../../lib/icons';
 
 /** How far back an expired member still shows in "Renew soon", so owners can chase them. */
 const RECENTLY_EXPIRED_DAYS = 14;
@@ -54,13 +54,13 @@ export default function Dashboard() {
     new Date(iso).toLocaleTimeString(i18n.language === 'my' ? 'my-MM' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
 
   const stats: { label: string; value: ReactNode; icon: string; tone: Tone }[] = [
-    { label: t('dashboard.activeMembers'), value: active.length, icon: peopleIcon, tone: 'green' },
-    { label: t('dashboard.checkInsToday'), value: todayCheckIns.length, icon: logIn, tone: 'blue' },
+    { label: t('dashboard.activeMembers'), value: active.length, icon: memberCard, tone: 'green' },
+    { label: t('dashboard.checkInsToday'), value: todayCheckIns.length, icon: turnstile, tone: 'blue' },
     { label: t('dashboard.expiringSoon'), value: expiring.length, icon: hourglass, tone: 'amber' },
     // Money is the owner's business: front-desk staff see who is paused instead.
     isOwner
-      ? { label: t('dashboard.incomeMonth'), value: <Money text={formatMMK(income)} />, icon: cash, tone: 'orange' }
-      : { label: t('dashboard.pausedNow'), value: members.filter((m) => isPaused(m.pausedUntil)).length, icon: pause, tone: 'purple' },
+      ? { label: t('dashboard.incomeMonth'), value: <Money text={formatMMK(income)} />, icon: coin, tone: 'orange' }
+      : { label: t('dashboard.pausedNow'), value: members.filter((m) => isPaused(m.pausedUntil)).length, icon: pauseCircle, tone: 'purple' },
   ];
 
   return (
@@ -86,7 +86,7 @@ export default function Dashboard() {
         {isOwner && (
           <IonList inset>
             <IonItem routerLink="/owner/dashboard/report" detail>
-              <IconTile slot="start" icon={barChart} tone="orange" />
+              <IconTile slot="start" icon={chart} tone="orange" />
               <IonLabel>
                 <h3>{t('report.title')}</h3>
                 <p>{t('report.linkHint')}</p>
@@ -114,14 +114,14 @@ export default function Dashboard() {
                     <p>{membershipText(t, m.membershipEnd)}</p>
                     {last && (
                       <p className="row reminder-last">
-                        <IonIcon icon={timeOutline} aria-hidden="true" />
+                        <IonIcon icon={clock} aria-hidden="true" />
                         {reminderLine(last, people)}
                       </p>
                     )}
                     <ContactButtons phone={m.phone}>
                       {/* preventDefault too: the row is a link, and a tap inside it would also open the member. */}
                       <IonButton size="small" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setReminding(m); }}>
-                        <IonIcon slot="start" icon={notificationsOutline} />
+                        <IonIcon slot="start" icon={bell} />
                         {t('reminder.remind')}
                       </IonButton>
                     </ContactButtons>

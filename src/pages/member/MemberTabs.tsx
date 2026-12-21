@@ -1,11 +1,11 @@
 import { IonIcon, IonLabel, IonRouterOutlet, IonTabBar, IonTabButton, IonTabs } from '@ionic/react';
-import { flameOutline, peopleCircleOutline, personOutline, trendingUpOutline } from 'ionicons/icons';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Route } from 'react-router-dom';
 import Community from '../shared/Community';
 import MemberMe from './MemberMe';
 import Today from './Today';
 import Progress from './Progress';
+import { dumbbell, feed, person, trendUp } from '../../lib/icons';
 
 export default function MemberTabs() {
   const { t } = useTranslation();
@@ -20,19 +20,19 @@ export default function MemberTabs() {
       </IonRouterOutlet>
       <IonTabBar slot="bottom">
         <IonTabButton tab="today" href="/member/today">
-          <IonIcon icon={flameOutline} />
+          <IonIcon icon={dumbbell} />
           <IonLabel>{t('tabs.today')}</IonLabel>
         </IonTabButton>
         <IonTabButton tab="progress" href="/member/progress">
-          <IonIcon icon={trendingUpOutline} />
+          <IonIcon icon={trendUp} />
           <IonLabel>{t('tabs.progress')}</IonLabel>
         </IonTabButton>
         <IonTabButton tab="community" href="/member/community">
-          <IonIcon icon={peopleCircleOutline} />
+          <IonIcon icon={feed} />
           <IonLabel>{t('tabs.community')}</IonLabel>
         </IonTabButton>
         <IonTabButton tab="me" href="/member/me">
-          <IonIcon icon={personOutline} />
+          <IonIcon icon={person} />
           <IonLabel>{t('tabs.me')}</IonLabel>
         </IonTabButton>
       </IonTabBar>

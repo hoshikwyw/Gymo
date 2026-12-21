@@ -18,12 +18,17 @@ import './theme/ios.css';
 import './i18n';
 import App from './App';
 import { AppError } from './data/api';
+import { chevronLeft } from './lib/icons';
 import { setupSound } from './lib/sound';
 import { setupTheme, useIsDark } from './lib/theme';
 import { setupPlatform } from './native';
 
 // People who turn on "reduce motion" in their phone settings get no page slide or sheet animations.
-setupIonicReact({ mode: 'ios', animated: !window.matchMedia('(prefers-reduced-motion: reduce)').matches });
+setupIonicReact({
+  mode: 'ios',
+  animated: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  backButtonIcon: chevronLeft,
+});
 
 // Ding toasts give feedback on every action: a message and a soft tone (src/lib/sound.ts).
 toast.configure({ position: 'top-center' });

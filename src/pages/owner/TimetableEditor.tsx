@@ -2,7 +2,6 @@ import {
   IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList, IonModal,
   IonPage, IonSelect, IonSelectOption, IonTitle, IonToggle, IonToolbar, useIonAlert,
 } from '@ionic/react';
-import { add, trashOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../data/api';
@@ -11,6 +10,7 @@ import type { ClassInput, GymClass, WeekHours } from '../../data/types';
 import { toast, useAction } from '../../lib/notify';
 import { SectionHead } from '../../components/Tiles';
 import { WEEKDAYS, classesOn, formatClock, minutesOf, weekdayName } from '../../lib/timetable';
+import { add, trash } from '../../lib/icons';
 
 const DEFAULT_DAY = { open: '06:00', close: '21:00' };
 const DURATIONS = [30, 45, 60, 75, 90, 120];
@@ -223,7 +223,7 @@ function ClassModal({ gymId, editing, onClose }: { gymId: string; editing?: GymC
 
         {existing && (
           <IonButton color="danger" fill="clear" expand="block" className="ion-margin-top" disabled={busy} onClick={remove}>
-            <IonIcon slot="start" icon={trashOutline} aria-hidden="true" />
+            <IonIcon slot="start" icon={trash} aria-hidden="true" />
             {t('timetable.deleteClass')}
           </IonButton>
         )}

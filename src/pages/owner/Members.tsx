@@ -3,7 +3,6 @@ import {
   IonLabel, IonList, IonModal, IonPage, IonSearchbar, IonSegment, IonSegmentButton, IonTitle, IonToolbar,
 } from '@ionic/react';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
-import { add } from 'ionicons/icons';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -15,6 +14,7 @@ import { daysLeft, membershipStatus, membershipText, type MembershipStatus } fro
 import { toast, useAction } from '../../lib/notify';
 import { useSession } from '../../store/session';
 import UserAvatar from '../../components/UserAvatar';
+import { add, clear, search } from '../../lib/icons';
 
 type Filter = 'all' | MembershipStatus;
 
@@ -61,7 +61,7 @@ export default function Members() {
       <IonContent fullscreen>
         <LargeTitle title={t('members.title')}>
           <IonToolbar>
-            <IonSearchbar
+            <IonSearchbar searchIcon={search} clearIcon={clear}
               placeholder={t('common.search')}
               value={query}
               debounce={150}

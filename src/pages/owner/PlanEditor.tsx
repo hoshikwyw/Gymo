@@ -2,7 +2,6 @@ import {
   IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList,
   IonModal, IonPage, IonSearchbar, IonSegment, IonSegmentButton, IonTitle, IonToolbar, useIonAlert, useIonRouter,
 } from '@ionic/react';
-import { add, closeCircle, trashOutline } from 'ionicons/icons';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
@@ -11,6 +10,7 @@ import { useExercises, usePlan } from '../../data/queries';
 import type { Exercise, Level, PlanDay } from '../../data/types';
 import { toast, useAction } from '../../lib/notify';
 import { useSession } from '../../store/session';
+import { add, clear, search, trash } from '../../lib/icons';
 
 const LEVELS: Level[] = ['beginner', 'intermediate', 'advanced'];
 
@@ -132,7 +132,7 @@ export default function PlanEditor() {
               />
               {draft.days.length > 1 && (
                 <IonButton fill="clear" color="danger" size="small" onClick={() => removeDay(dayIndex)} aria-label={t('workouts.removeDay')}>
-                  <IonIcon slot="icon-only" icon={trashOutline} />
+                  <IonIcon slot="icon-only" icon={trash} />
                 </IonButton>
               )}
             </div>
@@ -175,7 +175,7 @@ export default function PlanEditor() {
                     aria-label={t('common.delete')}
                     onClick={() => updateDay(dayIndex, (d) => ({ ...d, items: d.items.filter((_, i) => i !== itemIndex) }))}
                   >
-                    <IonIcon slot="icon-only" icon={closeCircle} />
+                    <IonIcon slot="icon-only" icon={clear} />
                   </IonButton>
                 </div>
               );
@@ -194,7 +194,7 @@ export default function PlanEditor() {
           </IonButton>
           {!isNew && (
             <IonButton expand="block" fill="clear" color="danger" disabled={busy} onClick={remove}>
-              <IonIcon slot="start" icon={trashOutline} />
+              <IonIcon slot="start" icon={trash} />
               {t('workouts.deletePlan')}
             </IonButton>
           )}
@@ -232,7 +232,7 @@ function ExercisePicker({
           <IonTitle>{t('workouts.pickExercise')}</IonTitle>
         </IonToolbar>
         <IonToolbar>
-          <IonSearchbar placeholder={t('common.search')} value={query} onIonInput={(e) => setQuery(String(e.detail.value ?? ''))} />
+          <IonSearchbar searchIcon={search} clearIcon={clear} placeholder={t('common.search')} value={query} onIonInput={(e) => setQuery(String(e.detail.value ?? ''))} />
         </IonToolbar>
       </IonHeader>
       <IonContent>

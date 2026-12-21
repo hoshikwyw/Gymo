@@ -2,7 +2,6 @@ import {
   IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonLabel, IonModal, IonSegment, IonSegmentButton,
   IonTextarea, IonTitle, IonToolbar,
 } from '@ionic/react';
-import { cameraOutline, closeCircle, lockClosedOutline } from 'ionicons/icons';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../data/api';
@@ -11,6 +10,7 @@ import { compressImage } from '../lib/image';
 import { KIND_ICONS, POST_KINDS } from '../lib/postKinds';
 import { runAction, toast, useAction } from '../lib/notify';
 import { useSession } from '../store/session';
+import { camera, clear, lock } from '../lib/icons';
 
 /** Composer for a community post. `initial` pre-fills it, e.g. "Share to community" from the Progress tab. */
 export default function PostModal({
@@ -90,17 +90,17 @@ export default function PostModal({
             <div className="photo-preview">
               <img src={photo} alt="" />
               <IonButton fill="clear" color="light" aria-label={t('progress.removePhoto')} onClick={() => setPhoto(undefined)}>
-                <IonIcon slot="icon-only" icon={closeCircle} />
+                <IonIcon slot="icon-only" icon={clear} />
               </IonButton>
             </div>
           ) : (
             <IonButton fill="outline" onClick={() => fileRef.current?.click()}>
-              <IonIcon slot="start" icon={cameraOutline} />
+              <IonIcon slot="start" icon={camera} />
               {t('community.addPhoto')}
             </IonButton>
           )}
           <p className="private-note">
-            <IonIcon icon={lockClosedOutline} aria-hidden="true" />
+            <IonIcon icon={lock} aria-hidden="true" />
             {t('community.onlyGym')}
           </p>
         </div>

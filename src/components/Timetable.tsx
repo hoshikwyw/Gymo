@@ -1,7 +1,6 @@
 import {
   IonBadge, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonModal, IonTitle, IonToolbar,
 } from '@ionic/react';
-import { arrowForward, calendarOutline, timeOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useClasses, useGym } from '../data/queries';
@@ -9,6 +8,7 @@ import type { GymClass, OpenHours } from '../data/types';
 import {
   WEEKDAYS, classState, classesOn, formatClock, gymState, isoWeekday, weekdayName,
 } from '../lib/timetable';
+import { arrowRight, calendar, clock } from '../lib/icons';
 
 /** "5:30 AM – 9:30 PM", or "Closed". */
 export function HoursText({ hours }: { hours: OpenHours | null }) {
@@ -103,7 +103,7 @@ export function TodayAtGym() {
       <div className="card at-gym">
         {state && (
           <div className="row gym-state">
-            <IonIcon icon={timeOutline} aria-hidden="true" />
+            <IonIcon icon={clock} aria-hidden="true" />
             {state.kind === 'open' && (
               <><IonBadge color="success">{t('timetable.openNow')}</IonBadge><span>{t('timetable.until', { time: formatClock(state.until, lang) })}</span></>
             )}
@@ -121,8 +121,8 @@ export function TodayAtGym() {
           <p className="muted no-classes">{t('timetable.noClassesToday')}</p>
         )}
         <IonButton fill="clear" expand="block" onClick={() => setWeek(true)}>
-          <IonIcon slot="start" icon={calendarOutline} aria-hidden="true" />
-          {t('timetable.seeWeek')}<IonIcon slot="end" icon={arrowForward} aria-hidden="true" />
+          <IonIcon slot="start" icon={calendar} aria-hidden="true" />
+          {t('timetable.seeWeek')}<IonIcon slot="end" icon={arrowRight} aria-hidden="true" />
         </IonButton>
       </div>
       <WeekTimetable isOpen={week} onClose={() => setWeek(false)} />
@@ -141,12 +141,12 @@ export function GymHoursLine() {
     <>
       {gym.hours && (
         <div className="row gym-hours-line">
-          <IonIcon icon={timeOutline} aria-hidden="true" />
+          <IonIcon icon={clock} aria-hidden="true" />
           <span>{t('timetable.todayHours')} <HoursText hours={gym.hours[isoWeekday() - 1]} /></span>
         </div>
       )}
       <IonButton fill="outline" expand="block" onClick={() => setWeek(true)}>
-        <IonIcon slot="start" icon={calendarOutline} aria-hidden="true" />
+        <IonIcon slot="start" icon={calendar} aria-hidden="true" />
         {t('timetable.seeWeek')}
       </IonButton>
       <WeekTimetable isOpen={week} onClose={() => setWeek(false)} />

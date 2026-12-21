@@ -2,12 +2,12 @@ import {
   IonBadge, IonButton, IonChip, IonContent, IonFab, IonFabButton, IonIcon, IonItem, IonLabel, IonList, IonPage, IonSearchbar, IonSegment, IonSegmentButton, IonToolbar, useIonRouter,
 } from '@ionic/react';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
-import { add, playCircleOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useExercises, useMembers, usePlans } from '../../data/queries';
 import type { Exercise, MuscleGroup } from '../../data/types';
 import ExerciseModal, { MUSCLES } from './ExerciseModal';
+import { add, clear, playCircle, search } from '../../lib/icons';
 
 type Tab = 'exercises' | 'plans';
 
@@ -74,7 +74,7 @@ function ExerciseList({ onOpen }: { onOpen: (e: Exercise) => void }) {
 
   return (
     <>
-      <IonSearchbar className="page-search" placeholder={t('common.search')} value={query} onIonInput={(e) => setQuery(String(e.detail.value ?? ''))} />
+      <IonSearchbar searchIcon={search} clearIcon={clear} className="page-search" placeholder={t('common.search')} value={query} onIonInput={(e) => setQuery(String(e.detail.value ?? ''))} />
       <div className="chips chips-scroll">
         <IonChip color={!muscle ? 'primary' : 'medium'} outline={!!muscle} onClick={() => setMuscle(null)}>
           {t('members.filterAll')}
@@ -104,7 +104,7 @@ function ExerciseList({ onOpen }: { onOpen: (e: Exercise) => void }) {
                   aria-label={t('workouts.watchVideo')}
                   onClick={(ev) => ev.stopPropagation()}
                 >
-                  <IonIcon slot="icon-only" icon={playCircleOutline} />
+                  <IonIcon slot="icon-only" icon={playCircle} />
                 </IonButton>
               )}
               <IonBadge slot="end" className="quiet-badge">{t(`muscle.${e.muscle}`)}</IonBadge>

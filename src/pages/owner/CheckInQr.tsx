@@ -3,7 +3,6 @@ import {
   useIonAlert,
 } from '@ionic/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { printOutline, refreshOutline } from 'ionicons/icons';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Logo } from '../../components/Brand';
@@ -12,6 +11,7 @@ import { useGym } from '../../data/queries';
 import { formatCode, qrText } from '../../lib/checkInCode';
 import { useAction } from '../../lib/notify';
 import { useIsOwner, useSession } from '../../store/session';
+import { printer, refresh } from '../../lib/icons';
 
 /**
  * The front-desk check-in QR. Print it or show this screen at the desk; members scan it with
@@ -80,12 +80,12 @@ export default function CheckInQr() {
         <div className="ion-padding-horizontal no-print">
           <p className="muted">{t('checkInQr.hint')}</p>
           <IonButton expand="block" onClick={() => window.print()} disabled={!svg}>
-            <IonIcon slot="start" icon={printOutline} />
+            <IonIcon slot="start" icon={printer} />
             {t('checkInQr.print')}
           </IonButton>
           {isOwner && (
             <IonButton expand="block" fill="outline" color="danger" disabled={busy || !code} onClick={rotate}>
-              <IonIcon slot="start" icon={refreshOutline} />
+              <IonIcon slot="start" icon={refresh} />
               {t('checkInQr.changeCode')}
             </IonButton>
           )}

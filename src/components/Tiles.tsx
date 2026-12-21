@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 export type Tone = 'orange' | 'green' | 'amber' | 'purple' | 'blue' | 'gray' | 'red';
 
-/** White icon on a small colored rounded square, like the rows in iOS Settings. Decorative. */
+/** Line icon on a small rounded square tinted with the same color. Decorative. */
 export function IconTile({ icon, tone, slot }: { icon: string; tone: Tone; slot?: string }) {
   return (
     <span slot={slot} className={`icon-tile tone-${tone}`} aria-hidden="true">

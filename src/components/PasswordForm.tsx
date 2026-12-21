@@ -1,7 +1,6 @@
 import {
   IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonInputPasswordToggle, IonModal, IonTitle, IonToolbar,
 } from '@ionic/react';
-import { keyOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../data/api';
@@ -9,6 +8,7 @@ import { useMe } from '../data/queries';
 import { toast, useAction } from '../lib/notify';
 import { useSession } from '../store/session';
 import { useLogout } from '../lib/logout';
+import { eye, eyeOff, key } from '../lib/icons';
 
 /** One new-password field with a show/hide toggle; calls onDone after the password is saved. */
 function PasswordForm({ onDone }: { onDone?: () => void }) {
@@ -33,7 +33,7 @@ function PasswordForm({ onDone }: { onDone?: () => void }) {
         label={t('password.new')} labelPlacement="stacked" type="password" autocomplete="new-password"
         helperText={t('auth.passwordHint')} value={password} onIonInput={(e) => setPassword(String(e.detail.value ?? ''))}
       >
-        <IonInputPasswordToggle slot="end" />
+        <IonInputPasswordToggle slot="end" showIcon={eye} hideIcon={eyeOff} />
       </IonInput>
       <IonButton type="submit" expand="block" className="ion-margin-top" disabled={busy}>
         {t('password.save')}
@@ -49,7 +49,7 @@ export function ChangePasswordButton() {
   return (
     <>
       <IonButton fill="outline" expand="block" onClick={() => setOpen(true)}>
-        <IonIcon slot="start" icon={keyOutline} aria-hidden="true" />
+        <IonIcon slot="start" icon={key} aria-hidden="true" />
         {t('password.change')}
       </IonButton>
       <IonModal isOpen={open} onDidDismiss={() => setOpen(false)} expandToScroll={false} initialBreakpoint={0.6} breakpoints={[0, 0.6, 1]}>
@@ -83,7 +83,7 @@ export function PasswordGate() {
     <IonModal isOpen={open} canDismiss={!open} className="password-gate" aria-labelledby="gate-title">
       <IonContent className="ion-padding">
         <div className="gate-body">
-          <IonIcon icon={keyOutline} color="primary" className="gate-icon" aria-hidden="true" />
+          <IonIcon icon={key} color="primary" className="gate-icon" aria-hidden="true" />
           <h1 id="gate-title">{t('password.forcedTitle')}</h1>
           <p className="muted">{t('password.forcedHint')}</p>
           <PasswordForm />

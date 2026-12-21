@@ -2,7 +2,6 @@ import {
   IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonLabel, IonModal, IonSegment, IonSegmentButton,
   IonTextarea, IonTitle, IonToolbar,
 } from '@ionic/react';
-import { chatboxEllipsesOutline, chatbubbleEllipsesOutline, timeOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../data/api';
@@ -13,6 +12,7 @@ import { useAction } from '../lib/notify';
 import { smsLink, viberLink } from '../lib/phone';
 import { lastReminder, reminderLine, reminderText } from '../lib/reminder';
 import { useSession } from '../store/session';
+import { chat, clock, textMessage } from '../lib/icons';
 
 /**
  * A ready-made renewal reminder. It goes out from the phone's own SMS or Viber app (no SMS
@@ -74,7 +74,7 @@ function ReminderForm({ member, gym, lang, setLang, onSent }: {
       </div>
       {last && (
         <div className="row reminder-last">
-          <IonIcon icon={timeOutline} aria-hidden="true" />
+          <IonIcon icon={clock} aria-hidden="true" />
           <span>{reminderLine(last, people)}</span>
         </div>
       )}
@@ -90,11 +90,11 @@ function ReminderForm({ member, gym, lang, setLang, onSent }: {
         onIonInput={(e) => setText(String(e.detail.value ?? ''))}
       />
       <IonButton expand="block" disabled={busy || !text.trim()} onClick={() => send('sms')}>
-        <IonIcon slot="start" icon={chatboxEllipsesOutline} />
+        <IonIcon slot="start" icon={textMessage} />
         {t('reminder.sendSms')}
       </IonButton>
       <IonButton expand="block" fill="outline" color="tertiary" disabled={busy || !text.trim()} onClick={() => send('viber')}>
-        <IonIcon slot="start" icon={chatbubbleEllipsesOutline} />
+        <IonIcon slot="start" icon={chat} />
         {t('reminder.viber')}
       </IonButton>
       <p className="muted" style={{ margin: 0, fontSize: 'var(--fs-caption)' }}>{t('reminder.hint')}</p>

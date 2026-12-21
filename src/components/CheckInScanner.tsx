@@ -1,12 +1,12 @@
 import {
   IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonModal, IonSpinner, IonTitle, IonToolbar,
 } from '@ionic/react';
-import { keypadOutline, logInOutline, videocamOffOutline } from 'ionicons/icons';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { parseCheckInCode } from '../lib/checkInCode';
 import { toast } from '../lib/notify';
 import { createQrReader, openBackCamera, type CameraProblem } from '../lib/qrScan';
+import { cameraOff, keypad, turnstile } from '../lib/icons';
 
 /** How often a camera frame is checked for a QR. Fast enough to feel instant, light on cheap phones. */
 const SCAN_EVERY_MS = 250;
@@ -61,7 +61,7 @@ export default function CheckInScanner({ isOpen, onClose, onCode }: Props) {
           <form className="card" style={{ margin: '12px 0' }} onSubmit={(e) => { e.preventDefault(); submitTyped(); }}>
             {problem && (
               <p className="scan-problem" role="alert">
-                <IonIcon icon={videocamOffOutline} aria-hidden="true" />
+                <IonIcon icon={cameraOff} aria-hidden="true" />
                 {t(problem === 'denied' ? 'scan.denied' : 'scan.unavailable')}
               </p>
             )}
@@ -80,13 +80,13 @@ export default function CheckInScanner({ isOpen, onClose, onCode }: Props) {
               onIonInput={(e) => setTyped(String(e.detail.value ?? ''))}
             />
             <IonButton expand="block" type="submit" className="ion-margin-top" disabled={submitting}>
-              <IonIcon slot="start" icon={logInOutline} />
+              <IonIcon slot="start" icon={turnstile} />
               {t('today.checkIn')}
             </IonButton>
           </form>
         ) : (
           <IonButton expand="block" fill="clear" onClick={() => setTyping(true)}>
-            <IonIcon slot="start" icon={keypadOutline} />
+            <IonIcon slot="start" icon={keypad} />
             {t('scan.typeInstead')}
           </IonButton>
         )}

@@ -1,7 +1,7 @@
 import { IonButton, IonIcon } from '@ionic/react';
-import { callOutline, chatbubbleEllipsesOutline } from 'ionicons/icons';
 import { useTranslation } from 'react-i18next';
 import { telLink, viberLink } from '../lib/phone';
+import { call, chat } from '../lib/icons';
 
 /** One-tap Call and Viber buttons for reminding a member to renew. */
 /** `onDark`: white buttons for use on a dark or coloured card. */
@@ -15,11 +15,11 @@ export default function ContactButtons({
   return (
     <div className="row contact-buttons" onClick={stop}>
       <IonButton size={size} fill="outline" color={onDark ? 'light' : undefined} href={telLink(phone)}>
-        <IonIcon slot="start" icon={callOutline} />
+        <IonIcon slot="start" icon={call} />
         {t('common.call')}
       </IonButton>
       <IonButton size={size} fill="outline" color={onDark ? 'light' : 'tertiary'} href={viberLink(phone)}>
-        <IonIcon slot="start" icon={chatbubbleEllipsesOutline} />
+        <IonIcon slot="start" icon={chat} />
         {t('common.viber')}
       </IonButton>
       {children}

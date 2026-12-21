@@ -3,7 +3,6 @@ import {
   IonModal, IonNote, IonPage, IonSegment, IonSegmentButton, IonThumbnail, IonTitle, IonToolbar,
 } from '@ionic/react';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
-import { add, cameraOutline, chevronBack, chevronForward, closeCircle, flagOutline, shareSocialOutline, trashOutline } from 'ionicons/icons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import LiftList from '../../components/LiftList';
@@ -18,6 +17,7 @@ import type { Meal, User } from '../../data/types';
 import { addDays, formatDate, todayKey } from '../../lib/dates';
 import { compressImage } from '../../lib/image';
 import { runAction, toast, useAction } from '../../lib/notify';
+import { add, camera, chevronLeft, chevronRight, clear, flag, share, trash } from '../../lib/icons';
 
 type Tab = 'body' | 'lifts' | 'food';
 const MEALS: Meal[] = ['breakfast', 'lunch', 'dinner', 'snack'];
@@ -111,7 +111,7 @@ function BodyTab() {
           <>
             {me.goal && (
               <div style={{ fontSize: 'var(--fs-h3)', fontWeight: 700 }}>
-                <IonIcon className="inline-icon" icon={flagOutline} color="primary" aria-hidden="true" />
+                <IonIcon className="inline-icon" icon={flag} color="primary" aria-hidden="true" />
                 {me.goal}
               </div>
             )}
@@ -176,7 +176,7 @@ function BodyTab() {
         </IonButton>
         {logs.length > 1 && (
           <IonButton expand="block" fill="outline" onClick={() => setSharing(true)}>
-            <IonIcon slot="start" icon={shareSocialOutline} />
+            <IonIcon slot="start" icon={share} />
             {t('community.shareProgress')}
           </IonButton>
         )}
@@ -323,13 +323,13 @@ function FoodTab() {
       <div className="card">
         <div className="row">
           <IonButton fill="clear" size="small" aria-label={t('progress.prevDay')} onClick={() => shift(-1)}>
-            <IonIcon slot="icon-only" icon={chevronBack} />
+            <IonIcon slot="icon-only" icon={chevronLeft} />
           </IonButton>
           <div style={{ flex: 1, textAlign: 'center', fontWeight: 700 }}>
             {isToday ? t('common.today') : formatDate(`${date}T12:00:00`, i18n.language)}
           </div>
           <IonButton fill="clear" size="small" aria-label={t('progress.nextDay')} disabled={isToday} onClick={() => shift(1)}>
-            <IonIcon slot="icon-only" icon={chevronForward} />
+            <IonIcon slot="icon-only" icon={chevronRight} />
           </IonButton>
         </div>
         <div className="big-number" style={{ textAlign: 'center', marginTop: 4 }}>
@@ -368,7 +368,7 @@ function FoodTab() {
                   </IonLabel>
                   <IonButton slot="end" fill="clear" color="medium" aria-label={t('common.delete')}
                     onClick={() => run(() => api.deleteFoodLog(f.id), { success: 'toast.foodDeleted' })}>
-                    <IonIcon slot="icon-only" icon={trashOutline} />
+                    <IonIcon slot="icon-only" icon={trash} />
                   </IonButton>
                 </IonItem>
               ))}
@@ -478,12 +478,12 @@ function FoodModal({ date, isOpen, onClose }: { date: string; isOpen: boolean; o
             <div className="photo-preview">
               <img src={photo} alt="" />
               <IonButton fill="clear" color="light" aria-label={t('progress.removePhoto')} onClick={() => setPhoto(undefined)}>
-                <IonIcon slot="icon-only" icon={closeCircle} />
+                <IonIcon slot="icon-only" icon={clear} />
               </IonButton>
             </div>
           ) : (
             <IonButton fill="outline" onClick={() => fileRef.current?.click()}>
-              <IonIcon slot="start" icon={cameraOutline} />
+              <IonIcon slot="start" icon={camera} />
               {t('progress.photo')}
             </IonButton>
           )}

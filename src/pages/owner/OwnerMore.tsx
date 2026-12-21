@@ -3,7 +3,6 @@ import {
   IonPage, IonTextarea, IonTitle, IonToolbar, useIonAlert,
 } from '@ionic/react';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
-import { add, calendar, copyOutline, createOutline, documentText, qrCode, shareSocialOutline, trashOutline } from 'ionicons/icons';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import AccountSettings from '../../components/AccountSettings';
@@ -15,6 +14,7 @@ import { toast, useAction } from '../../lib/notify';
 import { useIsOwner, useSession } from '../../store/session';
 import { IconTile, SectionHead } from '../../components/Tiles';
 import StaffCard from './StaffCard';
+import { add, calendar, copy, edit, qr, receipt, share, trash } from '../../lib/icons';
 
 /**
  * "More" tab: join code, check-in QR, prices and announcements. The owner also edits the gym,
@@ -79,11 +79,11 @@ export default function OwnerMore() {
               <p className="muted" style={{ textAlign: 'center', marginTop: 0 }}>{t('more.gymCodeHint')}</p>
               <div className="row">
                 <IonButton expand="block" fill="outline" style={{ flex: 1 }} disabled={busy} onClick={copyCode}>
-                  <IonIcon slot="start" icon={copyOutline} />
+                  <IonIcon slot="start" icon={copy} />
                   {t('more.copyCode')}
                 </IonButton>
                 <IonButton expand="block" style={{ flex: 1 }} onClick={shareCode}>
-                  <IonIcon slot="start" icon={shareSocialOutline} />
+                  <IonIcon slot="start" icon={share} />
                   {t('more.share')}
                 </IonButton>
               </div>
@@ -91,7 +91,7 @@ export default function OwnerMore() {
 
             <IonList inset className="nav-list">
               <IonItem routerLink="/owner/more/checkin-qr" detail>
-                <IconTile slot="start" icon={qrCode} tone="orange" />
+                <IconTile slot="start" icon={qr} tone="orange" />
                 <IonLabel>{t('checkInQr.title')}</IonLabel>
               </IonItem>
               {isOwner && (
@@ -102,7 +102,7 @@ export default function OwnerMore() {
               )}
               {isOwner && (
                 <IonItem routerLink="/owner/more/export" detail>
-                  <IconTile slot="start" icon={documentText} tone="green" />
+                  <IconTile slot="start" icon={receipt} tone="green" />
                   <IonLabel>{t('export.title')}</IonLabel>
                 </IonItem>
               )}
@@ -114,7 +114,7 @@ export default function OwnerMore() {
                 <span className="spacer" />
                 {isOwner && (
                   <IonButton fill="outline" size="small" onClick={() => setEditingGym(true)}>
-                    <IonIcon slot="start" icon={createOutline} />
+                    <IonIcon slot="start" icon={edit} />
                     {t('common.edit')}
                   </IonButton>
                 )}
@@ -151,7 +151,7 @@ export default function OwnerMore() {
                 </IonLabel>
                 {isOwner && (
                   <IonButton slot="end" fill="clear" color="medium" aria-label={t('common.delete')} onClick={() => removeAnnouncement(a.id)}>
-                    <IonIcon slot="icon-only" icon={trashOutline} />
+                    <IonIcon slot="icon-only" icon={trash} />
                   </IonButton>
                 )}
               </IonItem>
@@ -236,7 +236,7 @@ function GymModal({ gym, isOpen, onClose }: { gym: Gym; isOpen: boolean; onClose
                 onIonInput={(e) => setPrice(i, { price: Number(e.detail.value) || 0 })} />
               <IonButton fill="clear" color="medium" aria-label={t('common.delete')}
                 onClick={() => setPricing((list) => list.filter((_, j) => j !== i))}>
-                <IonIcon slot="icon-only" icon={trashOutline} />
+                <IonIcon slot="icon-only" icon={trash} />
               </IonButton>
             </div>
           ))}

@@ -1,7 +1,6 @@
 import {
   IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonModal, IonTitle, IonToolbar, useIonAlert,
 } from '@ionic/react';
-import { cameraOutline, lockClosedOutline, trashOutline } from 'ionicons/icons';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../data/api';
@@ -11,6 +10,7 @@ import { formatDate } from '../lib/dates';
 import { compressImage } from '../lib/image';
 import { useAction } from '../lib/notify';
 import { useSession } from '../store/session';
+import { camera, lock, trash } from '../lib/icons';
 
 /**
  * Private progress photos on the Body tab. Only the member can see them (enforced by the database
@@ -42,7 +42,7 @@ export default function ProgressPhotos() {
     <div className="card">
       <p className="card-title">{t('progress.photosTitle')}</p>
       <p className="private-note">
-        <IonIcon icon={lockClosedOutline} aria-hidden="true" />
+        <IonIcon icon={lock} aria-hidden="true" />
         {t('progress.photosPrivate')}
       </p>
 
@@ -73,7 +73,7 @@ export default function ProgressPhotos() {
 
       <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => void onFile(e.target.files?.[0])} />
       <IonButton expand="block" fill="outline" className="ion-margin-top" disabled={busy} onClick={() => fileRef.current?.click()}>
-        <IonIcon slot="start" icon={cameraOutline} />
+        <IonIcon slot="start" icon={camera} />
         {t('progress.addProgressPhoto')}
       </IonButton>
       <p className="muted" style={{ fontSize: 'var(--fs-caption)', marginBottom: 0 }}>{t('progress.photosTip')}</p>
@@ -113,7 +113,7 @@ function PhotoViewer({ photo, onClose }: { photo?: ProgressPhoto; onClose: () =>
         <IonToolbar>
           <IonButtons slot="start">
             <IonButton color="danger" disabled={busy} onClick={remove} aria-label={t('progress.deletePhoto')}>
-              <IonIcon slot="icon-only" icon={trashOutline} />
+              <IonIcon slot="icon-only" icon={trash} />
             </IonButton>
           </IonButtons>
           <IonTitle>{shown ? formatDate(shown.takenAt, i18n.language) : ''}</IonTitle>

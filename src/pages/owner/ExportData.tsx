@@ -1,7 +1,6 @@
 import {
   IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonPage, IonTitle, IonToolbar,
 } from '@ionic/react';
-import { cashOutline, downloadOutline, informationCircleOutline, peopleOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMemberActivity, useMembers, usePayments, usePlans } from '../../data/queries';
@@ -10,6 +9,7 @@ import { toCsv } from '../../lib/csv';
 import { formatMMK, membershipStatus, todayKey } from '../../lib/dates';
 import { saveTextFile, type SaveResult } from '../../lib/exportFile';
 import { useAction } from '../../lib/notify';
+import { coin, download, info, people } from '../../lib/icons';
 
 type Period = 'thisMonth' | 'lastMonth' | 'thisYear' | 'all';
 const PERIODS: Period[] = ['thisMonth', 'lastMonth', 'thisYear', 'all'];
@@ -93,19 +93,19 @@ export default function ExportData() {
 
         <div className="card">
           <div className="row export-head">
-            <IonIcon icon={peopleOutline} color="primary" aria-hidden="true" />
+            <IonIcon icon={people} color="primary" aria-hidden="true" />
             <p className="card-title">{t('export.members')}</p>
           </div>
           <p className="muted">{t('export.membersHint')}</p>
           <IonButton expand="block" disabled={busy || members.length === 0} onClick={exportMembers}>
-            <IonIcon slot="start" icon={downloadOutline} aria-hidden="true" />
+            <IonIcon slot="start" icon={download} aria-hidden="true" />
             {t('export.membersButton', { count: members.length })}
           </IonButton>
         </div>
 
         <div className="card">
           <div className="row export-head">
-            <IonIcon icon={cashOutline} color="primary" aria-hidden="true" />
+            <IonIcon icon={coin} color="primary" aria-hidden="true" />
             <p className="card-title">{t('export.payments')}</p>
           </div>
           {/* A 2×2 grid, not a segment: four labels do not fit one row, least of all in Burmese. */}
@@ -124,13 +124,13 @@ export default function ExportData() {
             {t('export.paymentsSummary', { count: chosen.length, total: formatMMK(total) })}
           </p>
           <IonButton expand="block" disabled={busy || chosen.length === 0} onClick={exportPayments}>
-            <IonIcon slot="start" icon={downloadOutline} aria-hidden="true" />
+            <IonIcon slot="start" icon={download} aria-hidden="true" />
             {t('export.paymentsButton')}
           </IonButton>
         </div>
 
         <p className="muted pad export-note">
-          <IonIcon icon={informationCircleOutline} aria-hidden="true" />
+          <IonIcon icon={info} aria-hidden="true" />
           {t('export.note')}
         </p>
       </IonContent>

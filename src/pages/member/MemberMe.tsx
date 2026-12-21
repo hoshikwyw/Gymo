@@ -3,7 +3,6 @@ import {
   IonPage, IonTitle, IonToolbar,
 } from '@ionic/react';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
-import { createOutline } from 'ionicons/icons';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import AccountSettings from '../../components/AccountSettings';
@@ -17,6 +16,7 @@ import type { User } from '../../data/types';
 import { formatDate, formatMMK, membershipText } from '../../lib/dates';
 import { toast, useAction } from '../../lib/notify';
 import UserAvatar from '../../components/UserAvatar';
+import { edit } from '../../lib/icons';
 
 /** Member "Me" tab: profile, membership and payments, stats, gym contact, settings. */
 export default function MemberMe() {
@@ -45,7 +45,7 @@ export default function MemberMe() {
                 {me.heightCm && ` · ${me.heightCm} ${t('common.cm')}`}
               </p>
               <IonButton fill="outline" size="small" onClick={() => setEditing(true)}>
-                <IonIcon slot="start" icon={createOutline} />
+                <IonIcon slot="start" icon={edit} />
                 {t('me.editProfile')}
               </IonButton>
             </div>
