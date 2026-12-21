@@ -3,7 +3,7 @@
 -- they can and cannot do. Everything is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(224);
+select plan(236);
 
 -- Ids from seed.sql
 --   gym       10000000-…-01  Power House Gym (code POWER1)
@@ -606,6 +606,32 @@ set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001
 select lives_ok($$select public.set_transaction_no((select id from public.payments where amount = 77001), '5555 6666')$$, 'the owner corrects a number');
 select lives_ok($$select public.set_transaction_no((select id from public.payments where amount = 77001), null)$$, 'the owner clears a number');
 reset role;
+
+-- ---------------------------------------------------------------- a new phone number is also the new login
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, created_at, updated_at)
+  values (gen_random_uuid(), '30000000-0000-4000-8000-000000000003', '30000000-0000-4000-8000-000000000003', '{"sub": "x", "email": "old@phone.gymo.app"}', 'email', now(), now())
+  on conflict do nothing;
+create temp table login_before as select id, email from auth.users;
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000003", "role": "authenticated"}';
+select lives_ok($$update public.profiles set phone = '09 799 555 001' where auth_user_id = '30000000-0000-4000-8000-000000000003'$$, 'a member changes their own number');
+select throws_ok($$update public.profiles set phone = '12345' where auth_user_id = '30000000-0000-4000-8000-000000000003'$$, 'P0001', 'errors.phoneInvalid', 'but not to something they could never log in with');
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001", "role": "authenticated"}';
+select lives_ok($$update public.profiles set phone = '+95 9 799 555 002' where auth_user_id = '30000000-0000-4000-8000-000000000001'$$, 'the owner changes their own number');
+select throws_ok($$update public.profiles set phone = '09 799 555 001' where auth_user_id = '30000000-0000-4000-8000-000000000001'$$, '23505', null, 'not to a number used in the gym');
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000009", "role": "authenticated"}';
+select lives_ok($$update public.profiles set phone = '09 799 555 009' where auth_user_id = '30000000-0000-4000-8000-000000000009'$$, 'staff change their own number');
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-0000000000a3", "role": "authenticated"}';
+select throws_ok($$update public.profiles set phone = '09 799 555 002' where auth_user_id = '30000000-0000-4000-8000-0000000000a3'$$, 'P0001', 'errors.phoneHasAccount', 'nor to the login of someone in another gym');
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001", "role": "authenticated"}';
+update public.profiles set phone = '09 799 555 777' where auth_user_id = '30000000-0000-4000-8000-000000000002';
+reset role;
+select is((select email::text from auth.users where id = '30000000-0000-4000-8000-000000000003'), '959799555001@phone.gymo.app', 'the member''s login moved');
+select is((select identity_data ->> 'email' from auth.identities where user_id = '30000000-0000-4000-8000-000000000003' and provider = 'email'), '959799555001@phone.gymo.app', 'their sign-in identity too');
+select is((select email::text from auth.users where id = '30000000-0000-4000-8000-000000000001'), '959799555002@phone.gymo.app', 'the owner''s login moved, typed as +95 or 09');
+select is((select email::text from auth.users where id = '30000000-0000-4000-8000-000000000009'), '959799555009@phone.gymo.app', 'the staff login moved');
+select is((select email::text from auth.users where id = '30000000-0000-4000-8000-000000000002'), (select email::text from login_before where id = '30000000-0000-4000-8000-000000000002'), 'an owner cannot move someone else''s login');
+select is((select count(*)::int from auth.users u join login_before b using (id) where u.email is distinct from b.email), 3, 'nobody else''s login changed');
 
 select * from finish();
 rollback;

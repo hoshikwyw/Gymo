@@ -274,7 +274,7 @@ const en = {
     commentsCount: '{{count}} comments', commentsCount_one: '{{count}} comment', send: 'Send', like: 'Like', onlyGym: 'Only members of your gym can see posts.',
   },
   kind: { food: 'Food', progress: 'Progress', goal: 'Goal', general: 'General' },
-  me: { profile: 'Profile', name: 'Name', phone: 'Phone', gym: 'My gym', workoutsDone: 'Workouts done', editProfile: 'Edit profile', phoneHint: 'You still log in with the number you signed up with.', visits: 'Gym visits', myPayments: 'My payments' },
+  me: { profile: 'Profile', name: 'Name', phone: 'Phone', gym: 'My gym', workoutsDone: 'Workouts done', editProfile: 'Edit profile', phoneHint: 'You log in with this number.', phoneConfirmTitle: 'Change your login number?', phoneConfirm: 'From now on you log in with {{phone}}. Check that it is right. Your password stays the same.', phoneChange: 'Change number', visits: 'Gym visits', myPayments: 'My payments' },
   toast: {
     photoSaved: 'Photo saved. Only you can see it.', photoDeleted: 'Photo deleted',
     checkInCodeChanged: 'New check-in code ready. Print the new QR.', memberCheckedIn: 'Checked in',
@@ -304,7 +304,7 @@ const en = {
     photo: 'Could not read that photo.', photoMissing: 'This photo could not be opened. Please try again.',
     wrongLogin: 'Wrong phone number or password.', weakPassword: 'The password needs at least 8 characters.',
     phoneInvalid: 'Enter a Myanmar mobile number, like 09 123 456 789.',
-    phoneTaken: 'This phone number is already used in this gym.',
+    phoneTaken: 'This phone number is already used in this gym.', phoneHasAccount: 'Another Gymo account already logs in with this number.',
     alreadyInGym: 'This phone number already has a Gymo account. Log in, or check the password.',
     noGym: 'This account is not in a gym any more. Join with your gym code.',
     notAllowed: 'You are not allowed to do that.', invalidInput: 'Please check the values and try again.',

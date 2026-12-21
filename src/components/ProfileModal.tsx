@@ -1,14 +1,16 @@
-import { IonButton, IonButtons, IonContent, IonHeader, IonInput, IonModal, IonTitle, IonToolbar } from '@ionic/react';
+import { IonButton, IonButtons, IonContent, IonHeader, IonInput, IonModal, IonTitle, IonToolbar, useIonAlert } from '@ionic/react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { api, backend } from '../data/api';
+import { api } from '../data/api';
 import type { User } from '../data/types';
 import { toast, useAction } from '../lib/notify';
+import { isMyanmarMobile, phoneKey } from '../lib/phone';
 
-/** Edits your own name and phone, and for members their height. */
+/** Edits your own name and phone, and for members their height. The phone is also the login. */
 export default function ProfileModal({ me, isOpen, onClose }: { me: User; isOpen: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   const { run, busy } = useAction();
+  const [presentAlert] = useIonAlert();
   const isMember = me.role === 'member';
   const [form, setForm] = useState({ name: '', phone: '', height: '' });
 
@@ -16,11 +18,28 @@ export default function ProfileModal({ me, isOpen, onClose }: { me: User; isOpen
     if (isOpen) setForm({ name: me.name, phone: me.phone, height: me.heightCm ? String(me.heightCm) : '' });
   }, [isOpen, me]);
 
-  const save = async () => {
+  const submit = () => {
     if (!form.name.trim() || !form.phone.trim()) {
       toast.warning(t('errors.required'));
       return;
     }
+    if (phoneKey(form.phone) === phoneKey(me.phone)) return void save();
+    if (!isMyanmarMobile(form.phone)) {
+      toast.warning(t('errors.phoneInvalid'));
+      return;
+    }
+    // A mistyped number would lock them out, so show it once more.
+    void presentAlert({
+      header: t('me.phoneConfirmTitle'),
+      message: t('me.phoneConfirm', { phone: form.phone.trim().replace(/ /g, '\u00a0'), interpolation: { escapeValue: false } }),
+      buttons: [
+        { text: t('common.cancel'), role: 'cancel' },
+        { text: t('me.phoneChange'), handler: () => void save() },
+      ],
+    });
+  };
+
+  const save = async () => {
     const saved = await run(
       () =>
         api.updateMember(me.id, {
@@ -42,7 +61,7 @@ export default function ProfileModal({ me, isOpen, onClose }: { me: User; isOpen
           </IonButtons>
           <IonTitle>{t('me.editProfile')}</IonTitle>
           <IonButtons slot="end">
-            <IonButton strong disabled={busy} onClick={save}>{t('common.save')}</IonButton>
+            <IonButton strong disabled={busy} onClick={submit}>{t('common.save')}</IonButton>
           </IonButtons>
         </IonToolbar>
       </IonHeader>
@@ -51,7 +70,7 @@ export default function ProfileModal({ me, isOpen, onClose }: { me: User; isOpen
           <IonInput label={t('me.name')} labelPlacement="stacked" fill="outline" value={form.name}
             onIonInput={(e) => setForm({ ...form, name: String(e.detail.value ?? '') })} />
           <IonInput label={t('me.phone')} labelPlacement="stacked" fill="outline" type="tel" inputmode="tel" value={form.phone}
-            helperText={backend === 'supabase' ? t('me.phoneHint') : undefined}
+            helperText={t('me.phoneHint')}
             onIonInput={(e) => setForm({ ...form, phone: String(e.detail.value ?? '') })} />
           {isMember && (
             <IonInput label={t('progress.height')} labelPlacement="stacked" fill="outline" type="number" inputmode="numeric"
