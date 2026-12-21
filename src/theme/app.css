@@ -300,21 +300,19 @@ button.composer {
 .password-gate .gate-body > p { margin: 0 16px 8px; line-height: 1.5; }
 
 /* ---------- Brand ---------- */
-.wordmark {
+.logo {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
+  gap: 0.32em;
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1;
   color: var(--gymo-ink);
 }
-.wordmark img {
-  width: 0.62em;
-  height: 0.62em;
-  margin-left: 0.04em;
-}
-.wordmark-light {
-  color: #fff;
+/* The emblem stands about twice as tall as the capital "G" beside it. */
+.logo img {
+  width: auto;
+  height: 1.45em;
 }
 .mascot {
   display: block;

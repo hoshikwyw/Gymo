@@ -14,7 +14,7 @@
     "android": "node scripts/check-supabase.mjs && npm run build && npx cap sync android && npx cap open android",
     "ios": "node scripts/check-supabase.mjs && npm run build && npx cap sync ios && npx cap open ios",
     "brand": "node scripts/render-brand.mjs && npm run assets",
-    "assets": "npx @capacitor/assets generate --iconBackgroundColor \"#FF5A1F\" --iconBackgroundColorDark \"#15161C\" --splashBackgroundColor \"#FF5A1F\" --splashBackgroundColorDark \"#15161C\" --android --ios",
+    "assets": "npx @capacitor/assets generate --iconBackgroundColor \"#1F262D\" --iconBackgroundColorDark \"#1F262D\" --splashBackgroundColor \"#1F262D\" --splashBackgroundColorDark \"#1F262D\" --android --ios",
     "db:start": "supabase start -x vector,logflare,imgproxy,edge-runtime",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",

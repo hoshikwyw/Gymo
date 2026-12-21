@@ -4,7 +4,7 @@ import {
 } from '@ionic/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Wordmark } from '../../components/Brand';
+import { Logo } from '../../components/Brand';
 import LanguageToggle from '../../components/LanguageToggle';
 import { Mascot } from '../../components/Mascot';
 import { api, backend } from '../../data/api';
@@ -90,7 +90,7 @@ export default function Welcome() {
       <IonContent fullscreen className="ion-padding-vertical">
         <div style={{ textAlign: 'center', padding: '20px 16px 4px' }}>
           <Mascot height={132} />
-          <h1 style={{ margin: '12px 0 0' }}><Wordmark size={44} /></h1>
+          <h1 style={{ margin: '12px 0 0' }}><Logo size={44} /></h1>
           <p className="muted" style={{ margin: '6px 0 0' }}>{t('app.slogan')}</p>
         </div>
 

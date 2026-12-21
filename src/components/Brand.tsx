@@ -1,9 +1,9 @@
-/** The Gymo wordmark: "Gym" with the weight plate as the "o" (drawn by scripts/render-brand.mjs). */
-export function Wordmark({ size = 40, light = false }: { size?: number; light?: boolean }) {
+/** The Gymo logo, side by side: the hexagon "G" (drawn by scripts/render-brand.mjs) and the name. */
+export function Logo({ size = 40 }: { size?: number }) {
   return (
-    <span className={`wordmark${light ? ' wordmark-light' : ''}`} style={{ fontSize: size }} role="img" aria-label="Gymo">
-      <span aria-hidden="true">Gym</span>
-      <img src="/brand/plate.svg" alt="" aria-hidden="true" width={size * 0.62} height={size * 0.62} />
+    <span className="logo" style={{ fontSize: size }} role="img" aria-label="Gymo">
+      <img src="/brand/logo.svg" alt="" aria-hidden="true" width={820} height={860} />
+      <span aria-hidden="true">Gymo</span>
     </span>
   );
 }

@@ -8,13 +8,14 @@ const config: CapacitorConfig = {
     SplashScreen: {
       // Hidden by the app once the first screen has rendered (see src/native.ts).
       launchAutoHide: false,
-      backgroundColor: '#FF5A1F',
+      backgroundColor: '#1F262D',
       showSpinner: false,
       androidScaleType: 'CENTER_CROP',
     },
     StatusBar: {
-      style: 'LIGHT',
-      backgroundColor: '#F6F6F8',
+      // The app opens dark; src/lib/theme.ts changes this when the light look is chosen.
+      style: 'DARK',
+      backgroundColor: '#1F262D',
       overlaysWebView: false,
     },
     Keyboard: {

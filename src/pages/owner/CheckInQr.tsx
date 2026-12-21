@@ -6,7 +6,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { printOutline, refreshOutline } from 'ionicons/icons';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Wordmark } from '../../components/Brand';
+import { Logo } from '../../components/Brand';
 import { api } from '../../data/api';
 import { useGym } from '../../data/queries';
 import { formatCode, qrText } from '../../lib/checkInCode';
@@ -63,7 +63,7 @@ export default function CheckInQr() {
       </IonHeader>
       <IonContent fullscreen>
         <div className="card print-area checkin-poster">
-          <Wordmark size={32} />
+          <Logo size={32} />
           <h2>{gym?.name}</h2>
           <p className="checkin-poster-lead">{t('checkInQr.scanToCheckIn')}</p>
           <div className="checkin-qr" role="img" aria-label={t('checkInQr.qrLabel')}>
