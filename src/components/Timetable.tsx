@@ -1,7 +1,7 @@
 import {
   IonBadge, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonModal, IonTitle, IonToolbar,
 } from '@ionic/react';
-import { calendarOutline, timeOutline } from 'ionicons/icons';
+import { arrowForward, calendarOutline, timeOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useClasses, useGym } from '../data/queries';
@@ -122,7 +122,7 @@ export function TodayAtGym() {
         )}
         <IonButton fill="clear" expand="block" onClick={() => setWeek(true)}>
           <IonIcon slot="start" icon={calendarOutline} aria-hidden="true" />
-          {t('timetable.seeWeek')}
+          {t('timetable.seeWeek')}<IonIcon slot="end" icon={arrowForward} aria-hidden="true" />
         </IonButton>
       </div>
       <WeekTimetable isOpen={week} onClose={() => setWeek(false)} />

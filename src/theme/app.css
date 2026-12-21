@@ -176,7 +176,7 @@ html.lang-my .big-number {
   margin-top: 16px;
   min-height: 50px;
   padding: 12px;
-  border-radius: 999px;
+  border-radius: var(--r-button);
   /* Frosted glass on the orange card. */
   background: rgba(255, 255, 255, 0.2);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
@@ -276,7 +276,9 @@ button.composer {
   --padding-end: 16px;
   min-height: 44px;
   background: var(--ios-fill);
-  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-control);
+  --highlight-height: 0;
 }
 .post img.post-photo {
   max-width: none; /* Ionic sets img { max-width: 100% }, which stops the photo reaching the card edges */
@@ -896,8 +898,6 @@ ion-chip ion-icon {
 .pause-days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .pause-days ion-button { margin: 0; min-height: 44px; }
 .pause-reasons { display: flex; flex-wrap: wrap; gap: 8px; }
-/* White on the plain Viber purple is just under 4.5:1; the shade passes. */
-ion-badge.ion-color-tertiary { --ion-color-base: var(--ion-color-tertiary-shade) !important; }
 .pause-reasons ion-button { min-height: 44px; margin: 0; }
 .pause-summary { display: flex; flex-direction: column; gap: 4px; }
 

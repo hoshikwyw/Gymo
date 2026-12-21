@@ -1,4 +1,5 @@
-import { IonButton, IonButtons, IonContent, IonHeader, IonModal, IonTitle, IonToolbar } from '@ionic/react';
+import { IonIcon, IonButton, IonButtons, IonContent, IonHeader, IonModal, IonTitle, IonToolbar } from '@ionic/react';
+import { arrowForward } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLeaderboard } from '../data/queries';
@@ -23,7 +24,7 @@ export default function LeaderboardCard() {
         <h2 id="leaderboard-title" className="card-title" style={{ margin: 0 }}>{t('leaderboard.title')}</h2>
         <span className="spacer" />
         {rows.length > 3 && (
-          <IonButton fill="clear" size="small" onClick={() => setOpen(true)}>{t('leaderboard.seeAll')}</IonButton>
+          <IonButton fill="clear" size="small" onClick={() => setOpen(true)}>{t('leaderboard.seeAll')}<IonIcon slot="end" icon={arrowForward} aria-hidden="true" /></IonButton>
         )}
       </div>
 

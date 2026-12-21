@@ -12,11 +12,12 @@
   --fs-micro: 10px;
   --fs-kpi: 36px;
 
-  /* ---- Corners (sheet 03). Buttons and pills are fully round (999px). ---- */
+  /* ---- Corners (sheet 03). Badges and chips are pills (999px). ---- */
   --r-tag: 8px;        /* tags, icon tiles */
   --r-small: 12px;     /* small cards, bubbles, photos */
   --r-card: 15px;      /* main panels and lists */
-  --r-control: 12px;   /* inputs */
+  --r-control: 8px;    /* inputs */
+  --r-button: 8px;     /* buttons, as drawn on the sheet (999px would make them pills) */
   --r-sheet: 15px;     /* sheets and alerts */
 
   /* ---- Surfaces: light ---- */
@@ -24,6 +25,12 @@
   --canvas: linear-gradient(170deg, #f7f8f9 0%, #eceff2 100%);
   --ios-card: #ffffff;
   --line: #dde1e6;
+  --line-strong: #c3cad2;          /* fields, secondary buttons */
+  --field: #ffffff;
+  --button-2: #ffffff;
+  --glow-line: rgba(255, 90, 31, 0.45);
+  --focus-glow: 0 0 0 1px var(--ion-color-primary), 0 0 12px rgba(var(--ion-color-primary-rgb), 0.35);
+  --badge-tint: 0.12;
   --rim: none;
   --ios-fill: rgba(100, 113, 128, 0.12);        /* tracks, chips, inputs */
   --ios-fill-strong: rgba(100, 113, 128, 0.22);
@@ -115,6 +122,7 @@
   color-scheme: light;
   --text-primary: var(--ion-color-primary-shade);
   --text-success: var(--ion-color-success-shade);
+  --text-warning: #8a5200;
   --text-danger: var(--ion-color-danger-shade);
   --text-tertiary: var(--ion-color-tertiary-shade);
   --text-medium: var(--ios-label-3);
@@ -134,6 +142,11 @@
   --canvas: linear-gradient(170deg, #1f262d 0%, #14181d 100%);
   --ios-card: rgba(148, 163, 184, 0.12);
   --line: #3a3f47;
+  --line-strong: #4a525c;
+  --field: rgba(148, 163, 184, 0.1);
+  --button-2: rgba(148, 163, 184, 0.18);
+  --glow-line: rgba(255, 90, 31, 0.6);
+  --badge-tint: 0.2;
   --rim: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   --ios-fill: rgba(148, 163, 184, 0.14);
   --ios-fill-strong: rgba(148, 163, 184, 0.26);
@@ -167,6 +180,7 @@
   /* Colored text: the sheet's roles, a touch lighter where small text needs 4.5:1 on a panel. */
   --text-primary: #ff7848;
   --text-success: #4cc97f;
+  --text-warning: #f5b13d;
   --text-danger: #ff7a7a;
   --text-tertiary: #b3a8ff;
   --tint: 0.14;
@@ -183,6 +197,7 @@
   --ios-bg: #2c333b;
   --canvas: #2c333b;
   --line: #4a525c;
+  --line-strong: #5b6470;
   --ios-separator: #4a525c;
   --ios-label-2: #b8c1ca;
   --gymo-muted: #b8c1ca;

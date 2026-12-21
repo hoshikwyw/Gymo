@@ -1,6 +1,7 @@
-import {
+import { IonIcon,
   IonButton, IonButtons, IonContent, IonHeader, IonItem, IonLabel, IonList, IonModal, IonNote, IonTitle, IonToolbar,
 } from '@ionic/react';
+import { arrowForward } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useExercises } from '../data/queries';
@@ -47,7 +48,7 @@ export default function LiftList({ logs, emptyText, limit }: { logs: WorkoutLog[
       </IonList>
       {limit && lifts.length > limit && !showAll && (
         <IonButton fill="clear" expand="block" onClick={() => setShowAll(true)}>
-          {t('lifts.showAll', { count: lifts.length })}
+          {t('lifts.showAll', { count: lifts.length })}<IonIcon slot="end" icon={arrowForward} aria-hidden="true" />
         </IonButton>
       )}
 

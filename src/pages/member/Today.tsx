@@ -3,7 +3,7 @@ import {
 } from '@ionic/react';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import { useQueryClient } from '@tanstack/react-query';
-import { barbellOutline, checkmark, checkmarkCircle, flame, megaphoneOutline, playCircleOutline, qrCodeOutline, trophy } from 'ionicons/icons';
+import { arrowForward, barbellOutline, checkmark, checkmarkCircle, flame, megaphoneOutline, playCircleOutline, qrCodeOutline, trophy } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import CheckInScanner from '../../components/CheckInScanner';
@@ -183,7 +183,7 @@ function WorkoutCard({ memberId, plan, dayIndex }: { memberId: string; plan: Wor
         <span className="done-badge" aria-hidden="true"><IonIcon icon={trophy} /></span>
         <div style={{ fontWeight: 700, fontSize: 'var(--fs-h3)' }}>{t('today.doneToday')}</div>
         <div className="muted">{t('today.nextUp', { title: day.title })}</div>
-        <IonButton fill="clear" size="small" onClick={() => setAnother(true)}>{t('today.startAnother')}</IonButton>
+        <IonButton fill="clear" size="small" onClick={() => setAnother(true)}>{t('today.startAnother')}<IonIcon slot="end" icon={arrowForward} aria-hidden="true" /></IonButton>
       </div>
     );
   }
