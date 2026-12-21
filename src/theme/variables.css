@@ -1,20 +1,36 @@
-/* Gymo theme for Ionic, in the iOS 27 style: system grouped backgrounds, SF Pro on Apple
-   devices, Liquid Glass for navigation and controls (see ios.css), solid content.
+/* Gymo design system for Ionic: charcoal canvas, frosted panels with a hairline border, brand orange,
+   Inter with Noto Sans Myanmar. Dark is the main look; light uses the same rules.
    https://ionicframework.com/docs/theming/colors */
 :root {
-  /* ---- iOS system tokens ---- */
-  --ios-bg: #f2f2f7;               /* systemGroupedBackground */
-  --ios-card: #ffffff;             /* secondarySystemGroupedBackground */
-  --ios-fill: rgba(118, 118, 128, 0.12);        /* tertiarySystemFill: tracks, chips, inputs */
-  --ios-fill-strong: rgba(118, 118, 128, 0.2);
-  --ios-separator: rgba(60, 60, 67, 0.22);
-  --ios-label: #000000;
-  /* iOS's own secondary label (#3c3c4399) is under 4.5:1; this one keeps it on white and gray. */
-  --ios-label-2: #6c6c70;
-  --ios-label-3: #3c3c43;
-  --r-card: 26px;      /* cards and inset grouped lists */
-  --r-control: 14px;   /* inputs, small tiles */
-  --r-sheet: 34px;     /* sheets and alerts */
+  /* ---- Type scale (sheet 01). Line heights are on the elements that use each step. ---- */
+  --fs-display: 32px;
+  --fs-h1: 24px;
+  --fs-h2: 20px;
+  --fs-h3: 16px;
+  --fs-body: 14px;
+  --fs-caption: 12px;
+  --fs-micro: 10px;
+  --fs-kpi: 36px;
+
+  /* ---- Corners (sheet 03). Buttons and pills are fully round (999px). ---- */
+  --r-tag: 8px;        /* tags, icon tiles */
+  --r-small: 12px;     /* small cards, bubbles, photos */
+  --r-card: 15px;      /* main panels and lists */
+  --r-control: 12px;   /* inputs */
+  --r-sheet: 15px;     /* sheets and alerts */
+
+  /* ---- Surfaces: light ---- */
+  --ios-bg: #f1f3f5;
+  --canvas: linear-gradient(170deg, #f7f8f9 0%, #eceff2 100%);
+  --ios-card: #ffffff;
+  --line: #dde1e6;
+  --rim: none;
+  --ios-fill: rgba(100, 113, 128, 0.12);        /* tracks, chips, inputs */
+  --ios-fill-strong: rgba(100, 113, 128, 0.22);
+  --ios-separator: #dde1e6;
+  --ios-label: #14181d;
+  --ios-label-2: #5a636d;          /* muted text: 5.4:1 on the canvas */
+  --ios-label-3: #38414a;
 
   /* ---- Liquid Glass (navigation and controls only; content stays solid) ---- */
   --glass-bg: rgba(255, 255, 255, 0.6);
@@ -33,31 +49,29 @@
   --gymo-orange-deeper: #b9330a;
   /* Secondary text: 5:1 on the light background. */
   --gymo-muted: var(--ios-label-2);
-  --gymo-ink: #111114;
+  --gymo-ink: #14181d;
   --gymo-surface: var(--ios-bg);
   --gymo-card: var(--ios-card);
   --gymo-radius: var(--r-card);
 
-  /* SF Pro on iPhone and Mac, Inter elsewhere; Burmese always uses Noto Sans Myanmar (SF has no
-     Myanmar glyphs, so the browser moves down the list for them). Big numbers use SF Pro Rounded
-     like Apple Fitness, falling back to heavy Inter. */
-  --gymo-display-font: ui-rounded, 'SF Pro Rounded', -apple-system, 'Inter', 'Noto Sans Myanmar', system-ui, sans-serif;
-  --ion-font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Noto Sans Myanmar', system-ui, 'Segoe UI', Roboto, sans-serif;
+  /* Inter everywhere; it has no Myanmar glyphs, so the browser takes Noto Sans Myanmar for those. */
+  --gymo-display-font: 'Inter', 'Noto Sans Myanmar', system-ui, sans-serif;
+  --ion-font-family: 'Inter', 'Noto Sans Myanmar', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --ion-background-color: var(--gymo-surface);
   --ion-text-color: var(--gymo-ink);
   --ion-toolbar-background: var(--gymo-surface);
   --ion-tab-bar-background: var(--glass-bg);
   --ion-border-color: var(--ios-separator);
-  --ion-item-background: var(--gymo-card);
+  --ion-item-background: transparent;   /* the list or card behind paints the panel */
 
-  /* Primary carries text (white on it, or it on white or the gray background), so it is a deep
-     orange: 5:1 on white, 4.5:1 on gray. The shade is the text color on tinted buttons. */
-  --ion-color-primary: #c93d0c;
-  --ion-color-primary-rgb: 201, 61, 12;
+  /* The exact brand orange for fills, with bold white text (3.1:1, large or bold text only). The shade is
+     the orange for small text on light surfaces (5:1). */
+  --ion-color-primary: #ff5a1f;
+  --ion-color-primary-rgb: 255, 90, 31;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #ad330a;
-  --ion-color-primary-tint: #ce5024;
+  --ion-color-primary-shade: #b8390b;
+  --ion-color-primary-tint: #ff6f3a;
 
   --ion-color-secondary: #15161c;
   --ion-color-secondary-rgb: 21, 22, 28;
@@ -105,7 +119,7 @@
   --text-tertiary: var(--ion-color-tertiary-shade);
   --text-medium: var(--ios-label-3);
   --tint: 0.12;                     /* strength of tinted buttons and the selected tab */
-  --scroll-edge: 242, 242, 247;     /* page color behind the navigation bar, as r, g, b */
+  --scroll-edge: 245, 247, 248;     /* page color behind the navigation bar, as r, g, b */
   --thumb: #ffffff;                 /* selected part of a segmented control */
   --alert-bg: rgba(250, 250, 252, 0.78);
   --toast-bg: rgba(255, 255, 255, 0.86);
@@ -113,65 +127,70 @@
   --chart-tip: #15161c;
 }
 
-/* ---------- Dark appearance: iOS dark system colors (set by lib/theme.ts) ---------- */
+/* ---------- Dark: the main Gymo look (set by lib/theme.ts) ---------- */
 :root.dark {
   color-scheme: dark;
-  --ios-bg: #000000;
-  --ios-card: #1c1c1e;
-  --ios-fill: rgba(118, 118, 128, 0.24);
-  --ios-fill-strong: rgba(118, 118, 128, 0.4);
-  --ios-separator: rgba(120, 120, 128, 0.45);
-  --ios-label: #ffffff;
-  --ios-label-2: #a1a1a8;
-  --ios-label-3: #e5e5ea;
+  --ios-bg: #171c21;
+  --canvas: linear-gradient(170deg, #1f262d 0%, #14181d 100%);
+  --ios-card: rgba(148, 163, 184, 0.12);
+  --line: #3a3f47;
+  --rim: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --ios-fill: rgba(148, 163, 184, 0.14);
+  --ios-fill-strong: rgba(148, 163, 184, 0.26);
+  --ios-separator: #3a3f47;
+  --ios-label: #f5f7f8;
+  --ios-label-2: #a0aab4;
+  --ios-label-3: #dbe0e5;
 
-  --glass-bg: rgba(44, 44, 48, 0.62);
-  --glass-bg-solid: #2c2c2e;
-  --glass-highlight: inset 0 1px 0.5px rgba(255, 255, 255, 0.22), inset 0 -0.5px 0.5px rgba(255, 255, 255, 0.08);
-  --glass-edge: 0 0 0 0.5px rgba(255, 255, 255, 0.16);
-  --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  --glass-bg: rgba(38, 45, 52, 0.74);
+  --glass-bg-solid: #262d34;
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --glass-edge: 0 0 0 1px #3a3f47;
+  --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
 
-  --gymo-ink: #f5f5f7;
-  --ion-text-color: #f5f5f7;
-  --ion-text-color-rgb: 245, 245, 247;
-  --ion-background-color-rgb: 0, 0, 0;
-  --ion-overlay-background-color: #2c2c2e;
+  --gymo-ink: #f5f7f8;
+  --ion-text-color: #f5f7f8;
+  --ion-text-color-rgb: 245, 247, 248;
+  --ion-background-color-rgb: 23, 28, 33;
+  --ion-overlay-background-color: #2c333b;
 
-  /* Fills keep white text at 4.5:1; colored text switches to the lighter --text-* colors. */
-  --ion-color-primary: #d6420e;
-  --ion-color-primary-rgb: 214, 66, 14;
-  --ion-color-secondary: #e5e5ea;
-  --ion-color-secondary-rgb: 229, 229, 234;
-  --ion-color-secondary-contrast: #111114;
-  --ion-color-secondary-contrast-rgb: 17, 17, 20;
-  --ion-color-medium: #a1a1a8;
-  --ion-color-medium-rgb: 161, 161, 168;
-  --ion-color-medium-contrast: #111114;
-  --ion-color-medium-contrast-rgb: 17, 17, 20;
-  --ion-color-medium-shade: #8e8e93;
-  --ion-color-medium-tint: #b4b4ba;
-  --text-primary: #ff9a72;
-  --text-success: #6fdc98;
-  --text-danger: #ff8f8a;
+  --ion-color-secondary: #dbe0e5;
+  --ion-color-secondary-rgb: 219, 224, 229;
+  --ion-color-secondary-contrast: #14181d;
+  --ion-color-secondary-contrast-rgb: 20, 24, 29;
+  --ion-color-medium: #a0aab4;
+  --ion-color-medium-rgb: 160, 170, 180;
+  --ion-color-medium-contrast: #14181d;
+  --ion-color-medium-contrast-rgb: 20, 24, 29;
+  --ion-color-medium-shade: #656c75;
+  --ion-color-medium-tint: #b3bbc4;
+  /* Colored text: the sheet's roles, a touch lighter where small text needs 4.5:1 on a panel. */
+  --text-primary: #ff7848;
+  --text-success: #4cc97f;
+  --text-danger: #ff7a7a;
   --text-tertiary: #b3a8ff;
-  --tint: 0.26;
+  --tint: 0.14;
 
-  --scroll-edge: 0, 0, 0;
-  --thumb: #636366;
-  --alert-bg: rgba(44, 44, 46, 0.8);
-  --toast-bg: rgba(44, 44, 48, 0.88);
-  --chart-grid: #38383a;
-  --chart-tip: #48484a;
+  --scroll-edge: 30, 37, 44;
+  --thumb: #4a535d;
+  --alert-bg: rgba(44, 51, 59, 0.9);
+  --toast-bg: rgba(44, 51, 59, 0.92);
+  --chart-grid: #3a3f47;
+  --chart-tip: #4a535d;
 }
-/* Sheets sit one level up, so they and their cards are a step lighter. */
+/* Sheets are one level up: 18% instead of 12%. */
 :root.dark ion-modal {
-  --ios-bg: #1c1c1e;
-  --ios-card: #2c2c2e;
-  --gymo-surface: #1c1c1e;
-  --gymo-card: #2c2c2e;
-  --ion-background-color: #1c1c1e;
-  --ion-toolbar-background: #1c1c1e;
-  --ion-item-background: #2c2c2e;
+  --ios-bg: #2c333b;
+  --canvas: #2c333b;
+  --line: #4a525c;
+  --ios-separator: #4a525c;
+  --ios-label-2: #b8c1ca;
+  --gymo-muted: #b8c1ca;
+  --text-primary: #ff8c61;
+  --text-danger: #ff9494;
+  --gymo-surface: #2c333b;
+  --ion-background-color: #2c333b;
+  --ion-toolbar-background: #2c333b;
 }
 
 /* Burmese script needs more line height to avoid clipped stacked vowels. */
@@ -182,4 +201,14 @@ html.lang-my ion-button,
 html.lang-my ion-label,
 html.lang-my ion-tab-button {
   line-height: 1.6;
+}
+/* Burmese letters are smaller and stacked, so its small sizes go up a step and its big ones come down. */
+html.lang-my {
+  --fs-display: 28px;
+  --fs-h1: 22px;
+  --fs-h2: 19px;
+  --fs-body: 15px;
+  --fs-caption: 13px;
+  --fs-micro: 12px;
+  --fs-kpi: 30px;
 }

@@ -6,10 +6,11 @@
  * to solid when the person turns on Reduce Transparency or the browser has no backdrop-filter.
  */
 
-/* ---------- Base type: iOS Body 17 ---------- */
+/* ---------- Base type: 14 on 20 ---------- */
 body {
-  font-size: 17px;
-  letter-spacing: -0.012em;
+  font-size: var(--fs-body);
+  line-height: 1.43;
+  letter-spacing: -0.006em;
   -webkit-font-smoothing: antialiased;
 }
 html.lang-my body { letter-spacing: 0; }
@@ -53,10 +54,10 @@ ion-tab-button.tab-selected {
 }
 ion-tab-button ion-icon { font-size: 24px; }
 ion-tab-button ion-label { font-weight: 600; margin-top: 2px; }
-/* Burmese labels are longer ("အသိုင်းအဝိုင်း" is 70px): size each tab to its label instead of
-   five equal slots, so none is cut off on a 375px phone. */
-html.lang-my ion-tab-button { flex: 1 1 auto; min-width: 0; --padding-start: 4px; --padding-end: 4px; }
-html.lang-my ion-tab-button ion-label { overflow: visible; text-overflow: clip; max-width: none; }
+/* Long labels ("Community", "အသိုင်းအဝိုင်း"): size each tab to its label instead of five equal
+   slots, so none is cut off on a 375px phone. */
+ion-tab-button { flex: 1 1 auto; min-width: 46px; --padding-start: 4px; --padding-end: 4px; }
+ion-tab-button ion-label { overflow: visible; text-overflow: clip; max-width: none; }
 /* Room under every tab screen so the last row is never hidden behind the floating bar. */
 ion-tabs ion-content::part(scroll) {
   padding-bottom: calc(var(--padding-bottom, 0px) + var(--ion-safe-area-bottom, 0px) + 92px);
@@ -92,23 +93,23 @@ ion-header.header-translucent .header-background {
 }
 /* Headers that don't overlay content (sheets) are simply the page color. */
 ion-header:not(.header-translucent) { background: var(--ion-background-color); }
-ion-title { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+ion-title { font-size: var(--fs-h3); font-weight: 600; letter-spacing: -0.02em; }
 
 /* Large titles (tab screens): iOS Large Title, heavy and tight. */
-ion-header.header-collapse-condense ion-toolbar { --background: var(--ion-background-color); }
+ion-header.header-collapse-condense, ion-header.header-collapse-condense ion-toolbar { --background: transparent; background: transparent; }
 ion-title.title-large {
-  font-size: 34px;
-  font-weight: 800;
+  font-size: var(--fs-display);
+  font-weight: 700;
   letter-spacing: -0.035em;
   padding-inline: 20px;
   padding-bottom: 6px;
 }
 /* Burmese stacks vowels above and below the line: smaller and taller so nothing is clipped. */
-html.lang-my ion-title.title-large { font-size: 28px; line-height: 1.6; letter-spacing: 0; }
+html.lang-my ion-title.title-large { font-size: var(--fs-display); line-height: 1.6; letter-spacing: 0; }
 html.lang-my ion-title { line-height: 1.6; }
 /* The bars under a large title (segmented control, search) sit on the page, not in glass. */
 ion-header.header-collapse-condense ion-toolbar:not(:first-of-type) { --padding-start: 16px; --padding-end: 16px; }
-ion-header.header-collapse-condense ion-searchbar { --background: var(--ios-fill); --border-radius: 12px; padding-inline: 0; }
+ion-header.header-collapse-condense ion-searchbar { --background: var(--ios-fill); --border-radius: var(--r-small); padding-inline: 0; }
 
 /* ---------- Bar buttons: glass circles and capsules ---------- */
 ion-toolbar ion-back-button::part(native),
@@ -151,12 +152,12 @@ ion-button {
 ion-button.button-block { margin-inline: 0; }
 ion-button.button-block:not(.button-small) {
   min-height: 52px;
-  font-size: 17px;
+  font-size: var(--fs-h3);
 }
 ion-button.button-small {
   --padding-start: 14px;
   --padding-end: 14px;
-  font-size: 15px;
+  font-size: var(--fs-body);
 }
 ion-button.button-solid::part(native) {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
@@ -207,10 +208,10 @@ ion-item {
   --background-activated-opacity: 0.06;
 }
 ion-list.list-inset ion-item:last-child { --border-width: 0; --inner-border-width: 0; }
-ion-item ion-label.ios h3 { font-size: 17px; font-weight: 500; letter-spacing: -0.015em; }
-ion-item ion-label.ios p { font-size: 15px; color: var(--ios-label-2); }
+ion-item ion-label.ios h3 { font-size: var(--fs-h3); font-weight: 500; letter-spacing: -0.015em; }
+ion-item ion-label.ios p { font-size: var(--fs-body); color: var(--ios-label-2); }
 ion-note, ion-note.ios { color: var(--ios-label-2); }
-ion-item ion-note[slot='end'] { font-size: 15px; font-variant-numeric: tabular-nums; }
+ion-item ion-note[slot='end'] { font-size: var(--fs-body); font-variant-numeric: tabular-nums; }
 
 /* ---------- Segmented control: glass thumb in a capsule track ---------- */
 ion-segment {
@@ -248,7 +249,7 @@ ion-badge {
   --padding-top: 4px;
   --padding-bottom: 4px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   font-weight: 600;
   letter-spacing: -0.01em;
 }
@@ -274,8 +275,8 @@ ion-alert.ios .alert-wrapper {
   box-shadow: var(--glass-highlight), var(--glass-edge), 0 20px 60px rgba(0, 0, 0, 0.22);
 }
 ion-alert.ios .alert-head { padding: 22px 20px 6px; }
-ion-alert.ios .alert-title { font-size: 17px; font-weight: 700; }
-ion-alert.ios .alert-message { font-size: 15px; color: var(--ios-label-3); padding: 0 20px 18px; }
+ion-alert.ios .alert-title { font-size: var(--fs-h3); font-weight: 700; }
+ion-alert.ios .alert-message { font-size: var(--fs-body); color: var(--ios-label-3); padding: 0 20px 18px; }
 ion-alert.ios .alert-button-group {
   gap: 8px;
   padding: 0 16px 16px;
@@ -289,7 +290,7 @@ ion-alert.ios .alert-button {
   border-radius: 999px;
   background: var(--ios-fill-strong);
   color: var(--ios-label);
-  font-size: 17px;
+  font-size: var(--fs-h3);
   font-weight: 600;
 }
 ion-alert.ios .alert-button-group-vertical .alert-button { flex: 0 0 auto; width: 100%; }
@@ -305,15 +306,15 @@ ion-alert.ios .alert-button.alert-button-role-destructive:last-child:not(.alert-
 }
 ion-alert.ios .alert-button-inner { justify-content: center; }
 ion-alert.ios .alert-input {
-  border-radius: 12px;
+  border-radius: var(--r-small);
   border: 0;
   background: var(--ios-fill);
   padding: 12px 14px;
-  font-size: 17px;
+  font-size: var(--fs-h3);
 }
 
 /* ---------- Action sheets ---------- */
-ion-action-sheet.ios .action-sheet-group { border-radius: 28px; }
+ion-action-sheet.ios .action-sheet-group { border-radius: var(--r-sheet); }
 ion-action-sheet.ios .action-sheet-group-cancel { border-radius: 999px; }
 
 /* ---------- Accessibility fallbacks ---------- */
@@ -364,12 +365,12 @@ ion-progress-bar.workout-progress {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 8px 16px 20px;
+  padding: 8px 16px 16px;
 }
 .profile-head h2 {
   margin: 12px 0 2px;
-  font-size: 24px;
-  font-weight: 800;
+  font-size: var(--fs-h1);
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 .profile-head p {
@@ -401,7 +402,7 @@ ion-progress-bar.workout-progress {
   min-height: 64px;
 }
 .auth-form .form-group ion-input + ion-input {
-  border-top: 0.5px solid var(--ios-separator);
+  border-top: 1px solid var(--ios-separator);
 }
 
 /* ---------- Owner and staff screens ---------- */
@@ -414,11 +415,11 @@ ion-progress-bar.workout-progress {
   justify-content: center;
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: var(--r-tag);
   font-size: 18px;
   color: #fff;
 }
-.icon-tile[slot='start'] { margin-inline-end: 14px; }
+.icon-tile[slot='start'] { margin-inline-end: 16px; }
 .tone-orange { background: var(--ion-color-primary); }
 .tone-green { background: var(--ion-color-success); }
 .tone-amber { background: #b45309; }
@@ -429,26 +430,26 @@ ion-progress-bar.workout-progress {
 .danger-row { --color: var(--text-danger); }
 
 /* Number tiles: icon and label on top, the number under them (read out number first). */
-.stat-tile { display: flex; flex-direction: column-reverse; justify-content: space-between; gap: 10px; }
+.stat-tile { display: flex; flex-direction: column-reverse; justify-content: space-between; gap: 12px; }
 .stat-tile .stat-label { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; line-height: 1.25; }
 html.lang-my .stat-tile .stat-label { line-height: 1.6; }
 .stat-tile .icon-tile { width: 26px; height: 26px; font-size: 15px; }
 .money { white-space: nowrap; }
 /* Millions still fit half of a 375px screen. */
-.stat-tile .money { font-size: 0.8em; }
-.stat-tile .money.long { font-size: 0.68em; }
+.stat-tile .money { font-size: 0.7em; }
+.stat-tile .money.long { font-size: 0.58em; }
 .money small { font-size: 0.55em; font-weight: 700; letter-spacing: 0; color: var(--ios-label-2); }
 
 /* Section title and its button share one line. */
-.section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 22px 16px 6px 20px; }
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 24px 16px 8px 16px; }
 .section-head .section-title { margin: 0; }
 .section-head ion-button { margin: 0; flex-shrink: 0; }
-.section-title + .pad, .section-head + .pad, p.pad { padding-inline: 20px; font-size: 15px; }
+.section-title + .pad, .section-head + .pad, p.pad { padding-inline: 16px; font-size: var(--fs-body); }
 /* Small gray header above an inset list. */
-.list-head { margin: 16px 20px 0; font-size: 15px; font-weight: 600; color: var(--ios-label-2); }
+.list-head { margin: 16px 16px 0; font-size: var(--fs-body); font-weight: 600; color: var(--ios-label-2); }
 
 /* Nothing to show: a quiet cell, not text floating on the page. */
-.empty { margin: 8px 16px 16px; padding: 20px; border-radius: var(--r-card); background: var(--ios-card); font-size: 15px; }
+.empty { margin: 8px 16px 16px; padding: 16px; border-radius: var(--r-card); background: var(--ios-card); font-size: var(--fs-body); }
 .empty-state.empty p { margin: 0 auto; }
 
 /* Members list: badge with the days left under it. */
@@ -456,15 +457,15 @@ html.lang-my .stat-tile .stat-label { line-height: 1.6; }
 
 /* Renew soon rows: avatar level with the name, buttons with room above them. */
 .renew-row .user-avatar { align-self: flex-start; margin-top: 12px; }
-.renew-row .contact-buttons { margin-top: 10px; }
+.renew-row .contact-buttons { margin-top: 12px; }
 /* Burmese labels are longer: without icons the three buttons stay on one line. */
 html.lang-my .renew-row .contact-buttons ion-icon { display: none; }
 
 /* One member */
-.profile-head small { font-size: 13px; }
+.profile-head small { font-size: var(--fs-caption); }
 .profile-head .contact-buttons { justify-content: center; }
-.big-number.member-days { margin-top: 8px; font-size: 32px; }
-html.lang-my .big-number.member-days { font-size: 26px; }
+.big-number.member-days { margin-top: 8px; font-size: var(--fs-display); }
+html.lang-my .big-number.member-days { font-size: var(--fs-display); }
 .action-stack { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
 .action-stack ion-button { margin-block: 0; }
 .action-stack > * { margin-top: 0; }
@@ -476,8 +477,8 @@ html.lang-my .big-number.member-days { font-size: 26px; }
 .card ion-input.input-fill-outline, .card ion-textarea.textarea-fill-outline { --background: var(--ios-fill); }
 
 /* Prices */
-.price-row { padding: 10px 0; }
-.price-row + .price-row { border-top: 0.5px solid var(--ios-separator); }
+.price-row { padding: 12px 0; }
+.price-row + .price-row { border-top: 1px solid var(--ios-separator); }
 .price-row strong { font-variant-numeric: tabular-nums; }
 
 /* Report */
@@ -487,26 +488,26 @@ html.lang-my .big-number.member-days { font-size: 26px; }
 .method-fill { border-radius: 999px; }
 
 /* Workouts: search lines up with the lists; the muscle filter is one scrolling row. */
-ion-searchbar.page-search { padding-inline: 16px; --background: var(--ios-fill); --border-radius: 12px; }
+ion-searchbar.page-search { padding-inline: 16px; --background: var(--ios-fill); --border-radius: var(--r-small); }
 .chips-scroll { flex-wrap: nowrap; overflow-x: auto; padding: 4px 16px; scrollbar-width: none; }
 .chips-scroll::-webkit-scrollbar { display: none; }
 .chips-scroll ion-chip { flex-shrink: 0; margin-inline: 0; }
 ion-badge.quiet-badge { --background: var(--ios-fill); --color: var(--ios-label-3); }
 
 /* Opening hours and time fields: filled, no outline, like the iOS time picker. */
-.hours-times input, .time-input { border: 0; border-radius: 10px; background: var(--ios-fill); padding: 0 12px; }
+.hours-times input, .time-input { border: 0; border-radius: var(--r-small); background: var(--ios-fill); padding: 0 12px; }
 .export-summary { margin-bottom: 12px; }
 
 /* ---------- People ---------- */
 .user-avatar { display: block; flex-shrink: 0; border-radius: 50%; }
-.user-avatar[slot='start'] { margin-block: 8px; margin-inline: 0 14px; }
+.user-avatar[slot='start'] { margin-block: 8px; margin-inline: 0 16px; }
 .profile-head .user-avatar { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12); }
 /* Plain one-line rows match the size of titled rows. */
-ion-list.list-inset ion-item > ion-label { font-size: 17px; }
-.app-status > ion-label.ios { font-size: 15px; line-height: 1.4; }
+ion-list.list-inset ion-item > ion-label { font-size: var(--fs-h3); }
+.app-status > ion-label.ios { font-size: var(--fs-body); line-height: 1.4; }
 
 /* ---------- Community ---------- */
-.post-meta, .comment-time { font-size: 13px; }
+.post-meta, .comment-time { font-size: var(--fs-caption); }
 .post-actions ion-button { font-variant-numeric: tabular-nums; }
 .comment-form { gap: 8px; }
 /* Send: a round button with an arrow, as in Messages. */
@@ -529,7 +530,7 @@ button.composer { min-height: 72px; color: inherit; }
   --tst-error: var(--text-danger);
   --tst-shadow: var(--glass-highlight), var(--glass-edge), var(--glass-shadow);
   font-family: var(--ion-font-family);
-  font-size: 15px;
+  font-size: var(--fs-body);
 }
 :root .tst { -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
 html.lang-my .tst-copy { line-height: 1.6; padding-block: 9px; }
@@ -552,3 +553,22 @@ ion-chip.ion-color-medium.chip-outline { color: var(--ios-label-3); }
 /* Sheet headers are flat, so their buttons need no blur (blur here also breaks the sheet's round corners). */
 ion-modal ion-toolbar ion-buttons ion-button::part(native),
 ion-modal ion-toolbar ion-buttons ion-button.button-strong::part(native) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ---------- Surfaces (design sheet 03) ----------
+   Canvas: deep charcoal. Panels: 12% frosted, a 1px border and a faint light along the top edge. */
+ion-content { --background: var(--canvas); }
+.card:not(.checkin-poster), .stat, .empty, .auth-form .form-group,
+ion-list.list-ios.list-inset {
+  background: var(--ios-card);
+  border: 1px solid var(--line);
+  box-shadow: var(--rim);
+}
+/* The list paints the panel; its rows are clear so the 12% is not added twice. */
+ion-list.list-ios:not(.list-inset) { background: transparent; }
+.card ion-list.list-ios { background: transparent; }
+
+/* Sheet titles sit between their buttons instead of behind them. */
+ion-modal ion-toolbar ion-title { position: relative; padding-inline: 4px; }
+html.lang-my ion-modal ion-toolbar ion-title { font-size: var(--fs-body); line-height: 1.5; }
+html.lang-my ion-modal ion-toolbar ion-buttons ion-button { font-size: var(--fs-body); --padding-start: 12px; --padding-end: 12px; }
+html.lang-my ion-modal ion-toolbar ion-buttons ion-button:not(.button-has-icon-only)::part(native) { padding-inline: 12px; }

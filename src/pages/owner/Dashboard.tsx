@@ -73,7 +73,7 @@ export default function Dashboard() {
         </IonRefresher>
 
         <div className="hero">
-          <div style={{ fontSize: 22, fontWeight: 800 }}>{t('today.hello', { name: me?.name ?? '' })}</div>
+          <div style={{ fontSize: 'var(--fs-h2)', fontWeight: 700 }}>{t('today.hello', { name: me?.name ?? '' })}</div>
           <div style={{ opacity: 0.9 }}>{isOwner ? t('app.slogan') : t('staff.deskHint')}</div>
         </div>
 

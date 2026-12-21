@@ -68,7 +68,7 @@ export default function OwnerMore() {
         {gym && (
           <>
             <div className="hero">
-              <div style={{ fontSize: 20, fontWeight: 700 }}>{gym.name}</div>
+              <div style={{ fontSize: 'var(--fs-h2)', fontWeight: 700 }}>{gym.name}</div>
               <div style={{ opacity: 0.9 }}>{gym.address}</div>
               <div style={{ opacity: 0.9 }}>{gym.phone}</div>
             </div>
@@ -147,7 +147,7 @@ export default function OwnerMore() {
                 <IonLabel className="ion-text-wrap">
                   <h3>{a.title}</h3>
                   <p>{a.body}</p>
-                  <IonNote style={{ fontSize: 12 }}>{timeAgo(a.createdAt)}</IonNote>
+                  <IonNote style={{ fontSize: 'var(--fs-caption)' }}>{timeAgo(a.createdAt)}</IonNote>
                 </IonLabel>
                 {isOwner && (
                   <IonButton slot="end" fill="clear" color="medium" aria-label={t('common.delete')} onClick={() => removeAnnouncement(a.id)}>

@@ -72,7 +72,7 @@ export default function CheckInQr() {
           {code && (
             <>
               <p className="muted" style={{ margin: '8px 0 0' }}>{t('checkInQr.orType')}</p>
-              <div className="join-code" style={{ fontSize: 32, letterSpacing: 4 }}>{formatCode(code)}</div>
+              <div className="join-code" style={{ fontSize: 'var(--fs-display)', letterSpacing: 4 }}>{formatCode(code)}</div>
             </>
           )}
         </div>

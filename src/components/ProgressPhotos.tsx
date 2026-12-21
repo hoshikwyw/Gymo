@@ -76,7 +76,7 @@ export default function ProgressPhotos() {
         <IonIcon slot="start" icon={cameraOutline} />
         {t('progress.addProgressPhoto')}
       </IonButton>
-      <p className="muted" style={{ fontSize: 13, marginBottom: 0 }}>{t('progress.photosTip')}</p>
+      <p className="muted" style={{ fontSize: 'var(--fs-caption)', marginBottom: 0 }}>{t('progress.photosTip')}</p>
 
       <PhotoViewer photo={open} onClose={() => setOpen(undefined)} />
     </div>

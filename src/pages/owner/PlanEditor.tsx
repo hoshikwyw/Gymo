@@ -127,7 +127,7 @@ export default function PlanEditor() {
               <IonInput
                 aria-label={t('workouts.dayTitle')}
                 value={day.title}
-                style={{ fontWeight: 700, fontSize: 17 }}
+                style={{ fontWeight: 700, fontSize: 'var(--fs-h3)' }}
                 onIonInput={(e) => updateDay(dayIndex, (d) => ({ ...d, title: String(e.detail.value ?? '') }))}
               />
               {draft.days.length > 1 && (
@@ -149,7 +149,7 @@ export default function PlanEditor() {
                 <div className="plan-item" key={itemIndex}>
                   <div className="plan-item-name">
                     <div style={{ fontWeight: 600 }}>{ex?.name ?? '—'}</div>
-                    {ex?.nameMy && <div className="muted" style={{ fontSize: 13 }}>{ex.nameMy}</div>}
+                    {ex?.nameMy && <div className="muted" style={{ fontSize: 'var(--fs-caption)' }}>{ex.nameMy}</div>}
                   </div>
                   <IonInput
                     className="plan-num"

@@ -97,7 +97,7 @@ function ReminderForm({ member, gym, lang, setLang, onSent }: {
         <IonIcon slot="start" icon={chatbubbleEllipsesOutline} />
         {t('reminder.viber')}
       </IonButton>
-      <p className="muted" style={{ margin: 0, fontSize: 13 }}>{t('reminder.hint')}</p>
+      <p className="muted" style={{ margin: 0, fontSize: 'var(--fs-caption)' }}>{t('reminder.hint')}</p>
     </div>
   );
 }

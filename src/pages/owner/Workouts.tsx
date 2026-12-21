@@ -125,7 +125,7 @@ function PlanList() {
 
   return (
     <>
-      <p className="muted pad" style={{ fontSize: 14 }}>{t('workouts.planHint')}</p>
+      <p className="muted pad" style={{ fontSize: 'var(--fs-body)' }}>{t('workouts.planHint')}</p>
       <IonList inset>
         {plans.map((p) => (
           <IonItem key={p.id} routerLink={`/owner/workouts/plan/${p.id}`}>

@@ -10,7 +10,7 @@
 
 /* Card header: iOS 27 grouped-section style, sentence case. */
 .card-title {
-  font-size: 15px;
+  font-size: var(--fs-body);
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--gymo-muted);
@@ -19,10 +19,10 @@
 
 /* Section header between cards: iOS Title 3. */
 .section-title {
-  font-size: 22px;
+  font-size: var(--fs-h2);
   font-weight: 700;
   letter-spacing: -0.02em;
-  margin: 28px 20px 6px;
+  margin: 24px 16px 8px;
 }
 
 .muted {
@@ -36,8 +36,8 @@
     radial-gradient(circle at 100% 0%, rgba(255, 138, 61, 0.55) 0, rgba(255, 138, 61, 0) 55%),
     linear-gradient(135deg, var(--gymo-orange-deep) 0%, var(--gymo-orange-deeper) 100%);
   color: #fff;
-  border-radius: 30px;
-  padding: 22px;
+  border-radius: var(--r-card);
+  padding: 24px;
   margin: 12px 16px;
   /* A glassy top highlight and a soft colored glow, like iOS 27 widgets. */
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 12px 32px rgba(185, 51, 10, 0.22);
@@ -81,19 +81,19 @@ ion-content.gymo-plain {
 }
 .stat {
   background: var(--gymo-card);
-  border-radius: 22px;
-  padding: 14px 16px;
+  border-radius: var(--r-card);
+  padding: 16px 16px;
 }
 .stat-value {
   font-family: var(--gymo-display-font);
-  font-size: 30px;
-  font-weight: 800;
+  font-size: var(--fs-kpi);
+  font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 .stat-label {
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--gymo-muted);
   margin-top: 2px;
 }
@@ -106,15 +106,15 @@ ion-content.gymo-plain {
 
 .big-number {
   font-family: var(--gymo-display-font);
-  font-size: 40px;
-  font-weight: 800;
+  font-size: var(--fs-kpi);
+  font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 1.08;
   text-wrap: balance;
 }
 /* Burmese has no glyphs in the condensed face; keep its size readable but not huge. */
 html.lang-my .big-number {
-  font-size: 30px;
+  font-size: var(--fs-kpi);
   line-height: 1.35;
 }
 
@@ -130,7 +130,7 @@ html.lang-my .big-number {
   align-items: center;
   gap: 8px;
   padding: 8px 0;
-  border-bottom: 0.5px solid var(--ios-separator);
+  border-bottom: 1px solid var(--ios-separator);
 }
 .plan-item-name {
   flex: 1;
@@ -141,12 +141,12 @@ html.lang-my .big-number {
   flex: 0 0 64px;
   --padding-start: 6px;
   background: var(--ios-fill);
-  border-radius: 10px;
+  border-radius: var(--r-small);
 }
 
 .join-code {
-  font-size: 40px;
-  font-weight: 800;
+  font-size: var(--fs-kpi);
+  font-weight: 700;
   letter-spacing: 6px;
   text-align: center;
   font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
@@ -214,7 +214,7 @@ ion-label.done h3 {
 }
 
 ion-thumbnail.food-thumb {
-  --border-radius: 10px;
+  --border-radius: var(--r-small);
 }
 
 /* ---------- Community feed ---------- */
@@ -234,28 +234,28 @@ button.composer {
   margin: 12px 0 0;
   white-space: pre-wrap;
   word-break: break-word;
-  font-size: 16px;
+  font-size: var(--fs-h3);
   line-height: 1.45;
 }
 .post .post-photo {
   display: block;
-  width: calc(100% + 36px);
-  margin: 12px -18px 0;
+  width: calc(100% + 32px);
+  margin: 12px -16px 0;
   max-height: 420px;
   object-fit: cover;
 }
 .post-actions {
-  margin: 6px -8px -8px;
+  margin: 8px -8px -8px;
   gap: 0;
 }
 
 .comments {
-  border-top: 0.5px solid var(--ios-separator);
+  border-top: 1px solid var(--ios-separator);
   margin-top: 8px;
-  padding-top: 10px;
+  padding-top: 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 .comment {
   display: flex;
@@ -265,9 +265,9 @@ button.composer {
 .comment-bubble {
   flex: 1;
   background: var(--ios-fill);
-  border-radius: 18px;
-  padding: 8px 14px;
-  font-size: 15px;
+  border-radius: var(--r-small);
+  padding: 8px 16px;
+  font-size: var(--fs-body);
   word-break: break-word;
 }
 .comment-input {
@@ -282,26 +282,26 @@ button.composer {
   max-width: none; /* Ionic sets img { max-width: 100% }, which stops the photo reaching the card edges */
 }
 
-.checkin-status { margin-top: 12px; gap: 8px; font-size: 14px; align-items: center; }
+.checkin-status { margin-top: 12px; gap: 8px; font-size: var(--fs-body); align-items: center; }
 .checkin-status ion-icon { font-size: 18px; flex-shrink: 0; }
 
 /* ---------- Password ---------- */
-.forgot-hint { font-size: 14px; text-align: center; margin: 12px 0 0; }
+.forgot-hint { font-size: var(--fs-body); text-align: center; margin: 12px 0 0; }
 .code-alert .alert-sub-title {
-  font-size: 34px; font-weight: 800; letter-spacing: 0.06em; font-variant-numeric: tabular-nums;
+  font-size: var(--fs-display); font-weight: 700; letter-spacing: 0.06em; font-variant-numeric: tabular-nums;
   color: var(--ion-text-color); margin-top: 8px;
 }
 .password-gate .gate-body { max-width: 420px; margin: 0 auto; padding-top: calc(var(--ion-safe-area-top, 0px) + 48px); text-align: center; }
 .password-gate .gate-body form { text-align: start; }
 .password-gate .gate-icon { font-size: 48px; display: block; margin: 0 auto 8px; }
-.password-gate h1 { font-size: 24px; font-weight: 800; margin: 0 0 8px; }
+.password-gate h1 { font-size: var(--fs-h1); font-weight: 700; margin: 0 0 8px; }
 .password-gate .gate-body > p { margin: 0 16px 8px; line-height: 1.5; }
 
 /* ---------- Brand ---------- */
 .wordmark {
   display: inline-flex;
   align-items: baseline;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1;
   color: var(--gymo-ink);
@@ -360,10 +360,10 @@ ion-back-button {
 
 /* Tab labels: Ionic's 10px is too small, especially for Burmese script. */
 ion-tab-button ion-label {
-  font-size: 11px;
+  font-size: var(--fs-caption);
 }
 html.lang-my ion-tab-button ion-label {
-  font-size: 12px;
+  font-size: var(--fs-caption);
 }
 
 /* Headlines wrap into even lines instead of leaving one word (or one Burmese syllable) alone. */
@@ -386,8 +386,8 @@ button.composer:focus-visible {
 .hero-greeting {
   flex: 1;
   min-width: 0;
-  font-size: 20px;
-  font-weight: 800;
+  font-size: var(--fs-h2);
+  font-weight: 700;
 }
 .hero-top ion-badge {
   flex-shrink: 0;
@@ -403,8 +403,8 @@ button.composer:focus-visible {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 4px;
-  padding: 10px 6px;
-  border-radius: 20px;
+  padding: 12px 8px;
+  border-radius: var(--r-small);
   background: rgba(255, 255, 255, 0.14);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
@@ -412,10 +412,10 @@ button.composer:focus-visible {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 .wk-day small {
-  font-size: 12px;
+  font-size: var(--fs-caption);
   font-weight: 700;
   opacity: 0.85;
   white-space: nowrap;
@@ -445,7 +445,7 @@ button.composer:focus-visible {
 .week-count {
   display: block;
   margin-top: 8px;
-  font-size: 14px;
+  font-size: var(--fs-body);
   font-weight: 600;
 }
 
@@ -468,12 +468,12 @@ ion-chip ion-icon {
 .lb-line {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-height: 52px;
   padding: 4px 0;
 }
 .lb-line + .lb-line {
-  border-top: 0.5px solid var(--ios-separator);
+  border-top: 1px solid var(--ios-separator);
 }
 .lb-line.me .lb-name {
   font-weight: 700;
@@ -489,7 +489,7 @@ ion-chip ion-icon {
   justify-content: center;
   font-family: var(--gymo-display-font);
   font-weight: 700;
-  font-size: 16px;
+  font-size: var(--fs-h3);
   color: var(--ios-label-3);
   background: var(--ios-fill);
 }
@@ -513,8 +513,8 @@ ion-chip ion-icon {
 }
 .lb-mine {
   margin: 8px 0 0;
-  padding-top: 10px;
-  border-top: 0.5px solid var(--ios-separator);
+  padding-top: 12px;
+  border-top: 1px solid var(--ios-separator);
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -523,9 +523,9 @@ ion-chip ion-icon {
 .streak {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
+  gap: 8px;
   margin-top: 8px;
-  font-size: 14px;
+  font-size: var(--fs-body);
 }
 .streak ion-icon {
   font-size: 18px;
@@ -533,7 +533,7 @@ ion-chip ion-icon {
   margin-top: 1px;
 }
 .streak strong {
-  font-weight: 800;
+  font-weight: 700;
 }
 
 /* ---------- Front-desk check-in QR (owner) ---------- */
@@ -549,8 +549,8 @@ ion-chip ion-icon {
 }
 .checkin-poster h2 {
   margin: 8px 0 0;
-  font-size: 22px;
-  font-weight: 800;
+  font-size: var(--fs-h2);
+  font-weight: 700;
 }
 .checkin-poster-lead {
   margin: 4px 0 12px;
@@ -620,7 +620,7 @@ ion-chip ion-icon {
   position: absolute;
   inset: 16%;
   border: 3px solid #fff;
-  border-radius: 20px;
+  border-radius: var(--r-small);
   box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.35);
 }
 .scan-spinner {
@@ -637,11 +637,11 @@ ion-chip ion-icon {
 }
 .scan-problem {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   align-items: flex-start;
   margin: 0 0 12px;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: var(--r-small);
   background: rgba(var(--ion-color-warning-rgb), 0.16);
   color: var(--ios-label);
 }
@@ -651,7 +651,7 @@ ion-chip ion-icon {
 }
 .code-input .native-input {
   font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  font-size: 20px;
+  font-size: var(--fs-h2);
   letter-spacing: 2px;
   text-transform: uppercase;
 }
@@ -659,10 +659,10 @@ ion-chip ion-icon {
 /* ---------- Private progress photos ---------- */
 .private-note {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   align-items: flex-start;
   margin: 0 0 12px;
-  font-size: 13px;
+  font-size: var(--fs-caption);
   color: var(--gymo-muted);
 }
 .private-note ion-icon {
@@ -682,7 +682,7 @@ ion-chip ion-icon {
   padding: 0;
   border: 0;
   background: var(--ios-fill-strong);
-  border-radius: 12px;
+  border-radius: var(--r-small);
   overflow: hidden;
   cursor: pointer;
 }
@@ -694,8 +694,8 @@ ion-chip ion-icon {
 }
 .compare-label {
   display: block;
-  padding: 6px 8px;
-  font-size: 13px;
+  padding: 8px 8px;
+  font-size: var(--fs-caption);
   background: var(--ios-card);
   color: var(--ion-text-color);
   text-align: left;
@@ -703,7 +703,7 @@ ion-chip ion-icon {
 .photo-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
+  gap: 8px;
 }
 .photo-grid button {
   aspect-ratio: 1;
@@ -732,7 +732,7 @@ ion-chip ion-icon {
   padding: 0 4px;
 }
 .month-switch strong {
-  font-size: 17px;
+  font-size: var(--fs-h3);
 }
 .report-delta {
   display: flex;
@@ -795,7 +795,7 @@ ion-chip ion-icon {
 .chart-readout {
   margin: 0 0 4px;
   min-height: 1.4em;
-  font-size: 14px;
+  font-size: var(--fs-body);
   font-weight: 600;
   color: var(--ion-text-color);
 }
@@ -804,12 +804,12 @@ ion-chip ion-icon {
   stroke-width: 1;
 }
 .chart-axis {
-  font-size: 13px;
+  font-size: var(--fs-caption);
   fill: var(--gymo-muted);
   font-variant-numeric: tabular-nums;
 }
 .chart-value {
-  font-size: 14px;
+  font-size: var(--fs-body);
   font-weight: 700;
   fill: var(--ion-text-color);
 }
@@ -832,11 +832,11 @@ ion-chip ion-icon {
 
 /* ---------- Lifts ---------- */
 .kg-button { min-width: 64px; min-height: 44px; --padding-start: 10px; --padding-end: 10px; font-variant-numeric: tabular-nums; }
-.lift-last { color: var(--ios-label-2) !important; font-size: 13px !important; }
+.lift-last { color: var(--ios-label-2) !important; font-size: var(--fs-caption) !important; }
 .lift-best { text-align: end; font-variant-numeric: tabular-nums; line-height: 1.2; }
-.lift-best strong { font-size: 20px; font-weight: 800; }
-.lift-best span { font-size: 13px; color: var(--ios-label-2); }
-.lift-best ion-note { display: block; font-size: 12px; }
+.lift-best strong { font-size: var(--fs-h2); font-weight: 700; }
+.lift-best span { font-size: var(--fs-caption); color: var(--ios-label-2); }
+.lift-best ion-note { display: block; font-size: var(--fs-caption); }
 .lifts-intro { margin: 12px 0 0; }
 
 /* ---------- Export ---------- */
@@ -847,52 +847,52 @@ ion-chip ion-icon {
 .export-periods { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .export-periods ion-button { margin: 0; min-height: 44px; }
 .export-summary { font-weight: 700; font-variant-numeric: tabular-nums; margin: 12px 0 4px; }
-.export-note { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; }
+.export-note { display: flex; gap: 8px; align-items: flex-start; font-size: var(--fs-body); }
 .export-note ion-icon { font-size: 18px; flex-shrink: 0; margin-top: 2px; }
 
 /* ---------- Timetable ---------- */
-.gym-state { gap: 8px; align-items: center; font-size: 15px; margin-bottom: 4px; }
+.gym-state { gap: 8px; align-items: center; font-size: var(--fs-body); margin-bottom: 4px; }
 .gym-state > ion-icon { font-size: 20px; color: var(--ios-label-2); }
 .class-list { list-style: none; margin: 8px 0 0; padding: 0; }
-.class-row { display: flex; gap: 12px; padding: 10px 0; border-top: 0.5px solid var(--ios-separator); }
+.class-row { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--ios-separator); }
 .class-row:first-child { border-top: 0; }
 .class-time { width: 88px; flex-shrink: 0; display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
-.class-time strong { font-size: 15px; }
-.class-time span { font-size: 13px; color: var(--ios-label-2); }
+.class-time strong { font-size: var(--fs-body); }
+.class-time span { font-size: var(--fs-caption); color: var(--ios-label-2); }
 .class-info { min-width: 0; }
 .class-name { font-weight: 700; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .class-done { opacity: 0.55; }
 .class-done .class-name { text-decoration: line-through; }
 .no-classes { margin: 8px 0 0; }
-.week-day h3 { margin: 0; font-size: 17px; }
-.week-hours { font-size: 14px; font-variant-numeric: tabular-nums; }
+.week-day h3 { margin: 0; font-size: var(--fs-h3); }
+.week-hours { font-size: var(--fs-body); font-variant-numeric: tabular-nums; }
 .gym-hours-line { gap: 8px; align-items: center; margin: 12px 0 8px; }
 .gym-hours-line ion-icon { font-size: 18px; color: var(--ios-label-2); }
 .hours-grid { display: flex; flex-direction: column; }
-.hours-row { display: flex; flex-direction: column; gap: 4px; padding: 8px 0 12px; border-top: 0.5px solid var(--ios-separator); }
+.hours-row { display: flex; flex-direction: column; gap: 4px; padding: 8px 0 12px; border-top: 1px solid var(--ios-separator); }
 .hours-row:first-child { border-top: 0; padding-top: 0; }
 .hours-row ion-toggle { width: 100%; min-height: 44px; font-weight: 600; }
 .hours-times { display: flex; align-items: center; gap: 8px; }
 .hours-times input { flex: 1; min-width: 0; }
 .hours-times input, .time-input {
-  font: inherit; font-size: 16px; min-height: 44px; padding: 0 8px; border-radius: 8px;
+  font: inherit; font-size: var(--fs-h3); min-height: 44px; padding: 0 8px; border-radius: var(--r-tag);
   color: inherit;
 }
-.hours-closed { font-size: 14px; }
+.hours-closed { font-size: var(--fs-body); }
 .day-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .day-chips ion-button { margin: 0; min-height: 44px; }
 
 /* ---------- Membership pause ---------- */
-.pause-banner { margin-top: 12px; padding: 12px; border-radius: 12px; background: rgba(var(--ion-color-tertiary-rgb), var(--tint)); }
+.pause-banner { margin-top: 12px; padding: 12px; border-radius: var(--r-small); background: rgba(var(--ion-color-tertiary-rgb), var(--tint)); }
 .pause-banner .row { gap: 8px; align-items: center; }
 .pause-banner ion-icon { font-size: 22px; flex-shrink: 0; }
-.pause-banner p { margin: 6px 0 8px; font-size: 14px; }
+.pause-banner p { margin: 8px 0 8px; font-size: var(--fs-body); }
 .pause-history { margin-top: 12px; }
-.pause-history ul { list-style: none; margin: 0; padding: 0; font-size: 14px; }
-.pause-history li { padding: 6px 0; border-top: 0.5px solid var(--ios-separator); }
+.pause-history ul { list-style: none; margin: 0; padding: 0; font-size: var(--fs-body); }
+.pause-history li { padding: 8px 0; border-top: 1px solid var(--ios-separator); }
 .pause-history li:first-child { border-top: 0; }
 .pause-dates { font-variant-numeric: tabular-nums; }
-.pause-note { gap: 6px; align-items: center; margin-top: 6px; color: var(--text-tertiary); font-weight: 600; }
+.pause-note { gap: 8px; align-items: center; margin-top: 8px; color: var(--text-tertiary); font-weight: 600; }
 .pause-days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .pause-days ion-button { margin: 0; min-height: 44px; }
 .pause-reasons { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -902,16 +902,16 @@ ion-badge.ion-color-tertiary { --ion-color-base: var(--ion-color-tertiary-shade)
 .pause-summary { display: flex; flex-direction: column; gap: 4px; }
 
 /* Staff list: app status under the phone. */
-.staff-list .app-state { gap: 6px; align-items: flex-start; margin-top: 4px; }
+.staff-list .app-state { gap: 8px; align-items: flex-start; margin-top: 4px; }
 .staff-list .app-state ion-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
 
 /* Renewal reminders. Renew-soon rows: badge beside the name, buttons wrap instead of overlapping. */
 .renew-row .renew-head { gap: 8px; align-items: center; flex-wrap: wrap; }
 .renew-row .renew-head h3 { margin: 0; }
-.renew-row .contact-buttons { flex-wrap: wrap; row-gap: 6px; }
-.reminder-last { gap: 6px; align-items: center; font-size: 13px; color: var(--ios-label-2); margin-top: 6px; }
+.renew-row .contact-buttons { flex-wrap: wrap; row-gap: 8px; }
+.reminder-last { gap: 8px; align-items: center; font-size: var(--fs-caption); color: var(--ios-label-2); margin-top: 8px; }
 .reminder-last ion-icon { font-size: 15px; flex-shrink: 0; }
 .reminder-form ion-segment { width: 100%; }
-.renew-row .contact-buttons { gap: 6px; }
+.renew-row .contact-buttons { gap: 8px; }
 .renew-row .contact-buttons ion-button { --padding-start: 10px; --padding-end: 10px; margin: 0; }
 .reminder-form textarea { line-height: 1.7 !important; }

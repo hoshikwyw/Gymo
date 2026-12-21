@@ -30,7 +30,7 @@ export const useIsDark = () => useSyncExternalStore(subscribe, isDark);
 
 function apply() {
   const dark = isDark();
-  const background = dark ? '#000000' : '#f2f2f7';
+  const background = dark ? '#1f262d' : '#f7f8f9';
   document.documentElement.classList.toggle('dark', dark);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background);
   if (isNative) {

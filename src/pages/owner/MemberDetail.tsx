@@ -358,7 +358,7 @@ function RenewModal({ member, isOpen, onClose }: { member: User; isOpen: boolean
 
           <div className="card">
             <div className="muted">{t('members.newEnd')}</div>
-            <div style={{ fontSize: 20, fontWeight: 700 }}>{formatDate(newEnd.toISOString(), lang)}</div>
+            <div style={{ fontSize: 'var(--fs-h2)', fontWeight: 700 }}>{formatDate(newEnd.toISOString(), lang)}</div>
           </div>
         </div>
       </IonContent>

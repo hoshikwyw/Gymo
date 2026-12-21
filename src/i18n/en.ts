@@ -141,7 +141,7 @@ const en = {
     deskHint: 'Front desk: members, payments and check-ins',
   },
   pause: {
-    pause: 'Pause membership', confirm: 'Pause', resume: 'Resume now', history: 'Pauses',
+    title: 'Pause membership', pause: 'Pause membership', confirm: 'Pause', resume: 'Resume now', history: 'Pauses',
     hint: 'For travel, sickness or Thingyan. {{name}} cannot check in while paused, and the paused days are added to the end date.',
     howLong: 'How long?', days: 'Days', daysRange: 'From 1 to 90 days, starting today.', reason: 'Reason',
     reasons: { travel: 'Travel', sick: 'Sick', thingyan: 'Thingyan holiday', work: 'Work trip' },

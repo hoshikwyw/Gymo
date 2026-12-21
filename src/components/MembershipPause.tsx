@@ -117,7 +117,7 @@ function PauseModal({ member, isOpen, onClose }: { member: User; isOpen: boolean
       <IonHeader>
         <IonToolbar>
           <IonButtons slot="start"><IonButton onClick={onClose}>{t('common.cancel')}</IonButton></IonButtons>
-          <IonTitle>{t('pause.pause')}</IonTitle>
+          <IonTitle>{t('pause.title')}</IonTitle>
           <IonButtons slot="end"><IonButton strong disabled={busy} onClick={save}>{t('pause.confirm')}</IonButton></IonButtons>
         </IonToolbar>
       </IonHeader>

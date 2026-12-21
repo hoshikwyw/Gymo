@@ -63,7 +63,7 @@ export default function Today() {
               <div className="hero-greeting">{t('today.hello', { name: me.name })}</div>
               <StatusBadge end={me.membershipEnd} pausedUntil={me.pausedUntil} />
             </div>
-            <div className="big-number" style={{ marginTop: 12, fontSize: canTrain ? undefined : 24 }}>
+            <div className="big-number" style={{ marginTop: 12, fontSize: canTrain ? undefined : 'var(--fs-h1)' }}>
               {canTrain ? membershipText(t, me.membershipEnd) : paused ? t('pause.pausedTitle') : t('today.noMembership')}
             </div>
             <div style={{ opacity: 0.9 }}>
@@ -132,7 +132,7 @@ export default function Today() {
                   <IonLabel className="ion-text-wrap">
                     <h3><IonIcon className="inline-icon" icon={megaphoneOutline} aria-hidden="true" />{a.title}</h3>
                     <p>{a.body}</p>
-                    <IonNote style={{ fontSize: 12 }}>{timeAgo(a.createdAt)}</IonNote>
+                    <IonNote style={{ fontSize: 'var(--fs-caption)' }}>{timeAgo(a.createdAt)}</IonNote>
                   </IonLabel>
                 </IonItem>
               ))}
@@ -181,7 +181,7 @@ function WorkoutCard({ memberId, plan, dayIndex }: { memberId: string; plan: Wor
     return (
       <div className="card done-card">
         <span className="done-badge" aria-hidden="true"><IonIcon icon={trophy} /></span>
-        <div style={{ fontWeight: 700, fontSize: 17 }}>{t('today.doneToday')}</div>
+        <div style={{ fontWeight: 700, fontSize: 'var(--fs-h3)' }}>{t('today.doneToday')}</div>
         <div className="muted">{t('today.nextUp', { title: day.title })}</div>
         <IonButton fill="clear" size="small" onClick={() => setAnother(true)}>{t('today.startAnother')}</IonButton>
       </div>
@@ -254,11 +254,11 @@ function WorkoutCard({ memberId, plan, dayIndex }: { memberId: string; plan: Wor
     <div className="card" style={{ paddingBottom: 12 }}>
       <div className="row">
         <div>
-          <div style={{ fontWeight: 800, fontSize: 18 }}>{day.title}</div>
-          <div className="muted" style={{ fontSize: 13 }}>{plan.name}</div>
+          <div style={{ fontWeight: 700, fontSize: 'var(--fs-h3)' }}>{day.title}</div>
+          <div className="muted" style={{ fontSize: 'var(--fs-caption)' }}>{plan.name}</div>
         </div>
         <span className="spacer" />
-        <div className="muted" style={{ fontSize: 13 }}>
+        <div className="muted" style={{ fontSize: 'var(--fs-caption)' }}>
           {t('today.progress', { done: checked.length, total: day.items.length })}
         </div>
       </div>

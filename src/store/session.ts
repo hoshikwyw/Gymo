@@ -23,7 +23,7 @@ export const useSession = create<SessionState>()(
       gymId: null,
       role: null,
       lang: (i18n.language as Lang) ?? 'en',
-      theme: 'auto',
+      theme: 'dark',
       login: (user) => set({ userId: user.id, gymId: user.gymId, role: user.role }),
       logout: () => set({ userId: null, gymId: null, role: null }),
       setLang: (lang) => {
@@ -32,7 +32,12 @@ export const useSession = create<SessionState>()(
       },
       setTheme: (theme) => set({ theme }),
     }),
-    { name: 'gymo-session' },
+    {
+      name: 'gymo-session',
+      version: 1,
+      // Version 1 made dark the main look: everyone starts there once, and can still change it.
+      migrate: (saved) => ({ ...(saved as SessionState), theme: 'dark' as const }),
+    },
   ),
 );
 

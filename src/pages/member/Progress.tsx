@@ -110,7 +110,7 @@ function BodyTab() {
         {me?.goal || me?.goalWeightKg ? (
           <>
             {me.goal && (
-              <div style={{ fontSize: 17, fontWeight: 700 }}>
+              <div style={{ fontSize: 'var(--fs-h3)', fontWeight: 700 }}>
                 <IonIcon className="inline-icon" icon={flagOutline} color="primary" aria-hidden="true" />
                 {me.goal}
               </div>
@@ -333,9 +333,9 @@ function FoodTab() {
           </IonButton>
         </div>
         <div className="big-number" style={{ textAlign: 'center', marginTop: 4 }}>
-          {total.toLocaleString('en-US')} <span style={{ fontSize: 16, fontWeight: 600 }}>{t('common.kcal')}</span>
+          {total.toLocaleString('en-US')} <span style={{ fontSize: 'var(--fs-h3)', fontWeight: 600 }}>{t('common.kcal')}</span>
         </div>
-        <p className="muted" style={{ textAlign: 'center', fontSize: 12, margin: '4px 0 0' }}>{t('progress.kcalApprox')}</p>
+        <p className="muted" style={{ textAlign: 'center', fontSize: 'var(--fs-caption)', margin: '4px 0 0' }}>{t('progress.kcalApprox')}</p>
         <IonButton expand="block" className="ion-margin-top" onClick={() => setAdding(true)}>
           <IonIcon slot="start" icon={add} />
           {t('progress.addFood')}
@@ -350,7 +350,7 @@ function FoodTab() {
           <div key={meal}>
             <h2 className="section-title">
               {t(`meal.${meal}`)}{' '}
-              <span className="muted" style={{ fontWeight: 500, fontSize: 14 }}>
+              <span className="muted" style={{ fontWeight: 500, fontSize: 'var(--fs-body)' }}>
                 {items.reduce((s, f) => s + (f.kcal ?? 0), 0)} {t('common.kcal')}
               </span>
             </h2>

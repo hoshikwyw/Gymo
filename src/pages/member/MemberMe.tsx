@@ -67,7 +67,7 @@ export default function MemberMe() {
                 <span className="spacer" />
                 <StatusBadge end={me.membershipEnd} pausedUntil={me.pausedUntil} />
               </div>
-              <div style={{ fontSize: 22, fontWeight: 800, marginTop: 8 }}>{membershipText(t, me.membershipEnd)}</div>
+              <div style={{ fontSize: 'var(--fs-h2)', fontWeight: 700, marginTop: 8 }}>{membershipText(t, me.membershipEnd)}</div>
               {me.membershipEnd && (
                 <div className="muted">{t('members.endsOn', { date: formatDate(me.membershipEnd, lang) })}</div>
               )}
@@ -94,7 +94,7 @@ export default function MemberMe() {
             {gym && (
               <div className="card">
                 <p className="card-title">{t('me.gym')}</p>
-                <div style={{ fontWeight: 700, fontSize: 17 }}>{gym.name}</div>
+                <div style={{ fontWeight: 700, fontSize: 'var(--fs-h3)' }}>{gym.name}</div>
                 <div className="muted">{gym.address}</div>
                 <div style={{ marginTop: 10 }}>
                   <ContactButtons phone={gym.phone} />

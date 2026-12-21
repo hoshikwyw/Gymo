@@ -179,7 +179,7 @@ function VisitsCards({ report, lang }: { report: GymReport; lang: string }) {
           nameHeader={t('report.hour')}
           valueHeader={t('report.visits')}
         />
-        <p className="muted" style={{ fontSize: 13, margin: '8px 0 0' }}>{t('report.hourHint')}</p>
+        <p className="muted" style={{ fontSize: 'var(--fs-caption)', margin: '8px 0 0' }}>{t('report.hourHint')}</p>
       </div>
     </>
   );
