@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { parseCheckInCode } from '../lib/checkInCode';
 import { toast } from '../lib/notify';
 import { createQrReader, openBackCamera, type CameraProblem } from '../lib/qrScan';
+import { Mascot } from './Mascot';
 import { cameraOff, keypad, turnstile } from '../lib/icons';
 
 /** How often a camera frame is checked for a QR. Fast enough to feel instant, light on cheap phones. */
@@ -57,6 +58,7 @@ export default function CheckInScanner({ isOpen, onClose, onCode }: Props) {
       <IonContent className="ion-padding">
         {isOpen && !typing && <Camera paused={submitting} onCode={submit} onProblem={(p) => { setProblem(p); setTyping(true); }} />}
 
+        {typing && <Mascot pose="checkin" height={140} />}
         {typing ? (
           <form className="card" style={{ margin: '12px 0' }} onSubmit={(e) => { e.preventDefault(); submitTyped(); }}>
             {problem && (

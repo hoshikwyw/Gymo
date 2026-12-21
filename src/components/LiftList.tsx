@@ -28,7 +28,7 @@ export default function LiftList({ logs, emptyText, limit }: { logs: WorkoutLog[
   const shown = limit && !showAll ? lifts.slice(0, limit) : lifts;
   const open = lifts.find((l) => l.id === openId);
 
-  if (lifts.length === 0) return <EmptyState mascot={false}>{emptyText}</EmptyState>;
+  if (lifts.length === 0) return <EmptyState>{emptyText}</EmptyState>;
 
   return (
     <>

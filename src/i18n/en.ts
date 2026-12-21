@@ -5,7 +5,10 @@ const en = {
     save: 'Save', cancel: 'Cancel', delete: 'Delete', add: 'Add', edit: 'Edit', close: 'Close', search: 'Search',
     call: 'Call', viber: 'Viber', done: 'Done', today: 'Today', kg: 'kg', cm: 'cm', kcal: 'kcal', optional: 'optional',
     confirmDelete: 'Delete this? This cannot be undone.', yes: 'Yes', no: 'No', none: 'None', days: '{{count}} days', days_one: '{{count}} day',
-    language: 'Language', logout: 'Log out',
+    language: 'Language', logout: 'Log out', loading: 'Loading…',
+  },
+  oops: {
+    title: 'Something went wrong', hint: 'Check your internet connection, then try again.', retry: 'Try again',
   },
   auth: {
     welcome: 'Welcome to Gymo',
@@ -45,7 +48,7 @@ const en = {
   },
   members: {
     checkInNow: 'Check in now',
-    title: 'Members', add: 'Add member', filterAll: 'All', noMembers: 'No members found.',
+    title: 'Members', add: 'Add member', filterAll: 'All', noMembers: 'No members found.', notFound: 'This member is not in your gym any more.',
     membership: 'Membership', endsOn: 'Ends {{date}}', renew: 'Renew membership', months: '{{count}} months', months_one: '{{count}} month',
     month: '1 month', amount: 'Amount (Ks)', method: 'Paid with', payments: 'Payment history', noPayments: 'No payments yet.',
     plan: 'Workout plan', assignPlan: 'Assign plan', noPlan: 'No plan', remove: 'Remove member', goal: 'Goal',
@@ -64,7 +67,7 @@ const en = {
     name: 'Name (English)', nameMy: 'Name (Burmese)', muscle: 'Muscle group', video: 'Video link', notes: 'Notes',
     addPlan: 'New plan', editPlan: 'Edit plan', planName: 'Plan name', level: 'Level', addDay: 'Add day',
     dayTitle: 'Day title', addItem: 'Add exercise', sets: 'Sets', reps: 'Reps', dayN: 'Day {{n}}',
-    daysCount: '{{count}} days', daysCount_one: '{{count}} day', membersOnPlan: '{{count}} members', membersOnPlan_one: '{{count}} member', noExercises: 'No exercises yet.',
+    daysCount: '{{count}} days', daysCount_one: '{{count}} day', membersOnPlan: '{{count}} members', membersOnPlan_one: '{{count}} member', noExercises: 'No exercises yet.', noMatch: 'No exercise matches your search.',
     noPlans: 'No plans yet.', pickExercise: 'Pick exercise', removeDay: 'Remove day',
     watchVideo: 'Watch video', deletePlan: 'Delete plan', deleteExercise: 'Delete exercise', emptyDay: 'No exercises in this day yet.',
     planHint: 'A plan repeats its days in order. Members see the next day on their Today tab.',

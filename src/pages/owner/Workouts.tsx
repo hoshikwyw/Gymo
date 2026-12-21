@@ -1,6 +1,7 @@
 import {
   IonBadge, IonButton, IonChip, IonContent, IonFab, IonFabButton, IonIcon, IonItem, IonLabel, IonList, IonPage, IonSearchbar, IonSegment, IonSegmentButton, IonToolbar, useIonRouter,
 } from '@ionic/react';
+import { EmptyState, LoadingState } from '../../components/Mascot';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -61,7 +62,7 @@ export default function Workouts() {
 
 function ExerciseList({ onOpen }: { onOpen: (e: Exercise) => void }) {
   const { t } = useTranslation();
-  const { data: exercises = [] } = useExercises();
+  const { data: exercises = [], isPending } = useExercises();
   const [query, setQuery] = useState('');
   const [muscle, setMuscle] = useState<MuscleGroup | null>(null);
 
@@ -85,8 +86,10 @@ function ExerciseList({ onOpen }: { onOpen: (e: Exercise) => void }) {
           </IonChip>
         ))}
       </div>
-      {shown.length === 0 ? (
-        <div className="empty">{t('workouts.noExercises')}</div>
+      {isPending ? (
+        <LoadingState />
+      ) : shown.length === 0 ? (
+        <EmptyState pose="search">{t(exercises.length ? 'workouts.noMatch' : 'workouts.noExercises')}</EmptyState>
       ) : (
         <IonList inset>
           {shown.map((e) => (
@@ -118,10 +121,11 @@ function ExerciseList({ onOpen }: { onOpen: (e: Exercise) => void }) {
 
 function PlanList() {
   const { t } = useTranslation();
-  const { data: plans = [] } = usePlans();
+  const { data: plans = [], isPending } = usePlans();
   const { data: members = [] } = useMembers();
 
-  if (plans.length === 0) return <div className="empty">{t('workouts.noPlans')}</div>;
+  if (isPending) return <LoadingState />;
+  if (plans.length === 0) return <EmptyState pose="coach">{t('workouts.noPlans')}</EmptyState>;
 
   return (
     <>

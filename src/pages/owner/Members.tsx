@@ -6,7 +6,7 @@ import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { EmptyState } from '../../components/Mascot';
+import { EmptyState, ErrorState, LoadingState } from '../../components/Mascot';
 import StatusBadge from '../../components/StatusBadge';
 import { api } from '../../data/api';
 import { useMembers } from '../../data/queries';
@@ -20,7 +20,7 @@ type Filter = 'all' | MembershipStatus;
 
 export default function Members() {
   const { t } = useTranslation();
-  const { data: members = [] } = useMembers();
+  const { data: members = [], isPending, isError, refetch } = useMembers();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [adding, setAdding] = useState(false);
@@ -80,8 +80,12 @@ export default function Members() {
             </IonSegment>
           </IonToolbar>
         </LargeTitle>
-        {shown.length === 0 ? (
-          <EmptyState>{t('members.noMembers')}</EmptyState>
+        {isPending ? (
+          <LoadingState />
+        ) : isError ? (
+          <ErrorState onRetry={() => void refetch()} />
+        ) : shown.length === 0 ? (
+          <EmptyState pose="search">{t('members.noMembers')}</EmptyState>
         ) : (
           <IonList inset>
             {shown.map((m) => (

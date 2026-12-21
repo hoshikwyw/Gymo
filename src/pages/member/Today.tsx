@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import CheckInScanner from '../../components/CheckInScanner';
 import ContactButtons from '../../components/ContactButtons';
-import { EmptyState } from '../../components/Mascot';
+import { EmptyState, Mascot } from '../../components/Mascot';
 import StatusBadge from '../../components/StatusBadge';
 import { TodayAtGym } from '../../components/Timetable';
 import { api } from '../../data/api';
@@ -20,7 +20,7 @@ import {
 } from '../../lib/dates';
 import { formatKg, isWeighted, liftStats, newBests, parseKg } from '../../lib/lifts';
 import { toast, useAction } from '../../lib/notify';
-import { arrowRight, check, checkCircle, dumbbell, flame, megaphone, playCircle, scan, trophy } from '../../lib/icons';
+import { arrowRight, check, checkCircle, dumbbell, flame, megaphone, playCircle, scan } from '../../lib/icons';
 
 export default function Today() {
   const { t, i18n } = useTranslation();
@@ -118,7 +118,7 @@ export default function Today() {
         )}
 
         <h2 className="section-title">{t('today.workout')}</h2>
-        {me && !me.planId && <EmptyState>{t('today.noPlan')}</EmptyState>}
+        {me && !me.planId && <EmptyState pose="coach">{t('today.noPlan')}</EmptyState>}
         {me && plan && <WorkoutCard memberId={me.id} plan={plan} dayIndex={(me.planDay ?? 0) % plan.days.length} />}
 
         <TodayAtGym />
@@ -180,7 +180,7 @@ function WorkoutCard({ memberId, plan, dayIndex }: { memberId: string; plan: Wor
   if (doneToday && !another) {
     return (
       <div className="card done-card">
-        <span className="done-badge" aria-hidden="true"><IonIcon icon={trophy} /></span>
+        <Mascot pose="lift" height={148} />
         <div style={{ fontWeight: 700, fontSize: 'var(--fs-h3)' }}>{t('today.doneToday')}</div>
         <div className="muted">{t('today.nextUp', { title: day.title })}</div>
         <IonButton fill="clear" size="small" onClick={() => setAnother(true)}>{t('today.startAnother')}<IonIcon slot="end" icon={arrowRight} aria-hidden="true" /></IonButton>

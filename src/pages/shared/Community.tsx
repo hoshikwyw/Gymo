@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import LeaderboardCard from '../../components/Leaderboard';
 import PostModal from '../../components/PostModal';
-import { EmptyState } from '../../components/Mascot';
+import { EmptyState, ErrorState, LoadingState } from '../../components/Mascot';
 import { KIND_ICONS, POST_KINDS } from '../../lib/postKinds';
 import { api } from '../../data/api';
 import { useGymUsers, usePosts } from '../../data/queries';
@@ -25,7 +25,7 @@ type Author = { id: string; name: string; role: Role };
 export default function Community() {
   const { t } = useTranslation();
   const qc = useQueryClient();
-  const { data: posts = [] } = usePosts();
+  const { data: posts = [], isPending, isError, refetch } = usePosts();
   const { data: users = [] } = useGymUsers();
   const [filter, setFilter] = useState<PostKind | null>(null);
   const [composing, setComposing] = useState(false);
@@ -62,8 +62,10 @@ export default function Community() {
           ))}
         </div>
 
-        {shown.length === 0 && (
-          <EmptyState action={<IonButton onClick={() => setComposing(true)}>{t('community.newPost')}</IonButton>}>
+        {isPending && <LoadingState />}
+        {isError && <ErrorState onRetry={() => void refetch()} />}
+        {!isPending && !isError && shown.length === 0 && (
+          <EmptyState pose="thumbs-up" action={<IonButton onClick={() => setComposing(true)}>{t('community.newPost')}</IonButton>}>
             {t('community.noPosts')}
           </EmptyState>
         )}

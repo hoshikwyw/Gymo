@@ -314,6 +314,8 @@ button.composer {
   width: auto;
   height: 1.45em;
 }
+/* The dark glass needs a little more light on a dark screen; the QR poster is always white. */
+html.dark :not(.checkin-poster) > .logo img { filter: brightness(1.35); }
 .mascot {
   display: block;
   margin: 0 auto;
@@ -333,6 +335,27 @@ button.composer {
 }
 .empty-state ion-button {
   margin-top: 12px;
+}
+.empty-state h2 {
+  margin: 12px 0 0;
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  color: var(--ios-label);
+}
+.empty-state h2 + p { margin-top: 4px; }
+.full-screen-state {
+  display: flex;
+  height: 100dvh;
+  align-items: center;
+  justify-content: center;
+}
+/* Waits before it shows, so quick loads never flash the bear; then he breathes gently. */
+.loading-state { animation: loading-in 250ms ease 350ms both; }
+.loading-state .mascot { animation: loading-breathe 1.6s ease-in-out infinite alternate; }
+@keyframes loading-in { from { opacity: 0; } }
+@keyframes loading-breathe { to { transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) {
+  .loading-state .mascot { animation: none; }
 }
 
 /* ---------- Touch targets: at least 44px (iOS) for everything tappable ---------- */

@@ -1,11 +1,12 @@
 import {
   IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonPage, IonRefresher, IonRefresherContent,
-  IonSpinner, IonTitle, IonToolbar,
+  IonTitle, IonToolbar,
 } from '@ionic/react';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import BarChart from '../../components/BarChart';
+import { ErrorState, LoadingState } from '../../components/Mascot';
 import { Money, StatTile } from '../../components/Tiles';
 import { api } from '../../data/api';
 import type { GymReport } from '../../data/types';
@@ -30,7 +31,7 @@ export default function Reports() {
   const qc = useQueryClient();
   const thisMonth = todayKey().slice(0, 7);
   const [month, setMonth] = useState(thisMonth);
-  const { data: report, isFetching } = useQuery({
+  const { data: report, isFetching, isError, refetch } = useQuery({
     queryKey: ['report', gymId, month],
     queryFn: () => api.report(gymId!, month),
     enabled: !!gymId,
@@ -67,7 +68,7 @@ export default function Reports() {
           <IonRefresherContent />
         </IonRefresher>
         {!report ? (
-          <div className="ion-text-center ion-padding"><IonSpinner /></div>
+          isError ? <ErrorState onRetry={() => void refetch()} /> : <LoadingState />
         ) : (
           <div style={{ opacity: isFetching && report.month !== month ? 0.5 : 1 }}>
             <IncomeCard report={report} />

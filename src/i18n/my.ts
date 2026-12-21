@@ -8,7 +8,10 @@ const my: Translation = {
     save: 'သိမ်းမည်', cancel: 'မလုပ်တော့ပါ', delete: 'ဖျက်မည်', add: 'ထည့်မည်', edit: 'ပြင်မည်', close: 'ပိတ်မည်',
     search: 'ရှာရန်', call: 'ဖုန်းခေါ်', viber: 'Viber', done: 'ပြီးပြီ', today: 'ယနေ့', kg: 'ကီလို', cm: 'စင်တီ',
     kcal: 'ကယ်လိုရီ', optional: 'မဖြစ်မနေမဟုတ်', confirmDelete: 'ဖျက်မှာ သေချာပါသလား။ ပြန်ယူလို့ မရပါ။',
-    yes: 'ဟုတ်ကဲ့', no: 'မဟုတ်ပါ', none: 'မရှိ', days: '{{count}} ရက်', language: 'ဘာသာစကား', logout: 'ထွက်မည်',
+    yes: 'ဟုတ်ကဲ့', no: 'မဟုတ်ပါ', none: 'မရှိ', days: '{{count}} ရက်', language: 'ဘာသာစကား', logout: 'ထွက်မည်', loading: 'ဖွင့်နေသည်…',
+  },
+  oops: {
+    title: 'တစ်ခုခု မှားယွင်းသွားသည်', hint: 'အင်တာနက်ကို စစ်ဆေးပြီး ထပ်စမ်းကြည့်ပါ။', retry: 'ထပ်စမ်းမည်',
   },
   auth: {
     welcome: 'Gymo မှ ကြိုဆိုပါတယ်',
@@ -48,7 +51,7 @@ const my: Translation = {
   },
   members: {
     checkInNow: 'ယခု ဝင်ရောက်ပေးမည်',
-    title: 'အသင်းဝင်များ', add: 'အသင်းဝင် ထည့်မည်', filterAll: 'အားလုံး', noMembers: 'အသင်းဝင် မတွေ့ပါ။',
+    title: 'အသင်းဝင်များ', add: 'အသင်းဝင် ထည့်မည်', filterAll: 'အားလုံး', noMembers: 'အသင်းဝင် မတွေ့ပါ။', notFound: 'ဤအသင်းဝင်သည် သင့်ဂျင်တွင် မရှိတော့ပါ။',
     membership: 'အသင်းဝင်သက်တမ်း', endsOn: '{{date}} တွင် ကုန်မည်', renew: 'သက်တမ်းတိုးမည်', months: '{{count}} လ',
     month: '1 လ', amount: 'ပမာဏ (ကျပ်)', method: 'ငွေပေးချေမှု', payments: 'ငွေပေးချေမှု မှတ်တမ်း', noPayments: 'ငွေပေးချေမှု မရှိသေးပါ။',
     plan: 'လေ့ကျင့်ခန်း အစီအစဉ်', assignPlan: 'အစီအစဉ် သတ်မှတ်မည်', noPlan: 'အစီအစဉ် မရှိ', remove: 'အသင်းဝင် ဖယ်ရှားမည်',
@@ -67,7 +70,7 @@ const my: Translation = {
     name: 'အမည် (အင်္ဂလိပ်)', nameMy: 'အမည် (မြန်မာ)', muscle: 'ကြွက်သား အုပ်စု', video: 'ဗီဒီယို လင့်ခ်', notes: 'မှတ်ချက်',
     addPlan: 'အစီအစဉ်သစ်', editPlan: 'အစီအစဉ် ပြင်မည်', planName: 'အစီအစဉ် အမည်', level: 'အဆင့်', addDay: 'နေ့ ထည့်မည်',
     dayTitle: 'နေ့ အမည်', addItem: 'လေ့ကျင့်ခန်း ထည့်မည်', sets: 'ဆက်', reps: 'အကြိမ်', dayN: 'နေ့ {{n}}',
-    daysCount: '{{count}} ရက်', membersOnPlan: 'အသင်းဝင် {{count}} ဦး', noExercises: 'လေ့ကျင့်ခန်း မရှိသေးပါ။',
+    daysCount: '{{count}} ရက်', membersOnPlan: 'အသင်းဝင် {{count}} ဦး', noExercises: 'လေ့ကျင့်ခန်း မရှိသေးပါ။', noMatch: 'ရှာထားသော လေ့ကျင့်ခန်း မတွေ့ပါ။',
     noPlans: 'အစီအစဉ် မရှိသေးပါ။', pickExercise: 'လေ့ကျင့်ခန်း ရွေးပါ', removeDay: 'နေ့ ဖယ်မည်',
     watchVideo: 'ဗီဒီယို ကြည့်မည်', deletePlan: 'အစီအစဉ် ဖျက်မည်', deleteExercise: 'လေ့ကျင့်ခန်း ဖျက်မည်', emptyDay: 'ဤနေ့တွင် လေ့ကျင့်ခန်း မရှိသေးပါ။',
     planHint: 'အစီအစဉ်တွင် နေ့များကို အစဉ်လိုက် ပြန်ကျင့်ပါသည်။ အသင်းဝင်များသည် နောက်နေ့ကို ယနေ့ tab တွင် မြင်ရပါမည်။',

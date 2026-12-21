@@ -12,6 +12,7 @@ import { PauseControls } from '../../components/MembershipPause';
 import ReminderModal from '../../components/ReminderModal';
 import StatusBadge from '../../components/StatusBadge';
 import { IconTile } from '../../components/Tiles';
+import { EmptyState, ErrorState, LoadingState } from '../../components/Mascot';
 import { api } from '../../data/api';
 import { useCheckIns, useGym, useGymUsers, useMember, useMemberWorkoutLogs, usePayments, usePlans, useReminders } from '../../data/queries';
 import { lastReminder, reminderLine } from '../../lib/reminder';
@@ -34,7 +35,7 @@ export default function MemberDetail() {
   const { data: workoutLogs = [] } = useMemberWorkoutLogs(id);
   // Its own hook: one hook shows one alert at a time, and the confirm alert is still closing when the code arrives.
   const [presentCode] = useIonAlert();
-  const { data: member } = useMember(id);
+  const { data: member, isPending, error, refetch } = useMember(id);
   const { data: plans = [] } = usePlans();
   const { data: payments = [] } = usePayments(id);
   const { data: checkIns = [] } = useCheckIns();
@@ -123,6 +124,10 @@ export default function MemberDetail() {
         </IonToolbar>
       </IonHeader>
       <IonContent fullscreen>
+        {isPending && <LoadingState />}
+        {!member && error && (error.message === 'errors.notFound'
+          ? <EmptyState pose="search">{t('members.notFound')}</EmptyState>
+          : <ErrorState onRetry={() => void refetch()} />)}
         {member && (
           <>
             {/* Like a card in iOS Contacts: avatar, name, details, then Call and Viber. */}

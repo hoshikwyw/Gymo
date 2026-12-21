@@ -160,7 +160,7 @@ function BodyTab() {
       <div className="card">
         <p className="card-title">{t('progress.chartTitle')}</p>
         {logs.length === 0 ? (
-          <EmptyState>{t('progress.addFirstWeight')}</EmptyState>
+          <EmptyState pose="thumbs-up">{t('progress.addFirstWeight')}</EmptyState>
         ) : (
           <WeightChart
             points={logs.map((l) => ({ date: l.date, value: l.weightKg }))}

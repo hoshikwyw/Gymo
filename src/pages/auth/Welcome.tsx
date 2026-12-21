@@ -90,7 +90,7 @@ export default function Welcome() {
     <IonPage>
       <IonContent fullscreen className="ion-padding-vertical">
         <div style={{ textAlign: 'center', padding: '20px 16px 4px' }}>
-          <Mascot height={132} />
+          <Mascot pose={mode === 'login' ? 'wave' : 'welcome'} height={156} />
           <h1 style={{ margin: '12px 0 0' }}><Logo size={44} /></h1>
           <p className="muted" style={{ margin: '6px 0 0' }}>{t('app.slogan')}</p>
         </div>

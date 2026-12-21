@@ -1,10 +1,11 @@
-import { IonApp, IonRouterOutlet, IonSpinner, useIonRouter } from '@ionic/react';
+import { IonApp, IonRouterOutlet, useIonRouter } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
 import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { api } from './data/api';
 import { useLiveUpdates } from './data/live';
+import { LoadingState } from './components/Mascot';
 import { PasswordGate } from './components/PasswordForm';
 import { handleAndroidBack, hideSplash } from './native';
 import type { Role } from './data/types';
@@ -16,9 +17,7 @@ const OwnerTabs = lazy(() => import('./pages/owner/OwnerTabs'));
 const MemberTabs = lazy(() => import('./pages/member/MemberTabs'));
 
 const Loading = () => (
-  <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center' }}>
-    <IonSpinner color="primary" />
-  </div>
+  <div className="full-screen-state"><LoadingState /></div>
 );
 
 /** Sends each user to the screens for their role. */
