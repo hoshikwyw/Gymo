@@ -234,6 +234,24 @@ ion-segment {
   border-radius: 999px;
   padding: 3px;
 }
+/* Segments wider than the screen: no scrollbar. The side with more to see fades out instead. */
+@property --fade-start { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --fade-end { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes segment-fade {
+  0% { --fade-start: 0px; --fade-end: 44px; }
+  15%, 85% { --fade-start: 44px; --fade-end: 44px; }
+  100% { --fade-start: 44px; --fade-end: 0px; }
+}
+ion-segment.segment-scrollable { scrollbar-width: none; }
+ion-segment.segment-scrollable::-webkit-scrollbar { display: none; }
+@supports (animation-timeline: scroll(self inline)) {
+  ion-segment.segment-scrollable {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+    animation: segment-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
 ion-segment-button {
   --border-radius: 999px;
   --border-width: 0;
