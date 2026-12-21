@@ -275,7 +275,7 @@ const my: Translation = {
     commentsCount: 'မှတ်ချက် {{count}} ခု', send: 'ပို့မည်', like: 'Like', onlyGym: 'သင့်ဂျင်မှ အသင်းဝင်များသာ ပို့စ်များကို မြင်ရပါမည်။',
   },
   kind: { food: 'အစားအစာ', progress: 'တိုးတက်မှု', goal: 'ပန်းတိုင်', general: 'အထွေထွေ' },
-  me: { profile: 'ကိုယ်ရေး', name: 'အမည်', phone: 'ဖုန်း', gym: 'ကျွန်ုပ်၏ ဂျင်', workoutsDone: 'ပြီးခဲ့သော လေ့ကျင့်ခန်း', editProfile: 'ကိုယ်ရေး ပြင်မည်', visits: 'ဂျင် လာရောက်မှု', myPayments: 'ကျွန်ုပ်၏ ငွေပေးချေမှု' },
+  me: { profile: 'ကိုယ်ရေး', name: 'အမည်', phone: 'ဖုန်း', gym: 'ကျွန်ုပ်၏ ဂျင်', workoutsDone: 'ပြီးခဲ့သော လေ့ကျင့်ခန်း', editProfile: 'ကိုယ်ရေး ပြင်မည်', phoneHint: 'App ဝင်ရာတွင် စာရင်းသွင်းခဲ့သော နံပါတ်ကိုသာ ဆက်သုံးရပါမည်။', visits: 'ဂျင် လာရောက်မှု', myPayments: 'ကျွန်ုပ်၏ ငွေပေးချေမှု' },
   toast: {
     photoSaved: 'ဓာတ်ပုံ သိမ်းပြီးပါပြီ။ သင်သာ မြင်ရပါသည်။', photoDeleted: 'ဓာတ်ပုံ ဖျက်ပြီးပါပြီ',
     checkInCodeChanged: 'ဝင်ရောက်ကုဒ် အသစ် ရပါပြီ။ QR အသစ်ကို ပရင့်ထုတ်ပါ။', memberCheckedIn: 'ဝင်ရောက်ပြီးပါပြီ',

@@ -873,6 +873,11 @@ ion-chip ion-icon {
 .export-note { display: flex; gap: 8px; align-items: flex-start; font-size: var(--fs-body); }
 .export-note ion-icon { font-size: 18px; flex-shrink: 0; margin-top: 2px; }
 
+/* ---------- Own profile on the More tab ---------- */
+.my-profile ion-item { --min-height: 76px; }
+.my-profile h2 { font-size: var(--fs-h3); font-weight: 700; }
+.my-profile ion-icon { font-size: 20px; color: var(--ios-label-2); }
+
 /* ---------- Payment proof ---------- */
 .payment-row .proof-missing { color: var(--text-warning); }
 .payment-row .proof-icon { font-size: 20px; margin-inline-start: 10px; color: var(--ios-label-2); }

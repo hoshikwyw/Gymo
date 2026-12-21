@@ -6,8 +6,10 @@ import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import AccountSettings from '../../components/AccountSettings';
+import ProfileModal from '../../components/ProfileModal';
+import UserAvatar from '../../components/UserAvatar';
 import { api } from '../../data/api';
-import { useAnnouncements, useGym } from '../../data/queries';
+import { useAnnouncements, useGym, useMe } from '../../data/queries';
 import type { Gym, PricingOption } from '../../data/types';
 import { formatMMK, timeAgo } from '../../lib/dates';
 import { toast, useAction } from '../../lib/notify';
@@ -27,6 +29,8 @@ export default function OwnerMore() {
   const isOwner = useIsOwner();
   const { run, busy } = useAction();
   const [presentAlert] = useIonAlert();
+  const { data: me } = useMe();
+  const [editingMe, setEditingMe] = useState(false);
   const [editingGym, setEditingGym] = useState(false);
   const [announcing, setAnnouncing] = useState(false);
 
@@ -65,6 +69,23 @@ export default function OwnerMore() {
       <TabHeader title={t('tabs.more')} />
       <IonContent fullscreen>
         <LargeTitle title={t('tabs.more')} plain />
+        {me && (
+          <>
+            {/* Your own profile, like the first row of iOS Settings. */}
+            <IonList inset className="my-profile">
+              <IonItem button detail={false} onClick={() => setEditingMe(true)}>
+                <UserAvatar slot="start" id={me.id} size={52} />
+                <IonLabel>
+                  <h2>{me.name}</h2>
+                  <p>{t(`auth.${isOwner ? 'owner' : 'staff'}`)}</p>
+                  <p>{me.phone}</p>
+                </IonLabel>
+                <IonIcon slot="end" icon={edit} aria-label={t('me.editProfile')} />
+              </IonItem>
+            </IonList>
+            <ProfileModal me={me} isOpen={editingMe} onClose={() => setEditingMe(false)} />
+          </>
+        )}
         {gym && (
           <>
             <div className="hero">

@@ -1,21 +1,16 @@
-import {
-  IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonModal,
-  IonPage, IonTitle, IonToolbar,
-} from '@ionic/react';
+import { IonButton, IonContent, IonIcon, IonPage } from '@ionic/react';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import AccountSettings from '../../components/AccountSettings';
 import { PaymentList } from '../../components/PaymentProof';
+import ProfileModal from '../../components/ProfileModal';
 import ContactButtons from '../../components/ContactButtons';
 import StatusBadge from '../../components/StatusBadge';
-import { api } from '../../data/api';
 import { PausedNote } from '../../components/MembershipPause';
 import { GymHoursLine } from '../../components/Timetable';
 import { useGym, useMe, useMyCheckIns, usePayments, useWorkoutLogs } from '../../data/queries';
-import type { User } from '../../data/types';
 import { formatDate, membershipText } from '../../lib/dates';
-import { toast, useAction } from '../../lib/notify';
 import UserAvatar from '../../components/UserAvatar';
 import { edit } from '../../lib/icons';
 
@@ -101,58 +96,5 @@ export default function MemberMe() {
         <div style={{ height: 24 }} />
       </IonContent>
     </IonPage>
-  );
-}
-
-function ProfileModal({ me, isOpen, onClose }: { me: User; isOpen: boolean; onClose: () => void }) {
-  const { t } = useTranslation();
-  const { run, busy } = useAction();
-  const [form, setForm] = useState({ name: '', phone: '', height: '' });
-
-  useEffect(() => {
-    if (isOpen) setForm({ name: me.name, phone: me.phone, height: me.heightCm ? String(me.heightCm) : '' });
-  }, [isOpen, me]);
-
-  const save = async () => {
-    if (!form.name.trim() || !form.phone.trim()) {
-      toast.warning(t('errors.required'));
-      return;
-    }
-    const saved = await run(
-      () =>
-        api.updateMember(me.id, {
-          name: form.name.trim(),
-          phone: form.phone.trim(),
-          heightCm: Number(form.height) > 0 ? Number(form.height) : undefined,
-        }),
-      { loading: 'toast.saving', success: 'toast.profileSaved' },
-    );
-    if (saved) onClose();
-  };
-
-  return (
-    <IonModal isOpen={isOpen} onDidDismiss={onClose} expandToScroll={false} initialBreakpoint={0.7} breakpoints={[0, 0.7, 1]}>
-      <IonHeader>
-        <IonToolbar>
-          <IonButtons slot="start">
-            <IonButton onClick={onClose}>{t('common.cancel')}</IonButton>
-          </IonButtons>
-          <IonTitle>{t('me.editProfile')}</IonTitle>
-          <IonButtons slot="end">
-            <IonButton strong disabled={busy} onClick={save}>{t('common.save')}</IonButton>
-          </IonButtons>
-        </IonToolbar>
-      </IonHeader>
-      <IonContent className="ion-padding">
-        <div className="stack">
-          <IonInput label={t('me.name')} labelPlacement="stacked" fill="outline" value={form.name}
-            onIonInput={(e) => setForm({ ...form, name: String(e.detail.value ?? '') })} />
-          <IonInput label={t('me.phone')} labelPlacement="stacked" fill="outline" type="tel" inputmode="tel" value={form.phone}
-            onIonInput={(e) => setForm({ ...form, phone: String(e.detail.value ?? '') })} />
-          <IonInput label={t('progress.height')} labelPlacement="stacked" fill="outline" type="number" inputmode="numeric"
-            value={form.height} onIonInput={(e) => setForm({ ...form, height: String(e.detail.value ?? '') })} />
-        </div>
-      </IonContent>
-    </IonModal>
   );
 }

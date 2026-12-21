@@ -285,7 +285,13 @@ export const mockApi = {
     }),
 
   updateMember: (memberId: string, patch: Partial<Pick<User, 'name' | 'phone' | 'goal' | 'goalWeightKg' | 'heightCm'>>) =>
-    write((db) => Object.assign(must(db.users.find((u) => u.id === memberId)), patch)),
+    write((db) => {
+      const user = must(db.users.find((u) => u.id === memberId));
+      if (patch.phone && db.users.some((u) => u.id !== memberId && u.gymId === user.gymId && samePhone(u.phone, patch.phone!))) {
+        throw new AppError('errors.phoneTaken');
+      }
+      return Object.assign(user, patch);
+    }),
 
   /** Not used by the demo (it has no accounts), kept so both backends match. */
   unlinkApp: (memberId: string) => read((db) => must(db.users.find((u) => u.id === memberId))),

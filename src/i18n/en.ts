@@ -274,7 +274,7 @@ const en = {
     commentsCount: '{{count}} comments', commentsCount_one: '{{count}} comment', send: 'Send', like: 'Like', onlyGym: 'Only members of your gym can see posts.',
   },
   kind: { food: 'Food', progress: 'Progress', goal: 'Goal', general: 'General' },
-  me: { profile: 'Profile', name: 'Name', phone: 'Phone', gym: 'My gym', workoutsDone: 'Workouts done', editProfile: 'Edit profile', visits: 'Gym visits', myPayments: 'My payments' },
+  me: { profile: 'Profile', name: 'Name', phone: 'Phone', gym: 'My gym', workoutsDone: 'Workouts done', editProfile: 'Edit profile', phoneHint: 'You still log in with the number you signed up with.', visits: 'Gym visits', myPayments: 'My payments' },
   toast: {
     photoSaved: 'Photo saved. Only you can see it.', photoDeleted: 'Photo deleted',
     checkInCodeChanged: 'New check-in code ready. Print the new QR.', memberCheckedIn: 'Checked in',
