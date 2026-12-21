@@ -3,10 +3,11 @@ import {
   IonSpinner, IonTitle, IonToolbar,
 } from '@ionic/react';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
-import { arrowDown, arrowUp, chevronBack, chevronForward } from 'ionicons/icons';
+import { arrowDown, arrowUp, card, chevronBack, chevronForward, logIn, people, personAdd } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import BarChart from '../../components/BarChart';
+import { Money, StatTile } from '../../components/Tiles';
 import { api } from '../../data/api';
 import type { GymReport } from '../../data/types';
 import { formatMMK, formatMonth, formatWeekdayDate, todayKey } from '../../lib/dates';
@@ -51,11 +52,11 @@ export default function Reports() {
         </IonToolbar>
         <IonToolbar>
           <div className="month-switch">
-            <IonButton fill="clear" aria-label={t('report.prevMonth')} onClick={() => setMonth(shiftMonth(month, -1))}>
+            <IonButton fill="outline" aria-label={t('report.prevMonth')} onClick={() => setMonth(shiftMonth(month, -1))}>
               <IonIcon slot="icon-only" icon={chevronBack} />
             </IonButton>
             <strong aria-live="polite">{monthName}</strong>
-            <IonButton fill="clear" aria-label={t('report.nextMonth')} disabled={month >= thisMonth} onClick={() => setMonth(shiftMonth(month, 1))}>
+            <IonButton fill="outline" aria-label={t('report.nextMonth')} disabled={month >= thisMonth} onClick={() => setMonth(shiftMonth(month, 1))}>
               <IonIcon slot="icon-only" icon={chevronForward} />
             </IonButton>
           </div>
@@ -87,7 +88,7 @@ function IncomeCard({ report }: { report: GymReport }) {
     <>
       <div className="card">
         <p className="card-title">{t('report.income')}</p>
-        <div className="big-number">{formatMMK(report.income)}</div>
+        <div className="big-number"><Money text={formatMMK(report.income)} /></div>
         {report.incomePrev > 0 || report.income > 0 ? (
           <p className={`report-delta ${change > 0 ? 'up' : change < 0 ? 'down' : ''}`}>
             {change !== 0 && <IonIcon icon={change > 0 ? arrowUp : arrowDown} aria-hidden="true" />}
@@ -119,22 +120,10 @@ function IncomeCard({ report }: { report: GymReport }) {
       </div>
 
       <div className="stats">
-        <div className="stat">
-          <div className="stat-value">{report.payments}</div>
-          <div className="stat-label">{t('report.payments')}</div>
-        </div>
-        <div className="stat">
-          <div className="stat-value">{report.newMembers}</div>
-          <div className="stat-label">{t('report.newMembers')}</div>
-        </div>
-        <div className="stat">
-          <div className="stat-value">{report.visits}</div>
-          <div className="stat-label">{t('report.visits')}</div>
-        </div>
-        <div className="stat">
-          <div className="stat-value">{report.visitors}</div>
-          <div className="stat-label">{t('report.visitors')}</div>
-        </div>
+        <StatTile icon={card} tone="orange" value={report.payments} label={t('report.payments')} />
+        <StatTile icon={personAdd} tone="green" value={report.newMembers} label={t('report.newMembers')} />
+        <StatTile icon={logIn} tone="blue" value={report.visits} label={t('report.visits')} />
+        <StatTile icon={people} tone="purple" value={report.visitors} label={t('report.visitors')} />
       </div>
     </>
   );

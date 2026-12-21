@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useLeaderboard } from '../data/queries';
 import type { LeaderboardRow } from '../data/types';
 import { useSession } from '../store/session';
+import UserAvatar from './UserAvatar';
 
 /**
  * Monthly attendance leaderboard: a card with the top three and the member's own place,
@@ -67,7 +68,7 @@ function LeaderboardLine({ row, me }: { row: LeaderboardRow; me: boolean }) {
       <span className={`lb-rank${row.rank <= 3 ? ` top${row.rank}` : ''}`} aria-label={t('leaderboard.rank', { rank: row.rank })}>
         {row.rank}
       </span>
-      <span className="avatar-sm" aria-hidden="true">{row.name.slice(0, 1)}</span>
+      <UserAvatar id={row.memberId} />
       <span className="lb-name">
         {row.name}
         {me && <span className="lb-you"> · {t('leaderboard.you')}</span>}

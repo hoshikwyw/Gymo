@@ -2,14 +2,16 @@ import {
   IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList, IonModal, IonTitle,
   IonToolbar, useIonAlert,
 } from '@ionic/react';
-import { personAddOutline, phonePortraitOutline, trashOutline } from 'ionicons/icons';
+import { add, personAddOutline, phonePortraitOutline, trashOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../data/api';
+import { SectionHead } from '../../components/Tiles';
 import { useStaff } from '../../data/queries';
 import type { Gym, User } from '../../data/types';
 import i18n from '../../i18n';
 import { toast, useAction } from '../../lib/notify';
+import UserAvatar from '../../components/UserAvatar';
 
 /**
  * The owner's front-desk staff. Staff add members, take payments and check members in,
@@ -38,14 +40,12 @@ export default function StaffCard({ gym }: { gym: Gym }) {
 
   return (
     <>
-      <div className="row" style={{ paddingRight: 8 }}>
-        <h2 className="section-title">{t('staff.title')}</h2>
-        <span className="spacer" />
-        <IonButton fill="clear" size="small" onClick={() => setAdding(true)}>
-          <IonIcon slot="start" icon={personAddOutline} />
-          {t('staff.add')}
+      <SectionHead title={t('staff.title')}>
+        <IonButton fill="outline" size="small" aria-label={t('staff.add')} onClick={() => setAdding(true)}>
+          <IonIcon slot="start" icon={add} aria-hidden="true" />
+          {t('common.add')}
         </IonButton>
-      </div>
+      </SectionHead>
       <p className="muted pad" style={{ marginTop: 0 }}>{t('staff.hint')}</p>
       {staff.length === 0 ? (
         <div className="empty">{t('staff.none')}</div>
@@ -53,7 +53,7 @@ export default function StaffCard({ gym }: { gym: Gym }) {
         <IonList inset className="staff-list">
           {staff.map((s) => (
             <IonItem key={s.id}>
-              <span slot="start" className="avatar-sm">{s.name.slice(0, 1)}</span>
+              <UserAvatar slot="start" id={s.id} />
               <IonLabel className="ion-text-wrap">
                 <h3>{s.name}</h3>
                 <p>{s.phone}</p>

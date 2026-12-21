@@ -3,7 +3,7 @@ import {
   IonPage, IonTextarea, IonTitle, IonToolbar, useIonAlert,
 } from '@ionic/react';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
-import { add, calendarOutline, copyOutline, createOutline, downloadOutline, qrCodeOutline, shareSocialOutline, trashOutline } from 'ionicons/icons';
+import { add, calendar, copyOutline, createOutline, documentText, qrCode, shareSocialOutline, trashOutline } from 'ionicons/icons';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import AccountSettings from '../../components/AccountSettings';
@@ -13,6 +13,7 @@ import type { Gym, PricingOption } from '../../data/types';
 import { formatMMK, timeAgo } from '../../lib/dates';
 import { toast, useAction } from '../../lib/notify';
 import { useIsOwner, useSession } from '../../store/session';
+import { IconTile, SectionHead } from '../../components/Tiles';
 import StaffCard from './StaffCard';
 
 /**
@@ -88,50 +89,38 @@ export default function OwnerMore() {
               </div>
             </div>
 
-            <div className="card">
-              <p className="card-title">{t('checkInQr.title')}</p>
-              <p className="muted" style={{ marginTop: 0 }}>{t('checkInQr.moreHint')}</p>
-              <IonButton expand="block" routerLink="/owner/more/checkin-qr">
-                <IonIcon slot="start" icon={qrCodeOutline} />
-                {t('checkInQr.open')}
-              </IonButton>
-            </div>
-
-            {isOwner && (
-              <>
-                <div className="card">
-                  <p className="card-title">{t('timetable.editorTitle')}</p>
-                  <p className="muted" style={{ marginTop: 0 }}>{t('timetable.moreHint')}</p>
-                  <IonButton expand="block" fill="outline" routerLink="/owner/more/timetable">
-                    <IonIcon slot="start" icon={calendarOutline} />
-                    {t('timetable.open')}
-                  </IonButton>
-                </div>
-
-                <div className="card">
-                  <p className="card-title">{t('export.title')}</p>
-                  <p className="muted" style={{ marginTop: 0 }}>{t('export.moreHint')}</p>
-                  <IonButton expand="block" fill="outline" routerLink="/owner/more/export">
-                    <IonIcon slot="start" icon={downloadOutline} />
-                    {t('export.open')}
-                  </IonButton>
-                </div>
-              </>
-            )}
+            <IonList inset className="nav-list">
+              <IonItem routerLink="/owner/more/checkin-qr" detail>
+                <IconTile slot="start" icon={qrCode} tone="orange" />
+                <IonLabel>{t('checkInQr.title')}</IonLabel>
+              </IonItem>
+              {isOwner && (
+                <IonItem routerLink="/owner/more/timetable" detail>
+                  <IconTile slot="start" icon={calendar} tone="blue" />
+                  <IonLabel>{t('timetable.editorTitle')}</IonLabel>
+                </IonItem>
+              )}
+              {isOwner && (
+                <IonItem routerLink="/owner/more/export" detail>
+                  <IconTile slot="start" icon={documentText} tone="green" />
+                  <IonLabel>{t('export.title')}</IonLabel>
+                </IonItem>
+              )}
+            </IonList>
 
             <div className="card">
               <div className="row">
                 <p className="card-title" style={{ margin: 0 }}>{t('more.pricing')}</p>
                 <span className="spacer" />
                 {isOwner && (
-                  <IonButton fill="clear" size="small" onClick={() => setEditingGym(true)}>
+                  <IonButton fill="outline" size="small" onClick={() => setEditingGym(true)}>
                     <IonIcon slot="start" icon={createOutline} />
                     {t('common.edit')}
                   </IonButton>
                 )}
               </div>
               {gym.pricing.map((p) => (
-                <div className="row" key={p.months} style={{ padding: '6px 0' }}>
+                <div className="row price-row" key={p.months}>
                   <span>{p.months === 1 ? t('members.month') : t('members.months', { count: p.months })}</span>
                   <span className="spacer" />
                   <strong>{formatMMK(p.price)}</strong>
@@ -141,16 +130,14 @@ export default function OwnerMore() {
           </>
         )}
 
-        <div className="row" style={{ paddingRight: 8 }}>
-          <h2 className="section-title">{t('more.announcements')}</h2>
-          <span className="spacer" />
+        <SectionHead title={t('more.announcements')}>
           {isOwner && (
-            <IonButton fill="clear" size="small" onClick={() => setAnnouncing(true)}>
-              <IonIcon slot="start" icon={add} />
-              {t('more.newAnnouncement')}
+            <IonButton fill="outline" size="small" aria-label={`${t('common.add')}: ${t('more.newAnnouncement')}`} onClick={() => setAnnouncing(true)}>
+              <IonIcon slot="start" icon={add} aria-hidden="true" />
+              {t('common.add')}
             </IonButton>
           )}
-        </div>
+        </SectionHead>
         {announcements.length === 0 ? (
           <div className="empty">{t('more.noAnnouncements')}</div>
         ) : (

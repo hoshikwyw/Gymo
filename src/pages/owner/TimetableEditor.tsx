@@ -9,6 +9,7 @@ import { api } from '../../data/api';
 import { useClasses, useGym } from '../../data/queries';
 import type { ClassInput, GymClass, WeekHours } from '../../data/types';
 import { toast, useAction } from '../../lib/notify';
+import { SectionHead } from '../../components/Tiles';
 import { WEEKDAYS, classesOn, formatClock, minutesOf, weekdayName } from '../../lib/timetable';
 
 const DEFAULT_DAY = { open: '06:00', close: '21:00' };
@@ -34,31 +35,29 @@ export default function TimetableEditor() {
       <IonContent fullscreen>
         {gym && <HoursCard key={JSON.stringify(gym.hours)} gymId={gym.id} saved={gym.hours ?? null} />}
 
-        <div className="row section-row">
-          <h2 className="section-title">{t('timetable.classes')}</h2>
-          <span className="spacer" />
-          <IonButton size="small" onClick={() => setEditing('new')}>
+        <SectionHead title={t('timetable.classes')}>
+          <IonButton size="small" fill="outline" onClick={() => setEditing('new')}>
             <IonIcon slot="start" icon={add} aria-hidden="true" />
             {t('timetable.addClass')}
           </IonButton>
-        </div>
+        </SectionHead>
         {classes.length === 0 ? (
           <p className="muted pad">{t('timetable.noClassesYet')}</p>
         ) : (
           WEEKDAYS.filter((wd) => classesOn(classes, wd).length).map((wd) => (
-            <IonList inset key={wd} className="class-edit-list">
-              <IonItem lines="full" className="class-day-head">
-                <IonLabel><h3>{weekdayName(wd, i18n.language)}</h3></IonLabel>
-              </IonItem>
-              {classesOn(classes, wd).map((c) => (
-                <IonItem key={c.id} button detail onClick={() => setEditing(c)}>
-                  <IonLabel>
-                    <h3>{formatClock(c.startsAt, i18n.language)} · {c.name}</h3>
-                    <p>{[t('timetable.minutes', { count: c.minutes }), c.coach && t('timetable.with', { coach: c.coach })].filter(Boolean).join(' · ')}</p>
-                  </IonLabel>
-                </IonItem>
-              ))}
-            </IonList>
+            <section key={wd} className="class-edit-list">
+              <h3 className="list-head">{weekdayName(wd, i18n.language)}</h3>
+              <IonList inset>
+                {classesOn(classes, wd).map((c) => (
+                  <IonItem key={c.id} button detail onClick={() => setEditing(c)}>
+                    <IonLabel>
+                      <h3>{formatClock(c.startsAt, i18n.language)} · {c.name}</h3>
+                      <p>{[t('timetable.minutes', { count: c.minutes }), c.coach && t('timetable.with', { coach: c.coach })].filter(Boolean).join(' · ')}</p>
+                    </IonLabel>
+                  </IonItem>
+                ))}
+              </IonList>
+            </section>
           ))
         )}
         <div style={{ height: 24 }} />

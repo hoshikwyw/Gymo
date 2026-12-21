@@ -1,19 +1,21 @@
 import {
-  IonAvatar, IonButton, IonContent, IonIcon, IonItem, IonLabel, IonList, IonNote, IonPage, IonRefresher, IonRefresherContent,
+  IonButton, IonContent, IonIcon, IonItem, IonLabel, IonList, IonNote, IonPage, IonRefresher, IonRefresherContent,
 } from '@ionic/react';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import { useQueryClient } from '@tanstack/react-query';
-import { barChartOutline, notificationsOutline, timeOutline } from 'ionicons/icons';
-import { useState } from 'react';
+import { barChart, cash, hourglass, logIn, notificationsOutline, pause, people as peopleIcon, timeOutline } from 'ionicons/icons';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import ContactButtons from '../../components/ContactButtons';
 import ReminderModal from '../../components/ReminderModal';
 import StatusBadge from '../../components/StatusBadge';
+import { IconTile, Money, StatTile, type Tone } from '../../components/Tiles';
 import { useCheckIns, useGym, useGymUsers, useMe, useMembers, usePayments, useReminders } from '../../data/queries';
 import type { User } from '../../data/types';
 import { lastReminder, reminderLine } from '../../lib/reminder';
 import { daysLeft, formatMMK, isPaused, membershipStatus, membershipText, todayKey } from '../../lib/dates';
 import { useIsOwner } from '../../store/session';
+import UserAvatar from '../../components/UserAvatar';
 
 /** How far back an expired member still shows in "Renew soon", so owners can chase them. */
 const RECENTLY_EXPIRED_DAYS = 14;
@@ -51,14 +53,14 @@ export default function Dashboard() {
   const time = (iso: string) =>
     new Date(iso).toLocaleTimeString(i18n.language === 'my' ? 'my-MM' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
 
-  const stats = [
-    { label: t('dashboard.activeMembers'), value: active.length },
-    { label: t('dashboard.checkInsToday'), value: todayCheckIns.length },
-    { label: t('dashboard.expiringSoon'), value: expiring.length, warn: expiring.length > 0 },
+  const stats: { label: string; value: ReactNode; icon: string; tone: Tone }[] = [
+    { label: t('dashboard.activeMembers'), value: active.length, icon: peopleIcon, tone: 'green' },
+    { label: t('dashboard.checkInsToday'), value: todayCheckIns.length, icon: logIn, tone: 'blue' },
+    { label: t('dashboard.expiringSoon'), value: expiring.length, icon: hourglass, tone: 'amber' },
     // Money is the owner's business: front-desk staff see who is paused instead.
     isOwner
-      ? { label: t('dashboard.incomeMonth'), value: formatMMK(income) }
-      : { label: t('dashboard.pausedNow'), value: members.filter((m) => isPaused(m.pausedUntil)).length },
+      ? { label: t('dashboard.incomeMonth'), value: <Money text={formatMMK(income)} />, icon: cash, tone: 'orange' }
+      : { label: t('dashboard.pausedNow'), value: members.filter((m) => isPaused(m.pausedUntil)).length, icon: pause, tone: 'purple' },
   ];
 
   return (
@@ -77,17 +79,14 @@ export default function Dashboard() {
 
         <div className="stats">
           {stats.map((s) => (
-            <div key={s.label} className={`stat${s.warn ? ' warn' : ''}`}>
-              <div className="stat-value">{s.value}</div>
-              <div className="stat-label">{s.label}</div>
-            </div>
+            <StatTile key={s.label} {...s} />
           ))}
         </div>
 
         {isOwner && (
           <IonList inset>
             <IonItem routerLink="/owner/dashboard/report" detail>
-              <IonIcon slot="start" icon={barChartOutline} color="primary" aria-hidden="true" />
+              <IconTile slot="start" icon={barChart} tone="orange" />
               <IonLabel>
                 <h3>{t('report.title')}</h3>
                 <p>{t('report.linkHint')}</p>
@@ -105,7 +104,7 @@ export default function Dashboard() {
               const last = lastReminder(reminders, m.id);
               return (
                 <IonItem key={m.id} routerLink={`/owner/members/${m.id}`} detail={false} className="renew-row">
-                  <IonAvatar slot="start" className="initials">{m.name.slice(0, 1)}</IonAvatar>
+                  <UserAvatar slot="start" id={m.id} />
                   <IonLabel className="ion-text-wrap">
                     {/* The badge sits by the name, not at the row's end, so the buttons get the full width. */}
                     <div className="row renew-head">
@@ -140,7 +139,7 @@ export default function Dashboard() {
           <IonList inset>
             {todayCheckIns.flatMap((c) => (c.memberId ? [{ ...c, memberId: c.memberId }] : [])).map((c) => (
               <IonItem key={c.id} routerLink={`/owner/members/${c.memberId}`}>
-                <IonAvatar slot="start" className="initials">{nameOf(c.memberId).slice(0, 1)}</IonAvatar>
+                <UserAvatar slot="start" id={c.memberId} />
                 <IonLabel>{nameOf(c.memberId)}</IonLabel>
                 <IonNote slot="end">{time(c.at)}</IonNote>
               </IonItem>

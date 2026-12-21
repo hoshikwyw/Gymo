@@ -74,8 +74,8 @@ function ExerciseList({ onOpen }: { onOpen: (e: Exercise) => void }) {
 
   return (
     <>
-      <IonSearchbar placeholder={t('common.search')} value={query} onIonInput={(e) => setQuery(String(e.detail.value ?? ''))} />
-      <div className="chips pad">
+      <IonSearchbar className="page-search" placeholder={t('common.search')} value={query} onIonInput={(e) => setQuery(String(e.detail.value ?? ''))} />
+      <div className="chips chips-scroll">
         <IonChip color={!muscle ? 'primary' : 'medium'} outline={!!muscle} onClick={() => setMuscle(null)}>
           {t('members.filterAll')}
         </IonChip>
@@ -107,7 +107,7 @@ function ExerciseList({ onOpen }: { onOpen: (e: Exercise) => void }) {
                   <IonIcon slot="icon-only" icon={playCircleOutline} />
                 </IonButton>
               )}
-              <IonBadge slot="end" color="light">{t(`muscle.${e.muscle}`)}</IonBadge>
+              <IonBadge slot="end" className="quiet-badge">{t(`muscle.${e.muscle}`)}</IonBadge>
             </IonItem>
           ))}
         </IonList>

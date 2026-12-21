@@ -127,6 +127,7 @@ ion-toolbar ion-back-button::part(text) { display: none; }
 ion-toolbar ion-back-button::part(icon) { margin: 0 2px 0 0; }
 /* Text buttons (Cancel, Save): capsules; icon-only ones: circles. */
 ion-toolbar ion-buttons ion-button { --padding-start: 16px; --padding-end: 16px; margin-inline: 4px; height: auto; font-size: 17px; }
+ion-toolbar ion-buttons ion-button:not(.button-has-icon-only)::part(native) { padding-inline: 16px; }
 ion-toolbar ion-buttons ion-button.button-has-icon-only { --padding-start: 0; --padding-end: 0; }
 ion-toolbar ion-buttons ion-button.button-has-icon-only::part(native) { width: 44px; }
 ion-toolbar ion-buttons[slot='start'] { margin-inline-start: 8px; }
@@ -147,6 +148,7 @@ ion-button {
   letter-spacing: -0.015em;
   text-transform: none;
 }
+ion-button.button-block { margin-inline: 0; }
 ion-button.button-block:not(.button-small) {
   min-height: 52px;
   font-size: 17px;
@@ -173,6 +175,8 @@ ion-button.button-outline.ion-color::part(native) {
   background: rgba(var(--ion-color-base-rgb), 0.12);
   color: var(--ion-color-shade);
 }
+/* Plain text buttons use the darker shade too: the base purple and red are under 4.5:1 on gray. */
+ion-button.button-clear.ion-color:not(.ion-color-light)::part(native) { color: var(--ion-color-shade); }
 /* On the orange hero: frosted white. */
 ion-button.button-outline.ion-color-light::part(native) {
   background: rgba(255, 255, 255, 0.2);
@@ -185,11 +189,10 @@ ion-button::part(native) { transition: transform 120ms ease, background-color 12
 ion-button.ion-activated::part(native) { transform: scale(0.97); }
 
 /* ---------- Inset grouped lists ---------- */
-ion-list.list-inset {
+ion-list.list-ios.list-inset {
   border-radius: var(--r-card);
   margin: 8px 16px 16px;
 }
-ion-list.list-ios.list-inset { margin-inline: 16px; }
 ion-item {
   --min-height: 52px;
   --border-color: var(--ios-separator);
@@ -197,9 +200,10 @@ ion-item {
   --background-activated-opacity: 0.06;
 }
 ion-list.list-inset ion-item:last-child { --border-width: 0; --inner-border-width: 0; }
-ion-item ion-label h3 { font-size: 17px; font-weight: 500; letter-spacing: -0.015em; }
-ion-item ion-label p { font-size: 15px; color: var(--ios-label-2); }
-ion-note { color: var(--ios-label-2); }
+ion-item ion-label.ios h3 { font-size: 17px; font-weight: 500; letter-spacing: -0.015em; }
+ion-item ion-label.ios p { font-size: 15px; color: var(--ios-label-2); }
+ion-note, ion-note.ios { color: var(--ios-label-2); }
+ion-item ion-note[slot='end'] { font-size: 15px; font-variant-numeric: tabular-nums; }
 
 /* ---------- Segmented control: glass thumb in a capsule track ---------- */
 ion-segment {
@@ -243,6 +247,7 @@ ion-badge {
 }
 ion-chip { --background: var(--ios-fill); --color: var(--ios-label-3); border-radius: 999px; font-weight: 500; }
 /* iOS filter chips are filled capsules, not outlined ones. */
+ion-chip.ion-color-primary:not(.chip-outline) { background: var(--ion-color-primary); color: #fff; }
 ion-chip.chip-outline { border-color: transparent; background: var(--ios-card); }
 
 /* ---------- Sheets ---------- */
@@ -352,19 +357,6 @@ ion-progress-bar.workout-progress {
   text-align: center;
   padding: 8px 16px 20px;
 }
-.avatar-xl {
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 38px;
-  font-weight: 800;
-  color: #fff;
-  background: linear-gradient(160deg, var(--ion-color-primary-tint), var(--ion-color-primary-shade));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 20px rgba(201, 61, 12, 0.25);
-}
 .profile-head h2 {
   margin: 12px 0 2px;
   font-size: 24px;
@@ -402,3 +394,104 @@ ion-progress-bar.workout-progress {
 .auth-form .form-group ion-input + ion-input {
   border-top: 0.5px solid var(--ios-separator);
 }
+
+/* ---------- Owner and staff screens ---------- */
+
+/* Colored icon squares, as in iOS Settings. White on each is at least 4.5:1. */
+.icon-tile {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  font-size: 18px;
+  color: #fff;
+}
+.icon-tile[slot='start'] { margin-inline-end: 14px; }
+.tone-orange { background: var(--ion-color-primary); }
+.tone-green { background: var(--ion-color-success); }
+.tone-amber { background: #b45309; }
+.tone-purple { background: var(--ion-color-tertiary-shade); }
+.tone-blue { background: #0b66c3; }
+.tone-gray { background: var(--ios-label-2); }
+.tone-red { background: var(--ion-color-danger-shade); }
+.danger-row { --color: var(--ion-color-danger-shade); }
+
+/* Number tiles: icon and label on top, the number under them (read out number first). */
+.stat-tile { display: flex; flex-direction: column-reverse; justify-content: space-between; gap: 10px; }
+.stat-tile .stat-label { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; line-height: 1.25; }
+html.lang-my .stat-tile .stat-label { line-height: 1.6; }
+.stat-tile .icon-tile { width: 26px; height: 26px; font-size: 15px; }
+.money { white-space: nowrap; }
+/* Millions still fit half of a 375px screen. */
+.stat-tile .money { font-size: 0.8em; }
+.stat-tile .money.long { font-size: 0.68em; }
+.money small { font-size: 0.55em; font-weight: 700; letter-spacing: 0; color: var(--ios-label-2); }
+
+/* Section title and its button share one line. */
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 22px 16px 6px 20px; }
+.section-head .section-title { margin: 0; }
+.section-head ion-button { margin: 0; flex-shrink: 0; }
+.section-title + .pad, .section-head + .pad, p.pad { padding-inline: 20px; font-size: 15px; }
+/* Small gray header above an inset list. */
+.list-head { margin: 16px 20px 0; font-size: 15px; font-weight: 600; color: var(--ios-label-2); }
+
+/* Nothing to show: a quiet cell, not text floating on the page. */
+.empty { margin: 8px 16px 16px; padding: 20px; border-radius: var(--r-card); background: var(--ios-card); font-size: 15px; }
+.empty-state.empty p { margin: 0 auto; }
+
+/* Members list: badge with the days left under it. */
+.member-end { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: 13px; color: var(--ios-label-2); white-space: nowrap; margin-inline-start: 8px; }
+
+/* Renew soon rows: avatar level with the name, buttons with room above them. */
+.renew-row .user-avatar { align-self: flex-start; margin-top: 12px; }
+.renew-row .contact-buttons { margin-top: 10px; }
+/* Burmese labels are longer: without icons the three buttons stay on one line. */
+html.lang-my .renew-row .contact-buttons ion-icon { display: none; }
+
+/* One member */
+.profile-head small { font-size: 13px; }
+.profile-head .contact-buttons { justify-content: center; }
+.big-number.member-days { margin-top: 8px; font-size: 32px; }
+html.lang-my .big-number.member-days { font-size: 26px; }
+.action-stack { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.action-stack ion-button { margin-block: 0; }
+.action-stack > * { margin-top: 0; }
+.stack > .card { margin: 0; }
+.chips ion-chip { margin-inline: 0; }
+.plan-num { --padding-start: 10px; text-align: start; }
+
+/* Fields inside a white card are gray, so they can be seen. */
+.card ion-input.input-fill-outline, .card ion-textarea.textarea-fill-outline { --background: var(--ios-fill); }
+
+/* Prices */
+.price-row { padding: 10px 0; }
+.price-row + .price-row { border-top: 0.5px solid var(--ios-separator); }
+.price-row strong { font-variant-numeric: tabular-nums; }
+
+/* Report */
+.month-switch { padding: 0 12px; }
+.month-switch ion-button { width: 44px; margin: 0; --padding-start: 0; --padding-end: 0; }
+.method-track { height: 10px; border-radius: 999px; background: var(--ios-fill); overflow: hidden; }
+.method-fill { border-radius: 999px; }
+
+/* Workouts: search lines up with the lists; the muscle filter is one scrolling row. */
+ion-searchbar.page-search { padding-inline: 16px; --background: var(--ios-fill); --border-radius: 12px; }
+.chips-scroll { flex-wrap: nowrap; overflow-x: auto; padding: 4px 16px; scrollbar-width: none; }
+.chips-scroll::-webkit-scrollbar { display: none; }
+.chips-scroll ion-chip { flex-shrink: 0; margin-inline: 0; }
+ion-badge.quiet-badge { --background: var(--ios-fill); --color: var(--ios-label-3); }
+
+/* Opening hours and time fields: filled, no outline, like the iOS time picker. */
+.hours-times input, .time-input { border: 0; border-radius: 10px; background: var(--ios-fill); padding: 0 12px; }
+.export-summary { margin-bottom: 12px; }
+
+/* ---------- People ---------- */
+.user-avatar { display: block; flex-shrink: 0; border-radius: 50%; }
+.user-avatar[slot='start'] { margin-block: 8px; margin-inline: 0 14px; }
+.profile-head .user-avatar { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12); }
+/* Plain one-line rows match the size of titled rows. */
+ion-list.list-inset ion-item > ion-label { font-size: 17px; }
+.app-status > ion-label.ios { font-size: 15px; line-height: 1.4; }

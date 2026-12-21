@@ -1,5 +1,5 @@
 import {
-  IonAvatar, IonBadge, IonButton, IonContent, IonInput, IonInputPasswordToggle, IonItem, IonLabel, IonList, IonPage,
+  IonBadge, IonButton, IonContent, IonInput, IonInputPasswordToggle, IonItem, IonLabel, IonList, IonPage,
   IonSegment, IonSegmentButton,
 } from '@ionic/react';
 import { useState } from 'react';
@@ -14,6 +14,7 @@ import { toast, useAction } from '../../lib/notify';
 import { isMyanmarMobile } from '../../lib/phone';
 import { homePath, useSession } from '../../store/session';
 import i18n from '../../i18n';
+import UserAvatar from '../../components/UserAvatar';
 
 type Mode = 'login' | 'join' | 'create';
 
@@ -153,7 +154,7 @@ export default function Welcome() {
             <IonList inset>
               {[...owners, ...staff, ...members].map((u) => (
                 <IonItem key={u.id} button detail onClick={() => demoLogin(u)}>
-                  <IonAvatar slot="start" className="initials">{u.name.slice(0, 1)}</IonAvatar>
+                  <UserAvatar slot="start" id={u.id} />
                   <IonLabel>
                     <h3>{u.name}</h3>
                     <p>{u.phone}</p>

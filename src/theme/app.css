@@ -73,19 +73,9 @@ ion-content.gymo-plain {
   --background: var(--gymo-surface);
 }
 
-ion-avatar.initials {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 90, 31, 0.12);
-  color: var(--gymo-orange-deep);
-  font-weight: 700;
-  font-size: 18px;
-}
-
 .stats {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   margin: 12px 16px;
 }
@@ -208,21 +198,6 @@ ion-label.done h3 {
   color: var(--gymo-muted);
 }
 
-.avatar-lg {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 90, 31, 0.12);
-  color: var(--gymo-orange-deep);
-  font-weight: 800;
-  font-size: 24px;
-  flex-shrink: 0;
-  margin-right: 6px;
-}
-
 /* Photo picked for a food log or post, with a remove button in the corner. */
 .photo-preview {
   position: relative;
@@ -247,27 +222,6 @@ ion-thumbnail.food-thumb {
 }
 
 /* ---------- Community feed ---------- */
-.avatar-sm,
-.avatar-xs {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: rgba(255, 90, 31, 0.12);
-  color: var(--gymo-orange-deep);
-  font-weight: 700;
-  flex-shrink: 0;
-}
-.avatar-sm {
-  width: 40px;
-  height: 40px;
-  font-size: 17px;
-}
-.avatar-xs {
-  width: 28px;
-  height: 28px;
-  font-size: 13px;
-}
 
 button.composer {
   display: flex;
@@ -329,11 +283,8 @@ button.composer {
   max-width: none; /* Ionic sets img { max-width: 100% }, which stops the photo reaching the card edges */
 }
 
-/* Owner's member page: whether the member uses the app */
-.app-status, .checkin-status { margin-top: 12px; gap: 8px; font-size: 14px; align-items: center; }
-.app-status ion-icon, .checkin-status ion-icon { font-size: 18px; flex-shrink: 0; }
-.app-actions { margin-top: 8px; gap: 8px; flex-wrap: wrap; }
-.app-actions ion-button { min-height: 44px; margin: 0; }
+.checkin-status { margin-top: 12px; gap: 8px; font-size: 14px; align-items: center; }
+.checkin-status ion-icon { font-size: 18px; flex-shrink: 0; }
 
 /* ---------- Password ---------- */
 .forgot-hint { font-size: 14px; text-align: center; margin: 12px 0 0; }
@@ -923,8 +874,6 @@ ion-chip ion-icon {
   border: 1px solid var(--ion-color-medium-tint, #c5c6cc); background: var(--ion-background-color, #fff); color: inherit;
 }
 .hours-closed { font-size: 14px; }
-.section-row { align-items: center; padding-right: 16px; }
-.class-day-head h3 { font-weight: 800; }
 .day-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .day-chips ion-button { margin: 0; min-height: 44px; }
 

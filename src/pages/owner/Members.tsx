@@ -1,5 +1,5 @@
 import {
-  IonAvatar, IonButton, IonButtons, IonContent, IonFab, IonFabButton, IonHeader, IonIcon, IonInput, IonItem,
+  IonButton, IonButtons, IonContent, IonFab, IonFabButton, IonHeader, IonIcon, IonInput, IonItem,
   IonLabel, IonList, IonModal, IonPage, IonSearchbar, IonSegment, IonSegmentButton, IonTitle, IonToolbar,
 } from '@ionic/react';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
@@ -14,6 +14,7 @@ import { useMembers } from '../../data/queries';
 import { daysLeft, membershipStatus, membershipText, type MembershipStatus } from '../../lib/dates';
 import { toast, useAction } from '../../lib/notify';
 import { useSession } from '../../store/session';
+import UserAvatar from '../../components/UserAvatar';
 
 type Filter = 'all' | MembershipStatus;
 
@@ -85,12 +86,15 @@ export default function Members() {
           <IonList inset>
             {shown.map((m) => (
               <IonItem key={m.id} routerLink={`/owner/members/${m.id}`}>
-                <IonAvatar slot="start" className="initials">{m.name.slice(0, 1)}</IonAvatar>
+                <UserAvatar slot="start" id={m.id} />
                 <IonLabel>
                   <h3>{m.name}</h3>
-                  <p>{m.phone} · {membershipText(t, m.membershipEnd)}</p>
+                  <p>{m.phone}</p>
                 </IonLabel>
-                <StatusBadge slot="end" end={m.membershipEnd} pausedUntil={m.pausedUntil} />
+                <div slot="end" className="member-end">
+                  <StatusBadge end={m.membershipEnd} pausedUntil={m.pausedUntil} />
+                  {m.membershipEnd && <span>{membershipText(t, m.membershipEnd)}</span>}
+                </div>
               </IonItem>
             ))}
           </IonList>

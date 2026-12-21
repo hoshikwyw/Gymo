@@ -17,6 +17,7 @@ import { timeAgo } from '../../lib/dates';
 import { toast, useAction } from '../../lib/notify';
 import { useSession } from '../../store/session';
 import i18n from '../../i18n';
+import UserAvatar from '../../components/UserAvatar';
 
 type Author = { id: string; name: string; role: Role };
 
@@ -32,7 +33,6 @@ export default function Community() {
 
   const shown = posts.filter((p) => !filter || p.kind === filter);
   const authorOf = (id: string): Author => users.find((u) => u.id === id) ?? { id, name: '—', role: 'member' };
-  const myName = users.find((u) => u.id === me.userId)?.name ?? '';
 
   return (
     <IonPage>
@@ -44,7 +44,7 @@ export default function Community() {
         </IonRefresher>
 
         <button type="button" className="card composer" onClick={() => setComposing(true)}>
-          <span className="avatar-sm">{myName.slice(0, 1)}</span>
+          <UserAvatar id={me.userId ?? ''} />
           <span className="muted">{t('community.whatsUp')}</span>
         </button>
 
@@ -112,7 +112,7 @@ function PostCard({ post, authorOf }: { post: Post; authorOf: (id: string) => Au
   return (
     <article className="card post">
       <header className="row">
-        <span className="avatar-sm">{author.name.slice(0, 1)}</span>
+        <UserAvatar id={post.authorId} />
         <div style={{ minWidth: 0 }}>
           <div className="row" style={{ gap: 6 }}>
             <strong>{author.name}</strong>
@@ -152,7 +152,7 @@ function PostCard({ post, authorOf }: { post: Post; authorOf: (id: string) => Au
         <div className="comments">
           {post.comments.map((c) => (
             <div className="comment" key={c.id}>
-              <span className="avatar-xs">{authorOf(c.authorId).name.slice(0, 1)}</span>
+              <UserAvatar id={c.authorId} size={28} />
               <div className="comment-bubble">
                 <strong>{authorOf(c.authorId).name}</strong> {c.text}
                 <div className="muted" style={{ fontSize: 11 }}>{timeAgo(c.createdAt)}</div>

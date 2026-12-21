@@ -16,6 +16,7 @@ import { useGym, useMe, useMyCheckIns, usePayments, useWorkoutLogs } from '../..
 import type { User } from '../../data/types';
 import { formatDate, formatMMK, membershipText } from '../../lib/dates';
 import { toast, useAction } from '../../lib/notify';
+import UserAvatar from '../../components/UserAvatar';
 
 /** Member "Me" tab: profile, membership and payments, stats, gym contact, settings. */
 export default function MemberMe() {
@@ -35,9 +36,9 @@ export default function MemberMe() {
         <LargeTitle title={t('tabs.me')} />
         {me && (
           <>
-            {/* iOS profile header: big monogram, name, details, then the edit action. */}
+            {/* iOS profile header: big avatar, name, details, then the edit action. */}
             <div className="profile-head">
-              <div className="avatar-xl" aria-hidden="true">{me.name.slice(0, 1)}</div>
+              <UserAvatar id={me.id} size={96} animated />
               <h2>{me.name}</h2>
               <p className="muted">
                 {me.phone}

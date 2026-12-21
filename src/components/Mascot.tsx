@@ -24,7 +24,7 @@ export function Mascot({ height = 120, className }: { height?: number; className
 /** An empty list or screen: the mascot, a short message, and optionally a button to fix it. */
 export function EmptyState({ children, action, mascot = true }: { children: ReactNode; action?: ReactNode; mascot?: boolean }) {
   return (
-    <div className="empty-state">
+    <div className={mascot ? 'empty-state' : 'empty-state empty'}>
       {mascot && <Mascot height={96} />}
       <p>{children}</p>
       {action}

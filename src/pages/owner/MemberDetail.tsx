@@ -4,8 +4,7 @@ import {
   IonToolbar, useIonAlert, useIonRouter,
 } from '@ionic/react';
 import {
-  checkmarkCircle, flagOutline, keyOutline, logInOutline, notificationsOutline, personAddOutline, phonePortraitOutline, timeOutline,
-  trashOutline,
+  checkmarkCircle, flagOutline, key, logInOutline, notificationsOutline, personAdd, phonePortrait, timeOutline, trashOutline, unlink,
 } from 'ionicons/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +14,7 @@ import LiftList from '../../components/LiftList';
 import { PauseControls } from '../../components/MembershipPause';
 import ReminderModal from '../../components/ReminderModal';
 import StatusBadge from '../../components/StatusBadge';
+import { IconTile } from '../../components/Tiles';
 import { api } from '../../data/api';
 import { useCheckIns, useGym, useGymUsers, useMember, useMemberWorkoutLogs, usePayments, usePlans, useReminders } from '../../data/queries';
 import { lastReminder, reminderLine } from '../../lib/reminder';
@@ -23,6 +23,7 @@ import { addMonths, formatDate, formatMMK, membershipStatus, membershipText, tod
 import { useAction } from '../../lib/notify';
 import i18n from '../../i18n';
 import { useIsOwner } from '../../store/session';
+import UserAvatar from '../../components/UserAvatar';
 
 const METHODS: PaymentMethod[] = ['cash', 'kbzpay', 'wavepay', 'ayapay'];
 
@@ -126,39 +127,16 @@ export default function MemberDetail() {
       <IonContent fullscreen>
         {member && (
           <>
-            <div className="card">
-              <div className="row">
-                <div>
-                  <div style={{ fontSize: 20, fontWeight: 700 }}>{member.name}</div>
-                  <div className="muted">{member.phone}</div>
-                  <div className="muted" style={{ fontSize: 13 }}>
-                    {t('members.joined', { date: formatDate(member.createdAt, lang) })}
-                  </div>
-                </div>
-              </div>
-              <div style={{ marginTop: 12 }}>
-                <ContactButtons phone={member.phone} />
-              </div>
-              {/* Only the server backend has app accounts; the offline demo leaves this undefined. */}
-              {member.appLinked !== undefined && (
-                <div className="row app-status">
-                  <IonIcon icon={member.appLinked ? phonePortraitOutline : personAddOutline} color={member.appLinked ? 'success' : 'medium'} />
-                  <span className="muted">{t(member.appLinked ? 'members.appLinked' : 'members.appNotLinked')}</span>
-                </div>
-              )}
-              {member.appLinked && (
-                <div className="row app-actions">
-                  <IonButton fill="outline" size="small" disabled={busy} onClick={confirmReset}>
-                    <IonIcon slot="start" icon={keyOutline} aria-hidden="true" />
-                    {t('members.resetPassword')}
-                  </IonButton>
-                  {isOwner && (
-                    <IonButton fill="clear" size="small" color="danger" disabled={busy} onClick={confirmUnlink}>
-                      {t('members.unlinkApp')}
-                    </IonButton>
-                  )}
-                </div>
-              )}
+            {/* Like a card in iOS Contacts: avatar, name, details, then Call and Viber. */}
+            <div className="profile-head">
+              <UserAvatar id={member.id} size={96} animated />
+              <h2>{member.name}</h2>
+              <p className="muted">
+                {member.phone}
+                <br />
+                <small>{t('members.joined', { date: formatDate(member.createdAt, lang) })}</small>
+              </p>
+              <ContactButtons phone={member.phone} />
             </div>
 
             <div className="card">
@@ -167,40 +145,42 @@ export default function MemberDetail() {
                 <span className="spacer" />
                 <StatusBadge end={member.membershipEnd} pausedUntil={member.pausedUntil} />
               </div>
-              <div className="big-number" style={{ marginTop: 8 }}>{membershipText(t, member.membershipEnd)}</div>
+              <div className="big-number member-days">{membershipText(t, member.membershipEnd)}</div>
               {member.membershipEnd && (
                 <div className="muted">{t('members.endsOn', { date: formatDate(member.membershipEnd, lang) })}</div>
               )}
-              <IonButton expand="block" className="ion-margin-top" onClick={() => setRenewing(true)}>
-                {t('members.renew')}
-              </IonButton>
-              {canTrain && checkedInToday && (
-                <div className="row checkin-status">
-                  <IonIcon icon={checkmarkCircle} color="success" aria-hidden="true" />
-                  <span className="muted">{t('today.checkedIn')}</span>
-                </div>
-              )}
-              {canTrain && !checkedInToday && (
-                <IonButton expand="block" fill="outline" disabled={busy} onClick={checkIn}>
-                  <IonIcon slot="start" icon={logInOutline} />
-                  {t('members.checkInNow')}
+              <div className="action-stack">
+                <IonButton expand="block" onClick={() => setRenewing(true)}>
+                  {t('members.renew')}
                 </IonButton>
-              )}
-              {(status === 'expiring' || status === 'expired') && (
-                <>
-                  <IonButton expand="block" fill="outline" onClick={() => setReminding(true)}>
-                    <IonIcon slot="start" icon={notificationsOutline} />
-                    {t('reminder.open')}
+                {canTrain && checkedInToday && (
+                  <div className="row checkin-status">
+                    <IonIcon icon={checkmarkCircle} color="success" aria-hidden="true" />
+                    <span className="muted">{t('today.checkedIn')}</span>
+                  </div>
+                )}
+                {canTrain && !checkedInToday && (
+                  <IonButton expand="block" fill="outline" disabled={busy} onClick={checkIn}>
+                    <IonIcon slot="start" icon={logInOutline} />
+                    {t('members.checkInNow')}
                   </IonButton>
-                  {last && (
-                    <div className="row reminder-last">
-                      <IonIcon icon={timeOutline} aria-hidden="true" />
-                      <span>{reminderLine(last, people)}</span>
-                    </div>
-                  )}
-                </>
-              )}
-              <PauseControls member={member} />
+                )}
+                {(status === 'expiring' || status === 'expired') && (
+                  <>
+                    <IonButton expand="block" fill="outline" onClick={() => setReminding(true)}>
+                      <IonIcon slot="start" icon={notificationsOutline} />
+                      {t('reminder.open')}
+                    </IonButton>
+                    {last && (
+                      <div className="row reminder-last">
+                        <IonIcon icon={timeOutline} aria-hidden="true" />
+                        <span>{reminderLine(last, people)}</span>
+                      </div>
+                    )}
+                  </>
+                )}
+                <PauseControls member={member} />
+              </div>
             </div>
 
             <div className="card">
@@ -252,9 +232,34 @@ export default function MemberDetail() {
               </IonList>
             )}
 
+            {/* Only the server backend has app accounts; the offline demo leaves this undefined. */}
+            {member.appLinked !== undefined && (
+              <>
+                <h2 className="section-title">{t('members.appTitle')}</h2>
+                <IonList inset>
+                  <IonItem className="app-status">
+                    <IconTile slot="start" icon={member.appLinked ? phonePortrait : personAdd} tone={member.appLinked ? 'green' : 'gray'} />
+                    <IonLabel className="ion-text-wrap">{t(member.appLinked ? 'members.appLinked' : 'members.appNotLinked')}</IonLabel>
+                  </IonItem>
+                  {member.appLinked && (
+                    <IonItem button detail={false} disabled={busy} onClick={confirmReset}>
+                      <IconTile slot="start" icon={key} tone="orange" />
+                      <IonLabel>{t('members.resetPassword')}</IonLabel>
+                    </IonItem>
+                  )}
+                  {member.appLinked && isOwner && (
+                    <IonItem button detail={false} disabled={busy} onClick={confirmUnlink} className="danger-row">
+                      <IconTile slot="start" icon={unlink} tone="red" />
+                      <IonLabel>{t('members.unlinkApp')}</IonLabel>
+                    </IonItem>
+                  )}
+                </IonList>
+              </>
+            )}
+
             {isOwner ? (
               <div className="pad" style={{ margin: '24px 0 40px' }}>
-                <IonButton expand="block" fill="clear" color="danger" disabled={busy} onClick={confirmRemove}>
+                <IonButton expand="block" fill="outline" color="danger" disabled={busy} onClick={confirmRemove}>
                   <IonIcon slot="start" icon={trashOutline} />
                   {t('members.remove')}
                 </IonButton>
@@ -351,7 +356,7 @@ function RenewModal({ member, isOpen, onClose }: { member: User; isOpen: boolean
             </IonSegment>
           </div>
 
-          <div className="card" style={{ margin: 0, background: '#fff4ee' }}>
+          <div className="card">
             <div className="muted">{t('members.newEnd')}</div>
             <div style={{ fontSize: 20, fontWeight: 700 }}>{formatDate(newEnd.toISOString(), lang)}</div>
           </div>
