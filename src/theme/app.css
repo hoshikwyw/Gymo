@@ -277,7 +277,7 @@ button.composer {
   min-height: 44px;
   background: var(--ios-fill);
   border: 1px solid var(--line-strong);
-  border-radius: var(--r-control);
+  border-radius: 999px;
   --highlight-height: 0;
 }
 .post img.post-photo {

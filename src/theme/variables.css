@@ -12,13 +12,13 @@
   --fs-micro: 10px;
   --fs-kpi: 36px;
 
-  /* ---- Corners (sheet 03). Badges and chips are pills (999px). ---- */
-  --r-tag: 8px;        /* tags, icon tiles */
-  --r-small: 12px;     /* small cards, bubbles, photos */
-  --r-card: 15px;      /* main panels and lists */
-  --r-control: 8px;    /* inputs */
-  --r-button: 8px;     /* buttons, as drawn on the sheet (999px would make them pills) */
-  --r-sheet: 15px;     /* sheets and alerts */
+  /* ---- Corners: round like iOS. Badges, chips and bars are pills (999px). ---- */
+  --r-tag: 9px;        /* icon tiles */
+  --r-small: 18px;     /* small cards, bubbles, photos */
+  --r-card: 26px;      /* main panels and lists */
+  --r-control: 16px;   /* inputs */
+  --r-button: 999px;   /* buttons are pills, icon-only ones circles */
+  --r-sheet: 34px;     /* sheets and alerts */
 
   /* ---- Surfaces: light ---- */
   --ios-bg: #f1f3f5;
