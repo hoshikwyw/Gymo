@@ -1,6 +1,7 @@
 const en = {
   app: { slogan: 'Train together. Grow together.' },
   theme: { title: 'Appearance', auto: 'Automatic', light: 'Light', dark: 'Dark' },
+  sound: { title: 'Sound', hint: 'A soft tone with each message', on: 'Sound on', off: 'Sound off' },
   common: {
     save: 'Save', cancel: 'Cancel', delete: 'Delete', add: 'Add', edit: 'Edit', close: 'Close', search: 'Search',
     call: 'Call', viber: 'Viber', done: 'Done', today: 'Today', kg: 'kg', cm: 'cm', kcal: 'kcal', optional: 'optional',

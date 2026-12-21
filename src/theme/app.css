@@ -894,6 +894,10 @@ ion-chip ion-icon {
 .hours-grid { display: flex; flex-direction: column; }
 .hours-row { display: flex; flex-direction: column; gap: 4px; padding: 8px 0 12px; border-top: 1px solid var(--ios-separator); }
 .hours-row:first-child { border-top: 0; padding-top: 0; }
+.sound-toggle { width: 100%; min-height: 44px; }
+.sound-toggle .card-title { margin: 0; }
+.sound-toggle .muted { margin: 2px 0 0; font-size: var(--fs-caption); white-space: normal; }
+
 .hours-row ion-toggle { width: 100%; min-height: 44px; font-weight: 600; }
 .hours-times { display: flex; align-items: center; gap: 8px; }
 .hours-times input { flex: 1; min-width: 0; }

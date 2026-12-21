@@ -7,11 +7,14 @@
  *   brand/logo.webp                               the logo: a dark glass hexagon "G" with orange edges
  *   brand/bear/*.webp                             Bear Bro, the mascot, one file per pose
  * Writes:
- *   public/favicon.svg                            the "G" as flat shapes: the glass logo is too fine for a tab
+ *   public/favicon.svg                            the flat orange "G"
  *   public/brand/logo.webp                        the logo for the app
  *   public/brand/bear/*.webp                      the poses, trimmed and scaled for the app
- *   public/icons/*.png                            web app (PWA) icons
+ *   public/icons/*.png                            web app (PWA) icons, with the flat "G"
  *   assets/*.png                                  sources for @capacitor/assets (native icons, splash)
+ *
+ * Icons use the flat "G" because the glass logo turns dim at the size of a home-screen icon.
+ * The app itself and the splash screens show the glass logo.
  *
  * Uses the Chrome installed on this computer (through playwright-core) to draw the pictures.
  */
@@ -25,7 +28,7 @@ const CANVAS_TOP = '#1F262D';
 const CANVAS_BOTTOM = '#14181D';
 
 // ---------------------------------------------------------------------------
-// The flat "G" for the browser tab, on a grid of about 1000 units. Every edge follows the 30/60 degree
+// The flat "G" for the app icons and the browser tab, on a grid of about 1000 units. Every edge follows the 30/60 degree
 // lines of the hexagon; the two rings share one centre and one thickness.
 // ---------------------------------------------------------------------------
 const CX = 473.5;
@@ -133,11 +136,6 @@ writeFileSync('public/favicon.svg', svg(`<rect width="64" height="64" rx="15" fi
 
 const dataUrl = (file) => `data:image/webp;base64,${readFileSync(file).toString('base64')}`;
 const LOGO = dataUrl('brand/logo.webp');
-/** The glass logo in the middle of a 64-unit square, `height` units tall. In its picture it fills 80%. */
-const badge = (height) => {
-  const size = height / 0.8;
-  return `<image href="${LOGO}" x="${32 - size / 2}" y="${32 - size / 2}" width="${size}" height="${size}"/>`;
-};
 
 const page = (w, h, body, bg = 'transparent') => `<!doctype html><html><head>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;800&display=block">
@@ -152,21 +150,21 @@ const splash = page(2732, 2732, `
   <div style="margin-top:52px;font-size:64px;font-weight:500;color:#B4BCC6">Train together. Grow together.</div>`,
   `linear-gradient(${CANVAS_TOP},${CANVAS_BOTTOM})`);
 
-const icon = (size, height) => page(size, size, svg(ground() + badge(height), size));
+const icon = (size, height) => page(size, size, svg(ground() + placed(height, ORANGE), size));
 
 const jobs = [
   // Native sources for @capacitor/assets. Android masks its icon to a circle or a rounded square,
   // so the mark is a little smaller there.
-  { out: 'assets/icon-only.png', w: 1024, html: icon(1024, 50) },
-  { out: 'assets/icon-foreground.png', w: 1024, html: page(1024, 1024, svg(badge(44), 1024)) },
+  { out: 'assets/icon-only.png', w: 1024, html: icon(1024, 42) },
+  { out: 'assets/icon-foreground.png', w: 1024, html: page(1024, 1024, svg(placed(37, ORANGE), 1024)) },
   { out: 'assets/icon-background.png', w: 1024, html: page(1024, 1024, svg(ground(), 1024)) },
   { out: 'assets/splash.png', w: 2732, html: splash },
   { out: 'assets/splash-dark.png', w: 2732, html: splash },
   // Web app icons. The maskable one keeps the mark inside the 80% safe circle.
-  { out: 'public/icons/icon-192.png', w: 192, html: icon(192, 50) },
-  { out: 'public/icons/icon-512.png', w: 512, html: icon(512, 50) },
-  { out: 'public/icons/maskable-512.png', w: 512, html: icon(512, 43) },
-  { out: 'public/icons/apple-touch-icon.png', w: 180, html: icon(180, 50) },
+  { out: 'public/icons/icon-192.png', w: 192, html: icon(192, 42) },
+  { out: 'public/icons/icon-512.png', w: 512, html: icon(512, 42) },
+  { out: 'public/icons/maskable-512.png', w: 512, html: icon(512, 36) },
+  { out: 'public/icons/apple-touch-icon.png', w: 180, html: icon(180, 42) },
 ];
 
 const browser = await chromium.launch({ channel: 'chrome' });

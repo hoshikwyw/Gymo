@@ -10,10 +10,13 @@ interface SessionState {
   role: Role | null;
   lang: Lang;
   theme: ThemePreference;
+  /** Play a soft tone with each toast. */
+  sound: boolean;
   login: (user: { id: string; gymId: string; role: Role }) => void;
   logout: () => void;
   setLang: (lang: Lang) => void;
   setTheme: (theme: ThemePreference) => void;
+  setSound: (sound: boolean) => void;
 }
 
 export const useSession = create<SessionState>()(
@@ -24,6 +27,7 @@ export const useSession = create<SessionState>()(
       role: null,
       lang: (i18n.language as Lang) ?? 'en',
       theme: 'dark',
+      sound: true,
       login: (user) => set({ userId: user.id, gymId: user.gymId, role: user.role }),
       logout: () => set({ userId: null, gymId: null, role: null }),
       setLang: (lang) => {
@@ -31,6 +35,7 @@ export const useSession = create<SessionState>()(
         set({ lang });
       },
       setTheme: (theme) => set({ theme }),
+      setSound: (sound) => set({ sound }),
     }),
     {
       name: 'gymo-session',

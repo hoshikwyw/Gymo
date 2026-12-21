@@ -4,6 +4,7 @@ import type { Translation } from './en';
 const my: Translation = {
   app: { slogan: 'အတူကျင့်၊ အတူတိုးတက်' },
   theme: { title: 'အသွင်အပြင်', auto: 'အော်တို', light: 'အလင်း', dark: 'အမှောင်' },
+  sound: { title: 'အသံ', hint: 'မက်ဆေ့ချ်တိုင်း အသံတိုး မြည်မည်', on: 'အသံ ဖွင့်ထားသည်', off: 'အသံ ပိတ်ထားသည်' },
   common: {
     save: 'သိမ်းမည်', cancel: 'မလုပ်တော့ပါ', delete: 'ဖျက်မည်', add: 'ထည့်မည်', edit: 'ပြင်မည်', close: 'ပိတ်မည်',
     search: 'ရှာရန်', call: 'ဖုန်းခေါ်', viber: 'Viber', done: 'ပြီးပြီ', today: 'ယနေ့', kg: 'ကီလို', cm: 'စင်တီ',

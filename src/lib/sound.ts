@@ -1,10 +1,12 @@
 /**
  * A soft tone on every toast: success rises, error falls, warning double-taps, info is one note.
  * Loading stays silent, because it always turns into a success or an error a moment later.
+ * People can switch it off next to Appearance; the choice is saved with the session.
  * https://ding.yusufcengiz.dev/docs.html
  */
 import { chime } from '@yusufceng1z/ding';
 import { toast } from '@yusufceng1z/ding-react';
+import { useSession } from '../store/session';
 
 /** 0–1. A little above Ding's 0.5, because gyms are noisy. */
 const VOLUME = 0.7;
@@ -28,14 +30,16 @@ function soundOnRepeat() {
   toast.subscribe(() => {
     const { toasts } = toast.getState();
     for (const { id, type, count } of toasts) {
-      if (count > (counts.get(id) ?? count)) chime(type, VOLUME);
+      if (useSession.getState().sound && count > (counts.get(id) ?? count)) chime(type, VOLUME);
     }
     counts = new Map(toasts.map(({ id, count }) => [id, count]));
   });
 }
 
 export function setupSound() {
-  toast.configure({ sound: true, volume: VOLUME });
+  const apply = () => toast.configure({ sound: useSession.getState().sound, volume: VOLUME });
+  apply();
+  useSession.subscribe(apply);
   unlockOnTap();
   soundOnRepeat();
 }
