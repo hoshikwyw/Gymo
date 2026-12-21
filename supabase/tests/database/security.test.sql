@@ -3,7 +3,7 @@
 -- they can and cannot do. Everything is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(169);
+select plan(177);
 
 -- Ids from seed.sql
 --   gym       10000000-…-01  Power House Gym (code POWER1)
@@ -155,6 +155,19 @@ reset role;
 set local role authenticated;
 set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000004", "role": "authenticated"}';
 select throws_ok($$select public.check_in('BAHAN234')$$, 'P0001', 'errors.expired', 'an expired member cannot check in');
+select throws_ok($$select public.finish_workout(array['40000000-0000-4000-8000-000000000001'])$$, 'P0001', 'errors.expired',
+  'an expired member cannot log a workout');
+select is_empty('select 1 from public.plans', 'an expired member cannot read the workout plans');
+select throws_ok($$select private.training_refusal(p) from public.profiles p$$, '42501', null, 'the membership check itself is not callable');
+reset role;
+-- On the last day the membership still counts, even after the hour it was bought at.
+update public.profiles set membership_end = (now() at time zone 'Asia/Yangon')::date::timestamp at time zone 'Asia/Yangon'
+  where id = '20000000-0000-4000-8000-000000000004';
+set local role authenticated;
+select isnt_empty('select 1 from public.plans', 'a member can still read the plans on the last day');
+reset role;
+update public.profiles set membership_end = now() - interval '5 days' where id = '20000000-0000-4000-8000-000000000004';
+set local role authenticated;
 reset role;
 
 -- ---------------------------------------------------------------- Ko Htet scans the QR
@@ -247,6 +260,13 @@ select results_eq($$select membership_end - (select membership_end from before_p
   array[interval '7 days'], 'pausing adds the days to the end date');
 select throws_ok($$select public.pause_membership('20000000-0000-4000-8000-000000000002', 7)$$, 'P0001', 'errors.alreadyPaused', 'a paused membership cannot be paused again');
 select throws_ok($$select public.owner_check_in('20000000-0000-4000-8000-000000000002')$$, 'P0001', 'errors.paused', 'a paused member cannot be checked in');
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000002", "role": "authenticated"}';
+select throws_ok($$select public.finish_workout(array['40000000-0000-4000-8000-000000000001'])$$, 'P0001', 'errors.paused',
+  'a paused member cannot log a workout');
+select is_empty('select 1 from public.plans', 'a paused member cannot read the workout plans');
+select isnt_empty('select 1 from public.workout_logs', 'a paused member still sees their past workouts');
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001", "role": "authenticated"}';
+select isnt_empty('select 1 from public.plans', 'the owner always reads the plans');
 select results_eq($$select resumed_on is null and reason = 'Thingyan trip' from public.membership_pauses where member_id = '20000000-0000-4000-8000-000000000002'$$,
   array[true], 'the pause is kept in the history');
 select results_eq($$select paused_until is null from public.resume_membership('20000000-0000-4000-8000-000000000002')$$, array[true], 'the owner resumes it early');

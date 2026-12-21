@@ -29,12 +29,13 @@ export default function Today() {
   const { data: gym } = useGym();
   const { data: checkIns = [] } = useMyCheckIns();
   const { data: announcements = [] } = useAnnouncements();
-  const { data: plan } = usePlan(me?.planId ?? undefined);
   const { run, busy } = useAction();
 
   const status = membershipStatus(me?.membershipEnd, me?.pausedUntil);
   const canTrain = status === 'active' || status === 'expiring';
   const paused = status === 'paused';
+  // Workouts are for paid-up members; the server refuses the others too.
+  const { data: plan } = usePlan(canTrain ? me?.planId ?? undefined : undefined);
   const today = todayKey();
   const checkedInToday = checkIns.some((c) => todayKey(new Date(c.at)) === today);
   // This week, Monday first: one dot per day, filled on days with a check-in.
@@ -118,8 +119,9 @@ export default function Today() {
         )}
 
         <h2 className="section-title">{t('today.workout')}</h2>
-        {me && !me.planId && <EmptyState pose="coach">{t('today.noPlan')}</EmptyState>}
-        {me && plan && <WorkoutCard memberId={me.id} plan={plan} dayIndex={(me.planDay ?? 0) % plan.days.length} />}
+        {me && !canTrain && <EmptyState pose="coach">{t(paused ? 'today.lockedPaused' : 'today.lockedExpired')}</EmptyState>}
+        {me && canTrain && !me.planId && <EmptyState pose="coach">{t('today.noPlan')}</EmptyState>}
+        {me && canTrain && plan && <WorkoutCard memberId={me.id} plan={plan} dayIndex={(me.planDay ?? 0) % plan.days.length} />}
 
         <TodayAtGym />
 

@@ -3,7 +3,7 @@
  * server. Used when no Supabase project is configured (see api.ts). supabaseApi.ts implements
  * the same functions against Supabase. Passwords are not checked here.
  */
-import { addDays, addMonths, isPaused, todayKey } from '../lib/dates';
+import { addDays, addMonths, isPaused, membershipStatus, todayKey } from '../lib/dates';
 import { parseCheckInCode } from '../lib/checkInCode';
 import { phoneKey } from '../lib/phone';
 import { AppError } from './errors';
@@ -391,13 +391,16 @@ export const mockApi = {
     }),
 
   // ---------- Workouts ----------
-  /** Logs the workout with the kg lifted per exercise (only exercises done), and moves to the next plan day. */
+  /** Paid-up members only. Logs the workout with the kg lifted per exercise (only exercises done), and moves to the next plan day. */
   finishWorkout: (memberId: string, completed: string[], weights: Record<string, number> = {}) =>
     write((db) => {
       const member = must(db.users.find((u) => u.id === memberId));
       if (Object.entries(weights).some(([ex, kg]) => !completed.includes(ex) || !(kg >= 0.5 && kg <= 500))) {
         throw new AppError('errors.invalidInput');
       }
+      const status = membershipStatus(member.membershipEnd, member.pausedUntil);
+      if (status === 'paused') throw new AppError('errors.paused');
+      if (status === 'expired' || status === 'none') throw new AppError('errors.expired');
       const plan = must(db.plans.find((p) => p.id === member.planId), 'errors.noPlan');
       const dayIndex = (member.planDay ?? 0) % plan.days.length;
       db.workoutLogs.push({ id: id('w'), memberId, planId: plan.id, dayIndex, completed, weights, doneAt: new Date().toISOString() });
