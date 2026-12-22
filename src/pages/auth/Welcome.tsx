@@ -1,6 +1,6 @@
 import {
   IonBadge, IonButton, IonContent, IonIcon, IonInput, IonInputPasswordToggle, IonItem, IonLabel, IonList, IonPage,
-  IonSegment, IonSegmentButton,
+  IonSegment, IonSegmentButton, useIonRouter,
 } from '@ionic/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +16,7 @@ import { isMyanmarMobile } from '../../lib/phone';
 import { homePath, useSession } from '../../store/session';
 import i18n from '../../i18n';
 import UserAvatar from '../../components/UserAvatar';
+import ForgotPassword from '../../components/ForgotPassword';
 
 type Mode = 'login' | 'join' | 'create';
 
@@ -27,6 +28,8 @@ export default function Welcome() {
   const { data: users = [] } = useDemoUsers();
   const { run, busy } = useAction();
   const [mode, setMode] = useState<Mode>('login');
+  const [forgot, setForgot] = useState(false);
+  const router = useIonRouter();
   const [form, setForm] = useState(empty);
 
   const set = (field: keyof typeof empty) => (e: CustomEvent<{ value?: string | null }>) =>
@@ -157,7 +160,11 @@ export default function Welcome() {
           <IonButton type="submit" expand="block" disabled={busy}>
             {t(mode === 'login' ? 'auth.login' : mode === 'join' ? 'auth.join' : 'auth.create')}
           </IonButton>
-          {mode === 'login' && backend === 'supabase' && <p className="muted forgot-hint">{t('auth.forgotHint')}</p>}
+          {mode === 'login' && backend === 'supabase' && (
+            <IonButton fill="clear" size="small" className="forgot-link" onClick={() => setForgot(true)}>
+              {t('forgot.link')}
+            </IonButton>
+          )}
         </form>
 
         {backend === 'demo' && (
@@ -189,8 +196,13 @@ export default function Welcome() {
             </div>
           </>
         )}
+        <p className="legal-links">
+          <a href="/privacy" onClick={(e) => { e.preventDefault(); router.push('/privacy'); }}>{t('legal.privacy')}</a>
+          <a href="/terms" onClick={(e) => { e.preventDefault(); router.push('/terms'); }}>{t('legal.terms')}</a>
+        </p>
         </div>
         </div>
+        <ForgotPassword isOpen={forgot} onClose={() => setForgot(false)} />
       </IonContent>
     </IonPage>
   );

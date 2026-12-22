@@ -25,7 +25,6 @@ const en = {
     password: 'Password', passwordHint: 'At least 8 characters',
     createTitle: 'Start your gym on Gymo', createHint: 'For gym owners. You get a join code to share with your members.',
     gymName: 'Gym name', create: 'Create my gym',
-    forgotHint: 'Forgot your password? Ask your gym’s front desk for a one-time code.',
   },
   password: {
     change: 'Change password', new: 'New password', save: 'Save password',
@@ -140,6 +139,7 @@ const en = {
     msgPay: 'Pay at the front desk or by KBZPay / WavePay. Questions: {{phone}}',
   },
   staff: {
+    resetPassword: 'Reset password', resetHint: 'Gives them a one-time code to log in with',
     title: 'Staff',
     hint: 'Front-desk staff add members, take payments, check members in and pause memberships. They can’t see income or reports, or change prices and settings.',
     add: 'Add staff', none: 'No staff yet.',
@@ -309,6 +309,10 @@ const en = {
     },
   },
   admin: {
+    resetOwner: 'Reset owner password', resetOwnerAsk: 'Call {{name}} on {{phone}} first, from your phone, to make sure it is really them. Then make a one-time code?',
+    ownerCodeHint: 'Tell this code to {{name}} on that call. They log in with {{phone}} and this code, then choose a new password.',
+    supportPhone: 'Support phone', supportHint: 'Owners who forgot their password see this number on the login screen, with Call and Viber.',
+    supportSaved: 'Support phone saved',
     title: 'Gymo admin', open: 'Gymo admin', tabPayments: 'Payments', tabGyms: 'Gyms', tabAccounts: 'Accounts',
     waiting: 'Waiting', incomeMonth: 'Income this month', gyms: 'Gyms', late: 'Late or read-only',
     showWaiting: 'Waiting', showAll: 'All',
@@ -329,6 +333,27 @@ const en = {
     accountsHint: 'Gym owners see these accounts on their Gymo plan page and send their payments here.',
     notSet: 'Not set', accountName: 'Account name', accountNo: 'Account number', accountSaved: 'Account saved',
     removeAccount: 'Remove', removeAsk: 'Remove the {{wallet}} account? Owners will no longer see it.', accountRemoved: 'Account removed',
+  },
+  forgot: {
+    link: 'Forgot password?', title: 'Forgot your password?',
+    intro: 'Gymo logins have no email, so someone who knows you gives you a one-time code. Log in with your phone number and that code, then choose a new password.',
+    member: 'Members', memberHint: 'Ask your gym’s front desk.',
+    staff: 'Front-desk staff', staffHint: 'Ask the gym owner.',
+    owner: 'Gym owners', ownerHint: 'Contact Gymo from the phone number you log in with. We call you back on it before giving a code.',
+    noSupport: 'Ask the person who set up Gymo for your gym.',
+  },
+  legal: {
+    privacy: 'Privacy policy', terms: 'Terms of use', deleteAccount: 'Delete account',
+    updated: 'Last updated {{date}}', contact: 'Contact Gymo', draft: 'Draft for review',
+  },
+  account: {
+    delete: 'Delete account', deleteGym: 'Delete gym and account',
+    memberText: 'Your login, workouts, body weight, food log, progress photos, posts, comments and likes are deleted. This cannot be undone.',
+    memberKeeps: '{{gym}} keeps its own records of your membership, payments and visits. Ask the front desk if you want those removed too.',
+    staffText: 'Your login and your staff place at {{gym}} are deleted. Payments and check-ins you recorded stay in the gym’s records. This cannot be undone.',
+    ownerText: 'This deletes {{gym}} and everything in it: members, payments, workouts, posts and photos. Members and staff lose access straight away. This cannot be undone.',
+    ownerKeeps: 'Consider exporting your data first (More → Export data). Payments you made to Gymo stay in Gymo’s records.',
+    typeName: 'Type the gym’s name to confirm', confirm: 'Delete forever', deleted: 'Your account was deleted',
   },
   toast: {
     photoSaved: 'Photo saved. Only you can see it.', photoDeleted: 'Photo deleted',
@@ -366,6 +391,7 @@ const en = {
     transactionNo: 'A transaction number has 4 to 40 letters and digits.', transactionUsed: 'This transaction number was already used for another payment.',
     gymLocked: 'Your gym is read-only until the Gymo plan is paid. Nothing was lost.',
     paymentPending: 'A payment is already waiting for Gymo. Cancel it first to send another.', proofRequired: 'Add a screenshot of the payment.',
+    ownerDeletesGym: 'Owners delete the whole gym instead.', gymNameMismatch: 'The name does not match. Type the gym’s name exactly.',
     network: 'No internet connection. Please try again.', tooMany: 'Too many tries. Please wait a minute.',
     paused: 'This membership is paused. Ask the front desk to resume it.',
     alreadyPaused: 'This membership is already paused.', notPaused: 'This membership is not paused.',

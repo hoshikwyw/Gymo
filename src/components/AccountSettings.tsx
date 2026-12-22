@@ -4,9 +4,10 @@ import LanguageToggle from './LanguageToggle';
 import SoundToggle from './SoundToggle';
 import ThemeToggle from './ThemeToggle';
 import { ChangePasswordItem } from './PasswordForm';
+import { DeleteAccountItem } from './DeleteAccount';
 import { IconTile, SectionHead } from './Tiles';
 import { backend } from '../data/api';
-import { contrast, globe, signOut, speaker } from '../lib/icons';
+import { contrast, feed, globe, info, signOut, speaker } from '../lib/icons';
 import { useLogout } from '../lib/logout';
 import { useSession } from '../store/session';
 
@@ -40,12 +41,23 @@ export default function AccountSettings() {
         {/* The offline demo keeps no passwords. */}
         {backend === 'supabase' && <ChangePasswordItem />}
       </IonList>
+      <IonList inset className="settings-list">
+        <IonItem routerLink="/privacy" detail>
+          <IconTile slot="start" icon={info} tone="gray" />
+          <IonLabel><h3>{t('legal.privacy')}</h3></IonLabel>
+        </IonItem>
+        <IonItem routerLink="/terms" detail>
+          <IconTile slot="start" icon={feed} tone="gray" />
+          <IonLabel><h3>{t('legal.terms')}</h3></IonLabel>
+        </IonItem>
+      </IonList>
       {/* On its own, so it is not tapped by accident. */}
       <IonList inset className="settings-list log-out">
         <IonItem button detail={false} onClick={logout}>
           <IconTile slot="start" icon={signOut} tone="red" />
           <IonLabel><h3>{t('common.logout')}</h3></IonLabel>
         </IonItem>
+        <DeleteAccountItem />
       </IonList>
     </>
   );

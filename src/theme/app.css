@@ -1091,3 +1091,32 @@ html.lang-my .auth-form .form-group ion-input, html.lang-my ion-input.input-fill
 .admin-toggle-hint { display: block; font-size: var(--fs-caption); white-space: normal; margin-top: 2px; }
 .admin-joined { margin: 0; font-size: var(--fs-caption); }
 .admin-hint { margin-top: 12px; }
+
+/* ---------- Legal pages, forgot password, deleting an account ---------- */
+.legal { max-width: 680px; margin: 0 auto; padding: 8px 20px 40px; line-height: 1.6; }
+.legal h1 { font-size: var(--fs-h1); font-weight: 700; letter-spacing: -0.02em; margin: 8px 0 4px; }
+.legal h2 { font-size: var(--fs-h3); font-weight: 700; margin: 24px 0 6px; }
+.legal p { margin: 0 0 10px; font-size: var(--fs-body); }
+.legal-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--fs-caption) !important; }
+.legal-draft {
+  padding: 2px 8px; border-radius: 999px; font-weight: 600; color: var(--text-warning);
+  background: rgba(var(--ion-color-warning-rgb), var(--tint));
+}
+.legal-contact { margin-top: 28px; padding: 16px 18px; border-radius: var(--r-card); background: var(--gymo-card); }
+.legal-contact h2 { margin-top: 0; }
+.legal-links { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 24px; margin: 20px 16px 8px; font-size: var(--fs-caption); }
+.legal-links a { white-space: nowrap; }
+.legal-links a { color: var(--gymo-muted); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
+.forgot-link { display: block; margin: 8px auto 0; min-height: 44px; }
+.forgot-intro { margin: 0 0 16px; font-size: var(--fs-body); line-height: 1.5; }
+.forgot-rows { display: flex; flex-direction: column; gap: 12px; }
+.forgot-row { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border-radius: var(--r-small); background: var(--gymo-card); }
+.forgot-row .icon-tile { flex-shrink: 0; }
+.forgot-row h3 { margin: 2px 0 2px; font-size: var(--fs-body); font-weight: 700; }
+.forgot-row p { margin: 0 0 6px; font-size: var(--fs-body); line-height: 1.45; }
+.forgot-phone { font-weight: 600; margin-top: 6px !important; }
+.delete-warning { padding: 14px 16px; border-radius: var(--r-small); background: rgba(var(--ion-color-danger-rgb), var(--tint)); }
+.delete-warning p { margin: 0; font-size: var(--fs-body); line-height: 1.5; }
+.delete-sheet > p { margin: 0; font-size: var(--fs-body); line-height: 1.5; }
+.settings-list .delete-account h3 { color: var(--text-danger); }
+.admin-reset { margin: 4px 0 0; min-height: 44px; align-self: flex-start; }

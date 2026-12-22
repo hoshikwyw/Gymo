@@ -3,7 +3,7 @@
 -- they can and cannot do. Everything is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(298);
+select plan(325);
 
 -- Ids from seed.sql
 --   gym       10000000-…-01  Power House Gym (code POWER1)
@@ -731,6 +731,72 @@ set local role authenticated;
 set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001", "role": "authenticated"}';
 select set_config('gymo.admin', 'on', true);
 select throws_ok($$insert into public.announcements (gym_id, title) values ('10000000-0000-4000-8000-000000000001', 'Hi')$$, 'P0001', 'errors.gymLocked', 'the admin switch does nothing for others');
+reset role;
+
+-- ---------------------------------------------------------------- support phone, password codes, deleting accounts
+set local "request.jwt.claims" to '{}';
+update public.gyms set paid_until = now() + interval '30 days' where id = '10000000-0000-4000-8000-000000000001';
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-0000000000a3", "role": "authenticated"}';
+select lives_ok($$select public.admin_set_support_phone(' 09 777 000 999 ')$$, 'Gymo sets its support phone');
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001", "role": "authenticated"}';
+select throws_ok($$select public.admin_set_support_phone('09 123 456 789')$$, 'P0001', 'errors.notAllowed', 'an owner cannot change it');
+set local role anon;
+select results_eq($$select phone from public.gymo_support$$, array['09 777 000 999'], 'everyone sees it, even before logging in');
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001", "role": "authenticated"}';
+select matches(public.reset_staff_password('20000000-0000-4000-8000-000000000009'), '^\d{8}$', 'the owner resets a staff password to a one-time code');
+select throws_ok($$select public.reset_staff_password('20000000-0000-4000-8000-000000000003')$$, 'P0001', 'errors.notAllowed', 'but not a member''s that way');
+select throws_ok($$select public.admin_reset_owner_password('10000000-0000-4000-8000-000000000001')$$, 'P0001', 'errors.notAllowed', 'and cannot reset an owner''s');
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000009", "role": "authenticated"}';
+select throws_ok($$select public.reset_staff_password('20000000-0000-4000-8000-000000000009')$$, 'P0001', 'errors.notAllowed', 'staff cannot reset staff passwords');
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000003", "role": "authenticated"}';
+select throws_ok($$select public.reset_staff_password('20000000-0000-4000-8000-000000000009')$$, 'P0001', 'errors.notAllowed', 'nor can members');
+reset role;
+update public.gyms set paid_until = now() - interval '8 days' where id = '10000000-0000-4000-8000-000000000001';
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-0000000000a3", "role": "authenticated"}';
+select matches(public.admin_reset_owner_password('10000000-0000-4000-8000-000000000001'), '^\d{8}$', 'Gymo resets an owner''s password, even in a read-only gym');
+reset role;
+select ok((select bool_and(must_change_password) from public.profiles where id in ('20000000-0000-4000-8000-000000000009', '20000000-0000-4000-8000-000000000001')),
+  'both must choose a new password at their next login');
+select is_empty($$select 1 from auth.sessions where user_id in ('30000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000009')$$,
+  'and are signed out everywhere');
+
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001", "role": "authenticated"}';
+select throws_ok($$select public.delete_my_account()$$, 'P0001', 'errors.ownerDeletesGym', 'an owner deletes the gym instead');
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000003", "role": "authenticated"}';
+select lives_ok($$select public.delete_my_account()$$, 'a member deletes their account, even in a read-only gym');
+reset role;
+select is_empty($$select 1 from auth.users where id = '30000000-0000-4000-8000-000000000003'$$, 'their login is gone');
+select ok((select auth_user_id is null and goal is null from public.profiles where id = '20000000-0000-4000-8000-000000000003'), 'the gym''s member record stays, unlinked');
+select is_empty($$select 1 from public.body_logs where member_id = '20000000-0000-4000-8000-000000000003' union all select 1 from public.workout_logs where member_id = '20000000-0000-4000-8000-000000000003'
+  union all select 1 from public.posts where author_id = '20000000-0000-4000-8000-000000000003' union all select 1 from public.comments where author_id = '20000000-0000-4000-8000-000000000003'$$,
+  'their logs, workouts, posts and comments are gone');
+select ok((select count(*) > 0 from public.payments where member_id = '20000000-0000-4000-8000-000000000003'), 'the gym keeps their payments');
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000009", "role": "authenticated"}';
+select lives_ok($$select public.delete_my_account()$$, 'a staff member deletes their account');
+reset role;
+select is_empty($$select 1 from public.profiles where id = '20000000-0000-4000-8000-000000000009' union all select 1 from auth.users where id = '30000000-0000-4000-8000-000000000009'$$,
+  'their staff record and login are gone');
+
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001", "role": "authenticated"}';
+select throws_ok($$select public.delete_my_gym('Power House')$$, 'P0001', 'errors.gymNameMismatch', 'the gym name must be typed exactly');
+select lives_ok($$select public.delete_my_gym('Power House Gym', true)$$, 'a check first');
+select ok((select count(*) = 1 from public.gyms where id = '10000000-0000-4000-8000-000000000001'), 'deletes nothing');
+select lives_ok($$select public.delete_my_gym(' Power House Gym ')$$, 'the owner deletes the gym, even when read-only');
+reset role;
+select is_empty($$select 1 from public.gyms where id = '10000000-0000-4000-8000-000000000001' union all select 1 from public.profiles where gym_id = '10000000-0000-4000-8000-000000000001'
+  union all select 1 from auth.users where id = '30000000-0000-4000-8000-000000000001'$$, 'the gym, its people and the owner''s login are gone');
+select ok((select count(*) > 0 and bool_and(gym_id is null and gym_name = 'Power House Gym' and status <> 'pending') from public.subscription_payments),
+  'payments to Gymo stay as Gymo''s records, none left waiting');
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-0000000000a3", "role": "authenticated"}';
+select ok((select bool_and(gym_name = 'Power House Gym') from public.admin_subscription_payments()), 'the admin still sees them with the gym''s name');
+select ok((select count(*) = 1 from public.admin_gyms()), 'other gyms are untouched');
 reset role;
 
 select * from finish();

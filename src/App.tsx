@@ -16,6 +16,7 @@ const Welcome = lazy(() => import('./pages/auth/Welcome'));
 const OwnerTabs = lazy(() => import('./pages/owner/OwnerTabs'));
 const MemberTabs = lazy(() => import('./pages/member/MemberTabs'));
 const AdminConsole = lazy(() => import('./pages/admin/AdminConsole'));
+const LegalPage = lazy(() => import('./pages/legal/LegalPage'));
 
 const Loading = () => (
   <div className="full-screen-state"><LoadingState /></div>
@@ -122,6 +123,18 @@ export default function App() {
               </RequireRole>
             }
           />
+          {/* Open to everyone, logged in or not: the app stores link to them. */}
+          {(['privacy', 'terms', 'delete-account'] as const).map((path) => (
+            <Route
+              key={path}
+              path={`/${path}`}
+              element={
+                <Suspense fallback={<Loading />}>
+                  <LegalPage page={path === 'delete-account' ? 'deleteAccount' : path} />
+                </Suspense>
+              }
+            />
+          ))}
           <Route path="/" element={<Home />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </IonRouterOutlet>

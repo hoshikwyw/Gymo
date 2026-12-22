@@ -6,8 +6,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ErrorState, LoadingState } from '../../components/Mascot';
 import { ProofPicker } from '../../components/PaymentProof';
+import ContactButtons from '../../components/ContactButtons';
 import { api } from '../../data/api';
-import { useGym, useMembers, usePayTo, useSubscriptionPayments, useSubscriptionPlans } from '../../data/queries';
+import { useGym, useMembers, usePayTo, useSubscriptionPayments, useSubscriptionPlans, useSupportPhone } from '../../data/queries';
 import type { PaymentMethod, PlanId, SubscriptionPayment } from '../../data/types';
 import { addMonths, formatDate, formatMMK, membershipStatus } from '../../lib/dates';
 import { check, copy } from '../../lib/icons';
@@ -28,6 +29,7 @@ export default function Subscription() {
   const { data: payTo = [] } = usePayTo();
   const { data: payments = [] } = useSubscriptionPayments();
   const { data: members = [] } = useMembers();
+  const { data: support } = useSupportPhone();
   const { run, busy } = useAction();
   const [presentAlert] = useIonAlert();
 
@@ -181,7 +183,10 @@ export default function Subscription() {
 
             <h2 className="section-title">{t('sub.payTo')}</h2>
             {payTo.length === 0 ? (
-              <div className="card"><p className="sub-status-text" style={{ marginTop: 0 }}>{t('sub.noPayTo')}</p></div>
+              <div className="card stack">
+                <p className="sub-status-text" style={{ marginTop: 0 }}>{t('sub.noPayTo')}</p>
+                {support && <ContactButtons phone={support} />}
+              </div>
             ) : (
               <IonList inset>
                 {payTo.map((a) => (

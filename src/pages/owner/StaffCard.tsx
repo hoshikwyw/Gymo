@@ -11,7 +11,7 @@ import type { Gym, User } from '../../data/types';
 import i18n from '../../i18n';
 import { toast, useAction } from '../../lib/notify';
 import UserAvatar from '../../components/UserAvatar';
-import { add, personAdd, phone, trash } from '../../lib/icons';
+import { add, key, personAdd, phone, trash } from '../../lib/icons';
 
 /**
  * The owner's front-desk staff. Staff add members, take payments and check members in,
@@ -22,7 +22,31 @@ export default function StaffCard({ gym }: { gym: Gym }) {
   const { data: staff = [] } = useStaff();
   const { run, busy } = useAction();
   const [presentAlert] = useIonAlert();
+  const [presentCode] = useIonAlert();
   const [adding, setAdding] = useState(false);
+
+  const confirmReset = (person: User) =>
+    presentAlert({
+      header: t('staff.resetPassword'),
+      message: t('members.resetConfirm', { name: person.name }),
+      buttons: [
+        { text: t('common.cancel'), role: 'cancel' },
+        {
+          text: t('staff.resetPassword'),
+          handler: () => void run(() => api.resetStaffPassword(person.id), { success: 'toast.passwordReset' }).then((code) => {
+            if (code) {
+              void presentCode({
+                cssClass: 'code-alert',
+                header: t('members.resetCodeTitle'),
+                subHeader: `${code.slice(0, 4)} ${code.slice(4)}`,
+                message: t('members.resetCodeHint', { name: person.name }),
+                buttons: [{ text: t('common.done'), role: 'cancel' }],
+              });
+            }
+          }),
+        },
+      ],
+    });
 
   const confirmRemove = (person: User) =>
     presentAlert({
@@ -65,6 +89,12 @@ export default function StaffCard({ gym }: { gym: Gym }) {
                   </p>
                 )}
               </IonLabel>
+              {s.appLinked !== false && (
+                <IonButton slot="end" fill="clear" color="medium" disabled={busy}
+                  aria-label={`${t('staff.resetPassword')}: ${s.name}`} onClick={() => confirmReset(s)}>
+                  <IonIcon slot="icon-only" icon={key} />
+                </IonButton>
+              )}
               <IonButton slot="end" fill="clear" color="medium" disabled={busy}
                 aria-label={t('staff.removeTitle', { name: s.name })} onClick={() => confirmRemove(s)}>
                 <IonIcon slot="icon-only" icon={trash} />

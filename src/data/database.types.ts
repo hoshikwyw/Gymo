@@ -338,6 +338,22 @@ export type Database = {
         };
         Relationships: [];
       };
+      gymo_support: {
+        Row: {
+          only_row: boolean;
+          phone: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          only_row?: boolean;
+          phone: string;
+        };
+        Update: {
+          only_row?: boolean;
+          phone?: string;
+        };
+        Relationships: [];
+      };
       gyms: {
         Row: {
           address: string;
@@ -780,7 +796,8 @@ export type Database = {
           amount: number;
           created_at: string;
           decided_at: string | null;
-          gym_id: string;
+          gym_id: string | null;
+          gym_name: string | null;
           id: string;
           method: Database["public"]["Enums"]["payment_method"];
           months: number;
@@ -796,7 +813,8 @@ export type Database = {
           amount: number;
           created_at?: string;
           decided_at?: string | null;
-          gym_id: string;
+          gym_id?: string | null;
+          gym_name?: string | null;
           id?: string;
           method: Database["public"]["Enums"]["payment_method"];
           months: number;
@@ -811,7 +829,8 @@ export type Database = {
           amount?: number;
           created_at?: string;
           decided_at?: string | null;
-          gym_id?: string;
+          gym_id?: string | null;
+          gym_name?: string | null;
           id?: string;
           method?: Database["public"]["Enums"]["payment_method"];
           months?: number;
@@ -1004,6 +1023,7 @@ export type Database = {
         Args: { method: Database["public"]["Enums"]["payment_method"] };
         Returns: undefined;
       };
+      admin_reset_owner_password: { Args: { gym: string }; Returns: string };
       admin_set_gym_subscription: {
         Args: { gym: string; on_trial: boolean; paid_until: string; plan: string };
         Returns: {
@@ -1045,6 +1065,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      admin_set_support_phone: { Args: { phone: string }; Returns: undefined };
       admin_subscription_payments: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1110,6 +1131,8 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      delete_my_gym: { Args: { check_only?: boolean; confirm_name: string }; Returns: undefined };
       finish_workout: {
         Args: { completed: string[]; weights?: Json };
         Returns: {
@@ -1332,7 +1355,8 @@ export type Database = {
           amount: number;
           created_at: string;
           decided_at: string | null;
-          gym_id: string;
+          gym_id: string | null;
+          gym_name: string | null;
           id: string;
           method: Database["public"]["Enums"]["payment_method"];
           months: number;
@@ -1351,6 +1375,7 @@ export type Database = {
         };
       };
       reset_member_password: { Args: { member_id: string }; Returns: string };
+      reset_staff_password: { Args: { staff_id: string }; Returns: string };
       resume_membership: {
         Args: { member_id: string };
         Returns: {

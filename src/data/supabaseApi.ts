@@ -104,7 +104,7 @@ const toGym = (r: Row<'gyms'>): Gym => ({
 });
 
 const toSubscriptionPayment = (r: Row<'subscription_payments'>): SubscriptionPayment => ({
-  id: r.id, gymId: r.gym_id, plan: r.plan as PlanId, months: r.months, amount: r.amount, method: r.method,
+  id: r.id, gymId: r.gym_id, gymName: r.gym_name ?? undefined, plan: r.plan as PlanId, months: r.months, amount: r.amount, method: r.method,
   transactionNo: r.transaction_no ?? undefined, proof: r.proof_path, status: r.status as SubscriptionPayment['status'],
   note: r.note ?? undefined, createdAt: r.created_at, decidedAt: r.decided_at ?? undefined,
 });
@@ -204,6 +204,40 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
     // Best effort: a leftover file is harmless, a failed delete must not undo the user's action.
     if (path) void photos.remove([path]);
   };
+
+  /** Every file under a folder, at any depth (Storage lists one folder at a time). */
+  async function listFiles(folder: string): Promise<string[]> {
+    const found: string[] = [];
+    for (let offset = 0; ; offset += 1000) {
+      const { data, error } = await photos.list(folder, { limit: 1000, offset });
+      if (error) throw toAppError(error);
+      for (const item of data) {
+        const path = `${folder}/${item.name}`;
+        // Folders have no id.
+        if (item.id) found.push(path);
+        else found.push(...await listFiles(path));
+      }
+      if (data.length < 1000) return found;
+    }
+  }
+
+  /**
+   * Removes the files under a folder before an account is deleted: the database cannot remove
+   * Storage files. Files the rules keep (payment screenshots the gym or Gymo still use) stay.
+   */
+  async function removeFolder(folder: string) {
+    const files = await listFiles(folder);
+    for (let i = 0; i < files.length; i += 100) {
+      const { error } = await photos.remove(files.slice(i, i + 100));
+      if (error) throw toAppError(error);
+    }
+  }
+
+  async function signedOutAfterDeletion() {
+    links.clear();
+    // The login no longer exists on the server: only this device's session is left to clear.
+    await sb.auth.signOut({ scope: 'local' }).catch(() => {});
+  }
 
   async function myProfile(): Promise<User | null> {
     const { data } = await sb.auth.getSession();
@@ -398,6 +432,8 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
     unlinkApp: async (memberId) =>
       toUser(await q(sb.rpc('unlink_member_account', { member_id: memberId }).single())),
 
+    resetStaffPassword: async (staffId) => q(sb.rpc('reset_staff_password', { staff_id: staffId })),
+
     resetMemberPassword: async (memberId) => q(sb.rpc('reset_member_password', { member_id: memberId })),
 
     changePassword: async (_userId, password) => {
@@ -485,6 +521,31 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
 
     cancelSubscriptionPayment: async (paymentId) => q(sb.rpc('cancel_subscription_payment', { payment_id: paymentId })),
 
+    // ---------- Support, and deleting accounts ----------
+    supportPhone: async () => {
+      const { data, error } = await sb.from('gymo_support').select('phone').maybeSingle();
+      if (error) throw toAppError(error);
+      return data?.phone ?? null;
+    },
+
+    deleteMyAccount: async (_userId) => {
+      const { userId, gymId } = useSession.getState();
+      if (!userId || !gymId) throw new AppError('errors.notAllowed');
+      await removeFolder(`${gymId}/${userId}`);
+      await q(sb.rpc('delete_my_account'));
+      await signedOutAfterDeletion();
+    },
+
+    deleteMyGym: async (_userId, confirmName) => {
+      const { gymId } = useSession.getState();
+      if (!gymId) throw new AppError('errors.notAllowed');
+      // Check the name and the owner first: the photos cannot come back.
+      await q(sb.rpc('delete_my_gym', { confirm_name: confirmName, check_only: true }));
+      await removeFolder(gymId);
+      await q(sb.rpc('delete_my_gym', { confirm_name: confirmName }));
+      await signedOutAfterDeletion();
+    },
+
     // ---------- Gymo admin console ----------
     isGymoAdmin: async () => (await sb.auth.getSession()).data.session ? q(sb.rpc('am_i_gymo_admin')) : false,
 
@@ -516,6 +577,12 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
       }));
       return { method: r.method, accountName: r.account_name, accountNo: r.account_no };
     },
+
+    adminSetSupportPhone: async (phone) => {
+      await q(sb.rpc('admin_set_support_phone', { phone }));
+    },
+
+    adminResetOwnerPassword: async (gymId) => q(sb.rpc('admin_reset_owner_password', { gym: gymId })),
 
     adminRemovePayTo: async (method) => {
       await q(sb.rpc('admin_remove_pay_to', { method }));

@@ -11,10 +11,10 @@ import ContactButtons from '../../components/ContactButtons';
 import { EmptyState, ErrorState, LoadingState } from '../../components/Mascot';
 import { Money, StatTile } from '../../components/Tiles';
 import { api } from '../../data/api';
-import { useAdminGyms, useAdminPayments, useIsGymoAdmin, usePayTo, useSubscriptionPlans } from '../../data/queries';
+import { useAdminGyms, useAdminPayments, useIsGymoAdmin, usePayTo, useSubscriptionPlans, useSupportPhone } from '../../data/queries';
 import type { AdminGym, AdminPayment, PaymentMethod, PlanId } from '../../data/types';
 import { addDays, addMonths, formatDate, formatMMK, timeAgo } from '../../lib/dates';
-import { coin, hourglass, lock, receipt, people } from '../../lib/icons';
+import { call, coin, hourglass, key, lock, receipt, people } from '../../lib/icons';
 import { toast, useAction } from '../../lib/notify';
 import { confirmedThisMonth, renewFrom, subStatusColor, subscriptionState } from '../../lib/subscription';
 import { useSession } from '../../store/session';
@@ -353,6 +353,33 @@ function GymSheet({ gym, payments, onClose }: { gym?: AdminGym; payments: AdminP
   const bump = (to: (d: Date) => Date) =>
     form && setForm({ ...form, date: dateInput(to(new Date(Math.max(new Date(`${form.date}T12:00:00`).getTime(), Date.now()))).toISOString()) });
 
+  const [presentCode] = useIonAlert();
+  const resetOwner = () => {
+    if (!g) return;
+    const who = { name: g.ownerName ?? '', phone: g.ownerPhone ?? '' };
+    void presentAlert({
+      header: t('admin.resetOwner'),
+      message: t('admin.resetOwnerAsk', who),
+      buttons: [
+        { text: t('common.cancel'), role: 'cancel' },
+        {
+          text: t('admin.resetOwner'),
+          handler: () => void run(() => api.adminResetOwnerPassword(g.id), { success: 'toast.passwordReset' }).then((code) => {
+            if (code) {
+              void presentCode({
+                cssClass: 'code-alert',
+                header: t('members.resetCodeTitle'),
+                subHeader: `${code.slice(0, 4)} ${code.slice(4)}`,
+                message: t('admin.ownerCodeHint', who),
+                buttons: [{ text: t('common.done'), role: 'cancel' }],
+              });
+            }
+          }),
+        },
+      ],
+    });
+  };
+
   const save = () => {
     if (!g || !form || !form.date) return;
     // The end of that day where the admin is.
@@ -397,6 +424,12 @@ function GymSheet({ gym, payments, onClose }: { gym?: AdminGym; payments: AdminP
               {g.address && <Detail label={t('more.address')}>{g.address}</Detail>}
               <p className="muted admin-joined">{t('admin.created', { date: formatDate(g.createdAt, lang) })}</p>
               {g.ownerPhone && <ContactButtons phone={g.ownerPhone} />}
+              {g.ownerPhone && (
+                <IonButton fill="outline" color="medium" size="small" className="admin-reset" disabled={busy} onClick={resetOwner}>
+                  <IonIcon slot="start" icon={key} aria-hidden="true" />
+                  {t('admin.resetOwner')}
+                </IonButton>
+              )}
             </div>
 
             <h2 className="section-title">{t('admin.subscription')}</h2>
@@ -442,6 +475,28 @@ function GymSheet({ gym, payments, onClose }: { gym?: AdminGym; payments: AdminP
 function AccountsTab() {
   const { t } = useTranslation();
   const { data: accounts = [], isPending, isError, refetch } = usePayTo();
+  const { data: support } = useSupportPhone();
+
+  const editSupport = () =>
+    presentAlert({
+      header: t('admin.supportPhone'),
+      message: t('admin.supportHint'),
+      inputs: [{ name: 'phone', type: 'tel', value: support ?? '', placeholder: '09 xxx xxx xxx', attributes: { maxlength: 30, 'aria-label': t('admin.supportPhone') } }],
+      buttons: [
+        { text: t('common.cancel'), role: 'cancel' },
+        {
+          text: t('common.save'),
+          handler: (v: { phone: string }) => {
+            if (v.phone.trim() && v.phone.trim().length < 6) {
+              toast.warning(t('errors.invalidInput'));
+              return false;
+            }
+            void run(() => api.adminSetSupportPhone(v.phone), { loading: 'toast.saving', success: 'admin.supportSaved' });
+            return true;
+          },
+        },
+      ],
+    });
   const { run } = useAction();
   const [presentAlert] = useIonAlert();
 
@@ -484,6 +539,15 @@ function AccountsTab() {
   if (isError) return <ErrorState onRetry={() => void refetch()} />;
   return (
     <>
+      <IonList inset className="admin-support">
+        <IonItem button detail onClick={() => void editSupport()}>
+          <IonIcon slot="start" icon={call} aria-hidden="true" />
+          <IonLabel>
+            <h3>{t('admin.supportPhone')}</h3>
+            <p className={support ? 'txn-no' : undefined}>{support ?? t('admin.notSet')}</p>
+          </IonLabel>
+        </IonItem>
+      </IonList>
       <p className="muted pad admin-hint">{t('admin.accountsHint')}</p>
       <IonList inset>
         {WALLETS.map((m) => {

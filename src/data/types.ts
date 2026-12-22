@@ -39,7 +39,9 @@ export interface PayTo { method: PaymentMethod; accountName: string; accountNo: 
 /** A payment the owner sent to Gymo, waiting for Gymo to confirm it, or done. */
 export interface SubscriptionPayment {
   id: string;
-  gymId: string;
+  /** Null once the gym was deleted: the payment stays as Gymo's record, with gymName. */
+  gymId: string | null;
+  gymName?: string;
   plan: PlanId;
   months: number;
   amount: number;
@@ -106,6 +108,8 @@ export interface User {
   createdAt: string;
   /** True when the person signs in with the app (false: added by the owner, no account yet). */
   appLinked?: boolean;
+  /** Demo only: the member deleted their app account; the gym keeps its record of them. */
+  accountDeleted?: boolean;
   /** Set after the front desk reset the password: the person must choose a new one before going on. */
   mustChangePassword?: boolean;
   // Member-only fields
@@ -318,4 +322,5 @@ export interface Db {
   /** Missing in demo data saved before subscriptions. */
   subscriptionPayments?: SubscriptionPayment[];
   payTo?: PayTo[];
+  supportPhone?: string;
 }

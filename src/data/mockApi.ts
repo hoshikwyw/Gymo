@@ -119,7 +119,8 @@ export const mockApi = {
 
   login: (phone: string, _password: string) =>
     read((db) => {
-      const user = db.users.find((u) => samePhone(u.phone, phone));
+      // A member who deleted their account keeps the gym's record, but can no longer log in.
+      const user = db.users.find((u) => samePhone(u.phone, phone) && !u.accountDeleted);
       if (!user) throw new AppError('errors.wrongLogin');
       return user;
     }),
@@ -138,7 +139,10 @@ export const mockApi = {
       if (!gym) throw new AppError('errors.invalidCode');
       // The owner may have added this phone as a member or as front-desk staff.
       const added = db.users.find((u) => u.gymId === gym.id && u.role !== 'owner' && samePhone(u.phone, input.phone));
-      if (added) return added;
+      if (added) {
+        delete added.accountDeleted;
+        return added;
+      }
       const user: User = {
         id: id('u'), gymId: gym.id, role: 'member', name: input.name.trim(), phone: input.phone.trim(),
         createdAt: new Date().toISOString(), membershipEnd: null, planId: null, planDay: 0,
@@ -228,6 +232,76 @@ export const mockApi = {
       return paymentId;
     }),
 
+  // ---------- Support, and deleting accounts ----------
+  /** Gymo's support phone; empty in the demo until its admin sets one. */
+  supportPhone: () => read((db): string | null => db.supportPhone ?? null),
+
+  /**
+   * A member or staff member deletes their own account. Like the database: a member's own logs,
+   * photos and posts go and the gym keeps its record of them; a staff member's record goes too.
+   */
+  deleteMyAccount: (userId: string) =>
+    write((db) => {
+      const me = must(db.users.find((u) => u.id === userId));
+      if (me.role === 'owner') throw new AppError('errors.ownerDeletesGym');
+      if (me.role === 'staff') {
+        db.users = db.users.filter((u) => u.id !== me.id);
+        db.reminders?.forEach((r) => { if (r.sentBy === me.id) r.sentBy = null; });
+        return;
+      }
+      const mine = (x: { memberId: string }) => x.memberId !== me.id;
+      db.posts = db.posts.filter((p) => p.authorId !== me.id);
+      db.posts.forEach((p) => {
+        p.comments = p.comments.filter((c) => c.authorId !== me.id);
+        p.likes = p.likes.filter((l) => l !== me.id);
+      });
+      db.bodyLogs = db.bodyLogs.filter(mine);
+      db.foodLogs = db.foodLogs.filter(mine);
+      db.workoutLogs = db.workoutLogs.filter(mine);
+      db.progressPhotos = db.progressPhotos?.filter(mine);
+      delete me.goal;
+      delete me.goalWeightKg;
+      delete me.heightCm;
+      delete me.mustChangePassword;
+      me.appLinked = false;
+      me.accountDeleted = true;
+    }),
+
+  /** The owner deletes the gym with everything in it. Payments to Gymo stay, as Gymo's records. */
+  deleteMyGym: (userId: string, confirmName: string) =>
+    write((db) => {
+      const me = must(db.users.find((u) => u.id === userId && u.role === 'owner'));
+      const gym = must(db.gyms.find((g) => g.id === me.gymId));
+      if (confirmName.trim() !== gym.name.trim()) throw new AppError('errors.gymNameMismatch');
+      const other = <T extends { gymId: string }>(x: T) => x.gymId !== gym.id;
+      const people = new Set(db.users.filter((u) => u.gymId === gym.id).map((u) => u.id));
+      db.gyms = db.gyms.filter((g) => g.id !== gym.id);
+      db.users = db.users.filter(other);
+      db.payments = db.payments.filter(other);
+      db.exercises = db.exercises.filter(other);
+      db.plans = db.plans.filter(other);
+      db.posts = db.posts.filter(other);
+      db.announcements = db.announcements.filter(other);
+      db.checkIns = db.checkIns.filter(other);
+      db.classes = db.classes?.filter(other);
+      const theirs = (x: { memberId: string }) => !people.has(x.memberId);
+      db.pauses = db.pauses?.filter(theirs);
+      db.reminders = db.reminders?.filter(theirs);
+      db.workoutLogs = db.workoutLogs.filter(theirs);
+      db.bodyLogs = db.bodyLogs.filter(theirs);
+      db.foodLogs = db.foodLogs.filter(theirs);
+      db.progressPhotos = db.progressPhotos?.filter(theirs);
+      if (db.checkInCodes) delete db.checkInCodes[gym.id];
+      db.subscriptionPayments?.forEach((p) => {
+        if (p.gymId !== gym.id) return;
+        p.gymName = gym.name;
+        if (p.status === 'pending') {
+          p.status = 'cancelled';
+          p.decidedAt = new Date().toISOString();
+        }
+      });
+    }),
+
   // ---------- Gymo admin console ----------
   /** The demo has no Gymo team. Tests turn the console on with localStorage "gymo-demo-admin" = "1". */
   isGymoAdmin: (): Promise<boolean> => {
@@ -261,7 +335,7 @@ export const mockApi = {
         const gym = db.gyms.find((g) => g.id === p.gymId);
         const owner = db.users.find((u) => u.gymId === p.gymId && u.role === 'owner');
         return {
-          ...p, gymName: gym?.name ?? '', ownerName: owner?.name, ownerPhone: owner?.phone,
+          ...p, gymName: gym?.name ?? p.gymName ?? '', ownerName: owner?.name, ownerPhone: owner?.phone,
           sameNumber: !!p.transactionNo && all.some((x) => x.id !== p.id && x.transactionNo === p.transactionNo
             && (x.status === 'pending' || x.status === 'approved')),
         };
@@ -307,6 +381,21 @@ export const mockApi = {
       }
       db.payTo = [...(db.payTo ?? []).filter((p) => p.method !== clean.method), clean];
       return clean;
+    }),
+
+  adminSetSupportPhone: (phone: string) =>
+    write((db) => {
+      const clean = phone.trim();
+      if (clean && (clean.length < 6 || clean.length > 30)) throw new AppError('errors.invalidInput');
+      db.supportPhone = clean || undefined;
+    }),
+
+  /** Gymo resets an owner's password to a one-time code. */
+  adminResetOwnerPassword: (gymId: string) =>
+    write((db) => {
+      const owner = must(db.users.find((u) => u.gymId === gymId && u.role === 'owner'));
+      owner.mustChangePassword = true;
+      return String(Math.floor(Math.random() * 1e8)).padStart(8, '0');
     }),
 
   adminRemovePayTo: (method: PaymentMethod) =>
@@ -466,6 +555,14 @@ export const mockApi = {
     read((db) => (db.pauses ?? []).filter((p) => p.memberId === memberId).sort((a, b) => b.starts.localeCompare(a.starts))),
 
   /** Gives a member who uses the app a one-time 8-digit code to log in with; they must then choose a new password. */
+  /** The owner resets a front-desk staff member's password to a one-time code. */
+  resetStaffPassword: (staffId: string) =>
+    write((db) => {
+      const staff = must(db.users.find((u) => u.id === staffId && u.role === 'staff'));
+      staff.mustChangePassword = true;
+      return String(Math.floor(Math.random() * 1e8)).padStart(8, '0');
+    }),
+
   resetMemberPassword: (memberId: string) =>
     write((db) => {
       const member = must(db.users.find((u) => u.id === memberId));
