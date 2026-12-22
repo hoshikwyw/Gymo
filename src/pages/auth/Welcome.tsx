@@ -22,15 +22,25 @@ type Mode = 'login' | 'join' | 'create';
 
 const empty = { code: '', gymName: '', name: '', phone: '', password: '' };
 
+/** Links can open a tab and fill the gym code: /welcome?mode=create (the website's "Start free"),
+ *  /welcome?mode=join&code=POWER1 (a gym's invite link). */
+const linkParams = () => {
+  const q = new URLSearchParams(window.location.search);
+  const code = (q.get('code') ?? '').trim().toUpperCase().slice(0, 12);
+  const asked = q.get('mode');
+  const mode: Mode = asked === 'create' || asked === 'join' ? asked : code ? 'join' : 'login';
+  return { mode, code };
+};
+
 export default function Welcome() {
   const { t } = useTranslation();
   const login = useSession((s) => s.login);
   const { data: users = [] } = useDemoUsers();
   const { run, busy } = useAction();
-  const [mode, setMode] = useState<Mode>('login');
+  const [mode, setMode] = useState<Mode>(() => linkParams().mode);
   const [forgot, setForgot] = useState(false);
   const router = useIonRouter();
-  const [form, setForm] = useState(empty);
+  const [form, setForm] = useState(() => ({ ...empty, code: linkParams().code }));
 
   const set = (field: keyof typeof empty) => (e: CustomEvent<{ value?: string | null }>) =>
     setForm((f) => ({ ...f, [field]: String(e.detail.value ?? '') }));

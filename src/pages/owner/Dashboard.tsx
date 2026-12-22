@@ -3,6 +3,7 @@ import {
 } from '@ionic/react';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import SubscriptionBanner from '../../components/SubscriptionBanner';
+import SetupChecklist from '../../components/SetupChecklist';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -78,6 +79,8 @@ export default function Dashboard() {
           <div style={{ fontSize: 'var(--fs-h2)', fontWeight: 700 }}>{t('today.hello', { name: me?.name ?? '' })}</div>
           <div style={{ opacity: 0.9 }}>{isOwner ? t('app.slogan') : t('staff.deskHint')}</div>
         </div>
+
+        {isOwner && <SetupChecklist />}
 
         <div className="stats">
           {stats.map((s) => (

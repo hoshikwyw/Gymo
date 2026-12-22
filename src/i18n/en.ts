@@ -40,6 +40,18 @@ const en = {
     hoursAgo: '{{count}} hours ago', hoursAgo_one: '1 hour ago', yesterday: 'yesterday', daysAgo: '{{count}} days ago',
   },
   status: { active: 'Active', paused: 'Paused', expiring: 'Expiring', expired: 'Expired', none: 'Not paid' },
+  setup: {
+    title: 'Get your gym ready', progress: '{{done}} of {{total}} done', hide: 'Hide checklist',
+    hidden: 'Checklist hidden. Open it again from More.', open: 'Get your gym ready', doneLabel: 'done',
+    doneTitle: 'Your gym is ready!', doneText: 'Members can join, pay and check in. Your day at a glance is right here on Home.', close: 'Done',
+    details: { title: 'Add your address', hint: 'So members and new visitors can find you. Check your prices here too.' },
+    hours: { title: 'Set opening hours', hint: 'Members see them in the app. You can add classes to the timetable too.' },
+    members: { title: 'Add your members', hint: 'Add them one by one, or import the list you already have from Excel or Google Sheets.' },
+    payment: { title: 'Record a membership payment', hint: 'Open a member and tap Renew membership. Their dates update by themselves.' },
+    plan: { title: 'Create a workout plan', hint: 'Build a plan from the exercises, then give it to members.' },
+    invite: { title: 'Invite members to the app', hint: 'Share your join code. Members sign up with the phone number you added them with.' },
+    checkIn: { title: 'Put up the check-in QR', hint: 'Print the QR code for the front desk. Members scan it to check in.' },
+  },
   dashboard: {
     activeMembers: 'Active members', checkInsToday: 'Check-ins today', expiringSoon: 'Expiring in 7 days', pausedNow: 'Paused now',
     incomeMonth: 'Income this month', expiringList: 'Renew soon', noExpiring: 'No memberships expiring this week',

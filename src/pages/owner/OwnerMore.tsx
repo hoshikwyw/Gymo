@@ -3,21 +3,25 @@ import {
   IonPage, IonTextarea, IonTitle, IonToolbar, useIonAlert,
 } from '@ionic/react';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import AccountSettings from '../../components/AccountSettings';
 import ProfileModal from '../../components/ProfileModal';
 import UserAvatar from '../../components/UserAvatar';
 import { api } from '../../data/api';
 import { useAnnouncements, useGym, useIsGymoAdmin, useMe } from '../../data/queries';
-import type { Gym, PricingOption } from '../../data/types';
+import type { Gym } from '../../data/types';
 import { formatMMK, timeAgo } from '../../lib/dates';
 import { toast, useAction } from '../../lib/notify';
 import { useIsOwner, useSession } from '../../store/session';
 import { IconTile, SectionHead } from '../../components/Tiles';
 import StaffCard from './StaffCard';
+import GymModal from '../../components/GymModal';
+import { useShareGymCode } from '../../lib/shareGymCode';
+import { useSetupStore, useSetupSteps } from '../../lib/setup';
+import { useNavigate } from 'react-router-dom';
 import { subStatusColor, subscriptionState } from '../../lib/subscription';
-import { add, calendar, coin, copy, edit, lock, qr, receipt, share, star, trash, upload } from '../../lib/icons';
+import { add, calendar, checkCircle, coin, copy, edit, lock, qr, receipt, share, star, trash, upload } from '../../lib/icons';
 
 /**
  * "More" tab: join code, check-in QR, prices and announcements. The owner also edits the gym,
@@ -39,18 +43,7 @@ export default function OwnerMore() {
   const copyCode = () =>
     run(() => navigator.clipboard.writeText(gym!.joinCode), { loading: 'toast.working', success: 'toast.codeCopied' });
 
-  const shareCode = async () => {
-    const text = t('more.shareText', { gym: gym!.name, code: gym!.joinCode });
-    if (!navigator.share) {
-      await run(() => navigator.clipboard.writeText(text), { success: 'toast.codeCopied' });
-      return;
-    }
-    try {
-      await navigator.share({ title: 'Gymo', text });
-    } catch {
-      // The user closed the share sheet: nothing to report.
-    }
-  };
+  const shareCode = useShareGymCode();
 
   const removeAnnouncement = (id: string) =>
     presentAlert({
@@ -119,6 +112,7 @@ export default function OwnerMore() {
                   <IonLabel>{t('admin.open')}</IonLabel>
                 </IonItem>
               )}
+              {isOwner && <SetupRow gymId={gym.id} />}
               {isOwner && <SubscriptionRow gym={gym} />}
               <IonItem routerLink="/owner/more/checkin-qr" detail>
                 <IconTile slot="start" icon={qr} tone="orange" />
@@ -214,6 +208,25 @@ export default function OwnerMore() {
 }
 
 /** The Gymo plan row: its status at a glance, and the way to pay. */
+/** Opens Home's first-day checklist again, while it is unfinished (even after the owner hid it). */
+function SetupRow({ gymId }: { gymId: string }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const steps = useSetupSteps();
+  if (!steps || steps.every((s) => s.done)) return null;
+  const open = () => {
+    useSetupStore.getState().setHidden(gymId, false);
+    navigate('/owner/dashboard');
+  };
+  return (
+    <IonItem button detail onClick={open}>
+      <IconTile slot="start" icon={checkCircle} tone="green" />
+      <IonLabel>{t('setup.open')}</IonLabel>
+      <IonNote slot="end">{steps.filter((s) => s.done).length}/{steps.length}</IonNote>
+    </IonItem>
+  );
+}
+
 function SubscriptionRow({ gym }: { gym: Gym }) {
   const { t } = useTranslation();
   const state = subscriptionState(gym);
@@ -228,85 +241,6 @@ function SubscriptionRow({ gym }: { gym: Gym }) {
         {state.status === 'locked' ? t('sub.status.locked') : `${t(`sub.status.${state.status}`)} · ${t('common.days', { count: state.daysLeft })}`}
       </IonBadge>
     </IonItem>
-  );
-}
-
-function GymModal({ gym, isOpen, onClose }: { gym: Gym; isOpen: boolean; onClose: () => void }) {
-  const { t } = useTranslation();
-  const { run, busy } = useAction();
-  const [form, setForm] = useState({ name: '', address: '', phone: '' });
-  const [pricing, setPricing] = useState<PricingOption[]>([]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    setForm({ name: gym.name, address: gym.address, phone: gym.phone });
-    setPricing(gym.pricing.map((p) => ({ ...p })));
-  }, [isOpen, gym]);
-
-  const save = async () => {
-    const cleanPricing = pricing
-      .filter((p) => p.months > 0 && p.price > 0)
-      .sort((a, b) => a.months - b.months)
-      // Keep one price per month count.
-      .filter((p, i, all) => i === 0 || all[i - 1].months !== p.months);
-    if (!form.name.trim() || cleanPricing.length === 0) {
-      toast.warning(t('errors.required'));
-      return;
-    }
-    const saved = await run(() => api.updateGym(gym.id, { ...form, pricing: cleanPricing }), {
-      loading: 'toast.saving',
-      success: 'toast.gymSaved',
-    });
-    if (saved) onClose();
-  };
-
-  const setPrice = (i: number, patch: Partial<PricingOption>) =>
-    setPricing((list) => list.map((p, j) => (j === i ? { ...p, ...patch } : p)));
-
-  return (
-    <IonModal isOpen={isOpen} onDidDismiss={onClose}>
-      <IonHeader>
-        <IonToolbar>
-          <IonButtons slot="start">
-            <IonButton onClick={onClose}>{t('common.cancel')}</IonButton>
-          </IonButtons>
-          <IonTitle>{t('more.editGym')}</IonTitle>
-          <IonButtons slot="end">
-            <IonButton strong disabled={busy} onClick={save}>{t('common.save')}</IonButton>
-          </IonButtons>
-        </IonToolbar>
-      </IonHeader>
-      <IonContent className="ion-padding">
-        <div className="stack">
-          <IonInput label={t('more.gymName')} labelPlacement="stacked" fill="outline" value={form.name}
-            onIonInput={(e) => setForm({ ...form, name: String(e.detail.value ?? '') })} />
-          <IonInput label={t('more.address')} labelPlacement="stacked" fill="outline" value={form.address}
-            onIonInput={(e) => setForm({ ...form, address: String(e.detail.value ?? '') })} />
-          <IonInput label={t('more.phone')} labelPlacement="stacked" fill="outline" type="tel" value={form.phone}
-            onIonInput={(e) => setForm({ ...form, phone: String(e.detail.value ?? '') })} />
-
-          <p className="card-title" style={{ marginTop: 12 }}>{t('more.pricing')}</p>
-          {pricing.map((p, i) => (
-            <div className="row" key={i}>
-              <IonInput label={t('more.monthsLabel')} labelPlacement="stacked" fill="outline" type="number"
-                inputmode="numeric" value={p.months} style={{ flex: '0 0 90px' }}
-                onIonInput={(e) => setPrice(i, { months: Number(e.detail.value) || 0 })} />
-              <IonInput label={t('more.priceLabel')} labelPlacement="stacked" fill="outline" type="number"
-                inputmode="numeric" value={p.price}
-                onIonInput={(e) => setPrice(i, { price: Number(e.detail.value) || 0 })} />
-              <IonButton fill="clear" color="medium" aria-label={t('common.delete')}
-                onClick={() => setPricing((list) => list.filter((_, j) => j !== i))}>
-                <IonIcon slot="icon-only" icon={trash} />
-              </IonButton>
-            </div>
-          ))}
-          <IonButton fill="outline" size="small" onClick={() => setPricing((list) => [...list, { months: 1, price: 0 }])}>
-            <IonIcon slot="start" icon={add} />
-            {t('more.addPrice')}
-          </IonButton>
-        </div>
-      </IonContent>
-    </IonModal>
   );
 }
 

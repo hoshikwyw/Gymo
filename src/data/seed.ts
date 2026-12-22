@@ -86,16 +86,16 @@ export function createSeed(): Db {
         membershipEnd: null, planId: null, planDay: 0,
       },
       {
-        id: 'u_thiri', gymId: GYM, role: 'member', name: 'Ma Thiri', phone: '09 250 111 222', createdAt: iso(-90),
+        id: 'u_thiri', gymId: GYM, role: 'member', name: 'Ma Thiri', phone: '09 250 111 222', createdAt: iso(-90), appLinked: true,
         membershipEnd: iso(42), planId: 'plan_fullbody', planDay: 1, goal: 'Lose 5 kg before Thingyan',
         goalWeightKg: 55, heightCm: 158,
       },
       {
-        id: 'u_htet', gymId: GYM, role: 'member', name: 'Ko Htet', phone: '09 420 333 444', createdAt: iso(-60),
+        id: 'u_htet', gymId: GYM, role: 'member', name: 'Ko Htet', phone: '09 420 333 444', createdAt: iso(-60), appLinked: true,
         membershipEnd: iso(3), planId: 'plan_ppl', planDay: 0, goal: 'Bench 80 kg', goalWeightKg: 75, heightCm: 172,
       },
       {
-        id: 'u_paing', gymId: GYM, role: 'member', name: 'Aung Paing', phone: '09 790 555 666', createdAt: iso(-40),
+        id: 'u_paing', gymId: GYM, role: 'member', name: 'Aung Paing', phone: '09 790 555 666', createdAt: iso(-40), appLinked: true,
         membershipEnd: iso(-5), planId: 'plan_fullbody', planDay: 2, heightCm: 168,
       },
       {

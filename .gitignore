@@ -32,3 +32,6 @@ dist-ssr
 
 # Database and photo backups from npm run backup: real people's data, never commit.
 backups/
+
+# Built website (npm run website)
+website/dist/

@@ -84,6 +84,7 @@ reports with Sentry, GitHub checks, hosting, releases, backups and restores.
 | `npm run build:staging` | Build the TEST web app (with a TEST badge) from `.env.staging.local` |
 | `npm run build` | Build the live web app from `.env.production.local` |
 | `npm run backup` | Copy the live database and all photos to `backups/` (`-- staging` for the test one) |
+| `npm run website` | Build the sales website (`website/`) into `website/dist` |
 
 Every push to GitHub runs `.github/workflows/ci.yml`: lint, types, both builds, and the migrations,
 security tests and schema lint on a fresh Supabase.

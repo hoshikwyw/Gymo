@@ -26,6 +26,8 @@
     "db:push:staging": "node scripts/db-push.mjs staging",
     "db:push:production": "node scripts/db-push.mjs production",
     "backup": "node scripts/backup.mjs",
+    "website": "node scripts/build-website.mjs",
+    "website:screens": "node scripts/website-screens.mjs",
     "check:supabase": "node scripts/check-supabase.mjs"
   },
   "dependencies": {

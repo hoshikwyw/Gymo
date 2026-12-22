@@ -141,11 +141,12 @@ export const mockApi = {
       const added = db.users.find((u) => u.gymId === gym.id && u.role !== 'owner' && samePhone(u.phone, input.phone));
       if (added) {
         delete added.accountDeleted;
+        added.appLinked = true;
         return added;
       }
       const user: User = {
         id: id('u'), gymId: gym.id, role: 'member', name: input.name.trim(), phone: input.phone.trim(),
-        createdAt: new Date().toISOString(), membershipEnd: null, planId: null, planDay: 0,
+        createdAt: new Date().toISOString(), membershipEnd: null, planId: null, planDay: 0, appLinked: true,
       };
       db.users.push(user);
       return user;

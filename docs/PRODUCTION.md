@@ -22,6 +22,7 @@ keep a copy in a password manager. `.env.example` lists every value.
 - [ ] Live project on the Pro plan (daily backups), and `npm run backup` scheduled ([7](#7-backups))
 - [ ] A restore practised once ([8](#8-restore))
 - [ ] Privacy policy and terms reviewed by a lawyer and a native Burmese speaker (`src/legal/content.ts`)
+- [ ] Website settings filled in and published ([The website](#the-website))
 
 ## 1. Supabase projects
 
@@ -108,6 +109,24 @@ A second site built with `npm run build:staging` (and the staging values) gives 
 
 The phone apps: `npm run sync` (or `android` / `ios`) builds with `.env.production.local` after
 checking it. Publishing to Google Play is covered separately.
+
+## The website
+
+`website/` is Gymo's sales page: what it does, screenshots, prices, questions, in English (`/`) and
+Burmese (`/my/`). Plain HTML and CSS, so it loads fast on mobile data.
+
+1. Fill in `website/site.config.mjs`: the site's address, the web app's address (the "Start free"
+   buttons open `<appUrl>/welcome?mode=create`), the support phone (Call and Viber buttons), and later
+   the Play Store link. Keep the prices in step with `public.subscription_plans`.
+2. Words are in `website/content.mjs`. Have a native speaker check the Burmese.
+3. `npm run website` builds it into `website/dist/`. Host it like the web app (Cloudflare Pages: build
+   command `npm run website`, output folder `website/dist`), on your main address such as `gymo.app`,
+   with the app on `app.gymo.app`.
+4. After the app's look changes, retake the screenshots: `npm run build:demo`, then
+   `npx vite preview --outDir dist --port 5197` in another terminal, then `npm run website:screens`
+   and `npm run website`. They come from the demo, so no real person is shown.
+
+Gym invite links work too: `<appUrl>/welcome?code=POWER1` opens Join with the code filled in.
 
 ## Releasing a change
 
