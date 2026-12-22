@@ -136,6 +136,9 @@ export default function Welcome() {
           {mode === 'join' && (
             <IonInput
               label={t('auth.code')} labelPlacement="stacked" placeholder="POWER1" autocapitalize="characters"
+              // A code, not a word: no red spelling underline under POWER1.
+              // (Ionic already leaves autocorrect and autofill off unless asked.)
+              spellcheck={false}
               value={form.code} onIonInput={set('code')}
             >
               <IonIcon slot="start" icon={qr} aria-hidden="true" />
