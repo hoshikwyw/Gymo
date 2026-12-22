@@ -69,26 +69,24 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
 - A member the owner added has no account until they join with the gym code and the same phone,
   which links the account to that member.
 
-## Going live: hosted Supabase
+## Going live
 
-Phones cannot reach the local Supabase on your computer, so real users need a hosted project.
-`npm run dev` keeps using the local one (`.env.local`); builds use the hosted one (`.env.production.local`).
+Phones cannot reach the local Supabase on your computer, so real gyms use hosted projects: a **staging**
+(TEST) project to try every change first, and the **production** (live) one. **[docs/PRODUCTION.md](docs/PRODUCTION.md)**
+covers the setup step by step: Supabase projects and dashboard settings, the first Gymo admin, crash
+reports with Sentry, GitHub checks, hosting, releases, backups and restores.
 
-1. Sign up at https://supabase.com and create a project. Pick the **Singapore** region (closest to Myanmar)
-   and save the database password somewhere safe.
-2. `npx supabase login` (opens the browser), then `npm run db:link` and choose the project.
-3. `npm run db:push` installs the schema, security rules and storage bucket. It never sends the demo data.
-4. In the dashboard, **Authentication → Sign In / Providers → Email**: turn **off** "Confirm email".
-   Logins use internal `…@phone.gymo.app` addresses that cannot receive mail.
-5. **Project Settings → API Keys**: put the project URL and the **publishable** key in `.env.production.local`
-   (same format as `.env.example`). Never use the secret key in the app.
-6. `npm run check:supabase` checks all of the above. `npm run sync`, `android` and `ios` run it first,
-   so a phone build cannot ship pointing at your computer or with the secret key.
-7. `npm run build` for the web app, `npm run sync` for the phone apps.
+| Command | What it does |
+| --- | --- |
+| `npm run check:supabase` | Check the live project in `.env.production.local` (`-- staging` for the test one) |
+| `npm run db:push:staging` | Install new migrations on the test project |
+| `npm run db:push:production` | Install them on the live project (asks you to confirm) |
+| `npm run build:staging` | Build the TEST web app (with a TEST badge) from `.env.staging.local` |
+| `npm run build` | Build the live web app from `.env.production.local` |
+| `npm run backup` | Copy the live database and all photos to `backups/` (`-- staging` for the test one) |
 
-Later schema changes: add a new file in `supabase/migrations/`, test it locally with `npm run db:reset`
-and `npm run db:test`, then `npm run db:push`. The free plan pauses a project after a week without use;
-a paid plan adds daily backups.
+Every push to GitHub runs `.github/workflows/ci.yml`: lint, types, both builds, and the migrations,
+security tests and schema lint on a fresh Supabase.
 
 ## Live updates
 
@@ -124,6 +122,7 @@ src/
     queries.ts         React Query hooks used by screens
   lib/
     notify.ts          runAction / useAction: every action shows a Ding toast
+    monitoring.ts      crash reports to Sentry, with personal details removed
     dates.ts           membership status, days left, MMK formatting
   i18n/                translations
   pages/

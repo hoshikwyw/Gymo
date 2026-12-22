@@ -8,6 +8,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 import i18n from '../i18n';
 import { AppError } from '../data/errors';
+import { reportError } from './monitoring';
 
 export { toast };
 
@@ -37,6 +38,8 @@ export async function runAction<T>(fn: () => Promise<T>, msgs: ActionMessages<T>
     return result;
   } catch (e) {
     toast.update(id, { type: 'error', title: errorMessage(e), duration: ERROR_MS });
+    // Lost connections and app errors are expected; anything else is a bug worth hearing about.
+    if (!(e instanceof AppError) && navigator.onLine) reportError(e);
     throw e;
   }
 }

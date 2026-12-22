@@ -17,9 +17,11 @@ import './theme/ios.css';
 
 import './i18n';
 import App from './App';
+import EnvBadge from './components/EnvBadge';
 import { CrashGuard } from './components/Mascot';
 import { AppError } from './data/api';
 import { chevronLeft } from './lib/icons';
+import { setupMonitoring } from './lib/monitoring';
 import { setupSound } from './lib/sound';
 import { setupTheme, useIsDark } from './lib/theme';
 import { setupPlatform } from './native';
@@ -52,6 +54,7 @@ const queryClient = new QueryClient({
 
 setupTheme();
 void setupPlatform();
+void setupMonitoring();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -60,6 +63,7 @@ createRoot(document.getElementById('root')!).render(
         <App />
       </CrashGuard>
       <Toasts />
+      <EnvBadge />
     </QueryClientProvider>
   </StrictMode>,
 );

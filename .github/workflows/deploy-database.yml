@@ -1,0 +1,46 @@
+# Installs new migrations on the TEST (staging) or LIVE (production) Supabase project.
+# Run it by hand: GitHub → Actions → "Deploy database" → Run workflow.
+#
+# Setup (docs/PRODUCTION.md, "GitHub"): Settings → Environments → create "staging" and "production",
+# each with a secret SUPABASE_DB_URL (that project's session pooler address with the password).
+# Give "production" required reviewers, so a live change waits for your approval.
+name: Deploy database
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Which project
+        type: choice
+        options: [staging, production]
+        default: staging
+      dry_run:
+        description: Only list the migrations that would be installed
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-database-${{ inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  push:
+    name: Push migrations to ${{ inputs.target }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ inputs.target }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Push
+        run: node scripts/db-push.mjs "$TARGET" ${{ inputs.dry_run && '--dry-run' || '--yes' }}
+        env:
+          TARGET: ${{ inputs.target }}
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}

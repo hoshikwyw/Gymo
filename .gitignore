@@ -28,3 +28,7 @@ dist-ssr
 .env.*
 !.env.example
 !.env.demo
+!.env.staging
+
+# Database and photo backups from npm run backup: real people's data, never commit.
+backups/

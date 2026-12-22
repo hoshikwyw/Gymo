@@ -8,6 +8,7 @@
     "dev:demo": "vite --mode demo",
     "build": "tsc -b && vite build",
     "build:demo": "tsc -b && vite build --mode demo",
+    "build:staging": "node scripts/check-supabase.mjs staging && tsc -b && vite build --mode staging",
     "lint": "oxlint",
     "preview": "vite preview",
     "sync": "node scripts/check-supabase.mjs && npm run build && npx cap sync",
@@ -22,7 +23,9 @@
     "db:lint": "supabase db lint --level warning",
     "db:types": "supabase gen types typescript --local --schema public > src/data/database.types.ts && oxfmt src/data/database.types.ts",
     "db:link": "supabase link",
-    "db:push": "supabase db push",
+    "db:push:staging": "node scripts/db-push.mjs staging",
+    "db:push:production": "node scripts/db-push.mjs production",
+    "backup": "node scripts/backup.mjs",
     "check:supabase": "node scripts/check-supabase.mjs"
   },
   "dependencies": {
@@ -38,6 +41,7 @@
     "@capacitor/status-bar": "^9.0.2",
     "@ionic/react": "^9.1.0",
     "@ionic/react-router": "^9.1.0",
+    "@sentry/react": "^11.29.0",
     "@supabase/supabase-js": "^2.120.1",
     "@tanstack/react-query": "^5.108.7",
     "@winkfold/avatars": "^2.5.0",
@@ -56,6 +60,7 @@
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "^9.2.0",
+    "@sentry/vite-plugin": "^11.29.0",
     "@types/node": "^26.6.12",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.3",

@@ -39,6 +39,7 @@ const en: Record<LegalPage, LegalSection[]> = {
         'Your progress photos and food log are only for you.',
         'The Gymo team sees gyms’ details, owners’ names and phone numbers, and payments made to Gymo, to run the service and to help you. We look at other information only when you ask us for help with it, or when the law requires it.',
         'Gymo’s data is stored on cloud servers run by our hosting provider, Supabase. We do not sell your information and do not share it with advertisers.',
+        'When the app crashes or something goes wrong, it sends an error report to Sentry, the service we use to find and fix bugs. A report says what went wrong and on which screen, with the app version and the type of phone and system. Names, phone numbers and other personal details are removed before it is sent. Reports are kept for up to 90 days.',
       ],
     },
     {
@@ -175,6 +176,7 @@ const my: Record<LegalPage, LegalSection[]> = {
         'တိုးတက်မှု ဓာတ်ပုံနှင့် အစားအသောက် မှတ်တမ်းကို သင်တစ်ဦးတည်းသာ မြင်ရပါသည်။',
         'Gymo အဖွဲ့သည် ဝန်ဆောင်မှု လည်ပတ်ရန်နှင့် ကူညီရန် ဂျင်အချက်အလက်၊ ပိုင်ရှင်၏ အမည်နှင့် ဖုန်း၊ Gymo သို့ ပေးချေမှုများကို မြင်ရပါသည်။ အခြားအချက်အလက်များကို သင် အကူအညီ တောင်းသည့်အခါ သို့မဟုတ် ဥပဒေအရ လိုအပ်သည့်အခါသာ ကြည့်ပါသည်။',
         'Gymo ၏ ဒေတာကို hosting ဝန်ဆောင်မှုပေးသူ Supabase ၏ cloud server များတွင် သိမ်းပါသည်။ သင့်အချက်အလက်ကို မရောင်းပါ၊ ကြော်ငြာသူများနှင့် မမျှဝေပါ။',
+        'App ပျက်သွားလျှင် သို့မဟုတ် တစ်ခုခု မှားယွင်းလျှင် ချို့ယွင်းချက်များကို ရှာဖွေပြင်ဆင်ရန် ကျွန်ုပ်တို့ သုံးသော Sentry ဝန်ဆောင်မှုသို့ error report ပို့ပါသည်။ report တွင် ဘာမှားသည်၊ မည်သည့် စာမျက်နှာတွင် ဖြစ်သည်နှင့် app ဗားရှင်း၊ ဖုန်းအမျိုးအစားနှင့် စနစ်တို့ ပါဝင်ပါသည်။ မပို့မီ အမည်၊ ဖုန်းနံပါတ်နှင့် အခြား ကိုယ်ရေးအချက်အလက်များကို ဖယ်ရှားပါသည်။ report များကို ရက် ၉၀ အထိ သိမ်းပါသည်။',
       ],
     },
     {

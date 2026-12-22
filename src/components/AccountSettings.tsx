@@ -8,6 +8,7 @@ import { DeleteAccountItem } from './DeleteAccount';
 import { IconTile, SectionHead } from './Tiles';
 import { backend } from '../data/api';
 import { contrast, feed, globe, info, signOut, speaker } from '../lib/icons';
+import { appEnv, appVersion } from '../lib/monitoring';
 import { useLogout } from '../lib/logout';
 import { useSession } from '../store/session';
 
@@ -59,6 +60,10 @@ export default function AccountSettings() {
         </IonItem>
         <DeleteAccountItem />
       </IonList>
+      <p className="app-version">
+        {t('account.version', { version: appVersion })}
+        {appEnv === 'staging' && ' · TEST'}
+      </p>
     </>
   );
 }

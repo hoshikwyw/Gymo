@@ -1,6 +1,7 @@
 import { IonButton } from '@ionic/react';
 import { Component, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { reportError } from '../lib/monitoring';
 
 /** Width / height of each picture in public/brand/bear, so its space is reserved before it loads (no layout jump). */
 const POSES = {
@@ -85,6 +86,10 @@ export class CrashGuard extends Component<{ children: ReactNode }, { crashed: bo
 
   static getDerivedStateFromError() {
     return { crashed: true };
+  }
+
+  componentDidCatch(error: unknown) {
+    reportError(error);
   }
 
   render() {

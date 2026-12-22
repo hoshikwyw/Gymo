@@ -2,25 +2,16 @@
 /**
  * Checks that a Supabase project is ready for Gymo, before you build the app for phones.
  *
- *   npm run check:supabase              checks the project in .env.production.local
- *   npm run check:supabase -- local     checks the project in .env.local
+ *   npm run check:supabase                checks the LIVE project in .env.production.local
+ *   npm run check:supabase -- staging     checks the TEST project in .env.staging.local
+ *   npm run check:supabase -- local       checks the local Supabase in .env.local
  *
  * It only reads public settings and calls one read-only function, so it is safe on a live project.
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { readEnv, targetArg } from './env.mjs';
 
-const file = process.argv[2] === 'local' ? '.env.local' : '.env.production.local';
-if (!existsSync(file)) {
-  console.error(`✗ ${file} not found. Copy .env.example to ${file} and fill in your project's URL and publishable key.`);
-  process.exit(1);
-}
-const env = Object.fromEntries(
-  readFileSync(file, 'utf8')
-    .split(/\r?\n/)
-    .map((l) => l.match(/^\s*([A-Z_]+)\s*=\s*(.*?)\s*$/))
-    .filter(Boolean)
-    .map((m) => [m[1], m[2].replace(/^["']|["']$/g, '')]),
-);
+const target = targetArg('production');
+const { file, env } = readEnv(target);
 const url = env.VITE_SUPABASE_URL?.replace(/\/$/, '');
 const key = env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
@@ -44,8 +35,20 @@ if (key.startsWith('sb_secret_') || jwtRole === 'service_role') {
   ok('Key is the public (publishable) key.');
 }
 
-if (file === '.env.production.local' && /127\.0\.0\.1|localhost/.test(url)) {
+if (target !== 'local' && /127\.0\.0\.1|localhost/.test(url)) {
   bad('URL points at this computer. Phones cannot reach it; use your hosted project URL (https://<ref>.supabase.co).');
+}
+
+// Anything starting with VITE_ is built into the app, where anyone can read it.
+for (const [k, v] of Object.entries(env)) {
+  if (k.startsWith('VITE_') && (v.startsWith('sb_secret_') || /^postgres(ql)?:\/\//.test(v) || /^sntrys_/.test(v))) {
+    bad(`${k} holds a secret (a secret key, database address or Sentry token). Only VITE_SUPABASE_URL, ` +
+      'VITE_SUPABASE_PUBLISHABLE_KEY and VITE_SENTRY_DSN may start with VITE_.');
+  }
+}
+if (target !== 'local') {
+  if (env.VITE_SENTRY_DSN) ok('Crash reports are on (VITE_SENTRY_DSN).');
+  else console.log('• Crash reports are off: VITE_SENTRY_DSN is empty. You will not hear about crashes on phones.');
 }
 
 const headers = { apikey: key, 'content-type': 'application/json' };

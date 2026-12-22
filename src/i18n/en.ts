@@ -354,6 +354,7 @@ const en = {
     ownerText: 'This deletes {{gym}} and everything in it: members, payments, workouts, posts and photos. Members and staff lose access straight away. This cannot be undone.',
     ownerKeeps: 'Consider exporting your data first (More → Export data). Payments you made to Gymo stay in Gymo’s records.',
     typeName: 'Type the gym’s name to confirm', confirm: 'Delete forever', deleted: 'Your account was deleted',
+    version: 'Gymo version {{version}}',
   },
   toast: {
     photoSaved: 'Photo saved. Only you can see it.', photoDeleted: 'Photo deleted',
