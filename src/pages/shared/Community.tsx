@@ -1,6 +1,7 @@
 import {
-  IonBadge, IonButton, IonChip, IonContent, IonIcon, IonInput, IonLabel, IonPage, IonRefresher, IonRefresherContent, useIonAlert,
+  IonBadge, IonButton, IonContent, IonIcon, IonInput, IonLabel, IonPage, IonRefresher, IonRefresherContent, useIonAlert,
 } from '@ionic/react';
+import ChipButton from '../../components/ChipButton';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -51,14 +52,14 @@ export default function Community() {
         <LeaderboardCard />
 
         <div className="chips chips-scroll">
-          <IonChip color={!filter ? 'primary' : 'medium'} outline={!!filter} onClick={() => setFilter(null)}>
+          <ChipButton selected={!filter} onClick={() => setFilter(null)}>
             {t('community.filterAll')}
-          </IonChip>
+          </ChipButton>
           {POST_KINDS.map((k) => (
-            <IonChip key={k} color={filter === k ? 'primary' : 'medium'} outline={filter !== k} onClick={() => setFilter(k)}>
+            <ChipButton key={k} selected={filter === k} onClick={() => setFilter(k)}>
               <IonIcon icon={KIND_ICONS[k]} aria-hidden="true" />
               <IonLabel>{t(`kind.${k}`)}</IonLabel>
-            </IonChip>
+            </ChipButton>
           ))}
         </div>
 

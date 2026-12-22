@@ -8,6 +8,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import ContactButtons from '../../components/ContactButtons';
+import { ErrorState, LoadingState } from '../../components/Mascot';
 import ReminderModal from '../../components/ReminderModal';
 import StatusBadge from '../../components/StatusBadge';
 import { IconTile, Money, StatTile, type Tone } from '../../components/Tiles';
@@ -28,12 +29,23 @@ export default function Dashboard() {
   const isOwner = useIsOwner();
   const { data: me } = useMe();
   const { data: gym } = useGym();
-  const { data: members = [] } = useMembers();
-  const { data: payments = [] } = usePayments();
-  const { data: checkIns = [] } = useCheckIns();
+  const membersQuery = useMembers();
+  const paymentsQuery = usePayments();
+  const checkInsQuery = useCheckIns();
+  const members = membersQuery.data ?? [];
+  const payments = paymentsQuery.data ?? [];
+  const checkIns = checkInsQuery.data ?? [];
   const { data: reminders = [] } = useReminders();
   const { data: people = [] } = useGymUsers();
   const [reminding, setReminding] = useState<User | null>(null);
+
+  // The numbers and lists wait for their data: "0 active members" while loading would look real.
+  // Staff never see income, so payments only count for owners.
+  const needed = isOwner ? [membersQuery, checkInsQuery, paymentsQuery] : [membersQuery, checkInsQuery];
+  const loading = needed.some((q) => q.isPending);
+  // A failed refresh keeps showing the last numbers; only a first load that failed shows the error.
+  const failed = needed.some((q) => q.isError && q.data === undefined);
+  const retry = () => needed.forEach((q) => void q.refetch());
 
   const active = members.filter((m) => ['active', 'expiring'].includes(membershipStatus(m.membershipEnd)));
   const expiring = members.filter((m) => membershipStatus(m.membershipEnd, m.pausedUntil) === 'expiring');
@@ -82,6 +94,12 @@ export default function Dashboard() {
 
         {isOwner && <SetupChecklist />}
 
+        {loading ? (
+          <LoadingState />
+        ) : failed ? (
+          <ErrorState onRetry={retry} />
+        ) : (
+        <>
         <div className="stats">
           {stats.map((s) => (
             <StatTile key={s.label} {...s} />
@@ -152,6 +170,8 @@ export default function Dashboard() {
               </IonItem>
             ))}
           </IonList>
+        )}
+        </>
         )}
         <div style={{ height: 24 }} />
         <ReminderModal member={reminding} onClose={() => setReminding(null)} />

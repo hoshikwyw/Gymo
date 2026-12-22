@@ -1,8 +1,9 @@
 import {
-  IonBackButton, IonButton, IonButtons, IonChip, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel,
+  IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel,
   IonList, IonModal, IonPage, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonTitle,
   IonToolbar, useIonAlert, useIonRouter,
 } from '@ionic/react';
+import ChipButton from '../../components/ChipButton';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
@@ -329,17 +330,16 @@ function RenewModal({ member, isOpen, onClose }: { member: User; isOpen: boolean
         <div className="stack">
           <div className="chips">
             {pricing.map((p) => (
-              <IonChip
+              <ChipButton
                 key={p.months}
-                color={p.months === months ? 'primary' : 'medium'}
-                outline={p.months !== months}
+                selected={p.months === months}
                 onClick={() => {
                   setMonths(p.months);
                   setAmount(null);
                 }}
               >
                 {p.months === 1 ? t('members.month') : t('members.months', { count: p.months })} · {formatMMK(p.price)}
-              </IonChip>
+              </ChipButton>
             ))}
           </div>
 

@@ -1,7 +1,8 @@
 import {
-  IonBackButton, IonBadge, IonButton, IonButtons, IonChip, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList,
+  IonBackButton, IonBadge, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList,
   IonPage, IonSegment, IonSegmentButton, IonTitle, IonToolbar, useIonAlert,
 } from '@ionic/react';
+import ChipButton from '../../components/ChipButton';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ErrorState, LoadingState } from '../../components/Mascot';
@@ -163,9 +164,9 @@ export default function Subscription() {
                 <p className="card-title">{t('sub.howLong')}</p>
                 <div className="chips">
                   {MONTH_OPTIONS.map((n) => (
-                    <IonChip key={n} color={n === months ? 'primary' : 'medium'} outline={n !== months} onClick={() => setMonths(n)}>
+                    <ChipButton key={n} selected={n === months} onClick={() => setMonths(n)}>
                       {monthsText(n)}
-                    </IonChip>
+                    </ChipButton>
                   ))}
                 </div>
               </div>

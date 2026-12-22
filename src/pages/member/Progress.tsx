@@ -1,7 +1,8 @@
 import {
-  IonBadge, IonButton, IonButtons, IonChip, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList,
+  IonBadge, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList,
   IonModal, IonNote, IonPage, IonSegment, IonSegmentButton, IonThumbnail, IonTitle, IonToolbar,
 } from '@ionic/react';
+import ChipButton from '../../components/ChipButton';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -458,10 +459,10 @@ function FoodModal({ date, isOpen, onClose }: { date: string; isOpen: boolean; o
                 const label = my ? f.my : f.en;
                 const selected = name === label;
                 return (
-                  <IonChip key={f.en} color={selected ? 'primary' : 'medium'} outline={!selected}
+                  <ChipButton key={f.en} selected={selected}
                     onClick={() => { setName(label); setKcal(String(f.kcal)); }}>
                     {label} · {f.kcal}
-                  </IonChip>
+                  </ChipButton>
                 );
               })}
             </div>

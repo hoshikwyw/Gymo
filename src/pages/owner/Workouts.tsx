@@ -1,6 +1,7 @@
 import {
-  IonBadge, IonButton, IonChip, IonContent, IonFab, IonFabButton, IonIcon, IonItem, IonLabel, IonList, IonPage, IonSearchbar, IonSegment, IonSegmentButton, IonToolbar, useIonRouter,
+  IonBadge, IonButton, IonContent, IonFab, IonFabButton, IonIcon, IonItem, IonLabel, IonList, IonPage, IonSearchbar, IonSegment, IonSegmentButton, IonToolbar, useIonRouter,
 } from '@ionic/react';
+import ChipButton from '../../components/ChipButton';
 import { EmptyState, LoadingState } from '../../components/Mascot';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import { useState } from 'react';
@@ -77,13 +78,13 @@ function ExerciseList({ onOpen }: { onOpen: (e: Exercise) => void }) {
     <>
       <IonSearchbar searchIcon={search} clearIcon={clear} className="page-search" placeholder={t('common.search')} value={query} onIonInput={(e) => setQuery(String(e.detail.value ?? ''))} />
       <div className="chips chips-scroll">
-        <IonChip color={!muscle ? 'primary' : 'medium'} outline={!!muscle} onClick={() => setMuscle(null)}>
+        <ChipButton selected={!muscle} onClick={() => setMuscle(null)}>
           {t('members.filterAll')}
-        </IonChip>
+        </ChipButton>
         {MUSCLES.map((m) => (
-          <IonChip key={m} color={muscle === m ? 'primary' : 'medium'} outline={muscle !== m} onClick={() => setMuscle(m)}>
+          <ChipButton key={m} selected={muscle === m} onClick={() => setMuscle(m)}>
             {t(`muscle.${m}`)}
-          </IonChip>
+          </ChipButton>
         ))}
       </div>
       {isPending ? (

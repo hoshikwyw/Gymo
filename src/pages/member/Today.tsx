@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import CheckInScanner from '../../components/CheckInScanner';
 import ContactButtons from '../../components/ContactButtons';
-import { EmptyState, Mascot } from '../../components/Mascot';
+import { EmptyState, ErrorState, LoadingState, Mascot } from '../../components/Mascot';
 import StatusBadge from '../../components/StatusBadge';
 import { TodayAtGym } from '../../components/Timetable';
 import { api } from '../../data/api';
@@ -27,9 +27,11 @@ import { arrowRight, check, checkCircle, dumbbell, flame, megaphone, playCircle,
 export default function Today() {
   const { t, i18n } = useTranslation();
   const qc = useQueryClient();
-  const { data: me } = useMe();
+  const meQuery = useMe();
+  const checkInsQuery = useMyCheckIns();
+  const me = meQuery.data;
+  const checkIns = checkInsQuery.data ?? [];
   const { data: gym } = useGym();
-  const { data: checkIns = [] } = useMyCheckIns();
   const { data: announcements = [] } = useAnnouncements();
   const { run, busy } = useAction();
 
@@ -37,7 +39,14 @@ export default function Today() {
   const canTrain = status === 'active' || status === 'expiring';
   const paused = status === 'paused';
   // Workouts are for paid-up members; the server refuses the others too.
-  const { data: plan } = usePlan(canTrain ? me?.planId ?? undefined : undefined);
+  const planQuery = usePlan(canTrain ? me?.planId ?? undefined : undefined);
+  const plan = planQuery.data;
+  // The card and streak wait for the member and their visits, so a slow phone never shows an empty page.
+  const needed = [meQuery, checkInsQuery];
+  const loading = needed.some((q) => q.isPending);
+  // A failed refresh keeps showing what was there; only a first load that failed shows the error.
+  const failed = needed.some((q) => q.isError && q.data === undefined);
+  const retry = () => needed.forEach((q) => void q.refetch());
   const today = todayKey();
   const checkedInToday = checkIns.some((c) => todayKey(new Date(c.at)) === today);
   // This week, Monday first: one dot per day, filled on days with a check-in.
@@ -61,7 +70,12 @@ export default function Today() {
           <IonRefresherContent />
         </IonRefresher>
 
-        {me && (
+        {loading ? (
+          <LoadingState />
+        ) : failed ? (
+          <ErrorState onRetry={retry} />
+        ) : me && (
+          <>
           <div className={`hero${canTrain ? '' : paused ? ' hero-paused' : ' hero-expired'}`}>
             <div className="hero-top">
               <div className="hero-greeting">{t('today.hello', { name: me.name })}</div>
@@ -119,12 +133,18 @@ export default function Today() {
               </div>
             )}
           </div>
-        )}
 
-        <h2 className="section-title">{t('today.workout')}</h2>
-        {me && !canTrain && <EmptyState pose="coach">{t(paused ? 'today.lockedPaused' : 'today.lockedExpired')}</EmptyState>}
-        {me && canTrain && !me.planId && <EmptyState pose="coach">{t('today.noPlan')}</EmptyState>}
-        {me && canTrain && plan && <WorkoutCard memberId={me.id} plan={plan} dayIndex={(me.planDay ?? 0) % plan.days.length} />}
+          <h2 className="section-title">{t('today.workout')}</h2>
+          {!canTrain && <EmptyState pose="coach">{t(paused ? 'today.lockedPaused' : 'today.lockedExpired')}</EmptyState>}
+          {/* No plan given, or the plan was deleted (the lookup then finds nothing). */}
+          {canTrain && (!me.planId || plan === null) && <EmptyState pose="coach">{t('today.noPlan')}</EmptyState>}
+          {canTrain && me.planId && (
+            plan ? <WorkoutCard memberId={me.id} plan={plan} dayIndex={(me.planDay ?? 0) % plan.days.length} />
+            : planQuery.isError ? <ErrorState onRetry={() => void planQuery.refetch()} />
+            : plan === undefined && <LoadingState />
+          )}
+          </>
+        )}
 
         <TodayAtGym />
 

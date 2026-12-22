@@ -1,8 +1,9 @@
 import {
-  IonBackButton, IonBadge, IonButton, IonButtons, IonChip, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel,
+  IonBackButton, IonBadge, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel,
   IonList, IonModal, IonNote, IonPage, IonSearchbar, IonSegment, IonSegmentButton, IonTitle, IonToggle, IonToolbar,
   useIonAlert,
 } from '@ionic/react';
+import ChipButton from '../../components/ChipButton';
 import { useQuery } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -112,9 +113,9 @@ function PaymentsTab({ payments, gyms }: { payments: AdminPayment[]; gyms: Admin
     <>
       <div className="pad chips admin-filter">
         {(['waiting', 'all'] as const).map((s) => (
-          <IonChip key={s} color={s === show ? 'primary' : 'medium'} outline={s !== show} onClick={() => setShow(s)}>
+          <ChipButton key={s} selected={s === show} onClick={() => setShow(s)}>
             {t(s === 'waiting' ? 'admin.showWaiting' : 'admin.showAll')}
-          </IonChip>
+          </ChipButton>
         ))}
       </div>
       {shown.length === 0 ? (
@@ -298,9 +299,9 @@ function GymsTab({ gyms, payments }: { gyms: AdminGym[]; payments: AdminPayment[
       <IonSearchbar value={search} placeholder={t('admin.search')} onIonInput={(e) => setSearch(e.detail.value ?? '')} />
       <div className="pad chips admin-filter">
         {(['all', 'trial', 'active', 'grace', 'locked'] as const).map((f) => (
-          <IonChip key={f} color={f === filter ? 'primary' : 'medium'} outline={f !== filter} onClick={() => setFilter(f)}>
+          <ChipButton key={f} selected={f === filter} onClick={() => setFilter(f)}>
             {f === 'all' ? t('admin.all') : t(`sub.status.${f}`)}
-          </IonChip>
+          </ChipButton>
         ))}
       </div>
       {shown.length === 0 ? (
@@ -445,8 +446,8 @@ function GymSheet({ gym, payments, onClose }: { gym?: AdminGym; payments: AdminP
               <IonInput label={t('admin.paidUntil')} labelPlacement="stacked" fill="outline" type="date" value={form.date}
                 onIonInput={(e) => setForm({ ...form, date: String(e.detail.value ?? '') })} />
               <div className="chips">
-                <IonChip outline onClick={() => bump((d) => addDays(d, 7))}>{t('admin.addWeek')}</IonChip>
-                <IonChip outline onClick={() => bump((d) => addMonths(d, 1))}>{t('admin.addMonth')}</IonChip>
+                <ChipButton onClick={() => bump((d) => addDays(d, 7))}>{t('admin.addWeek')}</ChipButton>
+                <ChipButton onClick={() => bump((d) => addMonths(d, 1))}>{t('admin.addMonth')}</ChipButton>
               </div>
               <IonToggle checked={form.onTrial} onIonChange={(e) => setForm({ ...form, onTrial: e.detail.checked })}>
                 <span className="admin-toggle">{t('admin.onTrial')}</span>
