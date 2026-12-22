@@ -237,12 +237,15 @@ button.composer {
   font-size: var(--fs-h3);
   line-height: 1.45;
 }
+/* A square box, sized before the photo arrives, so the feed does not jump while it loads. */
 .post .post-photo {
   display: block;
   width: calc(100% + 32px);
   margin: 12px -16px 0;
+  aspect-ratio: 1;
   max-height: 420px;
   object-fit: cover;
+  background: var(--ios-fill-strong);
 }
 .post-actions {
   margin: 8px -8px -8px;
@@ -903,7 +906,8 @@ ion-chip ion-icon {
 .proof-number p { margin: 0; font-size: var(--fs-caption); color: var(--gymo-muted); }
 .proof-number .txn-no { font-size: var(--fs-body); font-weight: 600; color: var(--ion-text-color); }
 .proof-number ion-button { margin: 0; min-height: 44px; flex-shrink: 0; }
-.proof-preview img { max-height: 260px; object-fit: contain; background: #000; }
+/* Fixed height: an uploaded screenshot loads from the internet, and the card should not jump. */
+.proof-preview img { height: 260px; max-height: none; object-fit: contain; background: #000; }
 
 /* ---------- Member import ---------- */
 .import-source { overflow-wrap: anywhere; }
@@ -1096,7 +1100,8 @@ html.lang-my .auth-form .form-group ion-input, html.lang-my ion-input.input-fill
 .admin-detail > span { color: var(--gymo-muted); flex-shrink: 0; }
 .admin-detail > strong { text-align: end; font-weight: 600; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .admin-proof { display: block; border-radius: var(--r-small); overflow: hidden; }
-.admin-proof img { display: block; width: 100%; max-height: 420px; }
+/* Fixed height (screenshots are tall), so the buttons under it do not move while it loads. */
+.admin-proof img { display: block; width: 100%; height: min(420px, 55vh); max-height: none; object-fit: contain; background: #000; }
 .admin-toggle { display: block; font-size: var(--fs-body); }
 .admin-toggle-hint { display: block; font-size: var(--fs-caption); white-space: normal; margin-top: 2px; }
 .admin-joined { margin: 0; font-size: var(--fs-caption); }
