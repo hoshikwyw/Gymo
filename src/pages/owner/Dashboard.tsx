@@ -48,7 +48,8 @@ export default function Dashboard() {
   const failed = needed.some((q) => q.isError && q.data === undefined);
   const retry = () => needed.forEach((q) => void q.refetch());
 
-  const active = members.filter((m) => ['active', 'expiring'].includes(membershipStatus(m.membershipEnd)));
+  // Members who can train now. Paused members are not active (staff see them in their own "Paused now" tile).
+  const active = members.filter((m) => ['active', 'expiring'].includes(membershipStatus(m.membershipEnd, m.pausedUntil)));
   const expiring = members.filter((m) => membershipStatus(m.membershipEnd, m.pausedUntil) === 'expiring');
   const renewSoon = members
     .filter((m) => {
