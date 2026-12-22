@@ -14,6 +14,7 @@ import ImportMembers from './ImportMembers';
 import WalletPayments from './WalletPayments';
 import TimetableEditor from './TimetableEditor';
 import Reports from './Reports';
+import Subscription from './Subscription';
 import { useIsOwner } from '../../store/session';
 import { dumbbell, feed, home, more, people } from '../../lib/icons';
 
@@ -40,6 +41,7 @@ export default function OwnerTabs() {
         <Route path="/owner/more/export" element={<OwnerOnly><ExportData /></OwnerOnly>} />
         <Route path="/owner/more/import" element={<OwnerOnly><ImportMembers /></OwnerOnly>} />
         <Route path="/owner/more/payments" element={<OwnerOnly><WalletPayments /></OwnerOnly>} />
+        <Route path="/owner/more/subscription" element={<OwnerOnly><Subscription /></OwnerOnly>} />
         <Route path="/owner/more/timetable" element={<OwnerOnly><TimetableEditor /></OwnerOnly>} />
         <Route path="/owner" element={<Navigate to="/owner/dashboard" replace />} />
       </IonRouterOutlet>

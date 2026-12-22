@@ -1020,3 +1020,56 @@ html.lang-my .welcome-slogan { margin-top: 28px; font-size: clamp(20px, 6vw, 26p
 .auth-form ion-input.has-focus > ion-icon[slot='start'] { color: var(--ion-color-primary); }
 /* Burmese stacks vowels under the line: taller fields so the label and the text both fit. */
 html.lang-my .auth-form .form-group ion-input, html.lang-my ion-input.input-fill-outline { min-height: 70px; }
+
+/* ---------- Gymo plan ---------- */
+.sub-status { border: 1.5px solid transparent; }
+.sub-status.sub-grace { border-color: rgba(var(--ion-color-warning-rgb), 0.6); }
+.sub-status.sub-locked { border-color: rgba(var(--ion-color-danger-rgb), 0.6); }
+.sub-plan { font-size: var(--fs-h2); font-weight: 700; letter-spacing: -0.02em; }
+.sub-status-text { margin: 8px 0 0; font-size: var(--fs-body); line-height: 1.5; }
+.sub-meter { margin-top: 16px; font-size: var(--fs-body); font-variant-numeric: tabular-nums; }
+.meter { height: 8px; margin-top: 8px; border-radius: 4px; background: var(--ios-fill, rgba(120, 120, 128, 0.16)); overflow: hidden; }
+.meter span { display: block; height: 100%; border-radius: 4px; background: var(--ion-color-primary); transition: width 0.3s ease; }
+.meter.over span { background: var(--ion-color-danger); }
+.sub-warn { margin: 8px 0 0; font-size: var(--fs-caption); color: var(--text-danger); }
+.sub-pending { border: 1.5px solid rgba(var(--ion-color-warning-rgb), 0.6); }
+.sub-pending ion-button { margin: 16px 0 0; }
+
+.sub-plans { display: flex; flex-direction: column; gap: 10px; margin: 0 16px; }
+.sub-plan-card {
+  display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 100%; min-height: 44px;
+  padding: 16px 18px; border-radius: var(--r-card); border: 2px solid transparent;
+  background: var(--gymo-card); color: var(--ion-text-color); font: inherit; text-align: start; cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+.sub-plan-card:active { transform: scale(0.98); }
+.sub-plan-card:focus-visible { outline: 3px solid rgba(var(--ion-color-primary-rgb), 0.5); outline-offset: 2px; }
+.sub-plan-card.selected { border-color: var(--ion-color-primary); }
+.sub-plan-head { display: flex; align-items: center; gap: 8px; font-size: var(--fs-h3); }
+.sub-plan-head ion-icon { font-size: 22px; color: var(--ion-color-primary); }
+.sub-current {
+  font-size: var(--fs-caption); font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  color: var(--text-primary); background: rgba(var(--ion-color-primary-rgb), var(--tint));
+}
+.sub-price { font-size: var(--fs-h2); font-weight: 700; font-variant-numeric: tabular-nums; }
+.sub-price small { font-size: var(--fs-caption); font-weight: 500; color: var(--gymo-muted); }
+.sub-plan-card .muted { font-size: var(--fs-caption); }
+.sub-total { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sub-total > div { display: flex; flex-direction: column; gap: 2px; }
+.sub-total .muted { font-size: var(--fs-caption); }
+.sub-total strong { font-size: var(--fs-h3); font-variant-numeric: tabular-nums; }
+.txn-no { font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+
+/* Banner at the top of the home page. */
+.sub-banner {
+  display: flex; align-items: flex-start; gap: 12px; margin: 4px 16px 12px; padding: 14px;
+  border-radius: var(--r-small); background: rgba(var(--ion-color-primary-rgb), var(--tint));
+}
+.sub-banner.sub-grace { background: rgba(var(--ion-color-warning-rgb), calc(var(--tint) + 0.06)); }
+.sub-banner.sub-locked { background: rgba(var(--ion-color-danger-rgb), var(--tint)); }
+.sub-banner > ion-icon { flex-shrink: 0; font-size: 24px; color: var(--text-primary); }
+.sub-banner.sub-grace > ion-icon { color: var(--text-warning); }
+.sub-banner.sub-locked > ion-icon { color: var(--text-danger); }
+.sub-banner > div { flex: 1; min-width: 0; }
+.sub-banner p { margin: 0; font-size: var(--fs-body); line-height: 1.45; }
+.sub-banner ion-button { margin: 10px 0 0; min-height: 44px; }

@@ -22,6 +22,35 @@ export interface Gym {
   pricing: PricingOption[];
   /** Opening hours, Monday first; null for a closed day. Undefined/null until the owner sets them. */
   hours?: WeekHours | null;
+  /** The Gymo plan the gym pays for. See lib/subscription.ts for what the dates mean. */
+  plan: PlanId;
+  onTrial: boolean;
+  paidUntil: string;
+}
+
+export type PlanId = 'starter' | 'growth' | 'multi';
+
+/** A Gymo plan: Ks a month, and how many active members it is meant for (null: no limit). */
+export interface SubscriptionPlan { id: PlanId; price: number; memberLimit: number | null }
+
+/** Where gyms send their Gymo payment. */
+export interface PayTo { method: PaymentMethod; accountName: string; accountNo: string }
+
+/** A payment the owner sent to Gymo, waiting for Gymo to confirm it, or done. */
+export interface SubscriptionPayment {
+  id: string;
+  gymId: string;
+  plan: PlanId;
+  months: number;
+  amount: number;
+  method: PaymentMethod;
+  transactionNo?: string;
+  proof: string;
+  status: 'pending' | 'approved' | 'rejected' | 'cancelled';
+  /** Why Gymo did not accept it. */
+  note?: string;
+  createdAt: string;
+  decidedAt?: string;
 }
 
 /** Wall-clock times in the gym's time zone, "HH:MM". */
@@ -258,4 +287,6 @@ export interface Db {
   /** Missing in demo data saved before membership pauses. */
   pauses?: MembershipPause[];
   reminders?: Reminder[];
+  /** Missing in demo data saved before subscriptions. */
+  subscriptionPayments?: SubscriptionPayment[];
 }

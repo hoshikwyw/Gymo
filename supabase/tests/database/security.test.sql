@@ -3,7 +3,7 @@
 -- they can and cannot do. Everything is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(236);
+select plan(267);
 
 -- Ids from seed.sql
 --   gym       10000000-…-01  Power House Gym (code POWER1)
@@ -632,6 +632,61 @@ select is((select email::text from auth.users where id = '30000000-0000-4000-800
 select is((select email::text from auth.users where id = '30000000-0000-4000-8000-000000000009'), '959799555009@phone.gymo.app', 'the staff login moved');
 select is((select email::text from auth.users where id = '30000000-0000-4000-8000-000000000002'), (select email::text from login_before where id = '30000000-0000-4000-8000-000000000002'), 'an owner cannot move someone else''s login');
 select is((select count(*)::int from auth.users u join login_before b using (id) where u.email is distinct from b.email), 3, 'nobody else''s login changed');
+
+-- ---------------------------------------------------------------- subscriptions
+insert into storage.objects (bucket_id, name) values ('photos', '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000001/billing/91000000-0000-4000-8000-000000000001.jpg'), ('photos', '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000001/billing/91000000-0000-4000-8000-000000000002.jpg'), ('photos', '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000001/billing/91000000-0000-4000-8000-000000000003.jpg'), ('photos', '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000001/billing/91000000-0000-4000-8000-000000000004.jpg');
+select results_eq($$select id from public.subscription_plans order by sort$$, array['starter', 'growth', 'multi'], 'three plans');
+select is(private.gym_status('10000000-0000-4000-8000-000000000001'), 'trial', 'a gym starts on a free trial');
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001", "role": "authenticated"}';
+select throws_ok($$update public.gyms set paid_until = now() + interval '5 years' where id = '10000000-0000-4000-8000-000000000001'$$, 'P0001', 'errors.notAllowed', 'an owner cannot extend their own subscription');
+select throws_ok($$update public.gyms set plan = 'multi' where id = '10000000-0000-4000-8000-000000000001'$$, 'P0001', 'errors.notAllowed', 'or change the plan');
+select lives_ok($$update public.gyms set address = 'Bahan' where id = '10000000-0000-4000-8000-000000000001'$$, 'but still edits the gym');
+select throws_ok($$select public.request_subscription_payment('growth', 3, 'kbzpay', '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000001/payments/x.jpg', '0100 5555')$$, 'P0001', 'errors.proofRequired', 'a payment needs its screenshot');
+select lives_ok($$select public.request_subscription_payment('growth', 3, 'kbzpay', '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000001/billing/91000000-0000-4000-8000-000000000001.jpg', '0100 5555')$$, 'the owner sends a payment');
+select results_eq($$select amount, transaction_no from public.subscription_payments$$, $$values (180000, '01005555')$$, 'the server works out the amount');
+select throws_ok($$select public.request_subscription_payment('growth', 3, 'kbzpay', '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000001/billing/91000000-0000-4000-8000-000000000002.jpg', '0100 5555')$$, 'P0001', 'errors.paymentPending', 'one payment waits at a time');
+select results_eq($$select count(*)::int from storage.objects where name = '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000001/billing/91000000-0000-4000-8000-000000000001.jpg'$$, array[1], 'the owner opens the screenshot');
+select ok(private.is_payment_proof('10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000001/billing/91000000-0000-4000-8000-000000000001.jpg'), 'and it is protected from deletion while in use');
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000009", "role": "authenticated"}';
+select throws_ok($$select public.request_subscription_payment('growth', 3, 'kbzpay', '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000001/billing/91000000-0000-4000-8000-000000000002.jpg', '0100 5555')$$, 'P0001', 'errors.notAllowed', 'staff cannot pay for the gym');
+select is_empty($$select 1 from public.subscription_payments$$, 'nor see the gym''s payments to Gymo');
+select is_empty($$select 1 from storage.objects where name like '%/billing/%'$$, 'nor open their screenshots');
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000003", "role": "authenticated"}';
+select is_empty($$select 1 from public.subscription_payments$$, 'members cannot see them either');
+reset role;
+select is((select plan from private.approve_subscription_payment((select id from public.subscription_payments where status = 'pending'))), 'growth',
+  'Gymo confirms the payment and the gym moves to that plan');
+select ok((select paid_until > now() + interval '3 months 25 days' and not on_trial from public.gyms where id = '10000000-0000-4000-8000-000000000001'),
+  'paid for 3 months after the trial days already given');
+select is(private.gym_status('10000000-0000-4000-8000-000000000001'), 'active', 'the gym is active');
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001", "role": "authenticated"}';
+select lives_ok($$select public.request_subscription_payment('starter', 1, 'kbzpay', '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000001/billing/91000000-0000-4000-8000-000000000002.jpg', '0100 5555')$$, 'the next payment can be sent');
+select lives_ok($$select public.cancel_subscription_payment((select id from public.subscription_payments where status = 'pending'))$$, 'and taken back');
+reset role;
+
+update public.gyms set paid_until = now() - interval '2 days' where id = '10000000-0000-4000-8000-000000000001';
+select is(private.gym_status('10000000-0000-4000-8000-000000000001'), 'grace', 'a few days late: grace');
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001", "role": "authenticated"}';
+select lives_ok($$insert into public.announcements (gym_id, title) values ('10000000-0000-4000-8000-000000000001', 'Still open')$$, 'everything still works in the grace days');
+reset role;
+update public.gyms set paid_until = now() - interval '8 days' where id = '10000000-0000-4000-8000-000000000001';
+select is(private.gym_status('10000000-0000-4000-8000-000000000001'), 'locked', 'a week late: locked');
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001", "role": "authenticated"}';
+select throws_ok($$insert into public.announcements (gym_id, title) values ('10000000-0000-4000-8000-000000000001', 'Hi')$$, 'P0001', 'errors.gymLocked', 'a locked gym is read-only');
+select throws_ok($$update public.gyms set address = 'Sanchaung' where id = '10000000-0000-4000-8000-000000000001'$$, 'P0001', 'errors.gymLocked', 'also its own details');
+select ok((select count(*) > 0 from public.profiles), 'but everything can still be read');
+select lives_ok($$select public.request_subscription_payment('growth', 3, 'kbzpay', '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000001/billing/91000000-0000-4000-8000-000000000003.jpg', '0100 5555')$$, 'and the owner can still pay');
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000009", "role": "authenticated"}';
+select throws_ok($$select public.renew_membership('20000000-0000-4000-8000-000000000002', 1, 50000, 'cash')$$, 'P0001', 'errors.gymLocked', 'staff cannot record payments');
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000003", "role": "authenticated"}';
+select throws_ok($$insert into public.comments (post_id, text) values ('60000000-0000-4000-8000-000000000001', 'hi')$$, 'P0001', 'errors.gymLocked', 'members cannot comment');
+select lives_ok($$update public.profiles set name = 'Ko Htet Aung' where auth_user_id = '30000000-0000-4000-8000-000000000003'$$, 'people can still change their own name');
+reset role;
+select is(private.gym_status((select gym_id from public.profiles where auth_user_id = '30000000-0000-4000-8000-0000000000a3')), 'trial', 'other gyms are not affected');
 
 select * from finish();
 rollback;

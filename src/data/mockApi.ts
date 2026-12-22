@@ -8,11 +8,12 @@ import { parseCheckInCode } from '../lib/checkInCode';
 import type { ImportMember } from '../lib/memberImport';
 import { phoneKey } from '../lib/phone';
 import { cleanTransactionNo, isTransactionNo } from '../lib/transactionNo';
+import { MONTH_OPTIONS } from '../lib/subscription';
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
   Announcement, BodyLog, CheckIn, ClassInput, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
-  Reminder, ReminderChannel, WorkoutPlan,
+  PayTo, PlanId, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
 const KEY = 'gymo-db-v1';
@@ -104,6 +105,13 @@ function checkTransactionNo(db: Db, gymId: string, method: PaymentMethod, raw?: 
   return no;
 }
 
+/** Must match the subscription_plans table. */
+const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
+  { id: 'starter', price: 30000, memberLimit: 100 },
+  { id: 'growth', price: 60000, memberLimit: 300 },
+  { id: 'multi', price: 120000, memberLimit: null },
+];
+
 export const mockApi = {
   // ---------- Auth ----------
   /** All demo people, for the one-tap demo logins on the welcome screen. */
@@ -145,6 +153,7 @@ export const mockApi = {
       const gym: Gym = {
         id: id('gym'), name: input.gymName.trim(), joinCode: newCode(), phone: input.phone.trim(), address: '',
         pricing: [{ months: 1, price: 50000 }, { months: 3, price: 135000 }, { months: 6, price: 250000 }, { months: 12, price: 450000 }],
+        plan: 'starter', onTrial: true, paidUntil: addDays(new Date(), 30).toISOString(),
       };
       const owner: User = {
         id: id('u'), gymId: gym.id, role: 'owner', name: input.name.trim(), phone: input.phone.trim(),
@@ -177,7 +186,47 @@ export const mockApi = {
   },
 
   // ---------- Gym ----------
-  getGym: (gymId: string) => read((db) => must(db.gyms.find((g) => g.id === gymId))),
+  // Demo data saved before subscriptions has no plan yet: it gets a trial.
+  getGym: (gymId: string) =>
+    read((db): Gym => {
+      const g = must(db.gyms.find((x) => x.id === gymId));
+      return { ...g, plan: g.plan ?? 'starter', onTrial: g.onTrial ?? true, paidUntil: g.paidUntil ?? addDays(new Date(), 23).toISOString() };
+    }),
+
+  // ---------- Gymo subscription ----------
+  listSubscriptionPlans: (): Promise<SubscriptionPlan[]> => Promise.resolve(SUBSCRIPTION_PLANS),
+
+  /** The demo has no real Gymo accounts to pay to. */
+  listPayTo: (): Promise<PayTo[]> => Promise.resolve([]),
+
+  listSubscriptionPayments: (gymId: string) =>
+    read((db) => (db.subscriptionPayments ?? []).filter((p) => p.gymId === gymId).sort((a, b) => b.createdAt.localeCompare(a.createdAt))),
+
+  /** The owner sends a payment with its screenshot (a data: URL). Gymo confirms it later. */
+  requestSubscriptionPayment: (gymId: string, input: { plan: PlanId; months: number; method: PaymentMethod; proof?: string; transactionNo?: string }) =>
+    write((db) => {
+      const plan = SUBSCRIPTION_PLANS.find((p) => p.id === input.plan);
+      if (!plan || !(MONTH_OPTIONS as readonly number[]).includes(input.months) || input.method === 'cash') throw new AppError('errors.invalidInput');
+      if (!input.proof) throw new AppError('errors.proofRequired');
+      const list = (db.subscriptionPayments ??= []);
+      if (list.some((p) => p.gymId === gymId && p.status === 'pending')) throw new AppError('errors.paymentPending');
+      const no = cleanTransactionNo(input.transactionNo ?? '');
+      if (no && !isTransactionNo(no)) throw new AppError('errors.transactionNo');
+      const pay: SubscriptionPayment = {
+        id: id('sp'), gymId, plan: input.plan, months: input.months, amount: plan.price * input.months, method: input.method,
+        transactionNo: no || undefined, proof: input.proof, status: 'pending', createdAt: new Date().toISOString(),
+      };
+      list.push(pay);
+      return pay;
+    }),
+
+  cancelSubscriptionPayment: (paymentId: string) =>
+    write((db) => {
+      const pay = must((db.subscriptionPayments ?? []).find((p) => p.id === paymentId && p.status === 'pending'));
+      pay.status = 'cancelled';
+      pay.decidedAt = new Date().toISOString();
+      return paymentId;
+    }),
 
   updateGym: (gymId: string, patch: Partial<Omit<Gym, 'id'>>) =>
     write((db) => Object.assign(must(db.gyms.find((g) => g.id === gymId)), patch)),

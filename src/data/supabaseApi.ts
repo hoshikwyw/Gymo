@@ -12,7 +12,7 @@ import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
   Announcement, BodyLog, CheckIn, ClassInput, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
-  Reminder, WeekHours, WorkoutLog, WorkoutPlan,
+  PlanId, Reminder, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
 type Tables = Database['public']['Tables'];
@@ -100,6 +100,13 @@ const toGym = (r: Row<'gyms'>): Gym => ({
   id: r.id, name: r.name, joinCode: r.join_code, phone: r.phone, address: r.address,
   pricing: r.pricing as unknown as PricingOption[],
   hours: r.hours as unknown as WeekHours | null,
+  plan: r.plan as PlanId, onTrial: r.on_trial, paidUntil: r.paid_until,
+});
+
+const toSubscriptionPayment = (r: Row<'subscription_payments'>): SubscriptionPayment => ({
+  id: r.id, gymId: r.gym_id, plan: r.plan as PlanId, months: r.months, amount: r.amount, method: r.method,
+  transactionNo: r.transaction_no ?? undefined, proof: r.proof_path, status: r.status as SubscriptionPayment['status'],
+  note: r.note ?? undefined, createdAt: r.created_at, decidedAt: r.decided_at ?? undefined,
 });
 
 const toClass = (r: Row<'gym_classes'>): GymClass => ({
@@ -179,7 +186,7 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
    * Storage rules depend on the folder: only I can read <gym>/<me>/private/, and only the gym's staff
    * and the member who paid can read <gym>/<me>/payments/.
    */
-  async function uploadPhoto(photo: string, folder?: 'private' | 'payments') {
+  async function uploadPhoto(photo: string, folder?: 'private' | 'payments' | 'billing') {
     const { userId, gymId } = useSession.getState();
     if (!userId || !gymId) throw new AppError('errors.notAllowed');
     let blob: Blob;
@@ -451,6 +458,32 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
 
     setTransactionNo: async (paymentId, transactionNo, allowRepeat) =>
       q(sb.rpc('set_transaction_no', { payment_id: paymentId, transaction_no: transactionNo ?? '', allow_repeat: allowRepeat })),
+
+    // ---------- Gymo subscription ----------
+    listSubscriptionPlans: async () =>
+      (await q(sb.from('subscription_plans').select('*').order('sort')))
+        .map((r) => ({ id: r.id as PlanId, price: r.price, memberLimit: r.member_limit })),
+
+    listPayTo: async () =>
+      (await q(sb.from('gymo_pay_to').select('*'))).map((r) => ({ method: r.method, accountName: r.account_name, accountNo: r.account_no })),
+
+    listSubscriptionPayments: async (gymId) =>
+      (await q(sb.from('subscription_payments').select('*').eq('gym_id', gymId).order('created_at', { ascending: false }))).map(toSubscriptionPayment),
+
+    requestSubscriptionPayment: async (_gymId, input) => {
+      if (!input.proof) throw new AppError('errors.proofRequired');
+      const proof = await uploadPhoto(input.proof, 'billing');
+      try {
+        return toSubscriptionPayment(await q(sb.rpc('request_subscription_payment', {
+          plan: input.plan, months: input.months, method: input.method, proof, transaction_no: input.transactionNo,
+        }).single()));
+      } catch (e) {
+        removePhoto(proof);
+        throw e;
+      }
+    },
+
+    cancelSubscriptionPayment: async (paymentId) => q(sb.rpc('cancel_subscription_payment', { payment_id: paymentId })),
 
     proofUrl: async (proof) => {
       const url = (await signedUrls([proof]))(proof);

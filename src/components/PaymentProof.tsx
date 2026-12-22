@@ -75,7 +75,7 @@ export function useRepeatCheck() {
 }
 
 /** Picks the payment screenshot while recording a payment. Optional: the member may send it later. */
-export function ProofPicker({ photo, onChange }: { photo?: string; onChange: (photo?: string) => void }) {
+export function ProofPicker({ photo, onChange, hint }: { photo?: string; onChange: (photo?: string) => void; hint?: string }) {
   const { t } = useTranslation();
   const picker = useRef<HTMLInputElement>(null);
 
@@ -106,7 +106,7 @@ export function ProofPicker({ photo, onChange }: { photo?: string; onChange: (ph
           {t('proof.add')}
         </IonButton>
       )}
-      <p className="muted" style={{ fontSize: 'var(--fs-caption)', marginBottom: 0 }}>{t('proof.hint')}</p>
+      <p className="muted" style={{ fontSize: 'var(--fs-caption)', marginBottom: 0 }}>{hint ?? t('proof.hint')}</p>
     </div>
   );
 }

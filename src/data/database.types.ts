@@ -319,6 +319,25 @@ export type Database = {
           },
         ];
       };
+      gymo_pay_to: {
+        Row: {
+          account_name: string;
+          account_no: string;
+          method: Database["public"]["Enums"]["payment_method"];
+        };
+        ComputedFields: never;
+        Insert: {
+          account_name: string;
+          account_no: string;
+          method: Database["public"]["Enums"]["payment_method"];
+        };
+        Update: {
+          account_name?: string;
+          account_no?: string;
+          method?: Database["public"]["Enums"]["payment_method"];
+        };
+        Relationships: [];
+      };
       gyms: {
         Row: {
           address: string;
@@ -327,7 +346,10 @@ export type Database = {
           id: string;
           join_code: string;
           name: string;
+          on_trial: boolean;
+          paid_until: string;
           phone: string;
+          plan: string;
           pricing: NonNullable<Json>;
           timezone: string;
         };
@@ -339,7 +361,10 @@ export type Database = {
           id?: string;
           join_code: string;
           name: string;
+          on_trial?: boolean;
+          paid_until?: string;
           phone?: string;
+          plan?: string;
           pricing?: NonNullable<Json>;
           timezone?: string;
         };
@@ -350,11 +375,22 @@ export type Database = {
           id?: string;
           join_code?: string;
           name?: string;
+          on_trial?: boolean;
+          paid_until?: string;
           phone?: string;
+          plan?: string;
           pricing?: NonNullable<Json>;
           timezone?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "gyms_plan_fkey";
+            columns: ["plan"];
+            isOneToOne: false;
+            referencedRelation: "subscription_plans";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       membership_pauses: {
         Row: {
@@ -739,6 +775,99 @@ export type Database = {
           },
         ];
       };
+      subscription_payments: {
+        Row: {
+          amount: number;
+          created_at: string;
+          decided_at: string | null;
+          gym_id: string;
+          id: string;
+          method: Database["public"]["Enums"]["payment_method"];
+          months: number;
+          note: string | null;
+          plan: string;
+          proof_path: string;
+          requested_by: string | null;
+          status: string;
+          transaction_no: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          created_at?: string;
+          decided_at?: string | null;
+          gym_id: string;
+          id?: string;
+          method: Database["public"]["Enums"]["payment_method"];
+          months: number;
+          note?: string | null;
+          plan: string;
+          proof_path: string;
+          requested_by?: string | null;
+          status?: string;
+          transaction_no?: string | null;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          decided_at?: string | null;
+          gym_id?: string;
+          id?: string;
+          method?: Database["public"]["Enums"]["payment_method"];
+          months?: number;
+          note?: string | null;
+          plan?: string;
+          proof_path?: string;
+          requested_by?: string | null;
+          status?: string;
+          transaction_no?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "subscription_payments_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "subscription_payments_plan_fkey";
+            columns: ["plan"];
+            isOneToOne: false;
+            referencedRelation: "subscription_plans";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "subscription_payments_requested_by_fkey";
+            columns: ["requested_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      subscription_plans: {
+        Row: {
+          id: string;
+          member_limit: number | null;
+          price: number;
+          sort: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          id: string;
+          member_limit?: number | null;
+          price: number;
+          sort: number;
+        };
+        Update: {
+          id?: string;
+          member_limit?: number | null;
+          price?: number;
+          sort?: number;
+        };
+        Relationships: [];
+      };
       workout_logs: {
         Row: {
           completed: string[];
@@ -827,6 +956,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      cancel_subscription_payment: { Args: { payment_id: string }; Returns: string };
       check_in: {
         Args: { code: string };
         Returns: {
@@ -1075,6 +1205,36 @@ export type Database = {
         SetofOptions: {
           from: "*";
           to: "profiles";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      request_subscription_payment: {
+        Args: {
+          method: Database["public"]["Enums"]["payment_method"];
+          months: number;
+          plan: string;
+          proof: string;
+          transaction_no?: string;
+        };
+        Returns: {
+          amount: number;
+          created_at: string;
+          decided_at: string | null;
+          gym_id: string;
+          id: string;
+          method: Database["public"]["Enums"]["payment_method"];
+          months: number;
+          note: string | null;
+          plan: string;
+          proof_path: string;
+          requested_by: string | null;
+          status: string;
+          transaction_no: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "subscription_payments";
           isOneToOne: true;
           isSetofReturn: false;
         };

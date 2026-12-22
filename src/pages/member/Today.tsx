@@ -2,6 +2,7 @@ import {
   IonButton, IonCheckbox, IonContent, IonIcon, IonItem, IonLabel, IonList, IonNote, IonPage, IonProgressBar, IonRefresher, IonRefresherContent, useIonAlert,
 } from '@ionic/react';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
+import SubscriptionBanner from '../../components/SubscriptionBanner';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -55,6 +56,7 @@ export default function Today() {
       <TabHeader title={gym?.name ?? 'Gymo'} />
       <IonContent fullscreen>
         <LargeTitle title={gym?.name ?? 'Gymo'} above={formatWeekdayDate(new Date(), i18n.language)} />
+        <SubscriptionBanner who="member" />
         <IonRefresher slot="fixed" onIonRefresh={async (e) => { await qc.invalidateQueries(); e.detail.complete(); }}>
           <IonRefresherContent />
         </IonRefresher>

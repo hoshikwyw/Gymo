@@ -125,3 +125,17 @@ export const useProgressPhotos = () => {
   const userId = useSession((s) => s.userId);
   return useQuery({ queryKey: ['progressPhotos', userId], queryFn: () => api.listProgressPhotos(userId!), enabled: !!userId });
 };
+
+export const useSubscriptionPlans = () =>
+  useQuery({ queryKey: ['subscriptionPlans'], queryFn: api.listSubscriptionPlans, staleTime: 60 * 60 * 1000 });
+
+export const usePayTo = () => useQuery({ queryKey: ['payTo'], queryFn: api.listPayTo });
+
+export const useSubscriptionPayments = () => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({
+    queryKey: ['subscriptionPayments', gymId],
+    queryFn: () => api.listSubscriptionPayments(gymId!),
+    enabled: !!gymId,
+  });
+};

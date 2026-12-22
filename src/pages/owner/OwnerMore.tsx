@@ -1,5 +1,5 @@
 import {
-  IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList, IonModal, IonNote,
+  IonBadge, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList, IonModal, IonNote,
   IonPage, IonTextarea, IonTitle, IonToolbar, useIonAlert,
 } from '@ionic/react';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
@@ -16,7 +16,8 @@ import { toast, useAction } from '../../lib/notify';
 import { useIsOwner, useSession } from '../../store/session';
 import { IconTile, SectionHead } from '../../components/Tiles';
 import StaffCard from './StaffCard';
-import { add, calendar, coin, copy, edit, qr, receipt, share, trash, upload } from '../../lib/icons';
+import { subStatusColor, subscriptionState } from '../../lib/subscription';
+import { add, calendar, coin, copy, edit, qr, receipt, share, star, trash, upload } from '../../lib/icons';
 
 /**
  * "More" tab: join code, check-in QR, prices and announcements. The owner also edits the gym,
@@ -111,6 +112,7 @@ export default function OwnerMore() {
             </div>
 
             <IonList inset className="nav-list">
+              {isOwner && <SubscriptionRow gym={gym} />}
               <IonItem routerLink="/owner/more/checkin-qr" detail>
                 <IconTile slot="start" icon={qr} tone="orange" />
                 <IonLabel>{t('checkInQr.title')}</IonLabel>
@@ -201,6 +203,24 @@ export default function OwnerMore() {
         <AnnouncementModal isOpen={announcing} onClose={() => setAnnouncing(false)} />
       </IonContent>
     </IonPage>
+  );
+}
+
+/** The Gymo plan row: its status at a glance, and the way to pay. */
+function SubscriptionRow({ gym }: { gym: Gym }) {
+  const { t } = useTranslation();
+  const state = subscriptionState(gym);
+  return (
+    <IonItem routerLink="/owner/more/subscription" detail>
+      <IconTile slot="start" icon={star} tone={state.status === 'locked' ? 'red' : 'orange'} />
+      <IonLabel>
+        <h3>{t('sub.title')}</h3>
+        <p>{t('sub.planName', { plan: t(`sub.plans.${gym.plan}`) })}</p>
+      </IonLabel>
+      <IonBadge slot="end" color={subStatusColor[state.status]}>
+        {state.status === 'locked' ? t('sub.status.locked') : `${t(`sub.status.${state.status}`)} · ${t('common.days', { count: state.daysLeft })}`}
+      </IonBadge>
+    </IonItem>
   );
 }
 
