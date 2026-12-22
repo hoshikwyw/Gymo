@@ -13,7 +13,7 @@ import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
   Announcement, BodyLog, CheckIn, ClassInput, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
-  PayTo, PlanId, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
+  AdminGym, AdminPayment, PayTo, PlanId, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
 const KEY = 'gymo-db-v1';
@@ -196,8 +196,8 @@ export const mockApi = {
   // ---------- Gymo subscription ----------
   listSubscriptionPlans: (): Promise<SubscriptionPlan[]> => Promise.resolve(SUBSCRIPTION_PLANS),
 
-  /** The demo has no real Gymo accounts to pay to. */
-  listPayTo: (): Promise<PayTo[]> => Promise.resolve([]),
+  /** Empty until the demo's Gymo admin adds an account: the demo never shows a real-looking number to pay to. */
+  listPayTo: () => read((db): PayTo[] => db.payTo ?? []),
 
   listSubscriptionPayments: (gymId: string) =>
     read((db) => (db.subscriptionPayments ?? []).filter((p) => p.gymId === gymId).sort((a, b) => b.createdAt.localeCompare(a.createdAt))),
@@ -226,6 +226,92 @@ export const mockApi = {
       pay.status = 'cancelled';
       pay.decidedAt = new Date().toISOString();
       return paymentId;
+    }),
+
+  // ---------- Gymo admin console ----------
+  /** The demo has no Gymo team. Tests turn the console on with localStorage "gymo-demo-admin" = "1". */
+  isGymoAdmin: (): Promise<boolean> => {
+    try {
+      return Promise.resolve(localStorage.getItem('gymo-demo-admin') === '1');
+    } catch {
+      return Promise.resolve(false);
+    }
+  },
+
+  adminGyms: () =>
+    read((db) => db.gyms.map((g): AdminGym => {
+      const people = db.users.filter((u) => u.gymId === g.id);
+      const owner = people.find((u) => u.role === 'owner');
+      const members = people.filter((u) => u.role === 'member');
+      const visits = db.checkIns.filter((c) => c.gymId === g.id).map((c) => c.at).sort();
+      return {
+        id: g.id, name: g.name, phone: g.phone, address: g.address, createdAt: owner?.createdAt ?? new Date().toISOString(),
+        plan: g.plan ?? 'starter', onTrial: g.onTrial ?? true, paidUntil: g.paidUntil ?? addDays(new Date(), 23).toISOString(),
+        ownerName: owner?.name, ownerPhone: owner?.phone, members: members.length,
+        activeMembers: members.filter((m) => m.membershipEnd && m.membershipEnd > new Date().toISOString()).length,
+        lastCheckIn: visits.at(-1),
+        pending: (db.subscriptionPayments ?? []).some((p) => p.gymId === g.id && p.status === 'pending'),
+      };
+    })),
+
+  adminPayments: () =>
+    read((db) => {
+      const all = db.subscriptionPayments ?? [];
+      return all.map((p): AdminPayment => {
+        const gym = db.gyms.find((g) => g.id === p.gymId);
+        const owner = db.users.find((u) => u.gymId === p.gymId && u.role === 'owner');
+        return {
+          ...p, gymName: gym?.name ?? '', ownerName: owner?.name, ownerPhone: owner?.phone,
+          sameNumber: !!p.transactionNo && all.some((x) => x.id !== p.id && x.transactionNo === p.transactionNo
+            && (x.status === 'pending' || x.status === 'approved')),
+        };
+      }).sort((a, b) => Number(a.status !== 'pending') - Number(b.status !== 'pending') || b.createdAt.localeCompare(a.createdAt));
+    }),
+
+  adminApprovePayment: (paymentId: string) =>
+    write((db) => {
+      const pay = must((db.subscriptionPayments ?? []).find((p) => p.id === paymentId && p.status === 'pending'));
+      const gym = must(db.gyms.find((g) => g.id === pay.gymId));
+      pay.status = 'approved';
+      pay.decidedAt = new Date().toISOString();
+      const from = new Date(Math.max(new Date(gym.paidUntil ?? 0).getTime(), Date.now()));
+      gym.plan = pay.plan;
+      gym.onTrial = false;
+      gym.paidUntil = addMonths(from, pay.months).toISOString();
+      return gym;
+    }),
+
+  adminRejectPayment: (paymentId: string, reason: string) =>
+    write((db) => {
+      if (!reason.trim() || reason.length > 300) throw new AppError('errors.invalidInput');
+      const pay = must((db.subscriptionPayments ?? []).find((p) => p.id === paymentId && p.status === 'pending'));
+      pay.status = 'rejected';
+      pay.note = reason.trim();
+      pay.decidedAt = new Date().toISOString();
+      return paymentId;
+    }),
+
+  adminSetGymSubscription: (gymId: string, input: { plan: PlanId; paidUntil: string; onTrial: boolean }) =>
+    write((db) => {
+      if (!SUBSCRIPTION_PLANS.some((p) => p.id === input.plan) || new Date(input.paidUntil) > addDays(new Date(), 3 * 365)) {
+        throw new AppError('errors.invalidInput');
+      }
+      return Object.assign(must(db.gyms.find((g) => g.id === gymId)), input);
+    }),
+
+  adminSetPayTo: (account: PayTo) =>
+    write((db) => {
+      const clean = { method: account.method, accountName: account.accountName.trim(), accountNo: account.accountNo.trim() };
+      if (clean.method === 'cash' || !clean.accountName || clean.accountName.length > 80 || clean.accountNo.length < 4 || clean.accountNo.length > 40) {
+        throw new AppError('errors.invalidInput');
+      }
+      db.payTo = [...(db.payTo ?? []).filter((p) => p.method !== clean.method), clean];
+      return clean;
+    }),
+
+  adminRemovePayTo: (method: PaymentMethod) =>
+    write((db) => {
+      db.payTo = (db.payTo ?? []).filter((p) => p.method !== method);
     }),
 
   updateGym: (gymId: string, patch: Partial<Omit<Gym, 'id'>>) =>

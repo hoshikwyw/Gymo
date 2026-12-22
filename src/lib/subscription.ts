@@ -4,7 +4,7 @@
  *   grace           GRACE_DAYS more: everything still works, the owner is reminded
  *   locked          read-only: nothing new can be recorded, nothing is deleted, export still works
  */
-import type { Gym } from '../data/types';
+import type { Gym, SubscriptionPayment } from '../data/types';
 
 export const GRACE_DAYS = 7;
 /** How many days before the end the owner starts being reminded. */
@@ -35,6 +35,13 @@ export const subStatusColor: Record<SubscriptionStatus, string> = {
 /** A new payment adds its months from here: the paid end, or today when that has passed. */
 export const renewFrom = (gym: Pick<Gym, 'paidUntil'>, now = new Date()) =>
   new Date(Math.max(new Date(gym.paidUntil).getTime(), now.getTime()));
+
+/** Ks Gymo confirmed this calendar month. */
+export const confirmedThisMonth = (payments: SubscriptionPayment[], now = new Date()) =>
+  payments
+    .filter((p) => p.status === 'approved' && p.decidedAt && new Date(p.decidedAt).getMonth() === now.getMonth()
+      && new Date(p.decidedAt).getFullYear() === now.getFullYear())
+    .reduce((sum, p) => sum + p.amount, 0);
 
 /** Whether the owner should see a reminder: the end is near, or already passed. */
 export const needsReminder = (s: ReturnType<typeof subscriptionState>) =>

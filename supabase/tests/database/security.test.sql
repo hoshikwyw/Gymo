@@ -3,7 +3,7 @@
 -- they can and cannot do. Everything is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(267);
+select plan(298);
 
 -- Ids from seed.sql
 --   gym       10000000-…-01  Power House Gym (code POWER1)
@@ -687,6 +687,51 @@ select throws_ok($$insert into public.comments (post_id, text) values ('60000000
 select lives_ok($$update public.profiles set name = 'Ko Htet Aung' where auth_user_id = '30000000-0000-4000-8000-000000000003'$$, 'people can still change their own name');
 reset role;
 select is(private.gym_status((select gym_id from public.profiles where auth_user_id = '30000000-0000-4000-8000-0000000000a3')), 'trial', 'other gyms are not affected');
+
+-- ---------------------------------------------------------------- Gymo admin console
+select is(private.add_gymo_admin('09 999 888 777'), '30000000-0000-4000-8000-0000000000a3'::uuid, 'a login becomes a Gymo admin');
+select throws_like($$select private.add_gymo_admin('09 111 222 333')$$, 'No Gymo login uses%', 'only an existing login can');
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001", "role": "authenticated"}';
+select ok(not public.am_i_gymo_admin(), 'a gym owner is not an admin');
+select throws_ok($$select * from public.admin_gyms()$$, 'P0001', 'errors.notAllowed', 'so cannot list the gyms');
+select throws_ok($$select * from public.admin_subscription_payments()$$, 'P0001', 'errors.notAllowed', 'or every payment to Gymo');
+select throws_ok($$select public.admin_approve_payment((select id from public.subscription_payments where status = 'pending'))$$, 'P0001', 'errors.notAllowed', 'or confirm their own payment');
+select throws_ok($$select public.admin_set_gym_subscription('10000000-0000-4000-8000-000000000001', 'multi', now() + interval '1 year', false)$$, 'P0001', 'errors.notAllowed', 'or give their gym free time');
+select throws_ok($$select public.admin_set_pay_to('kbzpay', 'Me', '09 123 456 789')$$, 'P0001', 'errors.notAllowed', 'or change where gyms pay');
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-0000000000a3", "role": "authenticated"}';
+select ok(public.am_i_gymo_admin(), 'the admin is one');
+select is((select status from public.admin_gyms() where id = '10000000-0000-4000-8000-000000000001'), 'locked', 'and sees every gym with its status');
+select ok((select pending and owner_name = 'Ko Zaw' from public.admin_gyms() where id = '10000000-0000-4000-8000-000000000001'), 'its owner and its waiting payment');
+select is((select status from public.admin_subscription_payments() limit 1), 'pending', 'waiting payments come first');
+select ok((select same_number from public.admin_subscription_payments() where status = 'pending'), 'a reused transaction number is marked');
+select is((select count(*)::int from storage.objects where name like '%/billing/%'), 4, 'the admin opens every gym''s payment screenshots');
+select is_empty($$select 1 from storage.objects where name like '%/payments/%'$$, 'but not their members'' payments');
+select throws_ok($$select public.admin_reject_payment((select id from public.admin_subscription_payments() where status = 'pending'), '  ')$$, 'P0001', 'errors.invalidInput', 'a refusal needs a reason');
+select lives_ok($$select public.admin_approve_payment((select id from public.admin_subscription_payments() where status = 'pending'))$$, 'the admin confirms the payment of a locked gym');
+select is(private.gym_status('10000000-0000-4000-8000-000000000001'), 'active', 'which unlocks it');
+select lives_ok($$select public.admin_set_gym_subscription('10000000-0000-4000-8000-000000000001', 'multi', now() + interval '40 days', true)$$, 'the admin sets a plan and trial by hand');
+select ok((select plan = 'multi' and on_trial from public.admin_gyms() where id = '10000000-0000-4000-8000-000000000001'), 'and it is saved');
+select throws_ok($$select public.admin_set_gym_subscription('10000000-0000-4000-8000-000000000001', 'multi', now() + interval '5 years', false)$$, 'P0001', 'errors.invalidInput', 'but not years ahead');
+select lives_ok($$select public.admin_set_pay_to('kbzpay', 'Gymo', '09 777 000 111')$$, 'the admin adds a wallet account');
+select lives_ok($$select public.admin_set_pay_to('kbzpay', ' Gymo ', ' 09 777 000 222 ')$$, 'and changes it');
+select results_eq($$select account_name, account_no from public.gymo_pay_to$$, $$values ('Gymo', '09 777 000 222')$$, 'one account per wallet, trimmed');
+select throws_ok($$select public.admin_set_pay_to('cash', 'Gymo', '0000')$$, 'P0001', 'errors.invalidInput', 'not cash');
+select lives_ok($$select public.admin_remove_pay_to('kbzpay')$$, 'the admin removes an account');
+select is_empty($$select 1 from public.gymo_pay_to$$, 'and it is gone');
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001", "role": "authenticated"}';
+select lives_ok($$select public.request_subscription_payment('starter', 1, 'wavepay', '10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000001/billing/91000000-0000-4000-8000-000000000004.jpg')$$, 'the owner sends another payment');
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-0000000000a3", "role": "authenticated"}';
+select lives_ok($$select public.admin_reject_payment((select id from public.admin_subscription_payments() where status = 'pending'), 'Amount not received')$$, 'the admin refuses it with a reason');
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001", "role": "authenticated"}';
+select results_eq($$select status, note from public.subscription_payments where proof_path like '%91000000-0000-4000-8000-000000000004.jpg'$$, $$values ('rejected', 'Amount not received')$$, 'the owner sees why');
+reset role;
+update public.gyms set paid_until = now() - interval '8 days' where id = '10000000-0000-4000-8000-000000000001';
+set local role authenticated;
+set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000001", "role": "authenticated"}';
+select set_config('gymo.admin', 'on', true);
+select throws_ok($$insert into public.announcements (gym_id, title) values ('10000000-0000-4000-8000-000000000001', 'Hi')$$, 'P0001', 'errors.gymLocked', 'the admin switch does nothing for others');
+reset role;
 
 select * from finish();
 rollback;

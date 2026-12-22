@@ -12,7 +12,7 @@ import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
   Announcement, BodyLog, CheckIn, ClassInput, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
-  PlanId, Reminder, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
+  AdminGym, AdminPayment, PlanId, Reminder, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
 type Tables = Database['public']['Tables'];
@@ -484,6 +484,42 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
     },
 
     cancelSubscriptionPayment: async (paymentId) => q(sb.rpc('cancel_subscription_payment', { payment_id: paymentId })),
+
+    // ---------- Gymo admin console ----------
+    isGymoAdmin: async () => (await sb.auth.getSession()).data.session ? q(sb.rpc('am_i_gymo_admin')) : false,
+
+    adminGyms: async () =>
+      (await q(sb.rpc('admin_gyms'))).map((r): AdminGym => ({
+        id: r.id, name: r.name, phone: r.phone, address: r.address, createdAt: r.created_at, plan: r.plan as PlanId,
+        onTrial: r.on_trial, paidUntil: r.paid_until, ownerName: r.owner_name ?? undefined, ownerPhone: r.owner_phone ?? undefined,
+        members: r.members, activeMembers: r.active_members, lastCheckIn: r.last_check_in ?? undefined, pending: r.pending,
+      })),
+
+    adminPayments: async () =>
+      (await q(sb.rpc('admin_subscription_payments'))).map((r): AdminPayment => ({
+        ...toSubscriptionPayment({ ...r, requested_by: null }), gymName: r.gym_name, ownerName: r.owner_name ?? undefined,
+        ownerPhone: r.owner_phone ?? undefined, sameNumber: r.same_number,
+      })),
+
+    adminApprovePayment: async (paymentId) => toGym(await q(sb.rpc('admin_approve_payment', { payment_id: paymentId }).single())),
+
+    adminRejectPayment: async (paymentId, reason) => q(sb.rpc('admin_reject_payment', { payment_id: paymentId, reason })),
+
+    adminSetGymSubscription: async (gymId, input) =>
+      toGym(await q(sb.rpc('admin_set_gym_subscription', {
+        gym: gymId, plan: input.plan, paid_until: input.paidUntil, on_trial: input.onTrial,
+      }).single())),
+
+    adminSetPayTo: async (account) => {
+      const r = await q(sb.rpc('admin_set_pay_to', {
+        method: account.method, account_name: account.accountName, account_no: account.accountNo,
+      }));
+      return { method: r.method, accountName: r.account_name, accountNo: r.account_no };
+    },
+
+    adminRemovePayTo: async (method) => {
+      await q(sb.rpc('admin_remove_pay_to', { method }));
+    },
 
     proofUrl: async (proof) => {
       const url = (await signedUrls([proof]))(proof);

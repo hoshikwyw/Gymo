@@ -139,3 +139,13 @@ export const useSubscriptionPayments = () => {
     enabled: !!gymId,
   });
 };
+
+/** Whether this login is on the Gymo team. */
+export const useIsGymoAdmin = () => {
+  const userId = useSession((s) => s.userId);
+  return useQuery({ queryKey: ['gymoAdmin', userId], queryFn: api.isGymoAdmin, enabled: !!userId, staleTime: 10 * 60 * 1000 });
+};
+
+export const useAdminGyms = () => useQuery({ queryKey: ['admin', 'gyms'], queryFn: api.adminGyms });
+
+export const useAdminPayments = () => useQuery({ queryKey: ['admin', 'payments'], queryFn: api.adminPayments });

@@ -1073,3 +1073,21 @@ html.lang-my .auth-form .form-group ion-input, html.lang-my ion-input.input-fill
 .sub-banner > div { flex: 1; min-width: 0; }
 .sub-banner p { margin: 0; font-size: var(--fs-body); line-height: 1.45; }
 .sub-banner ion-button { margin: 10px 0 0; min-height: 44px; }
+
+/* ---------- Gymo admin console ---------- */
+.admin-filter { margin-top: 12px; }
+.admin-amount { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-variant-numeric: tabular-nums; }
+.admin-amount strong { font-size: var(--fs-body); white-space: nowrap; }
+.admin-warn { color: var(--text-warning) !important; font-weight: 600; }
+.admin-warn-box { margin: 0; padding: 10px 12px; border-radius: var(--r-small); background: rgba(var(--ion-color-warning-rgb), var(--tint)); font-size: var(--fs-body); }
+.admin-details { display: flex; flex-direction: column; gap: 10px; }
+.stack > .admin-details { margin: 0; }
+.admin-detail { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: var(--fs-body); }
+.admin-detail > span { color: var(--gymo-muted); flex-shrink: 0; }
+.admin-detail > strong { text-align: end; font-weight: 600; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.admin-proof { display: block; border-radius: var(--r-small); overflow: hidden; }
+.admin-proof img { display: block; width: 100%; max-height: 420px; }
+.admin-toggle { display: block; font-size: var(--fs-body); }
+.admin-toggle-hint { display: block; font-size: var(--fs-caption); white-space: normal; margin-top: 2px; }
+.admin-joined { margin: 0; font-size: var(--fs-caption); }
+.admin-hint { margin-top: 12px; }

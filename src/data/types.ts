@@ -53,6 +53,34 @@ export interface SubscriptionPayment {
   decidedAt?: string;
 }
 
+/** A gym as the Gymo admin console sees it. */
+export interface AdminGym {
+  id: string;
+  name: string;
+  phone: string;
+  address: string;
+  createdAt: string;
+  plan: PlanId;
+  onTrial: boolean;
+  paidUntil: string;
+  ownerName?: string;
+  ownerPhone?: string;
+  members: number;
+  activeMembers: number;
+  lastCheckIn?: string;
+  /** A payment to Gymo is waiting to be confirmed. */
+  pending: boolean;
+}
+
+/** A payment to Gymo with its gym, for the admin console. */
+export interface AdminPayment extends SubscriptionPayment {
+  gymName: string;
+  ownerName?: string;
+  ownerPhone?: string;
+  /** Another payment to Gymo already used this transaction number. */
+  sameNumber: boolean;
+}
+
 /** Wall-clock times in the gym's time zone, "HH:MM". */
 export interface OpenHours { open: string; close: string }
 export type WeekHours = (OpenHours | null)[];
@@ -289,4 +317,5 @@ export interface Db {
   reminders?: Reminder[];
   /** Missing in demo data saved before subscriptions. */
   subscriptionPayments?: SubscriptionPayment[];
+  payTo?: PayTo[];
 }

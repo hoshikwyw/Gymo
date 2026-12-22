@@ -956,6 +956,117 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      admin_approve_payment: {
+        Args: { payment_id: string };
+        Returns: {
+          address: string;
+          created_at: string;
+          hours: Json | null;
+          id: string;
+          join_code: string;
+          name: string;
+          on_trial: boolean;
+          paid_until: string;
+          phone: string;
+          plan: string;
+          pricing: NonNullable<Json>;
+          timezone: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "gyms";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_gyms: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          active_members: number;
+          address: string;
+          created_at: string;
+          id: string;
+          last_check_in: string;
+          members: number;
+          name: string;
+          on_trial: boolean;
+          owner_name: string;
+          owner_phone: string;
+          paid_until: string;
+          pending: boolean;
+          phone: string;
+          plan: string;
+          status: string;
+        }[];
+      };
+      admin_reject_payment: { Args: { payment_id: string; reason: string }; Returns: string };
+      admin_remove_pay_to: {
+        Args: { method: Database["public"]["Enums"]["payment_method"] };
+        Returns: undefined;
+      };
+      admin_set_gym_subscription: {
+        Args: { gym: string; on_trial: boolean; paid_until: string; plan: string };
+        Returns: {
+          address: string;
+          created_at: string;
+          hours: Json | null;
+          id: string;
+          join_code: string;
+          name: string;
+          on_trial: boolean;
+          paid_until: string;
+          phone: string;
+          plan: string;
+          pricing: NonNullable<Json>;
+          timezone: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "gyms";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_set_pay_to: {
+        Args: {
+          account_name: string;
+          account_no: string;
+          method: Database["public"]["Enums"]["payment_method"];
+        };
+        Returns: {
+          account_name: string;
+          account_no: string;
+          method: Database["public"]["Enums"]["payment_method"];
+        };
+        SetofOptions: {
+          from: "*";
+          to: "gymo_pay_to";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_subscription_payments: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          amount: number;
+          created_at: string;
+          decided_at: string;
+          gym_id: string;
+          gym_name: string;
+          id: string;
+          method: Database["public"]["Enums"]["payment_method"];
+          months: number;
+          note: string;
+          owner_name: string;
+          owner_phone: string;
+          plan: string;
+          proof_path: string;
+          same_number: boolean;
+          status: string;
+          transaction_no: string;
+        }[];
+      };
+      am_i_gymo_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       cancel_subscription_payment: { Args: { payment_id: string }; Returns: string };
       check_in: {
         Args: { code: string };
