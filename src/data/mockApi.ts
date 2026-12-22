@@ -13,7 +13,7 @@ import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
   Announcement, BodyLog, CheckIn, ClassInput, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
-  AdminGym, AdminPayment, PayTo, PlanId, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
+  AdminGym, AdminIncomeMonth, AdminPayment, PayTo, PlanId, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
 const KEY = 'gymo-db-v1';
@@ -319,12 +319,15 @@ export const mockApi = {
       const owner = people.find((u) => u.role === 'owner');
       const members = people.filter((u) => u.role === 'member');
       const visits = db.checkIns.filter((c) => c.gymId === g.id).map((c) => c.at).sort();
+      const demo = db.demoGymStats?.[g.id];
       return {
-        id: g.id, name: g.name, phone: g.phone, address: g.address, createdAt: owner?.createdAt ?? new Date().toISOString(),
+        id: g.id, name: g.name, phone: g.phone, address: g.address,
+        createdAt: owner?.createdAt ?? demo?.createdAt ?? new Date().toISOString(),
         plan: g.plan ?? 'starter', onTrial: g.onTrial ?? true, paidUntil: g.paidUntil ?? addDays(new Date(), 23).toISOString(),
-        ownerName: owner?.name, ownerPhone: owner?.phone, members: members.length,
-        activeMembers: members.filter((m) => m.membershipEnd && m.membershipEnd > new Date().toISOString()).length,
-        lastCheckIn: visits.at(-1),
+        ownerName: owner?.name ?? demo?.ownerName, ownerPhone: owner?.phone ?? demo?.ownerPhone,
+        members: demo?.members ?? members.length,
+        activeMembers: demo?.activeMembers ?? members.filter((m) => m.membershipEnd && m.membershipEnd > new Date().toISOString()).length,
+        lastCheckIn: demo ? demo.lastCheckIn : visits.at(-1),
         pending: (db.subscriptionPayments ?? []).some((p) => p.gymId === g.id && p.status === 'pending'),
       };
     })),
@@ -335,12 +338,30 @@ export const mockApi = {
       return all.map((p): AdminPayment => {
         const gym = db.gyms.find((g) => g.id === p.gymId);
         const owner = db.users.find((u) => u.gymId === p.gymId && u.role === 'owner');
+        const demo = p.gymId ? db.demoGymStats?.[p.gymId] : undefined;
         return {
-          ...p, gymName: gym?.name ?? p.gymName ?? '', ownerName: owner?.name, ownerPhone: owner?.phone,
+          ...p, gymName: gym?.name ?? p.gymName ?? '', ownerName: owner?.name ?? demo?.ownerName, ownerPhone: owner?.phone ?? demo?.ownerPhone,
           sameNumber: !!p.transactionNo && all.some((x) => x.id !== p.id && x.transactionNo === p.transactionNo
             && (x.status === 'pending' || x.status === 'approved')),
         };
       }).sort((a, b) => Number(a.status !== 'pending') - Number(b.status !== 'pending') || b.createdAt.localeCompare(a.createdAt));
+    }),
+
+  /** The last 12 months, oldest first, like public.admin_income_by_month() (here in the browser's time zone). */
+  adminIncomeByMonth: () =>
+    read((db): AdminIncomeMonth[] => {
+      const now = new Date();
+      return Array.from({ length: 12 }, (_, i) => {
+        const start = new Date(now.getFullYear(), now.getMonth() - 11 + i, 1);
+        const end = new Date(start.getFullYear(), start.getMonth() + 1, 1);
+        const paid = (db.subscriptionPayments ?? []).filter((p) => p.status === 'approved' && p.decidedAt
+          && new Date(p.decidedAt) >= start && new Date(p.decidedAt) < end);
+        return {
+          month: `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}-01`,
+          amount: paid.reduce((sum, p) => sum + p.amount, 0),
+          payments: paid.length,
+        };
+      });
     }),
 
   adminApprovePayment: (paymentId: string) =>

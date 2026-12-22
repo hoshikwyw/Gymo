@@ -1018,6 +1018,10 @@ export type Database = {
           status: string;
         }[];
       };
+      admin_income_by_month: {
+        Args: Record<PropertyKey, never>;
+        Returns: { amount: number; month: string; payments: number }[];
+      };
       admin_reject_payment: { Args: { payment_id: string; reason: string }; Returns: string };
       admin_remove_pay_to: {
         Args: { method: Database["public"]["Enums"]["payment_method"] };

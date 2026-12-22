@@ -150,5 +150,7 @@ export const useAdminGyms = () => useQuery({ queryKey: ['admin', 'gyms'], queryF
 
 export const useAdminPayments = () => useQuery({ queryKey: ['admin', 'payments'], queryFn: api.adminPayments });
 
+export const useAdminIncome = () => useQuery({ queryKey: ['admin', 'income'], queryFn: api.adminIncomeByMonth });
+
 /** Gymo's support phone, also before logging in; null until Gymo sets one. */
 export const useSupportPhone = () => useQuery({ queryKey: ['supportPhone'], queryFn: api.supportPhone, staleTime: 60 * 60 * 1000 });

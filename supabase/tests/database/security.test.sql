@@ -3,7 +3,7 @@
 -- they can and cannot do. Everything is rolled back at the end.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(325);
+select plan(328);
 
 -- Ids from seed.sql
 --   gym       10000000-…-01  Power House Gym (code POWER1)
@@ -699,6 +699,7 @@ select throws_ok($$select * from public.admin_subscription_payments()$$, 'P0001'
 select throws_ok($$select public.admin_approve_payment((select id from public.subscription_payments where status = 'pending'))$$, 'P0001', 'errors.notAllowed', 'or confirm their own payment');
 select throws_ok($$select public.admin_set_gym_subscription('10000000-0000-4000-8000-000000000001', 'multi', now() + interval '1 year', false)$$, 'P0001', 'errors.notAllowed', 'or give their gym free time');
 select throws_ok($$select public.admin_set_pay_to('kbzpay', 'Me', '09 123 456 789')$$, 'P0001', 'errors.notAllowed', 'or change where gyms pay');
+select throws_ok($$select * from public.admin_income_by_month()$$, 'P0001', 'errors.notAllowed', 'or see Gymo''s income');
 set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-0000000000a3", "role": "authenticated"}';
 select ok(public.am_i_gymo_admin(), 'the admin is one');
 select is((select status from public.admin_gyms() where id = '10000000-0000-4000-8000-000000000001'), 'locked', 'and sees every gym with its status');
@@ -710,6 +711,8 @@ select is_empty($$select 1 from storage.objects where name like '%/payments/%'$$
 select throws_ok($$select public.admin_reject_payment((select id from public.admin_subscription_payments() where status = 'pending'), '  ')$$, 'P0001', 'errors.invalidInput', 'a refusal needs a reason');
 select lives_ok($$select public.admin_approve_payment((select id from public.admin_subscription_payments() where status = 'pending'))$$, 'the admin confirms the payment of a locked gym');
 select is(private.gym_status('10000000-0000-4000-8000-000000000001'), 'active', 'which unlocks it');
+select is((select count(*)::int from public.admin_income_by_month()), 12, 'the admin sees income for 12 months');
+select ok((select amount > 0 and payments >= 1 from public.admin_income_by_month() order by month desc limit 1), 'with the payment just confirmed in this month');
 select lives_ok($$select public.admin_set_gym_subscription('10000000-0000-4000-8000-000000000001', 'multi', now() + interval '40 days', true)$$, 'the admin sets a plan and trial by hand');
 select ok((select plan = 'multi' and on_trial from public.admin_gyms() where id = '10000000-0000-4000-8000-000000000001'), 'and it is saved');
 select throws_ok($$select public.admin_set_gym_subscription('10000000-0000-4000-8000-000000000001', 'multi', now() + interval '5 years', false)$$, 'P0001', 'errors.invalidInput', 'but not years ahead');

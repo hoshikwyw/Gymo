@@ -83,6 +83,9 @@ export interface AdminPayment extends SubscriptionPayment {
   sameNumber: boolean;
 }
 
+/** Money Gymo confirmed in one month (Myanmar time), for the admin dashboard. month: "YYYY-MM-01". */
+export interface AdminIncomeMonth { month: string; amount: number; payments: number }
+
 /** Wall-clock times in the gym's time zone, "HH:MM". */
 export interface OpenHours { open: string; close: string }
 export type WeekHours = (OpenHours | null)[];
@@ -323,4 +326,18 @@ export interface Db {
   subscriptionPayments?: SubscriptionPayment[];
   payTo?: PayTo[];
   supportPhone?: string;
+  /**
+   * Demo only: the other gyms in the admin console have no members or visits of their own,
+   * so their owner and numbers live here, by gym id.
+   */
+  demoGymStats?: Record<string, DemoGymStats>;
+}
+
+export interface DemoGymStats {
+  ownerName: string;
+  ownerPhone: string;
+  createdAt: string;
+  members: number;
+  activeMembers: number;
+  lastCheckIn?: string;
 }

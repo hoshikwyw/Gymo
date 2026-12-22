@@ -19,8 +19,9 @@ import { call, coin, hourglass, key, lock, receipt, people } from '../../lib/ico
 import { toast, useAction } from '../../lib/notify';
 import { confirmedThisMonth, renewFrom, subStatusColor, subscriptionState } from '../../lib/subscription';
 import { useSession } from '../../store/session';
+import Overview from './Overview';
 
-type Tab = 'payments' | 'gyms' | 'accounts';
+type Tab = 'overview' | 'payments' | 'gyms' | 'accounts';
 const WALLETS: PaymentMethod[] = ['kbzpay', 'wavepay', 'ayapay'];
 const payColor: Record<AdminPayment['status'], string> = {
   pending: 'warning', approved: 'success', rejected: 'danger', cancelled: 'medium',
@@ -37,7 +38,9 @@ export default function AdminConsole() {
 function Console() {
   const { t } = useTranslation();
   const role = useSession((s) => s.role);
-  const [tab, setTab] = useState<Tab>('payments');
+  const [tab, setTab] = useState<Tab>('overview');
+  const [gymFilter, setGymFilter] = useState<GymFilter>('all');
+  const [openGym, setOpenGym] = useState<string>();
   const gyms = useAdminGyms();
   const payments = useAdminPayments();
   const list = payments.data ?? [];
@@ -63,12 +66,27 @@ function Console() {
           <StatTile icon={lock} tone="red" value={late} label={t('admin.late')} />
         </div>
         <div className="pad">
-          <IonSegment value={tab} onIonChange={(e) => setTab(e.detail.value as Tab)}>
+          <IonSegment className="admin-tabs" value={tab} onIonChange={(e) => setTab(e.detail.value as Tab)}>
+            <IonSegmentButton value="overview"><IonLabel>{t('admin.tabOverview')}</IonLabel></IonSegmentButton>
             <IonSegmentButton value="payments"><IonLabel>{t('admin.tabPayments')}</IonLabel></IonSegmentButton>
             <IonSegmentButton value="gyms"><IonLabel>{t('admin.tabGyms')}</IonLabel></IonSegmentButton>
             <IonSegmentButton value="accounts"><IonLabel>{t('admin.tabAccounts')}</IonLabel></IonSegmentButton>
           </IonSegment>
         </div>
+        {tab === 'overview' && (
+          <Loaded query={gyms}>
+            <Overview
+              gyms={gyms.data ?? []}
+              onOpenGym={setOpenGym}
+              onShowGyms={(status) => { setGymFilter(status); setTab('gyms'); }}
+            />
+            <GymSheet
+              gym={gyms.data?.find((g) => g.id === openGym)}
+              payments={list.filter((p) => p.gymId === openGym)}
+              onClose={() => setOpenGym(undefined)}
+            />
+          </Loaded>
+        )}
         {tab === 'payments' && (
           <Loaded query={payments}>
             <PaymentsTab payments={list} gyms={gyms.data ?? []} />
@@ -76,7 +94,7 @@ function Console() {
         )}
         {tab === 'gyms' && (
           <Loaded query={gyms}>
-            <GymsTab gyms={gyms.data ?? []} payments={list} />
+            <GymsTab gyms={gyms.data ?? []} payments={list} filter={gymFilter} setFilter={setGymFilter} />
           </Loaded>
         )}
         {tab === 'accounts' && <AccountsTab />}
@@ -279,11 +297,12 @@ function PaymentSheet({ payment, gym, onClose }: { payment?: AdminPayment; gym?:
 
 type GymFilter = 'all' | 'trial' | 'active' | 'grace' | 'locked';
 
-function GymsTab({ gyms, payments }: { gyms: AdminGym[]; payments: AdminPayment[] }) {
+function GymsTab({ gyms, payments, filter, setFilter }: {
+  gyms: AdminGym[]; payments: AdminPayment[]; filter: GymFilter; setFilter: (f: GymFilter) => void;
+}) {
   const { t, i18n: { language: lang } } = useTranslation();
   const names = useNames();
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState<GymFilter>('all');
   const [openId, setOpenId] = useState<string>();
   const words = search.trim().toLowerCase();
   const digits = words.replace(/\D/g, '');

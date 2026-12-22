@@ -16,11 +16,16 @@ type Props = {
   /** Header of the first column of the screen-reader table. */
   nameHeader: string;
   valueHeader: string;
+  /** Short number for the gridlines and the tallest bar ("250k"). Default: 250,000. */
+  short?: (value: number) => string;
+  /** Number in the screen-reader table ("250,000 Ks"). Default: 250000. */
+  full?: (value: number) => string;
+  /** Room for the gridline numbers on the left, in chart units. */
+  left?: number;
 };
 
 const W = 340;
 const H = 150;
-const LEFT = 26;
 const BOTTOM = 20;
 const TOP = 16;
 const MAX_BAR = 24;
@@ -38,7 +43,10 @@ const niceMax = (n: number) => {
  * readout line above the chart; the tallest bar carries the only direct label. A hidden table
  * gives screen readers every value.
  */
-export default function BarChart({ values, names, showTick, tick, describe, hint, title, nameHeader, valueHeader }: Props) {
+export default function BarChart({
+  values, names, showTick, tick, describe, hint, title, nameHeader, valueHeader,
+  short = (v) => v.toLocaleString('en-US'), full = String, left: LEFT = 26,
+}: Props) {
   const [sel, setSel] = useState<number | null>(null);
   const tableId = useId();
   const n = values.length;
@@ -73,7 +81,7 @@ export default function BarChart({ values, names, showTick, tick, describe, hint
         {[0, top / 2, top].map((v) => (
           <g key={v}>
             <line x1={LEFT} x2={W} y1={y(v)} y2={y(v)} className="chart-grid" />
-            <text x={LEFT - 6} y={y(v) + 4} className="chart-axis" textAnchor="end">{v.toLocaleString('en-US')}</text>
+            <text x={LEFT - 6} y={y(v) + 4} className="chart-axis" textAnchor="end">{short(v)}</text>
           </g>
         ))}
         {values.map((v, i) => {
@@ -91,7 +99,7 @@ export default function BarChart({ values, names, showTick, tick, describe, hint
                 />
               )}
               {i === peak && sel === null && (
-                <text x={cx} y={yb - h - 4} className="chart-value" textAnchor="middle">{v}</text>
+                <text x={cx} y={yb - h - 4} className="chart-value" textAnchor="middle">{short(v)}</text>
               )}
               {showTick(i) && (
                 <text x={cx} y={H - 5} className="chart-axis" textAnchor="middle">{tick(i)}</text>
@@ -117,7 +125,7 @@ export default function BarChart({ values, names, showTick, tick, describe, hint
         </thead>
         <tbody>
           {values.map((v, i) => (
-            <tr key={i}><th scope="row">{names[i]}</th><td>{v}</td></tr>
+            <tr key={i}><th scope="row">{names[i]}</th><td>{full(v)}</td></tr>
           ))}
         </tbody>
       </table>

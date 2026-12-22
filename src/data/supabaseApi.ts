@@ -562,6 +562,9 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
         ownerPhone: r.owner_phone ?? undefined, sameNumber: r.same_number,
       })),
 
+    adminIncomeByMonth: async () =>
+      (await q(sb.rpc('admin_income_by_month'))).map((r) => ({ month: r.month, amount: Number(r.amount), payments: r.payments })),
+
     adminApprovePayment: async (paymentId) => toGym(await q(sb.rpc('admin_approve_payment', { payment_id: paymentId }).single())),
 
     adminRejectPayment: async (paymentId, reason) => q(sb.rpc('admin_reject_payment', { payment_id: paymentId, reason })),

@@ -68,6 +68,15 @@ from outside.
    and the **wallet accounts** gyms pay Gymo to (KBZPay, WavePay…).
 4. Do the same on staging with a test phone, to try payments there.
 
+The console opens on **Overview**, the daily check for the Gymo team:
+- **Plan income a month**: what the plans of paying gyms add up to, and how much of it is from gyms paying late.
+- **Free trial, new gyms, trial to paid** (gyms that paid at least once, out of those whose trial is over)
+  and active members across all gyms.
+- **Income confirmed**: the payments you confirmed in each of the last 6 months (summed in the database, in Myanmar time).
+- **Gyms by status and plan**: tap a status to open the Gyms tab filtered to it.
+- **Needs attention**: gyms paying late, paid time or trial ending within 7 days, no check-in for 14 days
+  (or none since joining a week ago), and gyms at 90% of their plan's member limit. Tap one to call or change its plan.
+
 ## 4. Crash reports (Sentry)
 
 Without this, you only hear about a crash when a gym owner calls. With it, every crash comes with what

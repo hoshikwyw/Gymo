@@ -1107,6 +1107,30 @@ html.lang-my .auth-form .form-group ion-input, html.lang-my ion-input.input-fill
 .admin-joined { margin: 0; font-size: var(--fs-caption); }
 .admin-hint { margin-top: 12px; }
 
+/* Four tabs: each as wide as its label needs, so long Burmese labels are not cut on small phones. */
+.admin-tabs { grid-auto-columns: minmax(max-content, 1fr); }
+.admin-tabs ion-segment-button { min-width: 0; --padding-start: 8px; --padding-end: 8px; }
+
+/* Overview tab */
+.admin-mrr-value { margin: 0; font-family: var(--gymo-display-font); font-size: var(--fs-kpi); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }
+.admin-mrr-line { margin: 4px 0 0; font-size: var(--fs-body); }
+.admin-mrr-hint { margin: 8px 0 0; font-size: var(--fs-caption); }
+.admin-conversion { margin: -4px 0 0; font-size: var(--fs-caption); }
+.admin-income-hint { margin: 6px 0 0; font-size: var(--fs-caption); }
+.admin-status-chips ion-chip { gap: 6px; min-height: 44px; }
+.admin-status-chips ion-badge { min-width: 24px; font-variant-numeric: tabular-nums; }
+.admin-plans-title { margin: 8px 0 6px; font-size: var(--fs-caption); }
+.admin-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.admin-plan { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: var(--r-small); background: var(--gymo-card); text-align: center; }
+.admin-plan strong { font-size: var(--fs-h2); font-variant-numeric: tabular-nums; }
+.admin-plan span { font-size: var(--fs-caption); color: var(--gymo-muted); overflow-wrap: anywhere; }
+.admin-attention { margin-top: 16px; }
+.admin-attention-head { display: flex; align-items: center; gap: 10px; }
+.admin-attention-head h3 { margin: 0; flex: 1; font-size: var(--fs-body); font-weight: 600; }
+.admin-attention-hint { margin: 4px 0 0; font-size: var(--fs-caption); }
+.admin-attention ion-list { margin-top: 8px; margin-bottom: 0; }
+.admin-show-all { margin: 0 16px; min-height: 44px; }
+
 /* ---------- Legal pages, forgot password, deleting an account ---------- */
 .legal { max-width: 680px; margin: 0 auto; padding: 8px 20px 40px; line-height: 1.6; }
 .legal h1 { font-size: var(--fs-h1); font-weight: 700; letter-spacing: -0.02em; margin: 8px 0 4px; }
