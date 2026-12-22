@@ -977,6 +977,11 @@ ion-chip ion-icon {
 
 /* Renewal reminders. Renew-soon rows: badge beside the name, buttons wrap instead of overlapping. */
 .renew-row ion-label { margin: 16px 0; }
+/* The top of a Renew soon row links to the member; it keeps the row's own text colours. */
+/* Its <a> is inside Ionic's shadow DOM: style the outside, and ring it with :focus-within. */
+.renew-link { display: block; --color: inherit; border-radius: 12px; }
+.renew-link:focus-within { outline: 3px solid rgba(var(--ion-color-primary-rgb), 0.5); outline-offset: 4px; }
+.renew-link:active { opacity: 0.6; }
 .renew-head { display: flex; align-items: center; gap: 12px; }
 .renew-head > div { flex: 1; min-width: 0; }
 .renew-head h3 { margin: 0; font-weight: 600; }

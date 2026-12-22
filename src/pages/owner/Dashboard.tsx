@@ -1,5 +1,6 @@
 import {
   IonButton, IonContent, IonIcon, IonItem, IonLabel, IonList, IonNote, IonPage, IonRefresher, IonRefresherContent,
+  IonRouterLink,
 } from '@ionic/react';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import SubscriptionBanner from '../../components/SubscriptionBanner';
@@ -126,17 +127,20 @@ export default function Dashboard() {
             {renewSoon.map((m) => {
               const last = lastReminder(reminders, m.id);
               return (
-                <IonItem key={m.id} routerLink={`/owner/members/${m.id}`} detail={false} className="renew-row">
+                <IonItem key={m.id} className="renew-row">
                   <IonLabel className="ion-text-wrap">
-                    {/* Who and how long on top; the three buttons share the full width under them. */}
-                    <div className="renew-head">
-                      <UserAvatar id={m.id} />
-                      <div>
-                        <h3>{m.name}</h3>
-                        <p>{membershipText(t, m.membershipEnd)}</p>
+                    {/* Who and how long on top, as the link to the member; the three buttons share the
+                        full width under it. Only the top is a link, so the buttons are not inside one. */}
+                    <IonRouterLink routerLink={`/owner/members/${m.id}`} className="renew-link">
+                      <div className="renew-head">
+                        <UserAvatar id={m.id} />
+                        <div>
+                          <h3>{m.name}</h3>
+                          <p>{membershipText(t, m.membershipEnd)}</p>
+                        </div>
+                        <StatusBadge end={m.membershipEnd} pausedUntil={m.pausedUntil} />
                       </div>
-                      <StatusBadge end={m.membershipEnd} pausedUntil={m.pausedUntil} />
-                    </div>
+                    </IonRouterLink>
                     {last && (
                       <p className="row reminder-last">
                         <IonIcon icon={clock} aria-hidden="true" />
@@ -144,8 +148,7 @@ export default function Dashboard() {
                       </p>
                     )}
                     <ContactButtons phone={m.phone} plain>
-                      {/* preventDefault too: the row is a link, and a tap inside it would also open the member. */}
-                      <IonButton size="small" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setReminding(m); }}>
+                      <IonButton size="small" onClick={() => setReminding(m)}>
                         <IonIcon slot="start" icon={bell} />
                         {t('reminder.remind')}
                       </IonButton>
