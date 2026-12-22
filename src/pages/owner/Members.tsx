@@ -3,7 +3,7 @@ import {
   IonLabel, IonList, IonModal, IonPage, IonSearchbar, IonSegment, IonSegmentButton, IonTitle, IonToolbar,
 } from '@ionic/react';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingState } from '../../components/Mascot';
@@ -11,7 +11,8 @@ import StatusBadge from '../../components/StatusBadge';
 import { api } from '../../data/api';
 import { useMembers } from '../../data/queries';
 import { daysLeft, membershipStatus, membershipText, type MembershipStatus } from '../../lib/dates';
-import { toast, useAction } from '../../lib/notify';
+import { useAction } from '../../lib/notify';
+import { isMyanmarMobile } from '../../lib/phone';
 import { useIsOwner, useSession } from '../../store/session';
 import UserAvatar from '../../components/UserAvatar';
 import { add, clear, search } from '../../lib/icons';
@@ -130,27 +131,43 @@ function AddMemberModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => v
   const gymId = useSession((s) => s.gymId)!;
   const { run, busy } = useAction();
   const [form, setForm] = useState({ name: '', phone: '' });
+  // Errors show under their field, and only after the first Save, not while the owner is still typing.
+  const [tried, setTried] = useState(false);
+  const nameRef = useRef<HTMLIonInputElement>(null);
+  const phoneRef = useRef<HTMLIonInputElement>(null);
+
+  const nameError = !form.name.trim() ? t('errors.fieldRequired') : undefined;
+  const phoneError = !form.phone.trim()
+    ? t('errors.fieldRequired')
+    : !isMyanmarMobile(form.phone) ? t('errors.phoneInvalid') : undefined;
+
+  const close = () => {
+    setForm({ name: '', phone: '' });
+    setTried(false);
+    onClose();
+  };
 
   const save = async () => {
-    if (!form.name.trim() || !form.phone.trim()) {
-      toast.warning(t('errors.required'));
+    if (busy) return;
+    setTried(true);
+    if (nameError || phoneError) {
+      void (nameError ? nameRef : phoneRef).current?.setFocus();
       return;
     }
     const member = await run(() => api.addMember(gymId, form), { loading: 'toast.saving', success: 'toast.memberAdded' });
     if (member) {
-      setForm({ name: '', phone: '' });
-      onClose();
+      close();
       // Straight to the member page so the owner can record the first payment.
       navigate(`/owner/members/${member.id}`);
     }
   };
 
   return (
-    <IonModal isOpen={isOpen} onDidDismiss={onClose} expandToScroll={false} initialBreakpoint={0.6} breakpoints={[0, 0.6, 1]}>
+    <IonModal isOpen={isOpen} onDidDismiss={close} expandToScroll={false} initialBreakpoint={0.6} breakpoints={[0, 0.6, 1]}>
       <IonHeader>
         <IonToolbar>
           <IonButtons slot="start">
-            <IonButton onClick={onClose}>{t('common.cancel')}</IonButton>
+            <IonButton onClick={close}>{t('common.cancel')}</IonButton>
           </IonButtons>
           <IonTitle>{t('members.add')}</IonTitle>
           <IonButtons slot="end">
@@ -160,22 +177,47 @@ function AddMemberModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => v
       </IonHeader>
       <IonContent className="ion-padding">
         <IonInput
+          ref={nameRef}
           label={t('me.name')}
           labelPlacement="stacked"
           fill="outline"
+          // The member's name, not the owner's: the browser must not fill in the owner's own details.
+          autocomplete="off"
+          autocapitalize="words"
+          spellcheck={false}
+          enterkeyhint="next"
+          className={tried && nameError ? 'ion-invalid ion-touched' : undefined}
+          errorText={nameError}
           value={form.name}
-          onIonInput={(e) => setForm({ ...form, name: String(e.detail.value ?? '') })}
+          onIonInput={(e) => setForm((f) => ({ ...f, name: String(e.detail.value ?? '') }))}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              void phoneRef.current?.setFocus();
+            }
+          }}
         />
         <div style={{ height: 12 }} />
         <IonInput
+          ref={phoneRef}
           label={t('auth.phone')}
           labelPlacement="stacked"
           fill="outline"
           type="tel"
           inputmode="tel"
+          autocomplete="off"
+          enterkeyhint="done"
           placeholder="09 xxx xxx xxx"
+          className={tried && phoneError ? 'ion-invalid ion-touched' : undefined}
+          errorText={phoneError}
           value={form.phone}
-          onIonInput={(e) => setForm({ ...form, phone: String(e.detail.value ?? '') })}
+          onIonInput={(e) => setForm((f) => ({ ...f, phone: String(e.detail.value ?? '') }))}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              void save();
+            }
+          }}
         />
       </IonContent>
     </IonModal>

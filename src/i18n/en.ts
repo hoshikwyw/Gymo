@@ -393,7 +393,7 @@ const en = {
     fileTooBig: 'This file is too big. The limit is 5 MB.',
     fileUnreadable: 'Could not read this file. Save it as .xlsx or .csv and try again.',
     listEmpty: 'No rows found in this list.', tooManyRows: 'Too many members at once. Import up to 2,000 at a time.',
-    noPlan: 'No workout plan assigned.', storageFull: 'Storage is full. Try a smaller photo.', required: 'Please fill in all fields.',
+    noPlan: 'No workout plan assigned.', storageFull: 'Storage is full. Try a smaller photo.', required: 'Please fill in all fields.', fieldRequired: 'Fill this in.',
     photo: 'Could not read that photo.', photoMissing: 'This photo could not be opened. Please try again.',
     wrongLogin: 'Wrong phone number or password.', weakPassword: 'The password needs at least 8 characters.',
     phoneInvalid: 'Enter a Myanmar mobile number, like 09 123 456 789.',
