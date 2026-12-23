@@ -47,6 +47,13 @@ export function classState(c: GymClass, now = new Date()): ClassState {
   return t >= start ? 'now' : 'later';
 }
 
+/** The front desk can mark who came from half an hour before a session (`date`, yyyy-mm-dd) on. */
+export function canMarkClass(c: GymClass, date: string, now = new Date()) {
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  if (date !== today) return date < today;
+  return now.getHours() * 60 + now.getMinutes() >= minutesOf(c.startsAt) - 30;
+}
+
 export type GymState =
   | { kind: 'open'; until: string }
   | { kind: 'later'; opens: string } // opens later today

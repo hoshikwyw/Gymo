@@ -12,7 +12,7 @@ import { MONTH_OPTIONS } from '../lib/subscription';
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  Announcement, BodyLog, Branch, BranchInput, CheckIn, ClassBooking, ClassInput, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, BranchInput, CheckIn, ClassBooking, ClassInput, ClassReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -145,11 +145,14 @@ const weekdayOf = (day: string) => {
   const [y, m, d] = day.split('-').map(Number);
   return ((new Date(y, m - 1, d).getDay() + 6) % 7) + 1;
 };
-const classStarted = (c: GymClass, day: string) => {
+/** When a session starts, in the phone's time zone. */
+const sessionStart = (c: GymClass, day: string) => {
   const [y, m, d] = day.split('-').map(Number);
   const [h, min] = c.startsAt.split(':').map(Number);
-  return new Date(y, m - 1, d, h, min) <= new Date();
+  return new Date(y, m - 1, d, h, min);
 };
+const classStarted = (c: GymClass, day: string) => sessionStart(c, day) <= new Date();
+const MINUTE = 60_000;
 const sessionOf = (db: Db, classId: string, day: string) =>
   (db.classBookings ?? []).filter((b) => b.classId === classId && b.date === day);
 /** People waiting move into free spots, first come first served. */
@@ -184,6 +187,14 @@ const recordCheckIn = (db: Db, member: User, branchId?: string | null): CheckIn 
     branchId: branchFor(db, member.gymId, branchId, member.branchId),
   };
   db.checkIns.push(ci);
+  // Checking in from 90 minutes before a booked class until it ends counts as coming to it.
+  const now = Date.now();
+  for (const b of db.classBookings ?? []) {
+    const c = db.classes?.find((x) => x.id === b.classId);
+    if (!c || b.memberId !== member.id || b.waiting || b.date !== today || b.attended != null) continue;
+    const start = sessionStart(c, b.date).getTime();
+    if (now >= start - 90 * MINUTE && now <= start + c.minutes * MINUTE) b.attended = true;
+  }
   return ci;
 };
 
@@ -508,6 +519,55 @@ export const mockApi = {
       db.classBookings = db.classBookings!.filter((b) => b !== booking);
       fillSpots(db, c, day);
       return booking.id;
+    }),
+
+  /** The front desk marks a booked member as came, missed or (null) not marked, from half an hour before the class until 6 days after. */
+  markAttendance: (classId: string, day: string, memberId: string, came: boolean | null) =>
+    write((db): ClassBooking => {
+      const c = must(db.classes?.find((x) => x.id === classId));
+      if (day > todayKey() || day < todayKey(addDays(new Date(), -6))) throw new AppError('errors.invalidInput');
+      if (sessionStart(c, day).getTime() - 30 * MINUTE > Date.now()) throw new AppError('errors.classNotStarted');
+      const booking = must(sessionOf(db, classId, day).find((b) => b.memberId === memberId && !b.waiting));
+      booking.attended = came;
+      return booking;
+    }),
+
+  /** One member's booked classes of the last 30 days, newest first. */
+  listMemberBookings: (memberId: string) =>
+    read((db) => {
+      const from = todayKey(addDays(new Date(), -30));
+      const today = todayKey();
+      return (db.classBookings ?? [])
+        .filter((b) => b.memberId === memberId && !b.waiting && b.date >= from && b.date <= today)
+        .sort((a, b) => b.date.localeCompare(a.date));
+    }),
+
+  /** The owner's class numbers for a month (yyyy-mm), up to today, like class_report() on Supabase. */
+  classReport: (gymId: string, month: string) =>
+    read((db): ClassReport => {
+      const today = todayKey();
+      const booked = (db.classBookings ?? []).filter((b) => b.gymId === gymId && !b.waiting && b.date.startsWith(month) && b.date <= today);
+      const classes = new Map<string, ClassReport['classes'][number] & { keys: Set<string> }>();
+      const people = new Map<string, ClassReport['missers'][number]>();
+      for (const b of booked) {
+        const name = db.classes?.find((c) => c.id === b.classId)?.name ?? '';
+        const row = classes.get(name) ?? { name, sessions: 0, booked: 0, came: 0, missed: 0, unmarked: 0, keys: new Set<string>() };
+        row.keys.add(`${b.classId} ${b.date}`);
+        row.booked++;
+        if (b.attended === true) row.came++;
+        else if (b.attended === false) row.missed++;
+        else row.unmarked++;
+        classes.set(name, row);
+        const who = people.get(b.memberId) ?? { memberId: b.memberId, name: db.users.find((u) => u.id === b.memberId)?.name ?? '', missed: 0, booked: 0 };
+        who.booked++;
+        if (b.attended === false) who.missed++;
+        people.set(b.memberId, who);
+      }
+      return {
+        classes: [...classes.values()].map(({ keys, ...r }) => ({ ...r, sessions: keys.size }))
+          .sort((a, b) => b.booked - a.booked || a.name.localeCompare(b.name)),
+        missers: [...people.values()].filter((p) => p.missed >= 2).sort((a, b) => b.missed - a.missed || a.name.localeCompare(b.name)),
+      };
     }),
 
   // ---------- Renewal reminders ----------

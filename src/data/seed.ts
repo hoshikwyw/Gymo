@@ -244,6 +244,24 @@ export function createSeed(): Db {
         days.map((d) => ({ id: `ci_${memberId}_${d}`, gymId: GYM, memberId, at: visitAt(d, k) }))),
     ],
   };
+  // Demo only (not in seed.sql, so the database tests keep exact numbers): three weeks of booked
+  // classes marked came or missed, for the owner's report and a member's class record. Ko Htet often misses.
+  const PAST_CLASS_PEOPLE = ['u_thiri', 'u_htet', 'u_naylin', 'u_sumyat', 'u_paing'];
+  db.classBookings = [];
+  for (let daysAgo = 1; daysAgo <= 21; daysAgo++) {
+    const date = todayKey(addDays(now, -daysAgo));
+    const weekday = ((addDays(now, -daysAgo).getDay() + 6) % 7) + 1;
+    for (const c of db.classes!.filter((x) => x.spots && x.weekday === weekday)) {
+      PAST_CLASS_PEOPLE.forEach((memberId, k) => {
+        if ((daysAgo + k) % 3 === 0) return;
+        const attended = memberId === 'u_htet' ? daysAgo % 2 === 0 : (daysAgo * 7 + k) % 9 !== 0;
+        db.classBookings!.push({
+          id: `bk_${c.id}_${date}_${memberId}`, gymId: GYM, classId: c.id, date, memberId, waiting: false,
+          createdAt: addDays(now, -daysAgo - 1).toISOString(), attended,
+        });
+      });
+    }
+  }
   db.workoutLogs = PAST_WORKOUTS.map(([memberId, planId, daysAgo, dayIndex, weights], i) => {
     const plan = db.plans.find((pl) => pl.id === planId)!;
     const k = Object.keys(PAST_VISITS).indexOf(memberId);

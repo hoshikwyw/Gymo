@@ -153,7 +153,8 @@ Gym invite links work too: `<appUrl>/welcome?code=POWER1` opens Join with the co
 ## Push notifications
 
 The Android app gets notifications: an announcement, a comment on your post, a renewed membership,
-a member joining (owner and front desk), and at 9:00 a membership ending in 3 days, today or
+a member joining (owner and front desk), a booked class starting within the hour (checked every 5
+minutes by the `gymo-class-reminders` job), and at 9:00 a membership ending in 3 days, today or
 yesterday, the front desk's list for the week, and the Gymo plan ending (owner, status only). People
 turn them on from a card on Home or in Settings.
 

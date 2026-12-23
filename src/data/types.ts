@@ -149,6 +149,14 @@ export interface ClassBooking {
   /** On the waiting list; it goes in order of createdAt. */
   waiting: boolean;
   createdAt: string;
+  /** Marked by the front desk or by a check-in: true came, false missed, null not marked yet. */
+  attended?: boolean | null;
+}
+
+/** The owner's class numbers for a month: per class, and members who often book and don't come. */
+export interface ClassReport {
+  classes: { name: string; sessions: number; booked: number; came: number; missed: number; unmarked: number }[];
+  missers: { memberId: string; name: string; missed: number; booked: number }[];
 }
 
 /** How full one bookable session of the next 7 days is, and the member's own booking. */

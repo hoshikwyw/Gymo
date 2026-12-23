@@ -1,6 +1,6 @@
 import {
-  IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonPage, IonRefresher, IonRefresherContent,
-  IonTitle, IonToolbar,
+  IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonNote, IonPage,
+  IonRefresher, IonRefresherContent, IonTitle, IonToolbar,
 } from '@ionic/react';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -9,10 +9,12 @@ import BarChart from '../../components/BarChart';
 import { ErrorState, LoadingState } from '../../components/Mascot';
 import { Money, StatTile } from '../../components/Tiles';
 import { api } from '../../data/api';
+import { useClassReport } from '../../data/queries';
 import type { GymReport } from '../../data/types';
 import { formatMMK, formatMonth, formatWeekdayDate, todayKey } from '../../lib/dates';
 import { useSession } from '../../store/session';
 import BranchPicker from '../../components/BranchPicker';
+import UserAvatar from '../../components/UserAvatar';
 import { useBranchView } from '../../lib/branches';
 import { arrowDown, arrowUp, chevronLeft, chevronRight, people, personAdd, receipt, turnstile } from '../../lib/icons';
 
@@ -67,7 +69,7 @@ export default function Reports() {
         </IonToolbar>
       </IonHeader>
       <IonContent fullscreen>
-        <IonRefresher slot="fixed" onIonRefresh={async (e) => { await qc.invalidateQueries({ queryKey: ['report'] }); e.detail.complete(); }}>
+        <IonRefresher slot="fixed" onIonRefresh={async (e) => { await Promise.all([qc.invalidateQueries({ queryKey: ['report'] }), qc.invalidateQueries({ queryKey: ['classReport'] })]); e.detail.complete(); }}>
           <IonRefresherContent />
         </IonRefresher>
         <BranchPicker />
@@ -77,11 +79,67 @@ export default function Reports() {
           <div style={{ opacity: isFetching && report.month !== month ? 0.5 : 1 }}>
             <IncomeCard report={report} />
             <VisitsCards report={report} lang={lang} />
+            <ClassesCard month={month} />
           </div>
         )}
         <div style={{ height: 24 }} />
       </IonContent>
     </IonPage>
+  );
+}
+
+/** Per class: spots booked, how many came and how many didn't; and members who often book and don't come. For the whole gym. */
+function ClassesCard({ month }: { month: string }) {
+  const { t } = useTranslation();
+  const { data } = useClassReport(month);
+  if (!data || data.classes.length === 0) return null;
+  return (
+    <>
+      <h2 className="section-title">{t('attendance.reportTitle')}</h2>
+      <div className="card class-report">
+        <ul>
+          {data.classes.map((c) => {
+            const marked = c.came + c.missed;
+            return (
+              <li key={c.name}>
+                <div className="class-report-head">
+                  <strong>{c.name}</strong>
+                  <span className="muted">{t('attendance.sessions', { count: c.sessions })}</span>
+                </div>
+                <span className="class-report-track" aria-hidden="true">
+                  <span className="came" style={{ width: `${(c.came / c.booked) * 100}%` }} />
+                  <span className="missed" style={{ width: `${(c.missed / c.booked) * 100}%` }} />
+                </span>
+                <p className="muted">
+                  {t('attendance.reportLine', { booked: c.booked, came: c.came, missed: c.missed })}
+                  {c.unmarked > 0 && ` · ${t('attendance.unmarked', { count: c.unmarked })}`}
+                  {marked > 0 && ` · ${t('attendance.showRate', { rate: Math.round((c.came / marked) * 100) })}`}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="muted class-report-key">
+          <span className="key came" aria-hidden="true" />{t('attendance.came')}
+          <span className="key missed" aria-hidden="true" />{t('attendance.missed')}
+        </p>
+      </div>
+      {data.missers.length > 0 && (
+        <>
+          <h2 className="section-title">{t('attendance.missersTitle')}</h2>
+          <p className="muted pad">{t('attendance.missersHint')}</p>
+          <IonList inset>
+            {data.missers.map((m) => (
+              <IonItem key={m.memberId} routerLink={`/owner/members/${m.memberId}`}>
+                <UserAvatar slot="start" id={m.memberId} />
+                <IonLabel>{m.name}</IonLabel>
+                <IonNote slot="end">{t('attendance.missedOf', { missed: m.missed, booked: m.booked })}</IonNote>
+              </IonItem>
+            ))}
+          </IonList>
+        </>
+      )}
+    </>
   );
 }
 

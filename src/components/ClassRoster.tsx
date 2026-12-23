@@ -6,12 +6,12 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../data/api';
 import { useClassBookings, useClassSpots, useClasses, useMembers } from '../data/queries';
-import type { GymClass, User } from '../data/types';
+import type { ClassBooking, GymClass, User } from '../data/types';
 import i18n from '../i18n';
 import { todayKey } from '../lib/dates';
 import { useAction } from '../lib/notify';
-import { classState, classesOn, formatClock, isoWeekday } from '../lib/timetable';
-import { add, clear, search, trash } from '../lib/icons';
+import { canMarkClass, classState, classesOn, formatClock, isoWeekday } from '../lib/timetable';
+import { add, check, clear, cross, search, trash } from '../lib/icons';
 import UserAvatar from './UserAvatar';
 
 /** Home for the owner and front desk: today's classes that take bookings, and how full they are. */
@@ -61,6 +61,9 @@ export function RosterModal({ c, date, onClose }: { c: GymClass | null; date: st
   const booked = bookings.filter((b) => !b.waiting);
   const waiting = bookings.filter((b) => b.waiting);
   const open = c && date === todayKey() ? classState(c) === 'later' : true;
+  const marking = !!c && canMarkClass(c, date);
+  const came = booked.filter((b) => b.attended === true).length;
+  const missed = booked.filter((b) => b.attended === false).length;
 
   const q = query.trim().toLowerCase();
   const matches = q
@@ -85,6 +88,33 @@ export function RosterModal({ c, date, onClose }: { c: GymClass | null; date: st
         },
       ],
     });
+
+  // Tapping the mark that is already on takes it back.
+  const mark = (b: ClassBooking, value: boolean) => {
+    const next = b.attended === value ? null : value;
+    const name = nameOf(b.memberId);
+    return c && run(() => api.markAttendance(c.id, date, b.memberId, next), {
+      loading: 'toast.saving',
+      success: () => i18n.t(next === null ? 'attendance.cleared' : next ? 'attendance.cameToast' : 'attendance.missedToast', { name }),
+    });
+  };
+
+  const markRow = (b: ClassBooking) => (
+    <IonItem key={b.memberId} className="attend-row">
+      <UserAvatar slot="start" id={b.memberId} />
+      <IonLabel>{nameOf(b.memberId)}</IonLabel>
+      <div slot="end" className="attend-marks" role="group" aria-label={t('attendance.markFor', { name: nameOf(b.memberId) })}>
+        <button type="button" className={`attend-mark came${b.attended === true ? ' on' : ''}`} disabled={busy}
+          aria-pressed={b.attended === true} onClick={() => mark(b, true)}>
+          <IonIcon icon={check} aria-hidden="true" />{t('attendance.came')}
+        </button>
+        <button type="button" className={`attend-mark missed${b.attended === false ? ' on' : ''}`} disabled={busy}
+          aria-pressed={b.attended === false} onClick={() => mark(b, false)}>
+          <IonIcon icon={cross} aria-hidden="true" />{t('attendance.missed')}
+        </button>
+      </div>
+    </IonItem>
+  );
 
   const row = (memberId: string, place?: number) => (
     <IonItem key={memberId}>
@@ -115,6 +145,9 @@ export function RosterModal({ c, date, onClose }: { c: GymClass | null; date: st
               {t('booking.bookedOf', { booked: booked.length, spots: c.spots })}
               {!open && ` · ${t('booking.started')}`}
             </p>
+            {marking && booked.length > 0 && (
+              <p className="muted pad attend-sum">{t('attendance.summary', { came, missed, unmarked: booked.length - came - missed })}</p>
+            )}
             {open && (adding ? (
               <IonSearchbar autoFocus searchIcon={search} clearIcon={clear} placeholder={t('booking.search')} value={query}
                 debounce={100} onIonInput={(e) => setQuery(String(e.detail.value ?? ''))} />
@@ -140,7 +173,7 @@ export function RosterModal({ c, date, onClose }: { c: GymClass | null; date: st
             <h2 className="section-title">{t('booking.roster')}</h2>
             {booked.length === 0
               ? <div className="empty">{t('booking.nobody')}</div>
-              : <IonList inset>{booked.map((b) => row(b.memberId))}</IonList>}
+              : <IonList inset>{booked.map((b) => (marking ? markRow(b) : row(b.memberId)))}</IonList>}
             {waiting.length > 0 && (
               <>
                 <h2 className="section-title">{t('booking.waitingList')}</h2>

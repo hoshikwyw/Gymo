@@ -48,6 +48,7 @@ its member ids.
 | `gym/renewal-reminders` | Renewal reminders by SMS and Viber |
 | `gym/renew-in-app` | Wallet accounts, a member renewing in the app, the front desk confirming or turning it down |
 | `gym/class-booking` | Booking a class spot, the waiting list, the front desk's list of who is coming |
+| `gym/class-attendance` | Marking who came to a class, a check-in marking it, a member's class record, the classes report |
 | `gym/branches` | The Multi-branch plan, adding and removing branches, branch chips, home branches, a QR per branch |
 | `admin/console` | Admin login, payments, plans, wallet accounts, Burmese, log out |
 | `admin/support-and-owner-reset` | Support phone and an owner's one-time code |

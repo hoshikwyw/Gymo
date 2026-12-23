@@ -89,6 +89,16 @@ export const useClassSpots = () => {
 export const useClassBookings = (classId?: string, date?: string) =>
   useQuery({ queryKey: ['classBookings', classId, date], queryFn: () => api.listClassBookings(classId!, date!), enabled: !!classId && !!date });
 
+/** One member's booked classes of the last 30 days, with who came. */
+export const useMemberBookings = (memberId?: string) =>
+  useQuery({ queryKey: ['memberBookings', memberId], queryFn: () => api.listMemberBookings(memberId!), enabled: !!memberId });
+
+/** The owner's class numbers for a month (yyyy-mm). */
+export const useClassReport = (month: string) => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['classReport', gymId, month], queryFn: () => api.classReport(gymId!, month), enabled: !!gymId });
+};
+
 export const usePauses = (memberId?: string) =>
   useQuery({ queryKey: ['pauses', memberId], queryFn: () => api.listPauses(memberId!), enabled: !!memberId });
 

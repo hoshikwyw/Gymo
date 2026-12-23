@@ -1232,3 +1232,82 @@ html.lang-my .auth-form .form-group ion-input, html.lang-my ion-input.input-fill
   padding: 0;
 }
 .pay-to-wallet legend { font-weight: 700; margin-bottom: 8px; padding: 0; }
+
+/* ---------- Class attendance ---------- */
+/* Came / Missed on the roster: two pill buttons, the one that is on is filled. */
+.attend-marks {
+  display: flex;
+  gap: 6px;
+}
+.attend-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--text-medium);
+  font: inherit;
+  font-size: var(--fs-small, 14px);
+  font-weight: 600;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.attend-mark ion-icon { font-size: 16px; --icon-stroke: 2; }
+.attend-mark:disabled { opacity: 0.5; }
+.attend-mark.came.on {
+  background: var(--ion-color-success);
+  border-color: var(--ion-color-success);
+  color: var(--ion-color-success-contrast);
+}
+.attend-mark.missed.on {
+  background: var(--ion-color-danger);
+  border-color: var(--ion-color-danger);
+  color: var(--ion-color-danger-contrast);
+}
+.attend-sum { margin-top: -6px; }
+
+/* The owner's report: a came/missed bar per class, out of everyone booked. */
+.class-report ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.class-report-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.class-report p { margin: 4px 0 0; }
+.class-report-track {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--line);
+}
+.class-report-track span { display: block; height: 100%; }
+.class-report-track .came { background: var(--ion-color-success); }
+.class-report-track .missed { background: var(--ion-color-danger); }
+.class-report-key {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px !important;
+  font-size: var(--fs-small, 14px);
+}
+.class-report-key .key {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.class-report-key .key.came { background: var(--ion-color-success); }
+.class-report-key .key.missed { background: var(--ion-color-danger); margin-left: 10px; }
+
+.class-record ion-note.came { color: var(--text-success); font-weight: 600; }
+.class-record ion-note.missed { color: var(--text-danger); font-weight: 600; }

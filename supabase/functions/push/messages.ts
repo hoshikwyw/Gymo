@@ -73,6 +73,10 @@ const en: Record<string, Words> = {
     title: 'You got a spot',
     body: `A spot opened in ${text(d.name, 60)} on ${formatDay(d.date, l)} at ${formatTime(d.time, l)}. You're booked.`,
   }),
+  classSoon: (d, l) => ({
+    title: 'Class soon',
+    body: `${text(d.name, 60)} starts at ${formatTime(d.time, l)}. See you there!`,
+  }),
   renewalRequest: (d) => {
     const months = count(d.months);
     return {
@@ -111,6 +115,10 @@ const my: Record<string, Words> = {
   classSpot: (d, l) => ({
     title: 'နေရာ ရပါပြီ',
     body: `${formatDay(d.date, l)} ${formatTime(d.time, l)} ${text(d.name, 60)} အတန်းတွင် နေရာလွတ်သွားသဖြင့် သင့်အတွက် ဘွတ်ကင် လုပ်ပြီးပါပြီ။`,
+  }),
+  classSoon: (d, l) => ({
+    title: 'အတန်း မကြာမီ စမည်',
+    body: `${text(d.name, 60)} အတန်းသည် ${formatTime(d.time, l)} တွင် စပါမည်။ စောင့်နေပါမည်။`,
   }),
   renewalRequest: (d) => ({
     title: 'အတည်ပြုရန် သက်တမ်းတိုးမှု',

@@ -164,34 +164,46 @@ export type Database = {
       };
       class_bookings: {
         Row: {
+          attended: boolean | null;
           booked_by: string | null;
           class_date: string;
           class_id: string;
           created_at: string;
           gym_id: string;
           id: string;
+          marked_at: string | null;
+          marked_by: string | null;
           member_id: string;
+          reminded_at: string | null;
           waiting: boolean;
         };
         ComputedFields: never;
         Insert: {
+          attended?: boolean | null;
           booked_by?: string | null;
           class_date: string;
           class_id: string;
           created_at?: string;
           gym_id: string;
           id?: string;
+          marked_at?: string | null;
+          marked_by?: string | null;
           member_id: string;
+          reminded_at?: string | null;
           waiting?: boolean;
         };
         Update: {
+          attended?: boolean | null;
           booked_by?: string | null;
           class_date?: string;
           class_id?: string;
           created_at?: string;
           gym_id?: string;
           id?: string;
+          marked_at?: string | null;
+          marked_by?: string | null;
           member_id?: string;
+          reminded_at?: string | null;
           waiting?: boolean;
         };
         Relationships: [
@@ -214,6 +226,13 @@ export type Database = {
             columns: ["gym_id"];
             isOneToOne: false;
             referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "class_bookings_marked_by_fkey";
+            columns: ["marked_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
           {
@@ -1434,13 +1453,17 @@ export type Database = {
       book_class: {
         Args: { class: string; member?: string; on_date: string };
         Returns: {
+          attended: boolean | null;
           booked_by: string | null;
           class_date: string;
           class_id: string;
           created_at: string;
           gym_id: string;
           id: string;
+          marked_at: string | null;
+          marked_by: string | null;
           member_id: string;
+          reminded_at: string | null;
           waiting: boolean;
         };
         SetofOptions: {
@@ -1472,6 +1495,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      class_report: { Args: { month: string }; Returns: Json };
       class_spots: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1608,6 +1632,29 @@ export type Database = {
         SetofOptions: {
           from: "*";
           to: "reminders";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      mark_attendance: {
+        Args: { came: boolean; class: string; member: string; on_date: string };
+        Returns: {
+          attended: boolean | null;
+          booked_by: string | null;
+          class_date: string;
+          class_id: string;
+          created_at: string;
+          gym_id: string;
+          id: string;
+          marked_at: string | null;
+          marked_by: string | null;
+          member_id: string;
+          reminded_at: string | null;
+          waiting: boolean;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "class_bookings";
           isOneToOne: true;
           isSetofReturn: false;
         };

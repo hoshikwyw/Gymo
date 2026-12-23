@@ -8,10 +8,11 @@ import { isMyanmarMobile, loginEmail } from '../lib/phone';
 import { useSession } from '../store/session';
 import type { Database, Json } from './database.types';
 import { cleanTransactionNo } from '../lib/transactionNo';
+import { addDays, todayKey } from '../lib/dates';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  Announcement, BodyLog, Branch, CheckIn, ClassBooking, ClassInput, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, CheckIn, ClassBooking, ClassInput, ClassReport, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
   PayTo, PlanId, Reminder, RenewalRequest, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -129,6 +130,7 @@ const toRenewal = (r: Row<'renewal_requests'>): RenewalRequest => ({
 
 const toBooking = (r: Row<'class_bookings'>): ClassBooking => ({
   id: r.id, gymId: r.gym_id, classId: r.class_id, date: r.class_date, memberId: r.member_id, waiting: r.waiting, createdAt: r.created_at,
+  attended: r.attended,
 });
 
 const toExercise = (r: Row<'exercises'>): Exercise => ({
@@ -421,6 +423,24 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
 
     cancelBooking: async (memberId, classId, day) =>
       await q(sb.rpc('cancel_booking', { class: classId, on_date: day, member: memberId })),
+
+    markAttendance: async (classId, day, memberId, came) =>
+      // The generated types can't say a boolean argument may be null; the function takes null as "not marked".
+      toBooking(await q(sb.rpc('mark_attendance', { class: classId, on_date: day, member: memberId, came: came as boolean }).single())),
+
+    // Members see their own bookings, the front desk everyone's.
+    listMemberBookings: async (memberId) => {
+      const day = (n: number) => todayKey(addDays(new Date(), n));
+      return (await q(sb.from('class_bookings').select('*').eq('member_id', memberId).eq('waiting', false)
+        .gte('class_date', day(-30)).lte('class_date', day(0)).order('class_date', { ascending: false }))).map(toBooking);
+    },
+
+    classReport: async (_gymId, month) => {
+      const r = (await q(sb.rpc('class_report', { month: `${month}-01` }))) as unknown as {
+        classes: ClassReport['classes']; missers: { member_id: string; name: string; missed: number; booked: number }[];
+      };
+      return { classes: r.classes, missers: r.missers.map(({ member_id, ...m }) => ({ memberId: member_id, ...m })) };
+    },
 
     // ---------- Renewal reminders ----------
     // The last 60 days are enough to show who was chased recently.

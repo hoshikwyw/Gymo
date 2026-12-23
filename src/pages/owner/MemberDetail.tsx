@@ -16,6 +16,7 @@ import StatusBadge from '../../components/StatusBadge';
 import { IconTile } from '../../components/Tiles';
 import { EmptyState, ErrorState, LoadingState } from '../../components/Mascot';
 import { api } from '../../data/api';
+import ClassRecord from '../../components/ClassRecord';
 import { useCheckIns, useGym, useGymUsers, useMember, useMemberWorkoutLogs, usePayments, usePlans, useReminders } from '../../data/queries';
 import { lastReminder, reminderLine } from '../../lib/reminder';
 import type { PaymentMethod, User } from '../../data/types';
@@ -239,6 +240,8 @@ export default function MemberDetail() {
                 </>
               )}
             </div>
+
+            <ClassRecord memberId={member.id} />
 
             <h2 className="section-title">{t('lifts.ownerTitle')}</h2>
             <LiftList logs={workoutLogs} emptyText={t('lifts.ownerEmpty')} limit={3} />

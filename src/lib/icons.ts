@@ -100,6 +100,7 @@ export const camera = icon(line('M3 8.5a2 2 0 0 1 2-2h2.3l1.3-2h6.8l1.3 2H19a2 2
 export const cameraOff = icon(line('M9.7 4.5h5.7l1.3 2H19a2 2 0 0 1 2 2V17M18 19.5H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2M9.3 10.3a3.7 3.7 0 0 0 5.2 5.2M3.5 3.5l17 17'));
 export const clear = icon(RING + line('M9 9l6 6M15 9l-6 6'));
 export const check = icon(line('M5 12.5l4.7 4.7L19.5 7'));
+export const cross = icon(line('M6.5 6.5l11 11M17.5 6.5l-11 11'));
 export const checkCircle = icon(RING + line('M7.8 12.3l2.9 2.9 5.5-6'));
 export const arrowRight = icon(line('M4.5 12h15M13 5.5l6.5 6.5-6.5 6.5'));
 export const arrowUp = icon(line('M12 19.5v-15M5.5 11L12 4.5l6.5 6.5'));
