@@ -1,5 +1,5 @@
-# Checks every push and pull request: lint, types, both builds, and the database migrations,
-# security tests, schema lint and generated types against a fresh local Supabase.
+# Checks every push and pull request: lint, types, both builds, the browser tests on both offline demos,
+# and the database migrations, security tests, schema lint and generated types against a fresh local Supabase.
 name: CI
 
 on:
@@ -42,6 +42,31 @@ jobs:
       # The admin app is a separate website: none of its calls or text may end up in the gym app.
       - name: The gym app has no admin code in it
         run: "! grep -rlE 'admin_gyms|am_i_gymo_admin|Gymo admin' dist-demo dist"
+
+  e2e:
+    name: Browser tests (offline demos)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # The demo data and the screens work in the phone's local time: test in Myanmar time, as gyms use it.
+      TZ: Asia/Yangon
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # GitHub's Ubuntu machines come with Google Chrome, which the tests drive through playwright-core.
+      - run: google-chrome --version
+      - run: npm run e2e
+      - name: Keep the screenshots and logs of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-output
+          path: e2e/.out/
+          retention-days: 7
 
   database:
     name: Database (migrations, tests, lint, types)
