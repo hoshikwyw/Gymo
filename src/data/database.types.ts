@@ -1311,6 +1311,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      register_push_device: {
+        Args: { lang: string; platform: string; token: string };
+        Returns: undefined;
+      };
       remove_staff: { Args: { staff_id: string }; Returns: string };
       renew_membership: {
         Args: {
@@ -1414,6 +1418,7 @@ export type Database = {
         Returns: string;
       };
       toggle_like: { Args: { post_id: string }; Returns: boolean };
+      unregister_push_device: { Args: { token: string }; Returns: undefined };
       unlink_member_account: {
         Args: { member_id: string };
         Returns: {

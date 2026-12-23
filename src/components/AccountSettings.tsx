@@ -2,6 +2,7 @@ import { IonItem, IonLabel, IonList } from '@ionic/react';
 import { useTranslation } from 'react-i18next';
 import LanguageToggle from './LanguageToggle';
 import SoundToggle from './SoundToggle';
+import { PushToggle } from './Push';
 import ThemeToggle from './ThemeToggle';
 import { ChangePasswordItem } from './PasswordForm';
 import { DeleteAccountItem } from './DeleteAccount';
@@ -39,6 +40,7 @@ export default function AccountSettings() {
           <IconTile slot="start" icon={speaker} tone="green" />
           <SoundToggle />
         </IonItem>
+        <PushToggle />
         {/* The offline demo keeps no passwords. */}
         {backend === 'supabase' && <ChangePasswordItem />}
       </IonList>

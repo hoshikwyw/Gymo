@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The accent of Gymo's notifications (brand orange). -->
+    <color name="gymo_notification">#FF5A1F</color>
+</resources>

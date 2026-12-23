@@ -241,6 +241,11 @@ export const mockApi = {
       return paymentId;
     }),
 
+  // ---------- Push notifications ----------
+  // Only the phone apps register; the demo has nowhere to send notifications.
+  registerPushDevice: async (_token: string, _platform: 'android' | 'ios', _lang: 'en' | 'my') => {},
+  unregisterPushDevice: async (_token: string) => {},
+
   // ---------- Support, and deleting accounts ----------
   /** Gymo's support phone; empty in the demo until its admin sets one. */
   supportPhone: () => read((db): string | null => db.supportPhone ?? null),

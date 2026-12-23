@@ -3,6 +3,7 @@ import {
 } from '@ionic/react';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import SubscriptionBanner from '../../components/SubscriptionBanner';
+import { PushPrompt } from '../../components/Push';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -69,6 +70,7 @@ export default function Today() {
         <IonRefresher slot="fixed" onIonRefresh={async (e) => { await qc.invalidateQueries(); e.detail.complete(); }}>
           <IonRefresherContent />
         </IonRefresher>
+        <PushPrompt who="member" />
 
         {loading ? (
           <LoadingState />

@@ -7,6 +7,7 @@ import { api } from './data/api';
 import { useLiveUpdates } from './data/live';
 import { LoadingState } from './components/Mascot';
 import { PasswordGate } from './components/PasswordForm';
+import { PushBridge } from './components/Push';
 import { handleAndroidBack, hideSplash } from './native';
 import type { Role } from './data/types';
 import { homePath, useSession } from './store/session';
@@ -84,6 +85,7 @@ export default function App() {
           role's tab stack never stays mounted (it breaks the new role's tabs). */}
       <IonReactRouter key={role ?? 'guest'}>
         <NativeBridge />
+        <PushBridge />
         <IonRouterOutlet>
           <Route
             path="/welcome"

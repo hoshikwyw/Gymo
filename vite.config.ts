@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
@@ -31,7 +31,11 @@ export default defineConfig(({ mode }) => {
   const uploadMaps = Boolean(env.SENTRY_AUTH_TOKEN && env.SENTRY_ORG && env.SENTRY_PROJECT);
 
   return {
-    define: { __APP_VERSION__: JSON.stringify(version) },
+    define: {
+      __APP_VERSION__: JSON.stringify(version),
+      // Push notifications need Firebase in the Android app; without its file the app must not ask for them.
+      'import.meta.env.VITE_PUSH_ANDROID': JSON.stringify(String(existsSync('android/app/google-services.json'))),
+    },
     plugins: [
       react(),
       VitePWA({

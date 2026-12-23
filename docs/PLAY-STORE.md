@@ -122,6 +122,7 @@ Play Console → Policy → App content. Answer each form:
   | Health and fitness | App functionality | Weight, workouts, check-ins, optional |
   | Purchase history | App functionality | Memberships members paid to their gym |
   | Other user-generated content | App functionality | Posts, comments, announcements |
+  | Device or other IDs | App functionality | The push token, only with notifications on |
   | Crash logs, diagnostics | Analytics | Sentry, with personal details removed |
 
 - **Account deletion:** people can delete their account in the app (Settings), and on the web at

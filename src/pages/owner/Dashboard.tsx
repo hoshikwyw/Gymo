@@ -4,6 +4,7 @@ import {
 } from '@ionic/react';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import SubscriptionBanner from '../../components/SubscriptionBanner';
+import { PushPrompt } from '../../components/Push';
 import SetupChecklist from '../../components/SetupChecklist';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
@@ -94,6 +95,7 @@ export default function Dashboard() {
           <div style={{ opacity: 0.9 }}>{isOwner ? t('app.slogan') : t('staff.deskHint')}</div>
         </div>
 
+        <PushPrompt who="desk" />
         {isOwner && <SetupChecklist />}
 
         {loading ? (

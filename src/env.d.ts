@@ -10,4 +10,6 @@ interface ImportMetaEnv {
   readonly VITE_SENTRY_DSN?: string;
   /** "true" makes a web build behave like the store apps (no Gymo plan payments), for testing. */
   readonly VITE_STORE_RULES?: string;
+  /** 'true' when android/app/google-services.json exists at build time (vite.config.ts): push notifications work. */
+  readonly VITE_PUSH_ANDROID?: string;
 }

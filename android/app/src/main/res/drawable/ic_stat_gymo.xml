@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The small icon of Gymo's notifications, in the status bar: the app's dumbbell, solid white
+     (Android draws it in one colour). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M6.9,6h0.4a1.4,1.4 0,0 1,1.4 1.4v9.2a1.4,1.4 0,0 1,-1.4 1.4h-0.4a1.4,1.4 0,0 1,-1.4 -1.4v-9.2a1.4,1.4 0,0 1,1.4 -1.4z" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M16.7,6h0.4a1.4,1.4 0,0 1,1.4 1.4v9.2a1.4,1.4 0,0 1,-1.4 1.4h-0.4a1.4,1.4 0,0 1,-1.4 -1.4v-9.2a1.4,1.4 0,0 1,1.4 -1.4z" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M4.4,8.5h1.1v7h-1.1a1.2,1.2 0,0 1,-1.2 -1.2v-4.6a1.2,1.2 0,0 1,1.2 -1.2z" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M18.5,8.5h1.1a1.2,1.2 0,0 1,1.2 1.2v4.6a1.2,1.2 0,0 1,-1.2 1.2h-1.1z" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M8.7,10.9h6.6v2.2h-6.6zM1.5,11.3h1.7v1.4h-1.7zM20.8,11.3h1.7v1.4h-1.7z" />
+</vector>

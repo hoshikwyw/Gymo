@@ -29,6 +29,12 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- Push notifications (Firebase): the small icon, colour and channel when the app is closed.
+             The app creates the "gymo" channel when notifications are turned on (src/lib/push.ts). -->
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_gymo" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/gymo_notification" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="gymo" />
     </application>
 
     <!-- Permissions -->
@@ -37,4 +43,6 @@
     <!-- Scanning the gym's check-in QR. Not required, so phones without a camera can still install. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- Push notifications. Android 13 and newer ask the person first (src/lib/push.ts). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 </manifest>

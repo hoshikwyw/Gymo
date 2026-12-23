@@ -6,7 +6,7 @@
  */
 import type { Lang } from '../i18n';
 
-export const LEGAL_UPDATED = '2026-12-22';
+export const LEGAL_UPDATED = '2026-12-23';
 
 export type LegalPage = 'privacy' | 'terms' | 'deleteAccount';
 export interface LegalSection { h: string; p: string[] }
@@ -27,6 +27,7 @@ const en: Record<LegalPage, LegalSection[]> = {
         'Records your gym keeps about members: membership dates, payments (amount, how it was paid, transaction numbers and payment screenshots), check-ins, paused memberships, renewal reminders and the workout plan the gym gave you.',
         'What you add yourself: workouts, body weight, height and goals, your food log, progress photos, and posts, comments and likes in your gym’s community.',
         'For gym owners: the gym’s name, address, phone, prices, opening hours and timetable, front-desk staff, and payments made to Gymo with their screenshots.',
+        'If you turn on notifications in the phone app: a code for your phone (a push token) and the app’s language, so Gymo can send you notifications. It is removed when you turn them off, log out or delete your account.',
         'Your language, look and sound settings stay on your phone. Gymo does not use advertising or tracking tools.',
       ],
     },
@@ -39,6 +40,7 @@ const en: Record<LegalPage, LegalSection[]> = {
         'Your progress photos and food log are only for you.',
         'The Gymo team sees gyms’ details, owners’ names and phone numbers, and payments made to Gymo, to run the service and to help you. We look at other information only when you ask us for help with it, or when the law requires it.',
         'Gymo’s data is stored on cloud servers run by our hosting provider, Supabase. We do not sell your information and do not share it with advertisers.',
+        'Notifications to phones are delivered by Google’s Firebase Cloud Messaging. It receives your phone’s push token and the notification’s words, such as a renewal date or an announcement’s title, and nothing else.',
         'When the app crashes or something goes wrong, it sends an error report to Sentry, the service we use to find and fix bugs. A report says what went wrong and on which screen, with the app version and the type of phone and system. Names, phone numbers and other personal details are removed before it is sent. Reports are kept for up to 90 days.',
       ],
     },
@@ -164,6 +166,7 @@ const my: Record<LegalPage, LegalSection[]> = {
         'ဂျင်က အသင်းဝင်များအတွက် ထားသည့် မှတ်တမ်း: အသင်းဝင် ရက်စွဲများ၊ ငွေပေးချေမှု (ပမာဏ၊ ပေးချေနည်း၊ လုပ်ငန်းစဉ်နံပါတ်နှင့် screenshot)၊ check-in၊ ခဏရပ်ခြင်း၊ သက်တမ်းတိုးရန် သတိပေးချက်နှင့် ဂျင်က ပေးသော လေ့ကျင့်ခန်း အစီအစဉ်။',
         'သင်ကိုယ်တိုင် ထည့်သည်များ: လေ့ကျင့်ခန်း၊ ကိုယ်အလေးချိန်၊ အရပ်နှင့် ပန်းတိုင်၊ အစားအသောက် မှတ်တမ်း၊ တိုးတက်မှု ဓာတ်ပုံနှင့် ဂျင် community ရှိ ပို့စ်၊ မှတ်ချက်၊ like များ။',
         'ဂျင်ပိုင်ရှင်များအတွက်: ဂျင်အမည်၊ လိပ်စာ၊ ဖုန်း၊ ဈေးနှုန်း၊ ဖွင့်ချိန်နှင့် အချိန်ဇယား၊ ကောင်တာ ဝန်ထမ်းများနှင့် Gymo သို့ ပေးချေမှုများနှင့် ၎င်းတို့၏ screenshot။',
+        'ဖုန်း app တွင် အသိပေးချက်များ ဖွင့်ထားလျှင်: Gymo က အသိပေးချက် ပို့နိုင်ရန် သင့်ဖုန်း၏ ကုဒ် (push token) နှင့် app ၏ ဘာသာစကား။ အသိပေးချက် ပိတ်လျှင်၊ log out လုပ်လျှင် သို့မဟုတ် အကောင့် ဖျက်လျှင် ဖယ်ရှားပါသည်။',
         'ဘာသာစကား၊ အသွင်အပြင်နှင့် အသံ ဆက်တင်များ သင့်ဖုန်းထဲတွင်သာ ရှိပါသည်။ Gymo သည် ကြော်ငြာ သို့မဟုတ် ခြေရာခံ ကိရိယာ မသုံးပါ။',
       ],
     },
@@ -176,6 +179,7 @@ const my: Record<LegalPage, LegalSection[]> = {
         'တိုးတက်မှု ဓာတ်ပုံနှင့် အစားအသောက် မှတ်တမ်းကို သင်တစ်ဦးတည်းသာ မြင်ရပါသည်။',
         'Gymo အဖွဲ့သည် ဝန်ဆောင်မှု လည်ပတ်ရန်နှင့် ကူညီရန် ဂျင်အချက်အလက်၊ ပိုင်ရှင်၏ အမည်နှင့် ဖုန်း၊ Gymo သို့ ပေးချေမှုများကို မြင်ရပါသည်။ အခြားအချက်အလက်များကို သင် အကူအညီ တောင်းသည့်အခါ သို့မဟုတ် ဥပဒေအရ လိုအပ်သည့်အခါသာ ကြည့်ပါသည်။',
         'Gymo ၏ ဒေတာကို hosting ဝန်ဆောင်မှုပေးသူ Supabase ၏ cloud server များတွင် သိမ်းပါသည်။ သင့်အချက်အလက်ကို မရောင်းပါ၊ ကြော်ငြာသူများနှင့် မမျှဝေပါ။',
+        'ဖုန်းများသို့ အသိပေးချက်များကို Google ၏ Firebase Cloud Messaging မှ ပို့ပေးပါသည်။ ၎င်းသည် သင့်ဖုန်း၏ push token နှင့် သက်တမ်းတိုးရက် သို့မဟုတ် ကြေညာချက် ခေါင်းစဉ်ကဲ့သို့ အသိပေးချက်၏ စာသားကိုသာ ရရှိပါသည်။',
         'App ပျက်သွားလျှင် သို့မဟုတ် တစ်ခုခု မှားယွင်းလျှင် ချို့ယွင်းချက်များကို ရှာဖွေပြင်ဆင်ရန် ကျွန်ုပ်တို့ သုံးသော Sentry ဝန်ဆောင်မှုသို့ error report ပို့ပါသည်။ report တွင် ဘာမှားသည်၊ မည်သည့် စာမျက်နှာတွင် ဖြစ်သည်နှင့် app ဗားရှင်း၊ ဖုန်းအမျိုးအစားနှင့် စနစ်တို့ ပါဝင်ပါသည်။ မပို့မီ အမည်၊ ဖုန်းနံပါတ်နှင့် အခြား ကိုယ်ရေးအချက်အလက်များကို ဖယ်ရှားပါသည်။ report များကို ရက် ၉၀ အထိ သိမ်းပါသည်။',
       ],
     },

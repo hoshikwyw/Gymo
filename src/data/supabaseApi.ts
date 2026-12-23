@@ -522,6 +522,13 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
     cancelSubscriptionPayment: async (paymentId) => q(sb.rpc('cancel_subscription_payment', { payment_id: paymentId })),
 
     // ---------- Support, and deleting accounts ----------
+    registerPushDevice: async (token, platform, lang) => {
+      await qMaybe(sb.rpc('register_push_device', { token, platform, lang }));
+    },
+    unregisterPushDevice: async (token) => {
+      await qMaybe(sb.rpc('unregister_push_device', { token }));
+    },
+
     supportPhone: async () => {
       const { data, error } = await sb.from('gymo_support').select('phone').maybeSingle();
       if (error) throw toAppError(error);

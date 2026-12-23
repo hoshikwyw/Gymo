@@ -2,6 +2,16 @@ const en = {
   app: { slogan: 'Train together. Grow together.' },
   theme: { title: 'Appearance', auto: 'Automatic', light: 'Light', dark: 'Dark' },
   sound: { title: 'Sound', hint: 'A soft tone with each message', on: 'Sound on', off: 'Sound off' },
+  push: {
+    title: 'Notifications', hint: 'Renewals, announcements and comments',
+    promptTitle: 'Get notified on your phone',
+    promptMember: 'Know when your membership is about to end, and see your gym’s announcements and replies.',
+    promptDesk: 'Hear when members join and whose membership ends this week.',
+    turnOn: 'Turn on', notNow: 'Not now', on: 'Notifications on', off: 'Notifications off',
+    denied: 'Notifications are blocked for Gymo. Allow them in your phone’s settings, then try again.',
+    failed: 'Couldn’t turn on notifications. Check your connection and try again.',
+    open: 'Open',
+  },
   common: {
     save: 'Save', cancel: 'Cancel', delete: 'Delete', add: 'Add', edit: 'Edit', close: 'Close', search: 'Search',
     call: 'Call', viber: 'Viber', done: 'Done', today: 'Today', kg: 'kg', cm: 'cm', kcal: 'kcal', optional: 'optional',

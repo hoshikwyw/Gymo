@@ -47,6 +47,8 @@ The native projects live in `android/` and `ios/` (Capacitor 9, app id `com.gymo
   (Windows blocks symlinks unless Developer Mode is on); running `npx cap sync ios` on the Mac completes it.
 - Native behaviour lives in `src/native.ts`: splash screen, status bar, Android back button
   (closes the app on a tab's first screen), and the service worker (web only).
+- Push notifications (Android) need Firebase's `android/app/google-services.json` and the `push` Edge Function:
+  see [docs/PRODUCTION.md](docs/PRODUCTION.md#push-notifications). Without the file the app never asks for them.
 - The phone apps show the Gymo plan's status only, with no prices or paying (store rules); owners pay
   from the web app. See `storeRules` in `src/native.ts`.
 

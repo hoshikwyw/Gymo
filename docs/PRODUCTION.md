@@ -18,6 +18,7 @@ keep a copy in a password manager. `.env.example` lists every value.
 - [ ] `npm run check:supabase -- staging` and `npm run check:supabase` both all ✓
 - [ ] You are a Gymo admin on live, with the support phone and wallet accounts set ([3](#3-first-admin-support-phone-and-wallets))
 - [ ] Crash reports on, with IP addresses turned off in Sentry ([4](#4-crash-reports-sentry))
+- [ ] Push notifications: Firebase, the push function and its secrets ([Push notifications](#push-notifications))
 - [ ] GitHub checks pass; the deploy workflow has its secrets ([5](#5-github))
 - [ ] Live project on the Pro plan (daily backups), and `npm run backup` scheduled ([7](#7-backups))
 - [ ] A restore practised once ([8](#8-restore))
@@ -148,6 +149,52 @@ Burmese (`/my/`). Plain HTML and CSS, so it loads fast on mobile data.
    and `npm run website`. They come from the demo, so no real person is shown.
 
 Gym invite links work too: `<appUrl>/welcome?code=POWER1` opens Join with the code filled in.
+
+## Push notifications
+
+The Android app gets notifications: an announcement, a comment on your post, a renewed membership,
+a member joining (owner and front desk), and at 9:00 a membership ending in 3 days, today or
+yesterday, the front desk's list for the week, and the Gymo plan ending (owner, status only). People
+turn them on from a card on Home or in Settings.
+
+How it works: the database queues them (`supabase/migrations/20270107000000_push_notifications.sql`),
+pg_cron calls the `push` Edge Function every minute while the queue has rows, and the function sends
+them through Firebase Cloud Messaging (FCM), which is free. The words are in
+`supabase/functions/push/messages.ts`, in English and Burmese (`npm run test:push` tests it).
+
+Set it up once (the same Firebase project can serve staging and live):
+
+1. **Firebase:** at [console.firebase.google.com](https://console.firebase.google.com) create a
+   project named Gymo (Google Analytics not needed). Add an Android app with the package name
+   `com.gymo.app`, download `google-services.json` and put it in `android/app/`. App builds made
+   after that have notifications (`npm run android:release`); without the file the app never asks.
+   The file holds no secrets (Firebase says so); commit it or keep it next to the upload key.
+2. **Service account:** Firebase → Project settings → Service accounts → Generate new private key.
+   That JSON file *is* secret: keep it in your password manager.
+3. **The function and its secrets**, for each Supabase project (`<ref>` is in the project's URL):
+
+   ```sh
+   npx supabase functions deploy push --project-ref <ref>
+   npx supabase secrets set --project-ref <ref> PUSH_SECRET=<a long random string> FCM_SERVICE_ACCOUNT="$(cat service-account.json)"
+   ```
+
+4. **Tell the database where the function is.** In the SQL editor, with the same random string:
+
+   ```sql
+   select vault.create_secret('https://<ref>.supabase.co/functions/v1/push', 'push_url');
+   select vault.create_secret('<the same long random string>', 'push_secret');
+   ```
+
+5. **Try it:** turn on notifications in the app on a phone, then post an announcement from another
+   account. It should arrive within a minute.
+
+If nothing arrives: Edge Functions → push → Logs shows each run (`taken`, `sent`, `failed`, `dead`).
+In the SQL editor, `select * from cron.job_run_details order by start_time desc limit 5` shows the
+scheduled jobs, and `select * from net._http_response order by created desc limit 5` the calls to the
+function (401: the two secrets differ). Without the secrets, nothing is sent and queued
+notifications are thrown away after a day.
+
+Push isn't in the iPhone app yet (it needs an Apple developer account and APNs).
 
 ## Releasing a change
 

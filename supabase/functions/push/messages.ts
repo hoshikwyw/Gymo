@@ -1,0 +1,99 @@
+/**
+ * The words of each push notification, in English and Burmese. The database queues a kind and its
+ * details (supabase/migrations/20270107000000_push_notifications.sql); this turns them into a title
+ * and a line, in the language of the phone it goes to. Have a native speaker check the Burmese.
+ *
+ * Phone apps follow Google Play's rules: nothing here mentions paying for the Gymo plan.
+ */
+export type Lang = 'en' | 'my';
+
+export interface Queued {
+  kind: string;
+  data: Record<string, unknown>;
+  lang: string;
+}
+
+export interface Message {
+  title: string;
+  body: string;
+  /** The screen a tap opens. */
+  path: string;
+}
+
+const MY_MONTHS = ['ဇန်နဝါရီ', 'ဖေဖော်ဝါရီ', 'မတ်', 'ဧပြီ', 'မေ', 'ဇွန်', 'ဇူလိုင်', 'ဩဂုတ်', 'စက်တင်ဘာ', 'အောက်တိုဘာ', 'နိုဝင်ဘာ', 'ဒီဇင်ဘာ'];
+const EN_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** A day as the app writes it: "12 Jan 2027" / "12 ဇန်နဝါရီ 2027". `day` is YYYY-MM-DD. */
+export function formatDay(day: unknown, lang: Lang): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(day));
+  if (!m) return '';
+  const months = lang === 'my' ? MY_MONTHS : EN_MONTHS;
+  return `${Number(m[3])} ${months[Number(m[2]) - 1]} ${m[1]}`;
+}
+
+const text = (v: unknown, max = 120) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+const count = (v: unknown) => Math.max(0, Math.floor(Number(v) || 0));
+
+type Words = (d: Record<string, unknown>, lang: Lang) => { title: string; body: string } | null;
+
+const en: Record<string, Words> = {
+  announcement: (d) => ({ title: 'New announcement', body: text(d.title) }),
+  comment: (d) => ({ title: 'New comment', body: `${text(d.name, 80)} commented on your post.` }),
+  renewed: (d, l) => ({ title: 'Membership renewed', body: `Your membership now runs until ${formatDay(d.date, l)}.` }),
+  memberJoined: (d) => ({ title: 'New member', body: `${text(d.name, 80)} joined your gym on Gymo.` }),
+  endsSoon: (d, l) => ({
+    title: 'Membership ends soon',
+    body: `Your membership ends on ${formatDay(d.date, l)}, in 3 days. Renew at the front desk to keep training.`,
+  }),
+  endsToday: () => ({ title: 'Last day today', body: 'Today is the last day of your membership.' }),
+  ended: () => ({ title: 'Membership ended', body: 'Your membership ended yesterday. Renew at the front desk to train again.' }),
+  deskSummary: (d) => {
+    const ending = count(d.ending);
+    const ended = count(d.ended);
+    const parts = [
+      ending && (ending === 1 ? '1 membership ends this week' : `${ending} memberships end this week`),
+      ended && (ended === 1 ? '1 ended yesterday' : `${ended} ended yesterday`),
+    ].filter(Boolean);
+    return parts.length ? { title: 'Renewals', body: `${parts.join(', ')}.` } : null;
+  },
+  planEnds: (d, l) => ({ title: 'Gymo plan', body: `Your gym's Gymo plan ends on ${formatDay(d.date, l)}.` }),
+  planLocks: () => ({ title: 'Gymo plan', body: 'Your gym becomes read-only tomorrow. Nothing will be lost.' }),
+};
+
+const my: Record<string, Words> = {
+  announcement: (d) => ({ title: 'ကြေညာချက် အသစ်', body: text(d.title) }),
+  comment: (d) => ({ title: 'မှတ်ချက် အသစ်', body: `${text(d.name, 80)} က သင့်ပို့စ်တွင် မှတ်ချက်ပေးခဲ့သည်။` }),
+  renewed: (d, l) => ({ title: 'သက်တမ်းတိုးပြီးပါပြီ', body: `သင့်အသင်းဝင်ခြင်း ${formatDay(d.date, l)} အထိ ရှိပါသည်။` }),
+  memberJoined: (d) => ({ title: 'အသင်းဝင် အသစ်', body: `${text(d.name, 80)} သည် Gymo တွင် သင့်ဂျင်သို့ ဝင်လာပါပြီ။` }),
+  endsSoon: (d, l) => ({
+    title: 'အသင်းဝင်ခြင်း မကြာမီ ကုန်မည်',
+    body: `သင့်အသင်းဝင်ခြင်း ${formatDay(d.date, l)} တွင် ကုန်ပါမည် (၃ ရက်)။ ဆက်လေ့ကျင့်ရန် ကောင်တာတွင် သက်တမ်းတိုးပါ။`,
+  }),
+  endsToday: () => ({ title: 'ယနေ့ နောက်ဆုံးရက်', body: 'ယနေ့သည် သင့်အသင်းဝင်ခြင်း၏ နောက်ဆုံးရက် ဖြစ်ပါသည်။' }),
+  ended: () => ({ title: 'အသင်းဝင်ခြင်း ကုန်သွားပါပြီ', body: 'သင့်အသင်းဝင်ခြင်း မနေ့က ကုန်သွားပါပြီ။ ပြန်လေ့ကျင့်ရန် ကောင်တာတွင် သက်တမ်းတိုးပါ။' }),
+  deskSummary: (d) => {
+    const ending = count(d.ending);
+    const ended = count(d.ended);
+    const parts = [
+      ending && `ဤအပတ် သက်တမ်းကုန်မည့်သူ ${ending} ဦး`,
+      ended && `မနေ့က ကုန်သွားသူ ${ended} ဦး`,
+    ].filter(Boolean);
+    return parts.length ? { title: 'သက်တမ်းတိုးရန်', body: `${parts.join('၊ ')}။` } : null;
+  },
+  planEnds: (d, l) => ({ title: 'Gymo အစီအစဉ်', body: `သင့်ဂျင်၏ Gymo အစီအစဉ် ${formatDay(d.date, l)} တွင် ကုန်ပါမည်။` }),
+  planLocks: () => ({ title: 'Gymo အစီအစဉ်', body: 'သင့်ဂျင်သည် မနက်ဖြန်မှစ၍ ကြည့်ရုံသာ ဖြစ်ပါမည်။ ဘာမှ မပျောက်ပါ။' }),
+};
+
+/** The notification for a queued row, or null for a kind this version doesn't know or has nothing to say. */
+export function buildMessage(row: Queued): Message | null {
+  const lang: Lang = row.lang === 'my' ? 'my' : 'en';
+  const words = (lang === 'my' ? my : en)[row.kind];
+  const made = words?.(row.data ?? {}, lang);
+  if (!made || !made.body) return null;
+  const path = typeof row.data?.path === 'string' && row.data.path.startsWith('/') ? row.data.path : '/';
+  return { ...made, path };
+}
+
+/** Every kind has words in both languages (checked by the tests). */
+export const KINDS = Object.keys(en);
+export const MY_KINDS = Object.keys(my);

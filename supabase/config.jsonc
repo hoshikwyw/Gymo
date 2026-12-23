@@ -465,6 +465,11 @@
     // },
   },
 
+  "functions": {
+    // Called by pg_cron, not by people: it checks its own shared secret (x-push-secret) instead.
+    "push": { "verify_jwt": false }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 55327,
