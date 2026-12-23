@@ -244,6 +244,22 @@ export function createSeed(): Db {
         days.map((d) => ({ id: `ci_${memberId}_${d}`, gymId: GYM, memberId, at: visitAt(d, k) }))),
     ],
   };
+  // Personal training: the same packs as supabase/seed.sql. Demo only: Ma Thiri bought 10 sessions
+  // with Ko Zaw 20 days ago and has used 3.
+  db.ptPackages = [
+    { id: 'ptk_10', gymId: GYM, name: '10 sessions', sessions: 10, price: 250000, days: 60 },
+    { id: 'ptk_20', gymId: GYM, name: '20 sessions', sessions: 20, price: 450000, days: 120 },
+    { id: 'ptk_1', gymId: GYM, name: 'Single session', sessions: 1, price: 30000, days: null },
+  ];
+  db.payments.push({ id: 'p_pt1', gymId: GYM, memberId: 'u_thiri', amount: 250000, method: 'kbzpay', ptSessions: 10, paidAt: iso(-20), transactionNo: '01003984021770' });
+  db.ptPacks = [{
+    id: 'pt_thiri', gymId: GYM, memberId: 'u_thiri', name: '10 sessions', coach: 'Ko Zaw', sessions: 10, used: 3, price: 250000,
+    endsOn: todayKey(addDays(now, 39)), paymentId: 'p_pt1', createdAt: iso(-20),
+  }];
+  db.ptSessions = [18, 11, 4].map((daysAgo, i) => ({
+    id: `pts_thiri_${i}`, gymId: GYM, packId: 'pt_thiri', memberId: 'u_thiri', coach: 'Ko Zaw', at: visitAt(daysAgo, 0),
+  }));
+
   // Demo only (not in seed.sql, so the database tests keep exact numbers): three weeks of booked
   // classes marked came or missed, for the owner's report and a member's class record. Ko Htet often misses.
   const PAST_CLASS_PEOPLE = ['u_thiri', 'u_htet', 'u_naylin', 'u_sumyat', 'u_paing'];

@@ -153,6 +153,53 @@ export interface ClassBooking {
   attended?: boolean | null;
 }
 
+/** A personal training pack the gym sells. */
+export interface PtPackage {
+  id: string;
+  gymId: string;
+  name: string;
+  sessions: number;
+  price: number;
+  /** Days to use it from the day it is sold; null: no time limit. */
+  days: number | null;
+}
+export type PtPackageInput = Omit<PtPackage, 'id' | 'gymId'>;
+
+/** A pack sold to a member: a copy of the gym's pack, with the coach and how many sessions are used. */
+export interface PtPack {
+  id: string;
+  gymId: string;
+  memberId: string;
+  name: string;
+  coach: string;
+  sessions: number;
+  used: number;
+  price: number;
+  /** Last day it can be used (yyyy-mm-dd); null: no time limit. */
+  endsOn: string | null;
+  paymentId: string | null;
+  createdAt: string;
+}
+
+/** One training session ticked off a pack. */
+export interface PtSession {
+  id: string;
+  gymId: string;
+  packId: string;
+  memberId: string;
+  coach: string;
+  at: string;
+}
+
+/** The owner's personal training numbers for a month. */
+export interface PtReport {
+  coaches: { coach: string; sessions: number; members: number; packs: number; income: number }[];
+  /** Sessions paid for and not yet used, on packs that can still be used. */
+  owed: number;
+  /** Packs that can still be used. */
+  open: number;
+}
+
 /** The owner's class numbers for a month: per class, and members who often book and don't come. */
 export interface ClassReport {
   classes: { name: string; sessions: number; booked: number; came: number; missed: number; unmarked: number }[];
@@ -203,7 +250,10 @@ export interface Payment {
   memberId: string | null;
   amount: number;
   method: PaymentMethod;
-  months: number;
+  /** Months of membership; missing for a personal training pack. */
+  months?: number;
+  /** Sessions of a personal training pack it paid for. */
+  ptSessions?: number;
   paidAt: string;
   /** The payment screenshot. Open it with api.proofUrl(): this is a storage path, not a link. */
   proof?: string;
@@ -407,6 +457,9 @@ export interface Db {
   payTo?: PayTo[];
   gymPayTo?: (PayTo & { gymId: string })[];
   renewalRequests?: RenewalRequest[];
+  ptPackages?: PtPackage[];
+  ptPacks?: PtPack[];
+  ptSessions?: PtSession[];
   supportPhone?: string;
   /**
    * Demo only: the other gyms in the admin console have no members or visits of their own,

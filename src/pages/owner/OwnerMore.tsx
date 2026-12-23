@@ -17,6 +17,7 @@ import { useIsOwner, useSession } from '../../store/session';
 import { IconTile, SectionHead } from '../../components/Tiles';
 import StaffCard from './StaffCard';
 import GymPayToCard from './GymPayToCard';
+import PtPackagesCard from './PtPackagesCard';
 import GymModal from '../../components/GymModal';
 import { useShareGymCode } from '../../lib/shareGymCode';
 import { useSetupStore, useSetupSteps } from '../../lib/setup';
@@ -165,6 +166,7 @@ export default function OwnerMore() {
               ))}
             </div>
             {isOwner && <GymPayToCard gymId={gym.id} />}
+            {isOwner && <PtPackagesCard gymId={gym.id} />}
           </>
         )}
 

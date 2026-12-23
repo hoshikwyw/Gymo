@@ -1311,3 +1311,69 @@ html.lang-my .auth-form .form-group ion-input, html.lang-my ion-input.input-fill
 
 .class-record ion-note.came { color: var(--text-success); font-weight: 600; }
 .class-record ion-note.missed { color: var(--text-danger); font-weight: 600; }
+
+/* ---------- Personal training ---------- */
+/* A pack's sessions: the used part filled, square at the start and rounded at the end. */
+.pt-bar {
+  display: block;
+  height: 8px;
+  margin: 8px 0 6px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--line);
+}
+.pt-bar > span {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: 0 4px 4px 0;
+  background: var(--gymo-orange, #ff5a1f);
+}
+.pt-pack.usedUp .pt-bar > span,
+.pt-pack.expired .pt-bar > span,
+.pt-mine-pack.usedUp .pt-bar > span,
+.pt-mine-pack.expired .pt-bar > span { background: var(--text-tertiary); }
+.pt-pack.usedUp h3,
+.pt-pack.expired h3 { color: var(--text-medium); }
+
+/* The owner's packs in More: each row opens it to change. */
+.pt-package-row {
+  width: 100%;
+  gap: 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+.pt-package-row ion-icon { color: var(--text-tertiary); font-size: 18px; }
+
+.pt-mine-pack + .pt-mine-pack { margin-top: 14px; }
+.pt-mine-pack .big-number .muted { font-size: var(--fs-body, 16px); font-weight: 600; letter-spacing: 0; }
+.pt-mine-pack p { margin: 0; }
+.pt-mine-sessions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.pt-mine-sessions li { display: flex; justify-content: space-between; gap: 8px; }
+
+.pt-report-totals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.pt-report-totals > div { display: grid; gap: 2px; }
+.pt-report-totals strong { font-size: var(--fs-h2); }
+.pt-report ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.pt-report li { display: grid; gap: 2px; }
+.pt-owed { margin: 12px 0 0; }

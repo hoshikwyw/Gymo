@@ -9,7 +9,7 @@ import BarChart from '../../components/BarChart';
 import { ErrorState, LoadingState } from '../../components/Mascot';
 import { Money, StatTile } from '../../components/Tiles';
 import { api } from '../../data/api';
-import { useClassReport } from '../../data/queries';
+import { useClassReport, usePtReport } from '../../data/queries';
 import type { GymReport } from '../../data/types';
 import { formatMMK, formatMonth, formatWeekdayDate, todayKey } from '../../lib/dates';
 import { useSession } from '../../store/session';
@@ -69,7 +69,7 @@ export default function Reports() {
         </IonToolbar>
       </IonHeader>
       <IonContent fullscreen>
-        <IonRefresher slot="fixed" onIonRefresh={async (e) => { await Promise.all([qc.invalidateQueries({ queryKey: ['report'] }), qc.invalidateQueries({ queryKey: ['classReport'] })]); e.detail.complete(); }}>
+        <IonRefresher slot="fixed" onIonRefresh={async (e) => { await Promise.all([qc.invalidateQueries({ queryKey: ['report'] }), qc.invalidateQueries({ queryKey: ['classReport'] }), qc.invalidateQueries({ queryKey: ['ptReport'] })]); e.detail.complete(); }}>
           <IonRefresherContent />
         </IonRefresher>
         <BranchPicker />
@@ -79,12 +79,47 @@ export default function Reports() {
           <div style={{ opacity: isFetching && report.month !== month ? 0.5 : 1 }}>
             <IncomeCard report={report} />
             <VisitsCards report={report} lang={lang} />
+            <TrainingCard month={month} />
             <ClassesCard month={month} />
           </div>
         )}
         <div style={{ height: 24 }} />
       </IonContent>
     </IonPage>
+  );
+}
+
+/** Personal training per coach: sessions taken, members trained, packs sold and their income. For the whole gym. */
+function TrainingCard({ month }: { month: string }) {
+  const { t } = useTranslation();
+  const { data } = usePtReport(month);
+  if (!data || (data.coaches.length === 0 && data.open === 0)) return null;
+  const sessions = data.coaches.reduce((n, c) => n + c.sessions, 0);
+  const income = data.coaches.reduce((n, c) => n + c.income, 0);
+  return (
+    <>
+      <h2 className="section-title">{t('pt.title')}</h2>
+      <div className="card pt-report">
+        <div className="pt-report-totals">
+          <div><strong>{sessions}</strong><span className="muted">{t('pt.reportSessions')}</span></div>
+          <div><strong><Money text={formatMMK(income)} /></strong><span className="muted">{t('pt.reportSold')}</span></div>
+        </div>
+        {data.coaches.length > 0 && (
+          <ul>
+            {data.coaches.map((c) => (
+              <li key={c.coach}>
+                <strong>{c.coach || t('pt.noCoach')}</strong>
+                <span className="muted">
+                  {t('pt.coachLine', { sessions: c.sessions, members: c.members })}
+                  {c.packs > 0 && ` · ${t('pt.coachSold', { count: c.packs, amount: formatMMK(c.income) })}`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {data.owed > 0 && <p className="muted pt-owed">{t('pt.owed', { sessions: data.owed, packs: data.open })}</p>}
+      </div>
+    </>
   );
 }
 

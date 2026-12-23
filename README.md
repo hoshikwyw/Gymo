@@ -90,6 +90,11 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
   The front desk marks Came or Missed on the roster (`mark_attendance`); a check-in around the class time marks
   it by itself. The owner's monthly report shows each class's show-ups and who often books and doesn't come
   (`class_report`), and a member's page shows their last 30 days of classes.
+- Personal training: the owner lists the packs the gym sells (`pt_packages`, under More); the front desk sells
+  one on a member's page with a coach's name (`sell_pt_pack`: a payment for sessions, `payments.pt_sessions`,
+  that leaves the membership alone) and ticks sessions off (`use_pt_session`, undo the same day). Members see
+  sessions left on Me and get a push after each one; the monthly report shows each coach's sessions and sales
+  and the paid sessions still owed (`pt_report`).
 - Members can renew in the app (`renewal_requests`): they pay the gym's price to one of its wallet accounts
   (`gym_pay_to`, set by the owner under More) and send the screenshot and transaction number. The front desk
   confirms it on Home (the membership is extended and the payment recorded) or turns it down with a reason.

@@ -77,6 +77,15 @@ const en: Record<string, Words> = {
     title: 'Class soon',
     body: `${text(d.name, 60)} starts at ${formatTime(d.time, l)}. See you there!`,
   }),
+  ptSession: (d) => {
+    const coach = text(d.coach, 60);
+    const left = count(d.left);
+    const done = coach ? `Your session with ${coach} is ticked off.` : 'Your training session is ticked off.';
+    return {
+      title: 'Training session done',
+      body: left === 0 ? `${done} That was the last one in your pack.` : `${done} ${left === 1 ? '1 session' : `${left} sessions`} left.`,
+    };
+  },
   renewalRequest: (d) => {
     const months = count(d.months);
     return {
@@ -120,6 +129,14 @@ const my: Record<string, Words> = {
     title: 'အတန်း မကြာမီ စမည်',
     body: `${text(d.name, 60)} အတန်းသည် ${formatTime(d.time, l)} တွင် စပါမည်။ စောင့်နေပါမည်။`,
   }),
+  ptSession: (d) => {
+    const coach = text(d.coach, 60);
+    const done = coach ? `${coach} နှင့် လေ့ကျင့်မှု တစ်ကြိမ် မှတ်ပြီးပါပြီ။` : 'လေ့ကျင့်မှု တစ်ကြိမ် မှတ်ပြီးပါပြီ။';
+    return {
+      title: 'လေ့ကျင့်မှု ပြီးပါပြီ',
+      body: count(d.left) === 0 ? `${done} သင့် package ၏ နောက်ဆုံးအကြိမ် ဖြစ်ပါသည်။` : `${done} ${count(d.left)} ကြိမ် ကျန်ပါသည်။`,
+    };
+  },
   renewalRequest: (d) => ({
     title: 'အတည်ပြုရန် သက်တမ်းတိုးမှု',
     body: `${text(d.name, 80)} က ${count(d.months)} လ သက်တမ်းတိုးရန် ပို့ထားပါသည်။ Screenshot ကို စစ်ပြီး အတည်ပြုပါ။`,

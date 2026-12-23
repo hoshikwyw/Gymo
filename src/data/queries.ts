@@ -89,6 +89,24 @@ export const useClassSpots = () => {
 export const useClassBookings = (classId?: string, date?: string) =>
   useQuery({ queryKey: ['classBookings', classId, date], queryFn: () => api.listClassBookings(classId!, date!), enabled: !!classId && !!date });
 
+/** The personal training packs the gym sells. */
+export const usePtPackages = () => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['ptPackages', gymId], queryFn: () => api.listPtPackages(gymId!), enabled: !!gymId });
+};
+
+/** One member's training packs and sessions. */
+export const usePtPacks = (memberId?: string | null) =>
+  useQuery({ queryKey: ['ptPacks', memberId], queryFn: () => api.listPtPacks(memberId!), enabled: !!memberId });
+export const usePtSessions = (memberId?: string | null) =>
+  useQuery({ queryKey: ['ptSessions', memberId], queryFn: () => api.listPtSessions(memberId!), enabled: !!memberId });
+
+/** The owner's personal training numbers for a month (yyyy-mm). */
+export const usePtReport = (month: string) => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['ptReport', gymId, month], queryFn: () => api.ptReport(gymId!, month), enabled: !!gymId });
+};
+
 /** One member's booked classes of the last 30 days, with who came. */
 export const useMemberBookings = (memberId?: string) =>
   useQuery({ queryKey: ['memberBookings', memberId], queryFn: () => api.listMemberBookings(memberId!), enabled: !!memberId });

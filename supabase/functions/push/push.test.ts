@@ -8,7 +8,7 @@ import { run } from './send.ts';
 
 test('every kind has words in English and Burmese', () => {
   assert.deepEqual([...MY_KINDS].sort(), [...KINDS].sort());
-  const data = { title: 'Closed on Thingyan', name: 'Ma Thiri', date: '2027-01-12', time: '18:00', months: 3, reason: 'Wrong amount', ending: 2, ended: 1, path: '/member/me' };
+  const data = { title: 'Closed on Thingyan', name: 'Ma Thiri', date: '2027-01-12', time: '18:00', months: 3, reason: 'Wrong amount', coach: 'Ko Zaw', left: 7, ending: 2, ended: 1, path: '/member/me' };
   for (const kind of KINDS) {
     for (const lang of ['en', 'my']) {
       const m = buildMessage({ kind, data, lang });
@@ -27,6 +27,12 @@ test('dates are written as in the app', () => {
   assert.equal(formatTime('06:30', 'my'), 'မနက် 6:30');
   assert.equal(buildMessage({ kind: 'classSpot', data: { name: 'Yoga', date: '2027-01-12', time: '18:00', path: '/member/today' }, lang: 'en' })!.body,
     'A spot opened in Yoga on 12 Jan 2027 at 6:00 PM. You\'re booked.');
+});
+
+test('a training session says who and how many are left', () => {
+  const body = (data: Record<string, unknown>) => buildMessage({ kind: 'ptSession', data, lang: 'en' })!.body;
+  assert.equal(body({ coach: 'Ko Zaw', left: 1 }), 'Your session with Ko Zaw is ticked off. 1 session left.');
+  assert.equal(body({ coach: '', left: 0 }), 'Your training session is ticked off. That was the last one in your pack.');
 });
 
 test('the front-desk summary counts, and says nothing when there is nothing', () => {

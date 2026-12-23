@@ -12,7 +12,7 @@ import { MONTH_OPTIONS } from '../lib/subscription';
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  Announcement, BodyLog, Branch, BranchInput, CheckIn, ClassBooking, ClassInput, ClassReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, BranchInput, CheckIn, ClassBooking, ClassInput, ClassReport, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -567,6 +567,122 @@ export const mockApi = {
         classes: [...classes.values()].map(({ keys, ...r }) => ({ ...r, sessions: keys.size }))
           .sort((a, b) => b.booked - a.booked || a.name.localeCompare(b.name)),
         missers: [...people.values()].filter((p) => p.missed >= 2).sort((a, b) => b.missed - a.missed || a.name.localeCompare(b.name)),
+      };
+    }),
+
+  // ---------- Personal training ----------
+  listPtPackages: (gymId: string) =>
+    read((db) => (db.ptPackages ?? []).filter((k) => k.gymId === gymId)),
+
+  /** Adds a pack the gym sells, or changes one (`packageId`). Packs already sold keep their terms. */
+  savePtPackage: (gymId: string, input: PtPackageInput, packageId?: string) =>
+    write((db): PtPackage => {
+      const name = input.name.trim();
+      if (!name) throw new AppError('errors.required');
+      const whole = (n: number | null, lo: number, hi: number) => n != null && Number.isInteger(n) && n >= lo && n <= hi;
+      if (name.length > 60 || !whole(input.sessions, 1, 100) || !whole(input.price, 0, 100_000_000)
+        || (input.days != null && !whole(input.days, 1, 730))) throw new AppError('errors.invalidInput');
+      const clean = { name, sessions: input.sessions, price: input.price, days: input.days ?? null };
+      if (packageId) return Object.assign(must(db.ptPackages?.find((k) => k.id === packageId)), clean);
+      const k: PtPackage = { id: id('ptk'), gymId, ...clean };
+      db.ptPackages = [...(db.ptPackages ?? []), k];
+      return k;
+    }),
+
+  deletePtPackage: (packageId: string) =>
+    write((db) => {
+      must(db.ptPackages?.find((k) => k.id === packageId));
+      db.ptPackages = db.ptPackages!.filter((k) => k.id !== packageId);
+      return packageId;
+    }),
+
+  /** One member's packs, newest first. */
+  listPtPacks: (memberId: string) =>
+    read((db) => (db.ptPacks ?? []).filter((k) => k.memberId === memberId).sort((a, b) => b.createdAt.localeCompare(a.createdAt))),
+
+  /** One member's training sessions, newest first. */
+  listPtSessions: (memberId: string) =>
+    read((db) => (db.ptSessions ?? []).filter((s) => s.memberId === memberId).sort((a, b) => b.at.localeCompare(a.at))),
+
+  /** Sells a pack: a payment for sessions (the membership is not extended) and the member's copy of the pack. */
+  sellPtPack: (memberId: string, input: {
+    packageId: string; method: PaymentMethod; coach?: string; amount?: number; proof?: string; transactionNo?: string;
+    allowRepeat?: boolean; branchId?: string | null;
+  }) =>
+    write((db): PtPack => {
+      const member = must(db.users.find((u) => u.id === memberId && u.role === 'member'));
+      const k = must(db.ptPackages?.find((x) => x.id === input.packageId && x.gymId === member.gymId));
+      const price = input.amount ?? k.price;
+      const coach = (input.coach ?? '').trim();
+      if (price < 0 || coach.length > 60) throw new AppError('errors.invalidInput');
+      const transactionNo = input.method === 'cash' ? undefined
+        : checkTransactionNo(db, member.gymId, input.method, input.transactionNo, input.allowRepeat);
+      const now = new Date().toISOString();
+      const payment = {
+        id: id('p'), gymId: member.gymId, memberId, amount: price, method: input.method, ptSessions: k.sessions,
+        paidAt: now, proof: input.proof, transactionNo, branchId: branchFor(db, member.gymId, input.branchId, member.branchId),
+      };
+      db.payments.push(payment);
+      const pack: PtPack = {
+        id: id('pt'), gymId: member.gymId, memberId, name: k.name, coach, sessions: k.sessions, used: 0, price,
+        endsOn: k.days ? todayKey(addDays(new Date(), k.days - 1)) : null, paymentId: payment.id, createdAt: now,
+      };
+      db.ptPacks = [...(db.ptPacks ?? []), pack];
+      return pack;
+    }),
+
+  /** Ticks one session off a pack, with the coach who took it (default: the pack's coach). */
+  tickPtSession: (packId: string, coach?: string) =>
+    write((db): PtPack => {
+      const k = must(db.ptPacks?.find((x) => x.id === packId));
+      if (k.used >= k.sessions) throw new AppError('errors.ptUsedUp');
+      if (k.endsOn && k.endsOn < todayKey()) throw new AppError('errors.ptExpired');
+      const who = coach?.trim() || k.coach;
+      if (who.length > 60) throw new AppError('errors.invalidInput');
+      db.ptSessions = [...(db.ptSessions ?? []),
+        { id: id('pts'), gymId: k.gymId, packId: k.id, memberId: k.memberId, coach: who, at: new Date().toISOString() }];
+      k.used++;
+      return k;
+    }),
+
+  /** Takes back the latest session of a pack, within a day. */
+  undoPtSession: (sessionId: string) =>
+    write((db): PtPack => {
+      const s = must(db.ptSessions?.find((x) => x.id === sessionId));
+      const k = must(db.ptPacks?.find((x) => x.id === s.packId));
+      if (Date.now() - new Date(s.at).getTime() > 86_400_000
+        || db.ptSessions!.some((x) => x.packId === s.packId && x.at > s.at)) throw new AppError('errors.ptUndoLate');
+      db.ptSessions = db.ptSessions!.filter((x) => x !== s);
+      k.used--;
+      return k;
+    }),
+
+  /** The owner's training numbers for a month (yyyy-mm), like pt_report() on Supabase. */
+  ptReport: (gymId: string, month: string) =>
+    read((db): PtReport => {
+      const coaches = new Map<string, PtReport['coaches'][number] & { people: Set<string> }>();
+      const row = (coach: string) => {
+        const r = coaches.get(coach) ?? { coach, sessions: 0, members: 0, packs: 0, income: 0, people: new Set<string>() };
+        coaches.set(coach, r);
+        return r;
+      };
+      for (const s of (db.ptSessions ?? []).filter((x) => x.gymId === gymId && todayKey(new Date(x.at)).startsWith(month))) {
+        const r = row(s.coach);
+        r.sessions++;
+        r.people.add(s.memberId);
+      }
+      for (const k of (db.ptPacks ?? []).filter((x) => x.gymId === gymId && todayKey(new Date(x.createdAt)).startsWith(month))) {
+        const r = row(k.coach);
+        r.packs++;
+        r.income += k.price;
+      }
+      const today = todayKey();
+      const open = (db.ptPacks ?? []).filter((k) => k.gymId === gymId && k.used < k.sessions && (!k.endsOn || k.endsOn >= today));
+      return {
+        coaches: [...coaches.values()].map(({ people, ...r }) => ({ ...r, members: people.size }))
+          .sort((a, b) => b.sessions - a.sessions || b.income - a.income || a.coach.localeCompare(b.coach)),
+        owed: open.reduce((n, k) => n + k.sessions - k.used, 0),
+        open: open.length,
       };
     }),
 

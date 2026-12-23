@@ -51,6 +51,12 @@ insert into public.gym_pay_to (gym_id, method, account_name, account_no) values
   ('10000000-0000-4000-8000-000000000001', 'kbzpay', 'Power House Gym', '09 123 456 789'),
   ('10000000-0000-4000-8000-000000000001', 'wavepay', 'Ko Zaw', '09 123 456 789');
 
+-- Personal training packs the front desk sells.
+insert into public.pt_packages (id, gym_id, name, sessions, price, days) values
+  ('70000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', '10 sessions', 10, 250000, 60),
+  ('70000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001', '20 sessions', 20, 450000, 120),
+  ('70000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000001', 'Single session', 1, 30000, null);
+
 -- Spots: members book these in the app; Aerobics is walk-in.
 insert into public.gym_classes (gym_id, weekday, starts_at, minutes, name, coach, spots)
 select '10000000-0000-4000-8000-000000000001', d, c.starts_at::time, c.minutes, c.name, c.coach, c.spots

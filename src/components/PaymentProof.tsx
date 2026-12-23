@@ -156,7 +156,7 @@ export function PaymentList({ payments, all, editable = false, nameOf }: {
                 <p>
                   {nameOf && `${formatMMK(p.amount)} · `}
                   {t(`pay.${p.method}`)}
-                  {!nameOf && ` · ${t('members.months', { count: p.months })}`}
+                  {!nameOf && ` · ${p.months ? t('members.months', { count: p.months }) : t('pt.paymentWhat', { count: p.ptSessions })}`}
                   {` · ${formatDate(p.paidAt, lang)}`}
                 </p>
                 {p.transactionNo && <p className="txn-no">{p.transactionNo}</p>}

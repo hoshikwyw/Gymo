@@ -642,9 +642,10 @@ export type Database = {
           id: string;
           member_id: string | null;
           method: Database["public"]["Enums"]["payment_method"];
-          months: number;
+          months: number | null;
           paid_at: string;
           proof_path: string | null;
+          pt_sessions: number | null;
           transaction_no: string | null;
         };
         ComputedFields: never;
@@ -655,9 +656,10 @@ export type Database = {
           id?: string;
           member_id?: string | null;
           method: Database["public"]["Enums"]["payment_method"];
-          months: number;
+          months?: number | null;
           paid_at?: string;
           proof_path?: string | null;
+          pt_sessions?: number | null;
           transaction_no?: string | null;
         };
         Update: {
@@ -667,9 +669,10 @@ export type Database = {
           id?: string;
           member_id?: string | null;
           method?: Database["public"]["Enums"]["payment_method"];
-          months?: number;
+          months?: number | null;
           paid_at?: string;
           proof_path?: string | null;
+          pt_sessions?: number | null;
           transaction_no?: string | null;
         };
         Relationships: [
@@ -931,6 +934,180 @@ export type Database = {
             columns: ["member_id"];
             isOneToOne: false;
             referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      pt_packages: {
+        Row: {
+          created_at: string;
+          days: number | null;
+          gym_id: string;
+          id: string;
+          name: string;
+          price: number;
+          sessions: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          days?: number | null;
+          gym_id?: string;
+          id?: string;
+          name: string;
+          price: number;
+          sessions: number;
+        };
+        Update: {
+          created_at?: string;
+          days?: number | null;
+          gym_id?: string;
+          id?: string;
+          name?: string;
+          price?: number;
+          sessions?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pt_packages_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      pt_packs: {
+        Row: {
+          coach: string;
+          created_at: string;
+          ends_on: string | null;
+          gym_id: string;
+          id: string;
+          member_id: string;
+          name: string;
+          payment_id: string | null;
+          price: number;
+          sessions: number;
+          sold_by: string | null;
+          used: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          coach?: string;
+          created_at?: string;
+          ends_on?: string | null;
+          gym_id: string;
+          id?: string;
+          member_id: string;
+          name: string;
+          payment_id?: string | null;
+          price: number;
+          sessions: number;
+          sold_by?: string | null;
+          used?: number;
+        };
+        Update: {
+          coach?: string;
+          created_at?: string;
+          ends_on?: string | null;
+          gym_id?: string;
+          id?: string;
+          member_id?: string;
+          name?: string;
+          payment_id?: string | null;
+          price?: number;
+          sessions?: number;
+          sold_by?: string | null;
+          used?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pt_packs_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "pt_packs_member_id_fkey";
+            columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "pt_packs_payment_id_fkey";
+            columns: ["payment_id"];
+            isOneToOne: false;
+            referencedRelation: "payments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "pt_packs_sold_by_fkey";
+            columns: ["sold_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      pt_sessions: {
+        Row: {
+          at: string;
+          coach: string;
+          gym_id: string;
+          id: string;
+          marked_by: string | null;
+          member_id: string;
+          pack_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          at?: string;
+          coach?: string;
+          gym_id: string;
+          id?: string;
+          marked_by?: string | null;
+          member_id: string;
+          pack_id: string;
+        };
+        Update: {
+          at?: string;
+          coach?: string;
+          gym_id?: string;
+          id?: string;
+          marked_by?: string | null;
+          member_id?: string;
+          pack_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pt_sessions_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "pt_sessions_marked_by_fkey";
+            columns: ["marked_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "pt_sessions_member_id_fkey";
+            columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "pt_sessions_pack_id_fkey";
+            columns: ["pack_id"];
+            isOneToOne: false;
+            referencedRelation: "pt_packs";
             referencedColumns: ["id"];
           },
         ];
@@ -1739,6 +1916,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      pt_report: { Args: { month: string }; Returns: Json };
       push_forget: { Args: { tokens: string[] }; Returns: undefined };
       push_take: {
         Args: { max_rows?: number };
@@ -1886,12 +2064,68 @@ export type Database = {
         };
       };
       rotate_checkin_code: { Args: { branch?: string }; Returns: string };
+      sell_pt_pack: {
+        Args: {
+          allow_repeat?: boolean;
+          amount?: number;
+          at_branch?: string;
+          coach?: string;
+          member_id: string;
+          method: Database["public"]["Enums"]["payment_method"];
+          proof?: string;
+          pt_package: string;
+          transaction_no?: string;
+        };
+        Returns: {
+          coach: string;
+          created_at: string;
+          ends_on: string | null;
+          gym_id: string;
+          id: string;
+          member_id: string;
+          name: string;
+          payment_id: string | null;
+          price: number;
+          sessions: number;
+          sold_by: string | null;
+          used: number;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "pt_packs";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       set_payment_proof: { Args: { payment_id: string; proof: string }; Returns: string };
       set_transaction_no: {
         Args: { allow_repeat?: boolean; payment_id: string; transaction_no: string };
         Returns: string;
       };
       toggle_like: { Args: { post_id: string }; Returns: boolean };
+      undo_pt_session: {
+        Args: { session_id: string };
+        Returns: {
+          coach: string;
+          created_at: string;
+          ends_on: string | null;
+          gym_id: string;
+          id: string;
+          member_id: string;
+          name: string;
+          payment_id: string | null;
+          price: number;
+          sessions: number;
+          sold_by: string | null;
+          used: number;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "pt_packs";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       unlink_member_account: {
         Args: { member_id: string };
         Returns: {
@@ -1934,6 +2168,29 @@ export type Database = {
         SetofOptions: {
           from: "*";
           to: "branches";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      use_pt_session: {
+        Args: { coach?: string; pack: string };
+        Returns: {
+          coach: string;
+          created_at: string;
+          ends_on: string | null;
+          gym_id: string;
+          id: string;
+          member_id: string;
+          name: string;
+          payment_id: string | null;
+          price: number;
+          sessions: number;
+          sold_by: string | null;
+          used: number;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "pt_packs";
           isOneToOne: true;
           isSetofReturn: false;
         };

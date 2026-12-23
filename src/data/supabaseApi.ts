@@ -12,7 +12,7 @@ import { addDays, todayKey } from '../lib/dates';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  Announcement, BodyLog, Branch, CheckIn, ClassBooking, ClassInput, ClassReport, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, CheckIn, ClassBooking, ClassInput, ClassReport, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
   PayTo, PlanId, Reminder, RenewalRequest, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -133,6 +133,17 @@ const toBooking = (r: Row<'class_bookings'>): ClassBooking => ({
   attended: r.attended,
 });
 
+const toPtPackage = (r: Row<'pt_packages'>): PtPackage => ({
+  id: r.id, gymId: r.gym_id, name: r.name, sessions: r.sessions, price: r.price, days: r.days,
+});
+const toPtPack = (r: Row<'pt_packs'>): PtPack => ({
+  id: r.id, gymId: r.gym_id, memberId: r.member_id, name: r.name, coach: r.coach, sessions: r.sessions, used: r.used,
+  price: r.price, endsOn: r.ends_on, paymentId: r.payment_id, createdAt: r.created_at,
+});
+const toPtSession = (r: Row<'pt_sessions'>): PtSession => ({
+  id: r.id, gymId: r.gym_id, packId: r.pack_id, memberId: r.member_id, coach: r.coach, at: r.at,
+});
+
 const toExercise = (r: Row<'exercises'>): Exercise => ({
   id: r.id, gymId: r.gym_id, name: r.name, nameMy: r.name_my ?? undefined, muscle: r.muscle,
   videoUrl: r.video_url ?? undefined, notes: r.notes ?? undefined,
@@ -143,7 +154,7 @@ const toPlan = (r: Row<'plans'>): WorkoutPlan => ({
 });
 
 const toPayment = (r: Row<'payments'>): Payment => ({
-  id: r.id, gymId: r.gym_id, memberId: r.member_id, amount: r.amount, method: r.method, months: r.months, paidAt: r.paid_at,
+  id: r.id, gymId: r.gym_id, memberId: r.member_id, amount: r.amount, method: r.method, months: r.months ?? undefined, ptSessions: r.pt_sessions ?? undefined, paidAt: r.paid_at,
   proof: r.proof_path ?? undefined, transactionNo: r.transaction_no ?? undefined, branchId: r.branch_id,
 });
 
@@ -441,6 +452,44 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
       };
       return { classes: r.classes, missers: r.missers.map(({ member_id, ...m }) => ({ memberId: member_id, ...m })) };
     },
+
+    // ---------- Personal training ----------
+    listPtPackages: async (gymId) =>
+      (await q(sb.from('pt_packages').select('*').eq('gym_id', gymId).order('created_at'))).map(toPtPackage),
+
+    savePtPackage: async (gymId, input, packageId) => {
+      const row = { name: input.name.trim(), sessions: input.sessions, price: input.price, days: input.days ?? null };
+      return toPtPackage(await q(packageId
+        ? sb.from('pt_packages').update(row).eq('id', packageId).select().single()
+        : sb.from('pt_packages').insert({ ...row, gym_id: gymId }).select().single()));
+    },
+
+    deletePtPackage: async (packageId) => deleted(sb.from('pt_packages').delete().eq('id', packageId).select('id'), packageId),
+
+    listPtPacks: async (memberId) =>
+      (await q(sb.from('pt_packs').select('*').eq('member_id', memberId).order('created_at', { ascending: false }))).map(toPtPack),
+
+    listPtSessions: async (memberId) =>
+      (await q(sb.from('pt_sessions').select('*').eq('member_id', memberId).order('at', { ascending: false }).limit(100))).map(toPtSession),
+
+    sellPtPack: async (memberId, input) => {
+      const proof = input.proof ? await uploadPhoto(input.proof, 'payments') : undefined;
+      try {
+        return toPtPack(await q(sb.rpc('sell_pt_pack', {
+          member_id: memberId, pt_package: input.packageId, method: input.method, coach: input.coach ?? '', amount: input.amount,
+          proof, transaction_no: input.transactionNo, allow_repeat: input.allowRepeat, at_branch: input.branchId ?? undefined,
+        }).single()));
+      } catch (e) {
+        removePhoto(proof);
+        throw e;
+      }
+    },
+
+    tickPtSession: async (packId, coach) => toPtPack(await q(sb.rpc('use_pt_session', { pack: packId, coach }).single())),
+
+    undoPtSession: async (sessionId) => toPtPack(await q(sb.rpc('undo_pt_session', { session_id: sessionId }).single())),
+
+    ptReport: async (_gymId, month) => (await q(sb.rpc('pt_report', { month: `${month}-01` }))) as unknown as PtReport,
 
     // ---------- Renewal reminders ----------
     // The last 60 days are enough to show who was chased recently.
