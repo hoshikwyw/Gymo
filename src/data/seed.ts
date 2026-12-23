@@ -223,13 +223,14 @@ export function createSeed(): Db {
     // Same as supabase/seed.sql.
     reminders: [{ id: 'rm1', memberId: 'u_paing', sentBy: 'u_hnin', channel: 'viber', createdAt: iso(-1) }],
     // Same timetable as supabase/seed.sql.
+    // Spots: members book these in the app; Aerobics is walk-in.
     classes: ([
-      ['06:30', 60, 'Boxing basics', 'Ko Zaw', [2, 4, 6]],
-      ['18:00', 60, 'Aerobics', 'Ma Hnin', [1, 3, 5]],
-      ['18:30', 45, 'Zumba', 'Ma Hnin', [2, 4]],
-      ['08:00', 60, 'Yoga', 'Daw Khin', [6, 7]],
-    ] as const).flatMap(([startsAt, minutes, name, coach, days]) =>
-      days.map((weekday) => ({ id: `cl_${name}_${weekday}`, gymId: GYM, weekday, startsAt, minutes, name, coach }))),
+      ['06:30', 60, 'Boxing basics', 'Ko Zaw', [2, 4, 6], 12],
+      ['18:00', 60, 'Aerobics', 'Ma Hnin', [1, 3, 5], null],
+      ['18:30', 45, 'Zumba', 'Ma Hnin', [2, 4], 20],
+      ['08:00', 60, 'Yoga', 'Daw Khin', [6, 7], 8],
+    ] as const).flatMap(([startsAt, minutes, name, coach, days, spots]) =>
+      days.map((weekday) => ({ id: `cl_${name}_${weekday}`, gymId: GYM, weekday, startsAt, minutes, name, coach, spots }))),
     checkIns: [
       { id: 'ci1', gymId: GYM, memberId: 'u_thiri', at: iso(-0.2) },
       { id: 'ci2', gymId: GYM, memberId: 'u_naylin', at: iso(-0.15) },

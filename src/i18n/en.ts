@@ -201,6 +201,19 @@ const en = {
     onNow: 'On now', finished: 'finished', noClasses: 'No classes', noClassesToday: 'No classes today.',
     seeWeek: 'Week timetable', week: 'Timetable', todayHours: 'Open today:',
   },
+  booking: {
+    spots: 'Spots', spotsHint: 'Leave empty for a walk-in class. With a number, members book a spot in the app and a waiting list opens when it is full.',
+    spotsInvalid: 'Spots must be between 1 and 500.', spotsLabel: '{{count}} spots', spotsLabel_one: '1 spot', walkIn: 'Walk-in',
+    left: '{{count}} spots left', left_one: '1 spot left', full: 'Full', fullWaiting: 'Full · {{count}} waiting',
+    book: 'Book', booked: 'Booked', join: 'Join waiting list', waiting: 'Waiting list #{{place}}',
+    didBook: 'Spot booked', didWait: 'You’re on the waiting list', didCancel: 'Booking cancelled', didLeave: 'You left the waiting list',
+    cancelTitle: 'Cancel your spot?', cancelAsk: 'Your spot in {{name}} goes to the next person waiting.',
+    leaveTitle: 'Leave the waiting list?', keep: 'Keep it', cancelYes: 'Cancel spot', leaveYes: 'Leave',
+    deskTitle: 'Today’s classes', bookedOf: '{{booked}} of {{spots}} booked', waitingCount: '{{count}} waiting',
+    roster: 'Who’s coming', nobody: 'Nobody has booked yet.', waitingList: 'Waiting list',
+    addMember: 'Book a member', search: 'Search members', bookedFor: '{{name}} booked', waitingFor: '{{name}} is on the waiting list',
+    removeTitle: 'Cancel {{name}}’s booking?', removed: 'Booking cancelled', started: 'This class has started.',
+  },
   proof: {
     title: 'Wallet payments', intro: 'Compare these with your KBZPay, WavePay and AYA Pay history. Tap a payment to see or add its screenshot and transaction number.',
     all: 'All', missing: 'No screenshot', thisMonth: 'This month', lastMonth: 'Last month',
@@ -395,6 +408,8 @@ const en = {
     home: 'Home branch', pick: 'Branch',
   },
   errors: {
+    noBooking: 'This class has no booking. Just come along.', classStarted: 'This class has already started.',
+    endsBeforeClass: 'The membership ends before this class. Renew at the front desk first.',
     branchesNeedPlan: 'Several branches come with the Multi-branch plan.',
     wrongCheckInCode: 'That check-in code isn’t right. Scan the QR at your gym’s front desk.',
     notFound: 'Not found.', invalidCode: 'This gym code does not exist.', expired: 'Your membership has expired.',

@@ -11,7 +11,7 @@ import { cleanTransactionNo } from '../lib/transactionNo';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  Announcement, BodyLog, Branch, CheckIn, ClassInput, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, CheckIn, ClassBooking, ClassInput, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
   PlanId, Reminder, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -116,9 +116,13 @@ export const toSubscriptionPayment = (r: Row<'subscription_payments'>): Subscrip
 
 const toClass = (r: Row<'gym_classes'>): GymClass => ({
   id: r.id, gymId: r.gym_id, weekday: r.weekday, startsAt: r.starts_at.slice(0, 5), minutes: r.minutes, name: r.name, coach: r.coach,
+  spots: r.spots,
 });
 const fromClass = (c: ClassInput) => ({
-  weekday: c.weekday, starts_at: c.startsAt, minutes: c.minutes, name: c.name.trim(), coach: c.coach.trim(),
+  weekday: c.weekday, starts_at: c.startsAt, minutes: c.minutes, name: c.name.trim(), coach: c.coach.trim(), spots: c.spots || null,
+});
+const toBooking = (r: Row<'class_bookings'>): ClassBooking => ({
+  id: r.id, gymId: r.gym_id, classId: r.class_id, date: r.class_date, memberId: r.member_id, waiting: r.waiting, createdAt: r.created_at,
 });
 
 const toExercise = (r: Row<'exercises'>): Exercise => ({
@@ -394,6 +398,23 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
     },
 
     deleteClass: async (classId) => deleted(sb.from('gym_classes').delete().eq('id', classId).select('id'), classId),
+
+    // The server knows who is asking: members get their own booking, the front desk everyone's.
+    listClassSpots: async () =>
+      (await q(sb.rpc('class_spots'))).map((r): ClassSpots => ({
+        classId: r.class_id, date: r.class_date, booked: r.booked, waiting: r.waiting,
+        mine: (r.mine as ClassSpots['mine']) ?? null, place: r.place ?? null,
+      })),
+
+    listClassBookings: async (classId, day) =>
+      (await q(sb.from('class_bookings').select('*').eq('class_id', classId).eq('class_date', day)
+        .order('waiting').order('created_at'))).map(toBooking),
+
+    bookClass: async (memberId, classId, day) =>
+      toBooking(await q(sb.rpc('book_class', { class: classId, on_date: day, member: memberId }).single())),
+
+    cancelBooking: async (memberId, classId, day) =>
+      await q(sb.rpc('cancel_booking', { class: classId, on_date: day, member: memberId })),
 
     // ---------- Renewal reminders ----------
     // The last 60 days are enough to show who was chased recently.

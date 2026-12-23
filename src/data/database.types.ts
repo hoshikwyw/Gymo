@@ -162,6 +162,69 @@ export type Database = {
           },
         ];
       };
+      class_bookings: {
+        Row: {
+          booked_by: string | null;
+          class_date: string;
+          class_id: string;
+          created_at: string;
+          gym_id: string;
+          id: string;
+          member_id: string;
+          waiting: boolean;
+        };
+        ComputedFields: never;
+        Insert: {
+          booked_by?: string | null;
+          class_date: string;
+          class_id: string;
+          created_at?: string;
+          gym_id: string;
+          id?: string;
+          member_id: string;
+          waiting?: boolean;
+        };
+        Update: {
+          booked_by?: string | null;
+          class_date?: string;
+          class_id?: string;
+          created_at?: string;
+          gym_id?: string;
+          id?: string;
+          member_id?: string;
+          waiting?: boolean;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "class_bookings_booked_by_fkey";
+            columns: ["booked_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "class_bookings_class_id_fkey";
+            columns: ["class_id"];
+            isOneToOne: false;
+            referencedRelation: "gym_classes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "class_bookings_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "class_bookings_member_id_fkey";
+            columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       comments: {
         Row: {
           author_id: string;
@@ -341,6 +404,7 @@ export type Database = {
           id: string;
           minutes: number;
           name: string;
+          spots: number | null;
           starts_at: string;
           weekday: number;
         };
@@ -352,6 +416,7 @@ export type Database = {
           id?: string;
           minutes: number;
           name: string;
+          spots?: number | null;
           starts_at: string;
           weekday: number;
         };
@@ -362,6 +427,7 @@ export type Database = {
           id?: string;
           minutes?: number;
           name?: string;
+          spots?: number | null;
           starts_at?: string;
           weekday?: number;
         };
@@ -1223,6 +1289,29 @@ export type Database = {
         }[];
       };
       am_i_gymo_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      book_class: {
+        Args: { class: string; member?: string; on_date: string };
+        Returns: {
+          booked_by: string | null;
+          class_date: string;
+          class_id: string;
+          created_at: string;
+          gym_id: string;
+          id: string;
+          member_id: string;
+          waiting: boolean;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "class_bookings";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      cancel_booking: {
+        Args: { class: string; member?: string; on_date: string };
+        Returns: string;
+      };
       cancel_subscription_payment: { Args: { payment_id: string }; Returns: string };
       check_in: {
         Args: { code: string };
@@ -1239,6 +1328,17 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      class_spots: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          booked: number;
+          class_date: string;
+          class_id: string;
+          mine: string;
+          place: number;
+          waiting: number;
+        }[];
       };
       create_gym: {
         Args: { gym_name: string; owner_name: string; owner_phone: string };

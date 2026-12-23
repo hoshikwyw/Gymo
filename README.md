@@ -83,6 +83,9 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
 - Every gym has at least one branch (`branches`); more need the Multi-branch plan. A membership works at every
   branch. Members and staff have a home branch, check-ins and payments record theirs, and each branch has its
   own check-in code. Screens show branch choices only when a gym has two or more.
+- A timetable class with spots (`gym_classes.spots`) takes bookings (`class_bookings`): members book the next
+  session up to 7 days ahead, a full class has a waiting list, and a cancelled spot goes to the first person
+  waiting (with a push). The front desk sees who is coming and books for members. No spots: walk-in.
 
 ## Going live
 

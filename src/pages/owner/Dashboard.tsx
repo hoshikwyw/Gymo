@@ -7,6 +7,7 @@ import SubscriptionBanner from '../../components/SubscriptionBanner';
 import { PushPrompt } from '../../components/Push';
 import SetupChecklist from '../../components/SetupChecklist';
 import BranchPicker from '../../components/BranchPicker';
+import { TodayClasses } from '../../components/ClassRoster';
 import { useBranchView } from '../../lib/branches';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
@@ -128,6 +129,8 @@ export default function Dashboard() {
             </IonItem>
           </IonList>
         )}
+
+        <TodayClasses />
 
         <h2 className="section-title">{t('dashboard.expiringList')}</h2>
         {renewSoon.length === 0 ? (

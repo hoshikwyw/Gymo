@@ -3,12 +3,12 @@
 import assert from 'node:assert/strict';
 import { createVerify, generateKeyPairSync } from 'node:crypto';
 import { test } from 'node:test';
-import { buildMessage, formatDay, KINDS, MY_KINDS } from './messages.ts';
+import { buildMessage, formatDay, formatTime, KINDS, MY_KINDS } from './messages.ts';
 import { run } from './send.ts';
 
 test('every kind has words in English and Burmese', () => {
   assert.deepEqual([...MY_KINDS].sort(), [...KINDS].sort());
-  const data = { title: 'Closed on Thingyan', name: 'Ma Thiri', date: '2027-01-12', ending: 2, ended: 1, path: '/member/me' };
+  const data = { title: 'Closed on Thingyan', name: 'Ma Thiri', date: '2027-01-12', time: '18:00', ending: 2, ended: 1, path: '/member/me' };
   for (const kind of KINDS) {
     for (const lang of ['en', 'my']) {
       const m = buildMessage({ kind, data, lang });
@@ -23,6 +23,10 @@ test('dates are written as in the app', () => {
   assert.equal(formatDay('2026-12-05', 'my'), '5 ဒီဇင်ဘာ 2026');
   assert.equal(formatDay('soon', 'en'), '');
   assert.match(buildMessage({ kind: 'renewed', data: { date: '2027-03-01' }, lang: 'en' })!.body, /1 Mar 2027/);
+  assert.equal(formatTime('18:00', 'en'), '6:00 PM');
+  assert.equal(formatTime('06:30', 'my'), 'မနက် 6:30');
+  assert.equal(buildMessage({ kind: 'classSpot', data: { name: 'Yoga', date: '2027-01-12', time: '18:00', path: '/member/today' }, lang: 'en' })!.body,
+    'A spot opened in Yoga on 12 Jan 2027 at 6:00 PM. You\'re booked.');
 });
 
 test('the front-desk summary counts, and says nothing when there is nothing', () => {

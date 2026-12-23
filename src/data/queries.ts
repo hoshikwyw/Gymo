@@ -62,6 +62,17 @@ export const useClasses = () => {
   return useQuery({ queryKey: ['classes', gymId], queryFn: () => api.listClasses(gymId!), enabled: !!gymId });
 };
 
+/** How full each bookable class of the next 7 days is, with the signed-in member's own booking. */
+export const useClassSpots = () => {
+  const gymId = useSession((s) => s.gymId);
+  const userId = useSession((s) => s.userId);
+  return useQuery({ queryKey: ['classSpots', gymId, userId], queryFn: () => api.listClassSpots(gymId!, userId ?? undefined), enabled: !!gymId });
+};
+
+/** Who booked one session of a class (owner and front desk). */
+export const useClassBookings = (classId?: string, date?: string) =>
+  useQuery({ queryKey: ['classBookings', classId, date], queryFn: () => api.listClassBookings(classId!, date!), enabled: !!classId && !!date });
+
 export const usePauses = (memberId?: string) =>
   useQuery({ queryKey: ['pauses', memberId], queryFn: () => api.listPauses(memberId!), enabled: !!memberId });
 

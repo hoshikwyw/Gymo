@@ -52,7 +52,10 @@ export default function TimetableEditor() {
                   <IonItem key={c.id} button detail onClick={() => setEditing(c)}>
                     <IonLabel>
                       <h3>{formatClock(c.startsAt, i18n.language)} · {c.name}</h3>
-                      <p>{[t('timetable.minutes', { count: c.minutes }), c.coach && t('timetable.with', { coach: c.coach })].filter(Boolean).join(' · ')}</p>
+                      <p>{[
+                        t('timetable.minutes', { count: c.minutes }), c.coach && t('timetable.with', { coach: c.coach }),
+                        c.spots ? t('booking.spotsLabel', { count: c.spots }) : t('booking.walkIn'),
+                      ].filter(Boolean).join(' · ')}</p>
                     </IonLabel>
                   </IonItem>
                 ))}
@@ -133,7 +136,7 @@ function ClassModal({ gymId, editing, onClose }: { gymId: string; editing?: GymC
   const [presentAlert] = useIonAlert();
   const existing = editing && editing !== 'new' ? editing : undefined;
   const [form, setForm] = useState<Omit<ClassInput, 'weekday'>>(
-    existing ?? { startsAt: '18:00', minutes: 60, name: '', coach: '' },
+    existing ?? { startsAt: '18:00', minutes: 60, name: '', coach: '', spots: null },
   );
   const [days, setDays] = useState<number[]>(existing ? [existing.weekday] : []);
 
@@ -145,6 +148,9 @@ function ClassModal({ gymId, editing, onClose }: { gymId: string; editing?: GymC
     if (!form.name.trim() || !form.startsAt) return void toast.warning(t('errors.required'));
     if (days.length === 0) return void toast.warning(t('timetable.pickDay'));
     if (minutesOf(form.startsAt) + form.minutes > 24 * 60) return void toast.warning(t('timetable.pastMidnight'));
+    if (form.spots != null && !(Number.isInteger(form.spots) && form.spots >= 1 && form.spots <= 500)) {
+      return void toast.warning(t('booking.spotsInvalid'));
+    }
     const ok = existing
       ? await run(() => api.updateClass(existing.id, { ...form, weekday: days[0] }), { loading: 'toast.saving', success: 'timetable.classSaved' })
       : await run(() => api.addClasses(gymId, { ...form, weekday: days[0] }, days), {
@@ -206,7 +212,18 @@ function ClassModal({ gymId, editing, onClose }: { gymId: string; editing?: GymC
               {DURATIONS.map((m) => <IonSelectOption key={m} value={m}>{t('timetable.minutes', { count: m })}</IonSelectOption>)}
             </IonSelect>
           </IonItem>
+          <IonItem>
+            <IonInput
+              label={`${t('booking.spots')} (${t('common.optional')})`} labelPlacement="stacked" type="number" inputmode="numeric"
+              min={1} max={500} placeholder={t('booking.walkIn')} value={form.spots ?? ''}
+              onIonInput={(e) => {
+                const v = String(e.detail.value ?? '').trim();
+                setForm({ ...form, spots: v === '' ? null : Number(v) });
+              }}
+            />
+          </IonItem>
         </IonList>
+        <p className="muted pad" style={{ marginTop: 0 }}>{t('booking.spotsHint')}</p>
 
         <p className="card-title pad">{t(existing ? 'timetable.day' : 'timetable.days')}</p>
         <div className="day-chips pad" role="group" aria-label={t(existing ? 'timetable.day' : 'timetable.days')}>

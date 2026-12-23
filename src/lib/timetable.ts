@@ -1,5 +1,5 @@
 import type { GymClass, WeekHours } from '../data/types';
-import { MY_WEEKDAYS } from './dates';
+import { MY_WEEKDAYS, addDays, todayKey } from './dates';
 
 /** 1 = Monday … 7 = Sunday, like the timetable. */
 export const isoWeekday = (d = new Date()) => ((d.getDay() + 6) % 7) + 1;
@@ -62,6 +62,10 @@ export function gymState(hours: WeekHours | null | undefined, now = new Date()):
   if (t < minutesOf(today.close)) return { kind: 'open', until: today.close };
   return { kind: 'closed' };
 }
+
+/** The day ("YYYY-MM-DD") of the next session on a weekday: today, or within the next 6 days. */
+export const nextDateOn = (weekday: number, now = new Date()) =>
+  todayKey(addDays(now, (weekday - isoWeekday(now) + 7) % 7));
 
 /** Each class must fit in the day; also used to check the owner's form. */
 export const classEnd = (c: Pick<GymClass, 'startsAt' | 'minutes'>) => toHHMM(minutesOf(c.startsAt) + c.minutes);

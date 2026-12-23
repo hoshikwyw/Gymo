@@ -46,6 +46,7 @@ its member ids.
 | `gym/pause-membership` | Pausing and resuming a membership |
 | `gym/front-desk-staff` | Adding staff and what staff can open |
 | `gym/renewal-reminders` | Renewal reminders by SMS and Viber |
+| `gym/class-booking` | Booking a class spot, the waiting list, the front desk's list of who is coming |
 | `gym/branches` | The Multi-branch plan, adding and removing branches, branch chips, home branches, a QR per branch |
 | `admin/console` | Admin login, payments, plans, wallet accounts, Burmese, log out |
 | `admin/support-and-owner-reset` | Support phone and an owner's one-time code |

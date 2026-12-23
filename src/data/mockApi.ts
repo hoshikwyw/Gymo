@@ -12,7 +12,7 @@ import { MONTH_OPTIONS } from '../lib/subscription';
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  Announcement, BodyLog, Branch, BranchInput, CheckIn, ClassInput, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, BranchInput, CheckIn, ClassBooking, ClassInput, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -137,6 +137,39 @@ const branchFor = (db: Db, gymId: string, wanted?: string | null, fallback?: str
 const mustBePaidUp = (member: User) => {
   if (daysLeft(member.membershipEnd) < 0) throw new AppError('errors.expired');
   if (isPaused(member.pausedUntil)) throw new AppError('errors.paused');
+};
+
+// ---------- Class booking, like supabase/migrations/20270109000000_class_booking.sql ----------
+/** 1 = Monday … 7 = Sunday, for a "YYYY-MM-DD" day. */
+const weekdayOf = (day: string) => {
+  const [y, m, d] = day.split('-').map(Number);
+  return ((new Date(y, m - 1, d).getDay() + 6) % 7) + 1;
+};
+const classStarted = (c: GymClass, day: string) => {
+  const [y, m, d] = day.split('-').map(Number);
+  const [h, min] = c.startsAt.split(':').map(Number);
+  return new Date(y, m - 1, d, h, min) <= new Date();
+};
+const sessionOf = (db: Db, classId: string, day: string) =>
+  (db.classBookings ?? []).filter((b) => b.classId === classId && b.date === day);
+/** People waiting move into free spots, first come first served. */
+const fillSpots = (db: Db, c: GymClass, day: string) => {
+  if (!c.spots || classStarted(c, day)) return;
+  const session = sessionOf(db, c.id, day);
+  let free = c.spots - session.filter((b) => !b.waiting).length;
+  for (const b of session.filter((x) => x.waiting).sort((a, b) => a.createdAt.localeCompare(b.createdAt))) {
+    if (free-- <= 0) break;
+    b.waiting = false;
+  }
+};
+/** The bookable session of a class on a day: within the next 7 days, on its weekday, not started. */
+const bookableClass = (db: Db, classId: string, day: string) => {
+  const c = must(db.classes?.find((x) => x.id === classId));
+  if (!c.spots) throw new AppError('errors.noBooking');
+  const today = todayKey();
+  if (day < today || day > todayKey(addDays(new Date(), 6)) || weekdayOf(day) !== c.weekday) throw new AppError('errors.invalidInput');
+  if (classStarted(c, day)) throw new AppError('errors.classStarted');
+  return c;
 };
 
 /** Paid-up members only, once a day. Counts at the branch given, or the member's home branch. */
@@ -356,6 +389,7 @@ export const mockApi = {
       db.announcements = db.announcements.filter(other);
       db.checkIns = db.checkIns.filter(other);
       db.classes = db.classes?.filter(other);
+      db.classBookings = db.classBookings?.filter(other);
       const theirs = (x: { memberId: string }) => !people.has(x.memberId);
       db.pauses = db.pauses?.filter(theirs);
       db.reminders = db.reminders?.filter(theirs);
@@ -393,14 +427,85 @@ export const mockApi = {
       return added;
     }),
 
+  /**
+   * More spots: people waiting move in. A new weekday or no more booking: upcoming bookings are
+   * dropped. Fewer spots: everyone booked keeps their spot.
+   */
   updateClass: (classId: string, input: ClassInput) =>
-    write((db) => Object.assign(must(db.classes?.find((c) => c.id === classId)), input, { name: input.name.trim(), coach: input.coach.trim() })),
+    write((db) => {
+      const c = must(db.classes?.find((x) => x.id === classId));
+      const before = { weekday: c.weekday, spots: c.spots ?? null };
+      Object.assign(c, input, { name: input.name.trim(), coach: input.coach.trim(), spots: input.spots || null });
+      const today = todayKey();
+      const upcoming = (b: ClassBooking) => b.classId === classId && b.date >= today;
+      if (c.weekday !== before.weekday || !c.spots) {
+        db.classBookings = db.classBookings?.filter((b) => !upcoming(b));
+      } else if (c.spots > (before.spots ?? 0)) {
+        new Set((db.classBookings ?? []).filter(upcoming).map((b) => b.date)).forEach((day) => fillSpots(db, c, day));
+      }
+      return c;
+    }),
 
   deleteClass: (classId: string) =>
     write((db) => {
       must(db.classes?.find((c) => c.id === classId));
       db.classes = db.classes!.filter((c) => c.id !== classId);
+      db.classBookings = db.classBookings?.filter((b) => b.classId !== classId);
       return classId;
+    }),
+
+  // ---------- Class booking ----------
+  /** How full each bookable session of the next 7 days is, and `memberId`'s own booking. */
+  listClassSpots: (gymId: string, memberId?: string) =>
+    read((db): ClassSpots[] => {
+      const out: ClassSpots[] = [];
+      for (let n = 0; n < 7; n++) {
+        const day = todayKey(addDays(new Date(), n));
+        for (const c of (db.classes ?? []).filter((x) => x.gymId === gymId && x.spots && x.weekday === weekdayOf(day))) {
+          const session = sessionOf(db, c.id, day);
+          const waiting = session.filter((b) => b.waiting).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+          const mine = session.find((b) => b.memberId === memberId);
+          out.push({
+            classId: c.id, date: day, booked: session.length - waiting.length, waiting: waiting.length,
+            mine: mine ? (mine.waiting ? 'waiting' : 'booked') : null,
+            place: mine?.waiting ? waiting.indexOf(mine) + 1 : null,
+          });
+        }
+      }
+      return out;
+    }),
+
+  /** Who booked one session (the owner and front desk). */
+  listClassBookings: (classId: string, day: string) =>
+    read((db) => sessionOf(db, classId, day).sort((a, b) => Number(a.waiting) - Number(b.waiting) || a.createdAt.localeCompare(b.createdAt))),
+
+  /** Books a spot, or a place on the waiting list when the class is full. Booking twice is harmless. */
+  bookClass: (memberId: string, classId: string, day: string) =>
+    write((db): ClassBooking => {
+      const c = bookableClass(db, classId, day);
+      const member = must(db.users.find((u) => u.id === memberId && u.role === 'member' && u.gymId === c.gymId));
+      mustBePaidUp(member);
+      if (todayKey(new Date(member.membershipEnd!)) < day) throw new AppError('errors.endsBeforeClass');
+      const session = sessionOf(db, classId, day);
+      const had = session.find((b) => b.memberId === memberId);
+      if (had) return had;
+      const booking: ClassBooking = {
+        id: id('bk'), gymId: c.gymId, classId, date: day, memberId,
+        waiting: session.filter((b) => !b.waiting).length >= c.spots!, createdAt: new Date().toISOString(),
+      };
+      db.classBookings = [...(db.classBookings ?? []), booking];
+      return booking;
+    }),
+
+  /** Gives up a spot before the class starts; the first person waiting gets it. */
+  cancelBooking: (memberId: string, classId: string, day: string) =>
+    write((db) => {
+      const c = must(db.classes?.find((x) => x.id === classId));
+      if (classStarted(c, day)) throw new AppError('errors.classStarted');
+      const booking = must(sessionOf(db, classId, day).find((b) => b.memberId === memberId));
+      db.classBookings = db.classBookings!.filter((b) => b !== booking);
+      fillSpots(db, c, day);
+      return booking.id;
     }),
 
   // ---------- Renewal reminders ----------
@@ -606,6 +711,7 @@ export const mockApi = {
       // Like the database: payments and visits stay in the gym's totals, without the person.
       db.payments.forEach((p) => { if (p.memberId === memberId) p.memberId = null; });
       db.checkIns.forEach((c) => { if (c.memberId === memberId) c.memberId = null; });
+      db.classBookings = db.classBookings?.filter((b) => b.memberId !== memberId);
       return memberId;
     }),
 

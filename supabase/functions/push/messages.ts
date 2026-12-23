@@ -31,6 +31,17 @@ export function formatDay(day: unknown, lang: Lang): string {
   return `${Number(m[3])} ${months[Number(m[2]) - 1]} ${m[1]}`;
 }
 
+/** A time as the app writes it: "6:00 PM" / "ညနေ 6:00". `time` is HH:MM. */
+export function formatTime(time: unknown, lang: Lang): string {
+  const m = /^(\d{2}):(\d{2})/.exec(String(time));
+  if (!m) return '';
+  const h = Number(m[1]);
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  if (lang === 'en') return `${h12}:${m[2]} ${h < 12 ? 'AM' : 'PM'}`;
+  const period = h < 12 ? 'မနက်' : h < 16 ? 'နေ့လယ်' : h < 19 ? 'ညနေ' : 'ည';
+  return `${period} ${h12}:${m[2]}`;
+}
+
 const text = (v: unknown, max = 120) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 const count = (v: unknown) => Math.max(0, Math.floor(Number(v) || 0));
 
@@ -58,6 +69,10 @@ const en: Record<string, Words> = {
   },
   planEnds: (d, l) => ({ title: 'Gymo plan', body: `Your gym's Gymo plan ends on ${formatDay(d.date, l)}.` }),
   planLocks: () => ({ title: 'Gymo plan', body: 'Your gym becomes read-only tomorrow. Nothing will be lost.' }),
+  classSpot: (d, l) => ({
+    title: 'You got a spot',
+    body: `A spot opened in ${text(d.name, 60)} on ${formatDay(d.date, l)} at ${formatTime(d.time, l)}. You're booked.`,
+  }),
 };
 
 const my: Record<string, Words> = {
@@ -82,6 +97,10 @@ const my: Record<string, Words> = {
   },
   planEnds: (d, l) => ({ title: 'Gymo အစီအစဉ်', body: `သင့်ဂျင်၏ Gymo အစီအစဉ် ${formatDay(d.date, l)} တွင် ကုန်ပါမည်။` }),
   planLocks: () => ({ title: 'Gymo အစီအစဉ်', body: 'သင့်ဂျင်သည် မနက်ဖြန်မှစ၍ ကြည့်ရုံသာ ဖြစ်ပါမည်။ ဘာမှ မပျောက်ပါ။' }),
+  classSpot: (d, l) => ({
+    title: 'နေရာ ရပါပြီ',
+    body: `${formatDay(d.date, l)} ${formatTime(d.time, l)} ${text(d.name, 60)} အတန်းတွင် နေရာလွတ်သွားသဖြင့် သင့်အတွက် ဘွတ်ကင် လုပ်ပြီးပါပြီ။`,
+  }),
 };
 
 /** The notification for a queued row, or null for a kind this version doesn't know or has nothing to say. */

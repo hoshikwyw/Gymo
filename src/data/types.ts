@@ -113,8 +113,33 @@ export interface GymClass {
   minutes: number;
   name: string;
   coach: string;
+  /** How many people can book it; null or missing: walk-in, nobody books. */
+  spots?: number | null;
 }
 export type ClassInput = Omit<GymClass, 'id' | 'gymId'>;
+
+/** A booking for one session of a class. date: "YYYY-MM-DD", the day of the session. */
+export interface ClassBooking {
+  id: string;
+  gymId: string;
+  classId: string;
+  date: string;
+  memberId: string;
+  /** On the waiting list; it goes in order of createdAt. */
+  waiting: boolean;
+  createdAt: string;
+}
+
+/** How full one bookable session of the next 7 days is, and the member's own booking. */
+export interface ClassSpots {
+  classId: string;
+  date: string;
+  booked: number;
+  waiting: number;
+  mine: 'booked' | 'waiting' | null;
+  /** The member's place in the waiting list (1 = next). */
+  place: number | null;
+}
 
 export interface User {
   id: string;
@@ -344,6 +369,7 @@ export interface Db {
   branches?: Branch[];
   /** Missing in demo data saved before the timetable. */
   classes?: GymClass[];
+  classBookings?: ClassBooking[];
   /** Missing in demo data saved before membership pauses. */
   pauses?: MembershipPause[];
   reminders?: Reminder[];

@@ -1,14 +1,18 @@
 import {
-  IonBadge, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonModal, IonTitle, IonToolbar,
+  IonBadge, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonModal, IonTitle, IonToolbar, useIonAlert,
 } from '@ionic/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useClasses, useGym } from '../data/queries';
+import { api } from '../data/api';
+import { useClassSpots, useClasses, useGym, useMe } from '../data/queries';
 import type { GymClass, OpenHours } from '../data/types';
+import i18n from '../i18n';
+import { todayKey } from '../lib/dates';
+import { useAction } from '../lib/notify';
 import {
-  WEEKDAYS, classState, classesOn, formatClock, gymState, isoWeekday, weekdayName,
+  WEEKDAYS, classState, classesOn, formatClock, gymState, isoWeekday, nextDateOn, weekdayName,
 } from '../lib/timetable';
-import { arrowRight, calendar, clock } from '../lib/icons';
+import { arrowRight, calendar, check, clock } from '../lib/icons';
 
 /** "5:30 AM – 9:30 PM", or "Closed". */
 export function HoursText({ hours }: { hours: OpenHours | null }) {
@@ -17,8 +21,64 @@ export function HoursText({ hours }: { hours: OpenHours | null }) {
   return <>{formatClock(hours.open, i18n.language)} – {formatClock(hours.close, i18n.language)}</>;
 }
 
-/** One class: time on the left, name and coach on the right. */
-function ClassRow({ c, state }: { c: GymClass; state?: ReturnType<typeof classState> }) {
+/**
+ * Spots left and the member's Book / Booked / waiting-list button, for a class that takes bookings.
+ * Tapping Booked or a waiting-list place asks before giving it up.
+ */
+function BookingLine({ c, date }: { c: GymClass; date: string }) {
+  const { t } = useTranslation();
+  const { data: me } = useMe();
+  const { data: spots = [] } = useClassSpots();
+  const { run, busy } = useAction();
+  const [presentAlert] = useIonAlert();
+  const s = spots.find((x) => x.classId === c.id && x.date === date);
+  if (!s || !c.spots || me?.role !== 'member') return null;
+  const left = Math.max(0, c.spots - s.booked);
+  const status = left > 0 ? t('booking.left', { count: left }) : s.waiting ? t('booking.fullWaiting', { count: s.waiting }) : t('booking.full');
+
+  const book = () =>
+    run(() => api.bookClass(me.id, c.id, date), {
+      loading: 'toast.saving', success: (b) => i18n.t(b.waiting ? 'booking.didWait' : 'booking.didBook'),
+    });
+  const giveUp = () =>
+    presentAlert({
+      header: t(s.mine === 'waiting' ? 'booking.leaveTitle' : 'booking.cancelTitle'),
+      message: s.mine === 'waiting' ? c.name : t('booking.cancelAsk', { name: c.name }),
+      buttons: [
+        { text: t('booking.keep'), role: 'cancel' },
+        {
+          text: t(s.mine === 'waiting' ? 'booking.leaveYes' : 'booking.cancelYes'),
+          role: 'destructive',
+          handler: () => void run(() => api.cancelBooking(me.id, c.id, date), {
+            loading: 'toast.working', success: s.mine === 'waiting' ? 'booking.didLeave' : 'booking.didCancel',
+          }),
+        },
+      ],
+    });
+
+  return (
+    <div className="class-book">
+      <span className="muted">{status}</span>
+      {s.mine === 'booked' ? (
+        <IonButton size="small" fill="outline" color="success" disabled={busy} onClick={giveUp}>
+          <IonIcon slot="start" icon={check} aria-hidden="true" />{t('booking.booked')}
+        </IonButton>
+      ) : s.mine === 'waiting' ? (
+        <IonButton size="small" fill="outline" color="medium" disabled={busy} onClick={giveUp}>
+          {t('booking.waiting', { place: s.place ?? 1 })}
+        </IonButton>
+      ) : (
+        <IonButton size="small" fill={left > 0 ? 'solid' : 'outline'} disabled={busy} onClick={book}
+          aria-label={`${t(left > 0 ? 'booking.book' : 'booking.join')}: ${c.name}`}>
+          {t(left > 0 ? 'booking.book' : 'booking.join')}
+        </IonButton>
+      )}
+    </div>
+  );
+}
+
+/** One class: time on the left, name and coach on the right. With `date`, members can book it. */
+function ClassRow({ c, state, date }: { c: GymClass; state?: ReturnType<typeof classState>; date?: string }) {
   const { t, i18n } = useTranslation();
   return (
     <li className={`class-row${state === 'done' ? ' class-done' : ''}`}>
@@ -33,6 +93,7 @@ function ClassRow({ c, state }: { c: GymClass; state?: ReturnType<typeof classSt
           {state === 'done' && <span className="visually-hidden"> ({t('timetable.finished')})</span>}
         </div>
         {c.coach && <div className="muted">{t('timetable.with', { coach: c.coach })}</div>}
+        {date && state !== 'done' && state !== 'now' && <BookingLine c={c} date={date} />}
       </div>
     </li>
   );
@@ -70,7 +131,11 @@ export function WeekTimetable({ isOpen, onClose }: { isOpen: boolean; onClose: (
                 )}
               </div>
               {day.length ? (
-                <ul className="class-list">{day.map((c) => <ClassRow key={c.id} c={c} />)}</ul>
+                <ul className="class-list">
+                  {day.map((c) => (
+                    <ClassRow key={c.id} c={c} date={nextDateOn(wd)} state={wd === today ? classState(c) : undefined} />
+                  ))}
+                </ul>
               ) : (
                 <p className="muted no-classes">{t('timetable.noClasses')}</p>
               )}
@@ -116,7 +181,7 @@ export function TodayAtGym() {
           </div>
         )}
         {today.length ? (
-          <ul className="class-list">{today.map((c) => <ClassRow key={c.id} c={c} state={classState(c, now)} />)}</ul>
+          <ul className="class-list">{today.map((c) => <ClassRow key={c.id} c={c} state={classState(c, now)} date={todayKey(now)} />)}</ul>
         ) : (
           <p className="muted no-classes">{t('timetable.noClassesToday')}</p>
         )}

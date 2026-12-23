@@ -46,14 +46,15 @@ update public.gyms set hours = '[
   {"open": "07:00", "close": "12:00"}]'
 where id = '10000000-0000-4000-8000-000000000001';
 
-insert into public.gym_classes (gym_id, weekday, starts_at, minutes, name, coach)
-select '10000000-0000-4000-8000-000000000001', d, c.starts_at::time, c.minutes, c.name, c.coach
+-- Spots: members book these in the app; Aerobics is walk-in.
+insert into public.gym_classes (gym_id, weekday, starts_at, minutes, name, coach, spots)
+select '10000000-0000-4000-8000-000000000001', d, c.starts_at::time, c.minutes, c.name, c.coach, c.spots
 from (values
-  ('06:30', 60, 'Boxing basics', 'Ko Zaw', array[2, 4, 6]),
-  ('18:00', 60, 'Aerobics', 'Ma Hnin', array[1, 3, 5]),
-  ('18:30', 45, 'Zumba', 'Ma Hnin', array[2, 4]),
-  ('08:00', 60, 'Yoga', 'Daw Khin', array[6, 7])
-) as c(starts_at, minutes, name, coach, days), unnest(c.days) as d;
+  ('06:30', 60, 'Boxing basics', 'Ko Zaw', array[2, 4, 6], 12),
+  ('18:00', 60, 'Aerobics', 'Ma Hnin', array[1, 3, 5], null),
+  ('18:30', 45, 'Zumba', 'Ma Hnin', array[2, 4], 20),
+  ('08:00', 60, 'Yoga', 'Daw Khin', array[6, 7], 8)
+) as c(starts_at, minutes, name, coach, days, spots), unnest(c.days) as d;
 
 -- A fixed check-in code for the demo (real gyms get a random one).
 update public.gym_checkin_codes set code = 'BAHAN234' where gym_id = '10000000-0000-4000-8000-000000000001';

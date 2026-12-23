@@ -930,7 +930,9 @@ ion-chip ion-icon {
 .class-time { width: 88px; flex-shrink: 0; display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
 .class-time strong { font-size: var(--fs-body); }
 .class-time span { font-size: var(--fs-caption); color: var(--ios-label-2); }
-.class-info { min-width: 0; }
+.class-info { min-width: 0; flex: 1; }
+.class-book { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.class-book ion-button { margin: 0; }
 .class-name { font-weight: 700; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .class-done { opacity: 0.55; }
 .class-done .class-name { text-decoration: line-through; }
