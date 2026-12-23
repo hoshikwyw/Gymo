@@ -254,6 +254,7 @@ const en = {
       name: 'Name', phone: 'Phone', status: 'Status', ends: 'Membership ends', plan: 'Plan', goal: 'Goal', joined: 'Joined',
       app: 'Uses app', lastVisit: 'Last visit', visits30d: 'Visits (30 days)', totalPaid: 'Total paid (Ks)',
       date: 'Date', amount: 'Amount (Ks)', method: 'Paid with', months: 'Months', proof: 'Screenshot', number: 'Transaction number',
+      branch: 'Branch',
     },
   },
   checkInQr: {
@@ -382,7 +383,19 @@ const en = {
     passwordReset: 'One-time code ready', passwordChanged: 'Password changed',
     gymSaved: 'Gym info saved', profileSaved: 'Profile saved', compressing: 'Preparing photo…', photoReady: 'Photo ready',
   },
+  branch: {
+    all: 'All branches', title: 'Branches', hint: 'Places to train, each with its own check-in QR',
+    add: 'Add branch', edit: 'Edit branch', name: 'Branch name', address: 'Address', phone: 'Phone',
+    added: 'Branch added', saved: 'Branch saved', removed: 'Branch removed', moved: 'Moved to {{name}}',
+    remove: 'Remove branch',
+    removeAsk: 'Its members, staff, visits and payments move to the branch you choose. Nothing is lost.',
+    moveTo: 'Move everything to',
+    needPlan: 'Several branches come with the Multi-branch plan.', seePlan: 'See Gymo plan',
+    onlyOne: 'A membership works at every branch. Each branch has its own check-in QR.',
+    home: 'Home branch', pick: 'Branch',
+  },
   errors: {
+    branchesNeedPlan: 'Several branches come with the Multi-branch plan.',
     wrongCheckInCode: 'That check-in code isn’t right. Scan the QR at your gym’s front desk.',
     notFound: 'Not found.', invalidCode: 'This gym code does not exist.', expired: 'Your membership has expired.',
     alreadyCheckedIn: 'You already checked in today.', exerciseInUse: 'This exercise is used in a plan. Remove it from the plan first.',

@@ -74,6 +74,8 @@ export const share = icon(line('M12 15V3M7.5 7.5L12 3l4.5 4.5M8 10.5H6.5a2 2 0 0
 export const call = icon(line('M5 3.5h3.3L10 8 7.8 9.6a12.5 12.5 0 0 0 6.6 6.6L16 14l4.5 1.7V19a2 2 0 0 1-2.1 2C10.2 20.5 3.5 13.8 3 5.6A2 2 0 0 1 5 3.5z'));
 
 // ---------- Owner controls and system ----------
+/** A shop front with an awning: a branch of the gym. */
+export const branch = icon(line('M4 9.5V20h16V9.5M3 9.5L5 4h14l2 5.5M3 9.5c0 1.4 1.1 2.5 2.5 2.5S8 10.9 8 9.5c0 1.4 1.1 2.5 2.5 2.5h3c1.4 0 2.5-1.1 2.5-2.5 0 1.4 1.1 2.5 2.5 2.5S21 10.9 21 9.5M10 20v-4.5h4V20'));
 export const home = icon(line('M3.5 11.5L12 4l8.5 7.5M5.5 10v9A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5v-9M9.8 20.5V15a1 1 0 0 1 1-1h2.4a1 1 0 0 1 1 1v5.5'));
 export const chart = icon(box(3, 4, 18, 16, 2) + line('M7.5 16.5v-3M10.5 16.5v-4.5M13.5 16.5v-3.5M16.5 16.5V11M7 9.5L10.5 8l3 1L17 7'));
 export const person = icon(circle(12, 7.8, 4) + line('M4.5 20.5c.4-4 3.5-6.5 7.5-6.5s7.1 2.5 7.5 6.5'));

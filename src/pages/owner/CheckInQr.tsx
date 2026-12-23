@@ -12,10 +12,13 @@ import { formatCode, qrText } from '../../lib/checkInCode';
 import { useAction } from '../../lib/notify';
 import { useIsOwner, useSession } from '../../store/session';
 import { printer, refresh } from '../../lib/icons';
+import BranchPicker from '../../components/BranchPicker';
+import { useBranchView } from '../../lib/branches';
 
 /**
  * The front-desk check-in QR. Print it or show this screen at the desk; members scan it with
  * Gymo to check in. Changing the code makes old printouts and photos of it stop working.
+ * Each branch has its own code, so a visit counts at the branch where it was scanned.
  */
 export default function CheckInQr() {
   const { t } = useTranslation();
@@ -23,9 +26,13 @@ export default function CheckInQr() {
   const isOwner = useIsOwner();
   const qc = useQueryClient();
   const { data: gym } = useGym();
+  const view = useBranchView();
+  const [chosen, setChosen] = useState<string | null>(null);
+  // The branch in view, else the staff member's own, else the first one.
+  const branch = view.multi ? (chosen ?? view.at ?? view.branches[0]?.id ?? null) : null;
   const { data: code } = useQuery({
-    queryKey: ['checkInCode', gymId],
-    queryFn: () => api.getCheckInCode(gymId!),
+    queryKey: ['checkInCode', gymId, branch],
+    queryFn: () => api.getCheckInCode(gymId!, branch),
     enabled: !!gymId,
   });
   const svg = useQrSvg(code ? qrText(code) : undefined);
@@ -43,8 +50,8 @@ export default function CheckInQr() {
           role: 'destructive',
           handler: () =>
             void run(async () => {
-              const next = await api.rotateCheckInCode(gymId!);
-              qc.setQueryData(['checkInCode', gymId], next);
+              const next = await api.rotateCheckInCode(gymId!, branch);
+              qc.setQueryData(['checkInCode', gymId, branch], next);
               return next;
             }, { loading: 'toast.working', success: 'toast.checkInCodeChanged' }),
         },
@@ -62,9 +69,13 @@ export default function CheckInQr() {
         </IonToolbar>
       </IonHeader>
       <IonContent fullscreen>
+        <div className="no-print">
+          <BranchPicker all={false} value={branch} onChange={setChosen} />
+        </div>
         <div className="card print-area checkin-poster">
           <Logo size={32} />
           <h2>{gym?.name}</h2>
+          {view.multi && branch && <p className="checkin-poster-branch">{view.nameOf(branch)}</p>}
           <p className="checkin-poster-lead">{t('checkInQr.scanToCheckIn')}</p>
           <div className="checkin-qr" role="img" aria-label={t('checkInQr.qrLabel')}>
             {svg ? <span dangerouslySetInnerHTML={{ __html: svg }} /> : <IonSpinner />}

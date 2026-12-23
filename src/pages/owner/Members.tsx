@@ -15,14 +15,20 @@ import { useAction } from '../../lib/notify';
 import { isMyanmarMobile } from '../../lib/phone';
 import { useIsOwner, useSession } from '../../store/session';
 import UserAvatar from '../../components/UserAvatar';
+import BranchPicker from '../../components/BranchPicker';
+import { useBranchView } from '../../lib/branches';
 import { add, clear, search } from '../../lib/icons';
 
 type Filter = 'all' | MembershipStatus;
 
 export default function Members() {
   const { t } = useTranslation();
-  const { data: members = [], isPending, isError, refetch } = useMembers();
+  const { data: allMembers = [], isPending, isError, refetch } = useMembers();
   const [query, setQuery] = useState('');
+  const view = useBranchView();
+  // The branch in view, but a search finds members of every branch: a membership works at all of them.
+  const searching = query.trim() !== '';
+  const members = searching ? allMembers : allMembers.filter(view.inView);
   const [filter, setFilter] = useState<Filter>('all');
   const [adding, setAdding] = useState(false);
   const isOwner = useIsOwner();
@@ -82,6 +88,7 @@ export default function Members() {
             </IonSegment>
           </IonToolbar>
         </LargeTitle>
+        <BranchPicker />
         {isPending ? (
           <LoadingState />
         ) : isError ? (
@@ -102,7 +109,7 @@ export default function Members() {
                 <UserAvatar slot="start" id={m.id} />
                 <IonLabel>
                   <h3>{m.name}</h3>
-                  <p>{m.phone}</p>
+                  <p>{m.phone}{view.multi && m.branchId ? ` · ${view.nameOf(m.branchId)}` : ''}</p>
                 </IonLabel>
                 <div slot="end" className="member-end">
                   <StatusBadge end={m.membershipEnd} pausedUntil={m.pausedUntil} />
@@ -130,6 +137,8 @@ function AddMemberModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => v
   const navigate = useNavigate();
   const gymId = useSession((s) => s.gymId)!;
   const { run, busy } = useAction();
+  // New members get the branch in view (or the staff member's own) as their home branch.
+  const { at } = useBranchView();
   const [form, setForm] = useState({ name: '', phone: '' });
   // Errors show under their field, and only after the first Save, not while the owner is still typing.
   const [tried, setTried] = useState(false);
@@ -154,7 +163,7 @@ function AddMemberModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => v
       void (nameError ? nameRef : phoneRef).current?.setFocus();
       return;
     }
-    const member = await run(() => api.addMember(gymId, form), { loading: 'toast.saving', success: 'toast.memberAdded' });
+    const member = await run(() => api.addMember(gymId, { ...form, branchId: at }), { loading: 'toast.saving', success: 'toast.memberAdded' });
     if (member) {
       close();
       // Straight to the member page so the owner can record the first payment.

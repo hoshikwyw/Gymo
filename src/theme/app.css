@@ -583,6 +583,11 @@ ion-chip ion-icon {
   font-size: var(--fs-h2);
   font-weight: 700;
 }
+.checkin-poster-branch {
+  margin: -4px 0 0;
+  font-weight: 600;
+  color: var(--gymo-muted);
+}
 .checkin-poster-lead {
   margin: 4px 0 12px;
   font-weight: 600;
@@ -1166,3 +1171,19 @@ html.lang-my .auth-form .form-group ion-input, html.lang-my ion-input.input-fill
 .setup-done .card-title { margin: 0; color: var(--ion-text-color); font-size: var(--fs-h3); }
 .setup-done .muted { margin: 4px 0 10px; font-size: var(--fs-caption); }
 @media (prefers-reduced-motion: reduce) { .setup-ring-fill { transition: none; } }
+
+/* A small text button inside a list row, e.g. a staff member's home branch. */
+.link-button {
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  min-height: 32px;
+  font: inherit;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.branch-plan .row {
+  gap: 8px;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}

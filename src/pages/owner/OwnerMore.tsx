@@ -22,7 +22,7 @@ import { useSetupStore, useSetupSteps } from '../../lib/setup';
 import { useNavigate } from 'react-router-dom';
 import { subStatusColor, subscriptionState } from '../../lib/subscription';
 import { storeRules } from '../../native';
-import { add, calendar, checkCircle, coin, copy, edit, qr, receipt, share, star, trash, upload } from '../../lib/icons';
+import { add, branch, calendar, checkCircle, coin, copy, edit, qr, receipt, share, star, trash, upload } from '../../lib/icons';
 
 /**
  * "More" tab: join code, check-in QR, prices and announcements. The owner also edits the gym,
@@ -112,6 +112,12 @@ export default function OwnerMore() {
                 <IconTile slot="start" icon={qr} tone="orange" />
                 <IonLabel>{t('checkInQr.title')}</IonLabel>
               </IonItem>
+              {isOwner && (
+                <IonItem routerLink="/owner/more/branches" detail>
+                  <IconTile slot="start" icon={branch} tone="red" />
+                  <IonLabel>{t('branch.title')}</IonLabel>
+                </IonItem>
+              )}
               {isOwner && (
                 <IonItem routerLink="/owner/more/timetable" detail>
                   <IconTile slot="start" icon={calendar} tone="blue" />

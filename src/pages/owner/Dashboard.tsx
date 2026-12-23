@@ -6,6 +6,8 @@ import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import SubscriptionBanner from '../../components/SubscriptionBanner';
 import { PushPrompt } from '../../components/Push';
 import SetupChecklist from '../../components/SetupChecklist';
+import BranchPicker from '../../components/BranchPicker';
+import { useBranchView } from '../../lib/branches';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -34,9 +36,13 @@ export default function Dashboard() {
   const membersQuery = useMembers();
   const paymentsQuery = usePayments();
   const checkInsQuery = useCheckIns();
-  const members = membersQuery.data ?? [];
-  const payments = paymentsQuery.data ?? [];
-  const checkIns = checkInsQuery.data ?? [];
+  const view = useBranchView();
+  // With several branches, Home shows the branch in view: its members (by home branch), and the
+  // visits and payments made there. The names of visitors from other branches still show.
+  const allMembers = membersQuery.data ?? [];
+  const members = allMembers.filter(view.inView);
+  const payments = (paymentsQuery.data ?? []).filter(view.inView);
+  const checkIns = (checkInsQuery.data ?? []).filter(view.inView);
   const { data: reminders = [] } = useReminders();
   const { data: people = [] } = useGymUsers();
   const [reminding, setReminding] = useState<User | null>(null);
@@ -66,7 +72,7 @@ export default function Dashboard() {
 
   const today = todayKey();
   const todayCheckIns = checkIns.filter((c) => todayKey(new Date(c.at)) === today);
-  const nameOf = (id: string) => members.find((m) => m.id === id)?.name ?? '—';
+  const nameOf = (id: string) => allMembers.find((m) => m.id === id)?.name ?? '—';
   const time = (iso: string) =>
     new Date(iso).toLocaleTimeString(i18n.language === 'my' ? 'my-MM' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
 
@@ -95,6 +101,7 @@ export default function Dashboard() {
           <div style={{ opacity: 0.9 }}>{isOwner ? t('app.slogan') : t('staff.deskHint')}</div>
         </div>
 
+        <BranchPicker />
         <PushPrompt who="desk" />
         {isOwner && <SetupChecklist />}
 

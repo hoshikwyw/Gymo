@@ -11,7 +11,7 @@ import { cleanTransactionNo } from '../lib/transactionNo';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  Announcement, BodyLog, CheckIn, ClassInput, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, CheckIn, ClassInput, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
   PlanId, Reminder, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -94,6 +94,11 @@ const toUser = (r: Row<'profiles'>): User => ({
   goal: r.goal ?? undefined,
   goalWeightKg: r.goal_weight_kg ?? undefined,
   heightCm: r.height_cm ?? undefined,
+  branchId: r.branch_id,
+});
+
+const toBranch = (r: Row<'branches'>): Branch => ({
+  id: r.id, gymId: r.gym_id, name: r.name, address: r.address, phone: r.phone, createdAt: r.created_at,
 });
 
 export const toGym = (r: Row<'gyms'>): Gym => ({
@@ -127,7 +132,7 @@ const toPlan = (r: Row<'plans'>): WorkoutPlan => ({
 
 const toPayment = (r: Row<'payments'>): Payment => ({
   id: r.id, gymId: r.gym_id, memberId: r.member_id, amount: r.amount, method: r.method, months: r.months, paidAt: r.paid_at,
-  proof: r.proof_path ?? undefined, transactionNo: r.transaction_no ?? undefined,
+  proof: r.proof_path ?? undefined, transactionNo: r.transaction_no ?? undefined, branchId: r.branch_id,
 });
 
 const toWorkoutLog = (r: Row<'workout_logs'>): WorkoutLog => ({
@@ -135,7 +140,9 @@ const toWorkoutLog = (r: Row<'workout_logs'>): WorkoutLog => ({
   weights: r.weights as Record<string, number>,
 });
 
-const toCheckIn = (r: Row<'check_ins'>): CheckIn => ({ id: r.id, gymId: r.gym_id, memberId: r.member_id, at: r.at });
+const toCheckIn = (r: Row<'check_ins'>): CheckIn => ({
+  id: r.id, gymId: r.gym_id, memberId: r.member_id, at: r.at, branchId: r.branch_id,
+});
 
 const toBodyLog = (r: Row<'body_logs'>): BodyLog => ({
   id: r.id, memberId: r.member_id, date: r.date, weightKg: r.weight_kg, waistCm: r.waist_cm ?? undefined,
@@ -402,8 +409,25 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
     listStaff: async (gymId) =>
       (await q(sb.from('profiles').select('*').eq('gym_id', gymId).eq('role', 'staff').order('name'))).map(toUser),
 
-    addStaff: async (_gymId, input) =>
-      toUser(await q(sb.rpc('add_staff', { staff_name: input.name.trim(), staff_phone: input.phone.trim() }).single())),
+    addStaff: async (_gymId, input) => {
+      const staff = toUser(await q(sb.rpc('add_staff', { staff_name: input.name.trim(), staff_phone: input.phone.trim() }).single()));
+      return input.branchId && input.branchId !== staff.branchId ? api.setHomeBranch(staff.id, input.branchId) : staff;
+    },
+
+    // ---------- Branches ----------
+    listBranches: async (gymId) =>
+      (await q(sb.from('branches').select('*').eq('gym_id', gymId).order('created_at').order('id'))).map(toBranch),
+
+    addBranch: async (_gymId, input) =>
+      toBranch(await q(sb.rpc('add_branch', { name: input.name, address: input.address, phone: input.phone }).single())),
+
+    updateBranch: async (branchId, input) =>
+      toBranch(await q(sb.rpc('update_branch', { branch: branchId, name: input.name, address: input.address, phone: input.phone }).single())),
+
+    removeBranch: async (branchId, moveTo) => q(sb.rpc('remove_branch', { branch: branchId, move_to: moveTo })),
+
+    setHomeBranch: async (userId, branchId) =>
+      toUser(await q(sb.from('profiles').update({ branch_id: branchId }).eq('id', userId).select().single())),
 
     removeStaff: async (staffId) => q(sb.rpc('remove_staff', { staff_id: staffId })),
 
@@ -416,6 +440,8 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
     addMember: async (gymId, input) =>
       toUser(await q(sb.from('profiles').insert({
         gym_id: gymId, role: 'member', name: input.name.trim(), phone: input.phone.trim(),
+        // Without one, the database picks the front desk's branch, or the first.
+        ...(input.branchId ? { branch_id: input.branchId } : {}),
       }).select().single())),
 
     importMembers: async (_gymId, members) => q(sb.rpc('import_members', { members: json(members) })),
@@ -462,7 +488,7 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
       try {
         return toUser(await q(sb.rpc('renew_membership', {
           member_id: memberId, months: input.months, amount: input.amount, method: input.method, proof,
-          transaction_no: input.transactionNo, allow_repeat: input.allowRepeat,
+          transaction_no: input.transactionNo, allow_repeat: input.allowRepeat, at_branch: input.branchId ?? undefined,
         }).single()));
       } catch (e) {
         removePhoto(proof);
@@ -607,12 +633,15 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
 
     // ---------- Check-ins ----------
     checkIn: async (_memberId, code) => toCheckIn(await q(sb.rpc('check_in', { code }).single())),
-    ownerCheckIn: async (memberId) => toCheckIn(await q(sb.rpc('owner_check_in', { member_id: memberId }).single())),
-    getCheckInCode: async (gymId) => {
-      const r: Row<'gym_checkin_codes'> = await q(sb.from('gym_checkin_codes').select('*').eq('gym_id', gymId).single());
+    ownerCheckIn: async (memberId, branchId) =>
+      toCheckIn(await q(sb.rpc('owner_check_in', { member_id: memberId, at_branch: branchId ?? undefined }).single())),
+    getCheckInCode: async (gymId, branchId) => {
+      const branch = branchId ?? (await api.listBranches(gymId))[0]?.id;
+      if (!branch) throw new AppError('errors.notFound');
+      const r: Row<'gym_checkin_codes'> = await q(sb.from('gym_checkin_codes').select('*').eq('branch_id', branch).single());
       return r.code;
     },
-    rotateCheckInCode: async () => q(sb.rpc('rotate_checkin_code')),
+    rotateCheckInCode: async (_gymId, branchId) => q(sb.rpc('rotate_checkin_code', { branch: branchId ?? undefined })),
 
     listMemberCheckIns: async (memberId) =>
       (await q(sb.from('check_ins').select('*').eq('member_id', memberId).order('at', { ascending: false }))).map(toCheckIn),
@@ -620,8 +649,8 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
     memberActivity: async () =>
       (await q(sb.rpc('member_activity'))).map((r) => ({ memberId: r.member_id, lastVisit: r.last_visit, visits30d: r.visits_30d })),
 
-    report: async (_gymId, month) => {
-      const r = (await q(sb.rpc('gym_report', { month: `${month}-01` }))) as unknown as {
+    report: async (_gymId, month, branchId) => {
+      const r = (await q(sb.rpc('gym_report', { month: `${month}-01`, branch: branchId ?? undefined }))) as unknown as {
         income: number; income_prev: number; payments: number; new_members: number; visits: number; visitors: number;
         by_method: { method: PaymentMethod; amount: number; count: number }[]; by_day: number[]; by_hour: number[];
       };

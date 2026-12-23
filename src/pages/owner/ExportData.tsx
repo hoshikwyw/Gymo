@@ -10,6 +10,7 @@ import { formatMMK, membershipStatus, todayKey } from '../../lib/dates';
 import { saveTextFile, type SaveResult } from '../../lib/exportFile';
 import { useAction } from '../../lib/notify';
 import { coin, download, info, people } from '../../lib/icons';
+import { useBranchView } from '../../lib/branches';
 
 type Period = 'thisMonth' | 'lastMonth' | 'thisYear' | 'all';
 const PERIODS: Period[] = ['thisMonth', 'lastMonth', 'thisYear', 'all'];
@@ -40,6 +41,10 @@ export default function ExportData() {
   const { data: activity = [] } = useMemberActivity();
   const { run, busy } = useAction();
   const [which, setWhich] = useState<Period>('thisMonth');
+  // A Branch column only for gyms with several branches.
+  const view = useBranchView();
+  const withBranch = <T,>(row: T[], id?: string | null) => (view.multi ? [...row, view.nameOf(id)] : row);
+  const branchHeader = (cols: string[]) => (view.multi ? [...cols, 'branch'] : cols);
 
   const range = period(which);
   const chosen = payments.filter((p) => range.has(new Date(p.paidAt)));
@@ -54,14 +59,14 @@ export default function ExportData() {
       for (const p of payments) if (p.memberId) paid.set(p.memberId, (paid.get(p.memberId) ?? 0) + p.amount);
       const rows = members.map((m) => {
         const a = activity.find((x) => x.memberId === m.id);
-        return [
+        return withBranch<string | number>([
           m.name, m.phone, t(`status.${membershipStatus(m.membershipEnd, m.pausedUntil)}`), day(m.membershipEnd),
           plans.find((p) => p.id === m.planId)?.name ?? '', m.goal ?? '', day(m.createdAt),
           m.appLinked === undefined ? '' : t(m.appLinked ? 'common.yes' : 'common.no'),
           day(a?.lastVisit), a?.visits30d ?? 0, paid.get(m.id) ?? 0,
-        ];
+        ], m.branchId);
       });
-      const header = ['name', 'phone', 'status', 'ends', 'plan', 'goal', 'joined', 'app', 'lastVisit', 'visits30d', 'totalPaid']
+      const header = branchHeader(['name', 'phone', 'status', 'ends', 'plan', 'goal', 'joined', 'app', 'lastVisit', 'visits30d', 'totalPaid'])
         .map((c) => t(`export.col.${c}`));
       return saveTextFile(`gymo-members-${todayKey()}.csv`, toCsv(header, rows));
     }, { loading: 'export.preparing', success: doneMessage });
@@ -70,13 +75,13 @@ export default function ExportData() {
     run(() => {
       const name = (p: Payment) => (p.memberId ? members.find((m) => m.id === p.memberId) : undefined);
       // Oldest first, like a ledger.
-      const rows = [...chosen].sort((a, b) => a.paidAt.localeCompare(b.paidAt)).map((p) => [
+      const rows = [...chosen].sort((a, b) => a.paidAt.localeCompare(b.paidAt)).map((p) => withBranch([
         day(p.paidAt), name(p)?.name ?? t('export.removedMember'), name(p)?.phone ?? '',
         p.amount, t(`pay.${p.method}`), p.months,
         p.method === 'cash' ? '' : t(p.proof ? 'common.yes' : 'common.no'),
         p.transactionNo ? { code: p.transactionNo } : '',
-      ]);
-      const header = ['date', 'name', 'phone', 'amount', 'method', 'months', 'proof', 'number'].map((c) => t(`export.col.${c}`));
+      ], p.branchId));
+      const header = branchHeader(['date', 'name', 'phone', 'amount', 'method', 'months', 'proof', 'number']).map((c) => t(`export.col.${c}`));
       return saveTextFile(`gymo-payments-${range.name}.csv`, toCsv(header, rows));
     }, { loading: 'export.preparing', success: doneMessage });
 

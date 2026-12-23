@@ -30,6 +30,20 @@ export interface Gym {
 
 export type PlanId = 'starter' | 'growth' | 'multi';
 
+/**
+ * A place to train. Every gym has at least one; a second needs the Multi-branch plan ("multi").
+ * A membership works at every branch of the gym.
+ */
+export interface Branch {
+  id: string;
+  gymId: string;
+  name: string;
+  address: string;
+  phone: string;
+  createdAt: string;
+}
+export type BranchInput = Pick<Branch, 'name' | 'address' | 'phone'>;
+
 /** A Gymo plan: Ks a month, and how many active members it is meant for (null: no limit). */
 export interface SubscriptionPlan { id: PlanId; price: number; memberLimit: number | null }
 
@@ -115,6 +129,8 @@ export interface User {
   accountDeleted?: boolean;
   /** Set after the front desk reset the password: the person must choose a new one before going on. */
   mustChangePassword?: boolean;
+  /** Members and front-desk staff: their home branch. Owners have none. */
+  branchId?: string | null;
   // Member-only fields
   membershipEnd?: string | null; // ISO date; null = never paid
   /** Last paused day (yyyy-mm-dd), set while the owner has paused the membership. */
@@ -139,6 +155,8 @@ export interface Payment {
   proof?: string;
   /** The wallet's transaction number, tidied by cleanTransactionNo(). */
   transactionNo?: string;
+  /** Where it was paid. */
+  branchId?: string | null;
 }
 
 export interface Exercise {
@@ -241,6 +259,8 @@ export interface CheckIn {
   /** Null once the member was removed: the visit stays in the gym's totals. */
   memberId: string | null;
   at: string;
+  /** Where the visit was. */
+  branchId?: string | null;
 }
 
 /** The owner's monthly report. Amounts in MMK. */
@@ -315,8 +335,13 @@ export interface Db {
   posts: Post[];
   announcements: Announcement[];
   checkIns: CheckIn[];
-  /** Each gym's secret front-desk check-in code, by gym id. Missing in demo data saved before QR check-in. */
+  /**
+   * Each branch's secret front-desk check-in code, by branch id (by gym id in demo data saved before
+   * branches). Missing in demo data saved before QR check-in.
+   */
   checkInCodes?: Record<string, string>;
+  /** Missing in demo data saved before branches: each gym then gets one (see mockApi.ts). */
+  branches?: Branch[];
   /** Missing in demo data saved before the timetable. */
   classes?: GymClass[];
   /** Missing in demo data saved before membership pauses. */

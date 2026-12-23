@@ -25,6 +25,11 @@ export const useReminders = () => {
   return useQuery({ queryKey: ['reminders', gymId], queryFn: () => api.listReminders(gymId!), enabled: !!gymId });
 };
 
+export const useBranches = () => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['branches', gymId], queryFn: () => api.listBranches(gymId!), enabled: !!gymId });
+};
+
 export const useStaff = () => {
   const gymId = useSession((s) => s.gymId);
   return useQuery({ queryKey: ['staff', gymId], queryFn: () => api.listStaff(gymId!), enabled: !!gymId });

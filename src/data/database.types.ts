@@ -79,9 +79,46 @@ export type Database = {
           },
         ];
       };
+      branches: {
+        Row: {
+          address: string;
+          created_at: string;
+          gym_id: string;
+          id: string;
+          name: string;
+          phone: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          address?: string;
+          created_at?: string;
+          gym_id: string;
+          id?: string;
+          name: string;
+          phone?: string;
+        };
+        Update: {
+          address?: string;
+          created_at?: string;
+          gym_id?: string;
+          id?: string;
+          name?: string;
+          phone?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "branches_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       check_ins: {
         Row: {
           at: string;
+          branch_id: string | null;
           gym_id: string;
           id: string;
           member_id: string | null;
@@ -89,17 +126,26 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           at?: string;
+          branch_id?: string | null;
           gym_id: string;
           id?: string;
           member_id?: string | null;
         };
         Update: {
           at?: string;
+          branch_id?: string | null;
           gym_id?: string;
           id?: string;
           member_id?: string | null;
         };
         Relationships: [
+          {
+            foreignKeyName: "check_ins_branch_id_fkey";
+            columns: ["branch_id"];
+            isOneToOne: false;
+            referencedRelation: "branches";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "check_ins_gym_id_fkey";
             columns: ["gym_id"];
@@ -252,26 +298,36 @@ export type Database = {
       };
       gym_checkin_codes: {
         Row: {
+          branch_id: string;
           code: string;
           gym_id: string;
           updated_at: string;
         };
         ComputedFields: never;
         Insert: {
+          branch_id: string;
           code: string;
           gym_id: string;
           updated_at?: string;
         };
         Update: {
+          branch_id?: string;
           code?: string;
           gym_id?: string;
           updated_at?: string;
         };
         Relationships: [
           {
+            foreignKeyName: "gym_checkin_codes_branch_id_fkey";
+            columns: ["branch_id"];
+            isOneToOne: true;
+            referencedRelation: "branches";
+            referencedColumns: ["id"];
+          },
+          {
             foreignKeyName: "gym_checkin_codes_gym_id_fkey";
             columns: ["gym_id"];
-            isOneToOne: true;
+            isOneToOne: false;
             referencedRelation: "gyms";
             referencedColumns: ["id"];
           },
@@ -463,6 +519,7 @@ export type Database = {
       payments: {
         Row: {
           amount: number;
+          branch_id: string | null;
           gym_id: string;
           id: string;
           member_id: string | null;
@@ -475,6 +532,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           amount: number;
+          branch_id?: string | null;
           gym_id: string;
           id?: string;
           member_id?: string | null;
@@ -486,6 +544,7 @@ export type Database = {
         };
         Update: {
           amount?: number;
+          branch_id?: string | null;
           gym_id?: string;
           id?: string;
           member_id?: string | null;
@@ -496,6 +555,13 @@ export type Database = {
           transaction_no?: string | null;
         };
         Relationships: [
+          {
+            foreignKeyName: "payments_branch_id_fkey";
+            columns: ["branch_id"];
+            isOneToOne: false;
+            referencedRelation: "branches";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "payments_gym_id_fkey";
             columns: ["gym_id"];
@@ -631,6 +697,7 @@ export type Database = {
       profiles: {
         Row: {
           auth_user_id: string | null;
+          branch_id: string | null;
           created_at: string;
           goal: string | null;
           goal_weight_kg: number | null;
@@ -650,6 +717,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           auth_user_id?: string | null;
+          branch_id?: string | null;
           created_at?: string;
           goal?: string | null;
           goal_weight_kg?: number | null;
@@ -668,6 +736,7 @@ export type Database = {
         };
         Update: {
           auth_user_id?: string | null;
+          branch_id?: string | null;
           created_at?: string;
           goal?: string | null;
           goal_weight_kg?: number | null;
@@ -685,6 +754,13 @@ export type Database = {
           role?: Database["public"]["Enums"]["app_role"];
         };
         Relationships: [
+          {
+            foreignKeyName: "profiles_branch_id_fkey";
+            columns: ["branch_id"];
+            isOneToOne: false;
+            referencedRelation: "branches";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "profiles_gym_id_fkey";
             columns: ["gym_id"];
@@ -735,6 +811,39 @@ export type Database = {
           {
             foreignKeyName: "progress_photos_member_id_fkey";
             columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      push_devices: {
+        Row: {
+          lang: string;
+          platform: string;
+          profile_id: string;
+          token: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          lang?: string;
+          platform: string;
+          profile_id: string;
+          token: string;
+          updated_at?: string;
+        };
+        Update: {
+          lang?: string;
+          platform?: string;
+          profile_id?: string;
+          token?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "push_devices_profile_id_fkey";
+            columns: ["profile_id"];
             isOneToOne: false;
             referencedRelation: "profiles";
             referencedColumns: ["id"];
@@ -948,10 +1057,28 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      add_branch: {
+        Args: { address?: string; name: string; phone?: string };
+        Returns: {
+          address: string;
+          created_at: string;
+          gym_id: string;
+          id: string;
+          name: string;
+          phone: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "branches";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       add_staff: {
         Args: { staff_name: string; staff_phone: string };
         Returns: {
           auth_user_id: string | null;
+          branch_id: string | null;
           created_at: string;
           goal: string | null;
           goal_weight_kg: number | null;
@@ -1020,7 +1147,11 @@ export type Database = {
       };
       admin_income_by_month: {
         Args: Record<PropertyKey, never>;
-        Returns: { amount: number; month: string; payments: number }[];
+        Returns: {
+          amount: number;
+          month: string;
+          payments: number;
+        }[];
       };
       admin_reject_payment: { Args: { payment_id: string; reason: string }; Returns: string };
       admin_remove_pay_to: {
@@ -1097,6 +1228,7 @@ export type Database = {
         Args: { code: string };
         Returns: {
           at: string;
+          branch_id: string | null;
           gym_id: string;
           id: string;
           member_id: string | null;
@@ -1112,6 +1244,7 @@ export type Database = {
         Args: { gym_name: string; owner_name: string; owner_phone: string };
         Returns: {
           auth_user_id: string | null;
+          branch_id: string | null;
           created_at: string;
           goal: string | null;
           goal_weight_kg: number | null;
@@ -1141,6 +1274,7 @@ export type Database = {
         Args: { completed: string[]; weights?: Json };
         Returns: {
           auth_user_id: string | null;
+          branch_id: string | null;
           created_at: string;
           goal: string | null;
           goal_weight_kg: number | null;
@@ -1180,12 +1314,13 @@ export type Database = {
           visits: number;
         }[];
       };
-      gym_report: { Args: { month: string }; Returns: Json };
+      gym_report: { Args: { branch?: string; month: string }; Returns: Json };
       import_members: { Args: { members: Json }; Returns: number };
       join_gym: {
         Args: { code: string; member_name: string; member_phone: string };
         Returns: {
           auth_user_id: string | null;
+          branch_id: string | null;
           created_at: string;
           goal: string | null;
           goal_weight_kg: number | null;
@@ -1243,9 +1378,10 @@ export type Database = {
         }[];
       };
       owner_check_in: {
-        Args: { member_id: string };
+        Args: { at_branch?: string; member_id: string };
         Returns: {
           at: string;
+          branch_id: string | null;
           gym_id: string;
           id: string;
           member_id: string | null;
@@ -1261,6 +1397,7 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: {
           auth_user_id: string | null;
+          branch_id: string | null;
           created_at: string;
           goal: string | null;
           goal_weight_kg: number | null;
@@ -1288,6 +1425,7 @@ export type Database = {
         Args: { days: number; member_id: string; reason?: string };
         Returns: {
           auth_user_id: string | null;
+          branch_id: string | null;
           created_at: string;
           goal: string | null;
           goal_weight_kg: number | null;
@@ -1311,15 +1449,28 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      push_forget: { Args: { tokens: string[] }; Returns: undefined };
+      push_take: {
+        Args: { max_rows?: number };
+        Returns: {
+          data: Json;
+          kind: string;
+          lang: string;
+          platform: string;
+          token: string;
+        }[];
+      };
       register_push_device: {
         Args: { lang: string; platform: string; token: string };
         Returns: undefined;
       };
+      remove_branch: { Args: { branch: string; move_to: string }; Returns: string };
       remove_staff: { Args: { staff_id: string }; Returns: string };
       renew_membership: {
         Args: {
           allow_repeat?: boolean;
           amount: number;
+          at_branch?: string;
           member_id: string;
           method: Database["public"]["Enums"]["payment_method"];
           months: number;
@@ -1328,6 +1479,7 @@ export type Database = {
         };
         Returns: {
           auth_user_id: string | null;
+          branch_id: string | null;
           created_at: string;
           goal: string | null;
           goal_weight_kg: number | null;
@@ -1388,6 +1540,7 @@ export type Database = {
         Args: { member_id: string };
         Returns: {
           auth_user_id: string | null;
+          branch_id: string | null;
           created_at: string;
           goal: string | null;
           goal_weight_kg: number | null;
@@ -1411,18 +1564,18 @@ export type Database = {
           isSetofReturn: false;
         };
       };
-      rotate_checkin_code: { Args: Record<PropertyKey, never>; Returns: string };
+      rotate_checkin_code: { Args: { branch?: string }; Returns: string };
       set_payment_proof: { Args: { payment_id: string; proof: string }; Returns: string };
       set_transaction_no: {
         Args: { allow_repeat?: boolean; payment_id: string; transaction_no: string };
         Returns: string;
       };
       toggle_like: { Args: { post_id: string }; Returns: boolean };
-      unregister_push_device: { Args: { token: string }; Returns: undefined };
       unlink_member_account: {
         Args: { member_id: string };
         Returns: {
           auth_user_id: string | null;
+          branch_id: string | null;
           created_at: string;
           goal: string | null;
           goal_weight_kg: number | null;
@@ -1442,6 +1595,24 @@ export type Database = {
         SetofOptions: {
           from: "*";
           to: "profiles";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      unregister_push_device: { Args: { token: string }; Returns: undefined };
+      update_branch: {
+        Args: { address?: string; branch: string; name: string; phone?: string };
+        Returns: {
+          address: string;
+          created_at: string;
+          gym_id: string;
+          id: string;
+          name: string;
+          phone: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "branches";
           isOneToOne: true;
           isSetofReturn: false;
         };

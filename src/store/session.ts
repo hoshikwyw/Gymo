@@ -14,12 +14,15 @@ interface SessionState {
   sound: boolean;
   /** Push notifications on this phone: null until the person has been asked (phone apps only). */
   push: boolean | null;
+  /** The branch the owner or front desk is looking at: a branch id, 'all', or null for the default (see lib/branches.ts). */
+  branchView: string | null;
   login: (user: { id: string; gymId: string; role: Role }) => void;
   logout: () => void;
   setLang: (lang: Lang) => void;
   setTheme: (theme: ThemePreference) => void;
   setSound: (sound: boolean) => void;
   setPush: (push: boolean) => void;
+  setBranchView: (branch: string | null) => void;
 }
 
 export const useSession = create<SessionState>()(
@@ -32,8 +35,9 @@ export const useSession = create<SessionState>()(
       theme: 'dark',
       sound: true,
       push: null,
+      branchView: null,
       login: (user) => set({ userId: user.id, gymId: user.gymId, role: user.role }),
-      logout: () => set({ userId: null, gymId: null, role: null }),
+      logout: () => set({ userId: null, gymId: null, role: null, branchView: null }),
       setLang: (lang) => {
         void i18n.changeLanguage(lang);
         set({ lang });
@@ -41,6 +45,7 @@ export const useSession = create<SessionState>()(
       setTheme: (theme) => set({ theme }),
       setSound: (sound) => set({ sound }),
       setPush: (push) => set({ push }),
+      setBranchView: (branchView) => set({ branchView }),
     }),
     {
       name: 'gymo-session',

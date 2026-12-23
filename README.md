@@ -80,6 +80,9 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
   owner manages their gym, and no gym can see another. Server errors use an i18n key as the message.
 - A member the owner added has no account until they join with the gym code and the same phone,
   which links the account to that member.
+- Every gym has at least one branch (`branches`); more need the Multi-branch plan. A membership works at every
+  branch. Members and staff have a home branch, check-ins and payments record theirs, and each branch has its
+  own check-in code. Screens show branch choices only when a gym has two or more.
 
 ## Going live
 

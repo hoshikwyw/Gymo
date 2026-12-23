@@ -12,7 +12,7 @@ import { MONTH_OPTIONS } from '../lib/subscription';
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  Announcement, BodyLog, CheckIn, ClassInput, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, BranchInput, CheckIn, ClassInput, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -22,11 +22,59 @@ const KEY = 'gymo-db-v1';
 const seedExtras: ((db: Db) => void)[] = [];
 export const addToDemoSeed = (fn: (db: Db) => void) => seedExtras.push(fn);
 
+/** The gym's branches, first branch first. */
+const branchesOf = (db: Db, gymId: string) =>
+  (db.branches ?? []).filter((b) => b.gymId === gymId).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+const firstBranch = (db: Db, gymId: string) => branchesOf(db, gymId)[0]?.id ?? null;
+
+/**
+ * Like the database: every gym has a branch, members and staff have a home branch, and every visit
+ * and payment has the branch where it happened. Demo data saved before branches gets them here.
+ * Returns whether anything changed.
+ */
+function ensureBranches(db: Db) {
+  let changed = false;
+  db.branches ??= [];
+  for (const g of db.gyms) {
+    if (db.branches.some((b) => b.gymId === g.id)) continue;
+    db.branches.push({ id: `br_${g.id}`, gymId: g.id, name: g.name, address: g.address, phone: g.phone, createdAt: new Date(0).toISOString() });
+    changed = true;
+  }
+  const home = new Map(db.users.map((u) => [u.id, u.branchId]));
+  for (const u of db.users) {
+    if (u.role !== 'owner' && !u.branchId) {
+      u.branchId = firstBranch(db, u.gymId);
+      home.set(u.id, u.branchId);
+      changed = true;
+    }
+  }
+  for (const x of [...db.payments, ...db.checkIns]) {
+    if (x.branchId) continue;
+    x.branchId = (x.memberId && home.get(x.memberId)) || firstBranch(db, x.gymId);
+    changed = true;
+  }
+  // Check-in codes used to be one per gym, by gym id: it becomes the first branch's.
+  for (const g of db.gyms) {
+    const old = db.checkInCodes?.[g.id];
+    if (!old) continue;
+    const b = firstBranch(db, g.id)!;
+    db.checkInCodes![b] ??= old;
+    delete db.checkInCodes![g.id];
+    changed = true;
+  }
+  return changed;
+}
+
 const load = (): Db => {
   const raw = localStorage.getItem(KEY);
-  if (raw) return JSON.parse(raw) as Db;
+  if (raw) {
+    const db = JSON.parse(raw) as Db;
+    if (ensureBranches(db)) localStorage.setItem(KEY, JSON.stringify(db));
+    return db;
+  }
   const seed = createSeed();
   seedExtras.forEach((fn) => fn(seed));
+  ensureBranches(seed);
   localStorage.setItem(KEY, JSON.stringify(seed));
   return seed;
 };
@@ -72,11 +120,17 @@ const newCode = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ2
 const newCheckInCode = () =>
   Array.from({ length: 8 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
 
-/** The gym's check-in code, created on first use (new gyms, and demo data saved before QR check-in). */
-const checkInCodeOf = (db: Db, gymId: string) => {
+/** A branch's check-in code, created on first use (new branches, and demo data saved before QR check-in). */
+const checkInCodeOf = (db: Db, branchId: string) => {
   db.checkInCodes ??= {};
-  db.checkInCodes[gymId] ??= newCheckInCode();
-  return db.checkInCodes[gymId];
+  db.checkInCodes[branchId] ??= newCheckInCode();
+  return db.checkInCodes[branchId];
+};
+
+/** The branch given, if it is the gym's; else the fallback; else the gym's first branch. */
+const branchFor = (db: Db, gymId: string, wanted?: string | null, fallback?: string | null) => {
+  if (wanted && !branchesOf(db, gymId).some((b) => b.id === wanted)) throw new AppError('errors.notAllowed');
+  return wanted || fallback || firstBranch(db, gymId);
 };
 
 /** Refuses members who are not paid up or are paused. A membership lasts through its last day. */
@@ -85,14 +139,17 @@ const mustBePaidUp = (member: User) => {
   if (isPaused(member.pausedUntil)) throw new AppError('errors.paused');
 };
 
-/** Paid-up members only, once a day. */
-const recordCheckIn = (db: Db, member: User): CheckIn => {
+/** Paid-up members only, once a day. Counts at the branch given, or the member's home branch. */
+const recordCheckIn = (db: Db, member: User, branchId?: string | null): CheckIn => {
   mustBePaidUp(member);
   const today = todayKey();
   if (db.checkIns.some((c) => c.memberId === member.id && todayKey(new Date(c.at)) === today)) {
     throw new AppError('errors.alreadyCheckedIn');
   }
-  const ci = { id: id('ci'), gymId: member.gymId, memberId: member.id, at: new Date().toISOString() };
+  const ci = {
+    id: id('ci'), gymId: member.gymId, memberId: member.id, at: new Date().toISOString(),
+    branchId: branchFor(db, member.gymId, branchId, member.branchId),
+  };
   db.checkIns.push(ci);
   return ci;
 };
@@ -174,6 +231,7 @@ export const mockApi = {
       };
       db.gyms.push(gym);
       db.users.push(owner);
+      ensureBranches(db);
       return owner;
     }),
 
@@ -305,7 +363,8 @@ export const mockApi = {
       db.bodyLogs = db.bodyLogs.filter(theirs);
       db.foodLogs = db.foodLogs.filter(theirs);
       db.progressPhotos = db.progressPhotos?.filter(theirs);
-      if (db.checkInCodes) delete db.checkInCodes[gym.id];
+      for (const b of branchesOf(db, gym.id)) delete db.checkInCodes?.[b.id];
+      db.branches = db.branches?.filter(other);
       db.subscriptionPayments?.forEach((p) => {
         if (p.gymId !== gym.id) return;
         p.gymName = gym.name;
@@ -359,18 +418,64 @@ export const mockApi = {
       return reminder;
     }),
 
+  // ---------- Branches ----------
+  listBranches: (gymId: string) => read((db): Branch[] => branchesOf(db, gymId)),
+
+  /** A second branch needs the Multi-branch plan. Each branch gets its own check-in code. */
+  addBranch: (gymId: string, input: BranchInput) =>
+    write((db) => {
+      const gym = must(db.gyms.find((g) => g.id === gymId));
+      if (!input.name.trim()) throw new AppError('errors.required');
+      if (gym.plan !== 'multi' && branchesOf(db, gymId).length > 0) throw new AppError('errors.branchesNeedPlan');
+      const branch: Branch = {
+        id: id('br'), gymId, name: input.name.trim(), address: input.address.trim(), phone: input.phone.trim(),
+        createdAt: new Date().toISOString(),
+      };
+      db.branches = [...(db.branches ?? []), branch];
+      checkInCodeOf(db, branch.id);
+      return branch;
+    }),
+
+  updateBranch: (branchId: string, input: BranchInput) =>
+    write((db) => {
+      if (!input.name.trim()) throw new AppError('errors.required');
+      const branch = must(db.branches?.find((b) => b.id === branchId));
+      Object.assign(branch, { name: input.name.trim(), address: input.address.trim(), phone: input.phone.trim() });
+      return branch;
+    }),
+
+  /** Removes a branch. Its members, staff, visits and payments move to `moveTo`, so nothing is lost. */
+  removeBranch: (branchId: string, moveTo: string) =>
+    write((db) => {
+      const branch = must(db.branches?.find((b) => b.id === branchId));
+      if (moveTo === branchId || !branchesOf(db, branch.gymId).some((b) => b.id === moveTo)) throw new AppError('errors.notAllowed');
+      for (const x of [...db.users, ...db.payments, ...db.checkIns]) if (x.branchId === branchId) x.branchId = moveTo;
+      db.branches = db.branches!.filter((b) => b.id !== branchId);
+      delete db.checkInCodes?.[branchId];
+      return branchId;
+    }),
+
+  /** Moves a member or a front-desk person to another branch. */
+  setHomeBranch: (userId: string, branchId: string) =>
+    write((db) => {
+      const user = must(db.users.find((u) => u.id === userId && u.role !== 'owner'));
+      user.branchId = branchFor(db, user.gymId, branchId);
+      return user;
+    }),
+
   // ---------- Staff ----------
   listStaff: (gymId: string) =>
     read((db) => db.users.filter((u) => u.gymId === gymId && u.role === 'staff').sort((a, b) => a.name.localeCompare(b.name))),
 
   /** The owner adds front-desk staff; they join with the gym code and this phone. */
-  addStaff: (gymId: string, input: { name: string; phone: string }) =>
+  addStaff: (gymId: string, input: { name: string; phone: string; branchId?: string | null }) =>
     write((db) => {
       if (!input.name.trim() || !input.phone.trim()) throw new AppError('errors.required');
       if (db.users.some((u) => u.gymId === gymId && samePhone(u.phone, input.phone))) throw new AppError('errors.phoneTaken');
       const user: User = {
         id: id('u'), gymId, role: 'staff', name: input.name.trim(), phone: input.phone.trim(),
         createdAt: new Date().toISOString(), membershipEnd: null, planId: null, planDay: 0,
+        branchId: branchFor(db, gymId, input.branchId),
       };
       db.users.push(user);
       return user;
@@ -395,12 +500,13 @@ export const mockApi = {
   listGymUsers: (gymId: string) =>
     read((db) => db.users.filter((u) => u.gymId === gymId).map(({ id, name, role }) => ({ id, name, role }))),
 
-  addMember: (gymId: string, input: { name: string; phone: string }) =>
+  addMember: (gymId: string, input: { name: string; phone: string; branchId?: string | null }) =>
     write((db) => {
       if (db.users.some((u) => u.gymId === gymId && samePhone(u.phone, input.phone))) throw new AppError('errors.phoneTaken');
       const user: User = {
         id: id('u'), gymId, role: 'member', name: input.name.trim(), phone: input.phone.trim(),
         createdAt: new Date().toISOString(), membershipEnd: null, planId: null, planDay: 0,
+        branchId: branchFor(db, gymId, input.branchId),
       };
       db.users.push(user);
       return user;
@@ -508,6 +614,8 @@ export const mockApi = {
     months: number; amount: number; method: PaymentMethod; proof?: string; transactionNo?: string;
     /** The front desk confirmed that this transaction number was used before. */
     allowRepeat?: boolean;
+    /** Where it was paid; default: the member's home branch. */
+    branchId?: string | null;
   }) =>
     write((db) => {
       const member = must(db.users.find((u) => u.id === memberId));
@@ -519,6 +627,7 @@ export const mockApi = {
       db.payments.push({
         id: id('p'), gymId: member.gymId, memberId, amount: input.amount, method: input.method,
         months: input.months, paidAt: new Date().toISOString(), proof: input.proof, transactionNo,
+        branchId: branchFor(db, member.gymId, input.branchId, member.branchId),
       });
       return member;
     }),
@@ -623,26 +732,30 @@ export const mockApi = {
     read((db) => db.workoutLogs.filter((w) => w.memberId === memberId).sort((a, b) => b.doneAt.localeCompare(a.doneAt))),
 
   // ---------- Check-ins ----------
-  /** The member checks in with the code from the gym's QR (or typed by hand). */
+  /** The member checks in with the code from a branch's QR (or typed by hand): the visit counts at that branch. */
   checkIn: (memberId: string, code: string) =>
     write((db) => {
       const member = must(db.users.find((u) => u.id === memberId));
       mustBePaidUp(member);
-      if (parseCheckInCode(code) !== checkInCodeOf(db, member.gymId)) throw new AppError('errors.wrongCheckInCode');
-      return recordCheckIn(db, member);
+      const branch = branchesOf(db, member.gymId).find((b) => checkInCodeOf(db, b.id) === parseCheckInCode(code));
+      if (!branch) throw new AppError('errors.wrongCheckInCode');
+      return recordCheckIn(db, member, branch.id);
     }),
 
-  /** The owner checks a member in by hand. */
-  ownerCheckIn: (memberId: string) =>
-    write((db) => recordCheckIn(db, must(db.users.find((u) => u.id === memberId && u.role === 'member')))),
+  /** The front desk checks a member in by hand, at a branch (default: the member's home branch). */
+  ownerCheckIn: (memberId: string, branchId?: string | null) =>
+    write((db) => recordCheckIn(db, must(db.users.find((u) => u.id === memberId && u.role === 'member')), branchId)),
 
-  getCheckInCode: (gymId: string) => write((db) => checkInCodeOf(db, gymId)),
+  /** A branch's check-in code (default: the first branch's). */
+  getCheckInCode: (gymId: string, branchId?: string | null) =>
+    write((db) => checkInCodeOf(db, branchFor(db, gymId, branchId)!)),
 
-  /** A new code; the old QR stops working. */
-  rotateCheckInCode: (gymId: string) =>
+  /** A new code for a branch; its old QR stops working. */
+  rotateCheckInCode: (gymId: string, branchId?: string | null) =>
     write((db) => {
-      db.checkInCodes = { ...db.checkInCodes, [gymId]: newCheckInCode() };
-      return db.checkInCodes[gymId];
+      const b = branchFor(db, gymId, branchId)!;
+      db.checkInCodes = { ...db.checkInCodes, [b]: newCheckInCode() };
+      return db.checkInCodes[b];
     }),
 
   listMemberCheckIns: (memberId: string) =>
@@ -665,20 +778,21 @@ export const mockApi = {
       });
     }),
 
-  /** The owner's report for a month (yyyy-mm), like gym_report() on Supabase, in the phone's time zone. */
-  report: (gymId: string, month: string) =>
+  /** The owner's report for a month (yyyy-mm), like gym_report() on Supabase, in the phone's time zone. With a branch: that branch only. */
+  report: (gymId: string, month: string, branchId?: string | null) =>
     read((db): GymReport => {
       const [y, m] = month.split('-').map(Number);
       const prevMonth = todayKey(new Date(y, m - 2, 1)).slice(0, 7);
       const inMonth = (iso: string, key = month) => todayKey(new Date(iso)).startsWith(key);
-      const pays = db.payments.filter((p) => p.gymId === gymId);
+      const here = (x: { branchId?: string | null }) => !branchId || x.branchId === branchId;
+      const pays = db.payments.filter((p) => p.gymId === gymId && here(p));
       const thisMonth = pays.filter((p) => inMonth(p.paidAt));
       const methods = new Map<PaymentMethod, { amount: number; count: number }>();
       for (const p of thisMonth) {
         const cur = methods.get(p.method) ?? { amount: 0, count: 0 };
         methods.set(p.method, { amount: cur.amount + p.amount, count: cur.count + 1 });
       }
-      const visits = db.checkIns.filter((c) => c.gymId === gymId && inMonth(c.at));
+      const visits = db.checkIns.filter((c) => c.gymId === gymId && here(c) && inMonth(c.at));
       const byDay = Array.from({ length: new Date(y, m, 0).getDate() }, () => 0);
       const byHour = Array.from({ length: 24 }, () => 0);
       for (const c of visits) {
@@ -692,7 +806,7 @@ export const mockApi = {
         incomePrev: pays.filter((p) => inMonth(p.paidAt, prevMonth)).reduce((s, p) => s + p.amount, 0),
         payments: thisMonth.length,
         byMethod: [...methods].map(([method, v]) => ({ method, ...v })).sort((a, b) => b.amount - a.amount || a.method.localeCompare(b.method)),
-        newMembers: db.users.filter((u) => u.gymId === gymId && u.role === 'member' && inMonth(u.createdAt)).length,
+        newMembers: db.users.filter((u) => u.gymId === gymId && u.role === 'member' && here(u) && inMonth(u.createdAt)).length,
         visits: visits.length,
         visitors: new Set(visits.map((c) => c.memberId).filter(Boolean)).size,
         byDay,

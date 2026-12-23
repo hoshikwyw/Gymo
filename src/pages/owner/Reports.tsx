@@ -12,6 +12,8 @@ import { api } from '../../data/api';
 import type { GymReport } from '../../data/types';
 import { formatMMK, formatMonth, formatWeekdayDate, todayKey } from '../../lib/dates';
 import { useSession } from '../../store/session';
+import BranchPicker from '../../components/BranchPicker';
+import { useBranchView } from '../../lib/branches';
 import { arrowDown, arrowUp, chevronLeft, chevronRight, people, personAdd, receipt, turnstile } from '../../lib/icons';
 
 const shiftMonth = (month: string, by: number) => {
@@ -31,9 +33,10 @@ export default function Reports() {
   const qc = useQueryClient();
   const thisMonth = todayKey().slice(0, 7);
   const [month, setMonth] = useState(thisMonth);
+  const branch = useBranchView().current?.id ?? null;
   const { data: report, isFetching, isError, refetch } = useQuery({
-    queryKey: ['report', gymId, month],
-    queryFn: () => api.report(gymId!, month),
+    queryKey: ['report', gymId, month, branch],
+    queryFn: () => api.report(gymId!, month, branch),
     enabled: !!gymId,
     // Keep last month's numbers on screen while the next month loads.
     placeholderData: keepPreviousData,
@@ -67,6 +70,7 @@ export default function Reports() {
         <IonRefresher slot="fixed" onIonRefresh={async (e) => { await qc.invalidateQueries({ queryKey: ['report'] }); e.detail.complete(); }}>
           <IonRefresherContent />
         </IonRefresher>
+        <BranchPicker />
         {!report ? (
           isError ? <ErrorState onRetry={() => void refetch()} /> : <LoadingState />
         ) : (

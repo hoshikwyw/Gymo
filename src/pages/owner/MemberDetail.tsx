@@ -24,6 +24,7 @@ import { useAction } from '../../lib/notify';
 import i18n from '../../i18n';
 import { useIsOwner } from '../../store/session';
 import UserAvatar from '../../components/UserAvatar';
+import { useBranchView } from '../../lib/branches';
 import { bell, checkCircle, clock, flag, key, personAdd, phone, trash, turnstile, unlink } from '../../lib/icons';
 
 const METHODS: PaymentMethod[] = ['cash', 'kbzpay', 'wavepay', 'ayapay'];
@@ -46,11 +47,12 @@ export default function MemberDetail() {
   const [reminding, setReminding] = useState(false);
   const last = id ? lastReminder(reminders, id) : undefined;
   const { run, busy } = useAction();
+  const view = useBranchView();
   const status = membershipStatus(member?.membershipEnd, member?.pausedUntil);
   const canTrain = status === 'active' || status === 'expiring';
   const checkedInToday = checkIns.some((c) => c.memberId === id && todayKey(new Date(c.at)) === todayKey());
 
-  const checkIn = () => run(() => api.ownerCheckIn(id!), { loading: 'toast.working', success: 'toast.memberCheckedIn' });
+  const checkIn = () => run(() => api.ownerCheckIn(id!, view.at), { loading: 'toast.working', success: 'toast.memberCheckedIn' });
   const [renewing, setRenewing] = useState(false);
 
   const confirmRemove = () =>
@@ -188,6 +190,29 @@ export default function MemberDetail() {
               </div>
             </div>
 
+            {view.multi && (
+              <IonList inset>
+                <IonItem>
+                  <IonSelect
+                    interface="action-sheet"
+                    label={t('branch.home')}
+                    value={member.branchId ?? ''}
+                    disabled={busy}
+                    cancelText={t('common.cancel')}
+                    onIonChange={(e) => {
+                      const branchId = e.detail.value as string;
+                      if (!branchId || branchId === member.branchId) return;
+                      void run(() => api.setHomeBranch(member.id, branchId), { loading: 'toast.saving', success: 'toast.saved' });
+                    }}
+                  >
+                    {view.branches.map((b) => (
+                      <IonSelectOption key={b.id} value={b.id}>{b.name}</IonSelectOption>
+                    ))}
+                  </IonSelect>
+                </IonItem>
+              </IonList>
+            )}
+
             <div className="card">
               <p className="card-title">{t('members.plan')}</p>
               <IonSelect
@@ -274,6 +299,7 @@ function RenewModal({ member, isOpen, onClose }: { member: User; isOpen: boolean
   const { t, i18n: { language: lang } } = useTranslation();
   const { data: gym } = useGym();
   const { run, busy } = useAction();
+  const { at } = useBranchView();
   const pricing = gym?.pricing ?? [];
   const [months, setMonths] = useState(1);
   const [amount, setAmount] = useState<number | null>(null);
@@ -298,7 +324,7 @@ function RenewModal({ member, isOpen, onClose }: { member: User; isOpen: boolean
     if (!answer) return;
     const ok = await run(() => api.renewMembership(member.id, {
       months, amount: shownAmount, method, proof: wallet ? proof : undefined, transactionNo: wallet ? number : undefined,
-      allowRepeat: answer === 'repeat',
+      allowRepeat: answer === 'repeat', branchId: at,
     }), {
       loading: 'toast.saving',
       success: (m) => i18n.t('toast.renewed', { date: formatDate(m.membershipEnd!, lang) }),

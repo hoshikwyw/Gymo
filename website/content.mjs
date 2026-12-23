@@ -45,7 +45,7 @@ export default {
     plans: {
       starter: { name: 'Starter', fit: 'For a new or small gym' },
       growth: { name: 'Growth', fit: 'For a busy gym', popular: 'Most gyms' },
-      multi: { name: 'Big gym', fit: 'For large gyms. Tools for several branches are coming.' },
+      multi: { name: 'Big gym', fit: 'For gyms with several branches: one membership for every branch, a check-in QR per branch and reports per branch.' },
     },
     perMonth: 'Ks a month',
     upTo: 'Up to {members} active members',
@@ -112,7 +112,7 @@ export default {
     plans: {
       starter: { name: 'Starter', fit: 'ဂျင်အသစ် သို့မဟုတ် ဂျင်အသေးအတွက်' },
       growth: { name: 'Growth', fit: 'လူများသော ဂျင်အတွက်', popular: 'ဂျင်အများစု' },
-      multi: { name: 'ဂျင်အကြီး', fit: 'ဂျင်အကြီးများအတွက်။ ဆိုင်ခွဲများအတွက် လုပ်ဆောင်ချက်များ မကြာမီ လာပါမည်။' },
+      multi: { name: 'ဂျင်အကြီး', fit: 'ဆိုင်ခွဲ အများအပြားရှိသော ဂျင်များအတွက်။ အသင်းဝင်ခြင်းတစ်ခုဖြင့် ဆိုင်ခွဲတိုင်းတွင် သုံးနိုင်ပြီး ဆိုင်ခွဲတစ်ခုစီတွင် check-in QR နှင့် အစီရင်ခံစာ ရှိသည်။' },
     },
     perMonth: 'ကျပ် / လ',
     upTo: 'active အသင်းဝင် {members} ဦးအထိ',
