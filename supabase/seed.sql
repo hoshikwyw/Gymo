@@ -46,6 +46,11 @@ update public.gyms set hours = '[
   {"open": "07:00", "close": "12:00"}]'
 where id = '10000000-0000-4000-8000-000000000001';
 
+-- Where members pay when they renew in the app.
+insert into public.gym_pay_to (gym_id, method, account_name, account_no) values
+  ('10000000-0000-4000-8000-000000000001', 'kbzpay', 'Power House Gym', '09 123 456 789'),
+  ('10000000-0000-4000-8000-000000000001', 'wavepay', 'Ko Zaw', '09 123 456 789');
+
 -- Spots: members book these in the app; Aerobics is walk-in.
 insert into public.gym_classes (gym_id, weekday, starts_at, minutes, name, coach, spots)
 select '10000000-0000-4000-8000-000000000001', d, c.starts_at::time, c.minutes, c.name, c.coach, c.spots

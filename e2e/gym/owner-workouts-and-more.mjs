@@ -123,8 +123,8 @@ await vis('ion-button', { hasText: 'Copy code' }).click();
 await wait(800);
 console.log('clipboard:', await page.evaluate(() => navigator.clipboard.readText()), await toastText());
 
-// Edit gym prices
-await vis('ion-button', { hasText: /^\s*Edit\s*$/ }).click();
+// Edit gym prices (the first Edit on More: the wallet accounts card below has its own)
+await vis('ion-button', { hasText: /^\s*Edit\s*$/ }).first().click();
 await wait(800);
 await page.locator('ion-modal ion-input input').nth(0).fill('Power House Gym 2');
 await page.locator('ion-modal ion-button', { hasText: 'Add price option' }).click();

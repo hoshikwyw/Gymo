@@ -12,7 +12,7 @@ import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
   Announcement, BodyLog, Branch, CheckIn, ClassBooking, ClassInput, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
-  PlanId, Reminder, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
+  PayTo, PlanId, Reminder, RenewalRequest, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
 type Tables = Database['public']['Tables'];
@@ -121,6 +121,12 @@ const toClass = (r: Row<'gym_classes'>): GymClass => ({
 const fromClass = (c: ClassInput) => ({
   weekday: c.weekday, starts_at: c.startsAt, minutes: c.minutes, name: c.name.trim(), coach: c.coach.trim(), spots: c.spots || null,
 });
+const toRenewal = (r: Row<'renewal_requests'>): RenewalRequest => ({
+  id: r.id, gymId: r.gym_id, memberId: r.member_id, months: r.months, amount: r.amount, method: r.method,
+  transactionNo: r.transaction_no, proof: r.proof_path, status: r.status as RenewalRequest['status'],
+  note: r.note ?? undefined, createdAt: r.created_at, decidedAt: r.decided_at ?? undefined,
+});
+
 const toBooking = (r: Row<'class_bookings'>): ClassBooking => ({
   id: r.id, gymId: r.gym_id, classId: r.class_id, date: r.class_date, memberId: r.member_id, waiting: r.waiting, createdAt: r.created_at,
 });
@@ -549,6 +555,50 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
 
     listPayTo: async () =>
       (await q(sb.from('gymo_pay_to').select('*'))).map((r) => ({ method: r.method, accountName: r.account_name, accountNo: r.account_no })),
+
+    // ---------- Renewing in the app ----------
+    listGymPayTo: async (gymId) =>
+      (await q(sb.from('gym_pay_to').select('*').eq('gym_id', gymId).order('method')))
+        .map((r): PayTo => ({ method: r.method, accountName: r.account_name, accountNo: r.account_no })),
+
+    setGymPayTo: async (gymId, accounts) => {
+      const rows = accounts.filter((a) => a.method !== 'cash')
+        .map((a) => ({ gym_id: gymId, method: a.method, account_name: a.accountName.trim(), account_no: a.accountNo.trim() }));
+      if (rows.some((r) => !r.account_name || r.account_no.length < 3)) throw new AppError('errors.required');
+      const keep = rows.map((r) => r.method);
+      let gone = sb.from('gym_pay_to').delete().eq('gym_id', gymId);
+      if (keep.length) gone = gone.not('method', 'in', `(${keep.join(',')})`);
+      await qMaybe(gone);
+      if (rows.length) await qMaybe(sb.from('gym_pay_to').upsert(rows, { onConflict: 'gym_id,method' }));
+      return accounts.filter((a) => a.method !== 'cash');
+    },
+
+    // The server shows members their own requests and the front desk everyone's.
+    listRenewalRequests: async (gymId, memberId) => {
+      let req = sb.from('renewal_requests').select('*').eq('gym_id', gymId);
+      if (memberId) req = req.eq('member_id', memberId);
+      return (await q(req.order('created_at', { ascending: false }))).map(toRenewal);
+    },
+
+    requestRenewal: async (_memberId, input) => {
+      if (!input.proof) throw new AppError('errors.proofRequired');
+      const proof = await uploadPhoto(input.proof, 'payments');
+      try {
+        return toRenewal(await q(sb.rpc('request_renewal', {
+          months: input.months, method: input.method, proof, transaction_no: input.transactionNo,
+        }).single()));
+      } catch (e) {
+        removePhoto(proof);
+        throw e;
+      }
+    },
+
+    cancelRenewal: async (requestId) => await q(sb.rpc('cancel_renewal', { request_id: requestId })),
+
+    approveRenewal: async (requestId, branchId) =>
+      toUser(await q(sb.rpc('approve_renewal', { request_id: requestId, at_branch: branchId ?? undefined }).single())),
+
+    rejectRenewal: async (requestId, reason) => await q(sb.rpc('reject_renewal', { request_id: requestId, reason })),
 
     listSubscriptionPayments: async (gymId) =>
       (await q(sb.from('subscription_payments').select('*').eq('gym_id', gymId).order('created_at', { ascending: false }))).map(toSubscriptionPayment),

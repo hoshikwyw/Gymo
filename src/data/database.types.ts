@@ -441,6 +441,39 @@ export type Database = {
           },
         ];
       };
+      gym_pay_to: {
+        Row: {
+          account_name: string;
+          account_no: string;
+          gym_id: string;
+          method: Database["public"]["Enums"]["payment_method"];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_name: string;
+          account_no: string;
+          gym_id?: string;
+          method: Database["public"]["Enums"]["payment_method"];
+          updated_at?: string;
+        };
+        Update: {
+          account_name?: string;
+          account_no?: string;
+          gym_id?: string;
+          method?: Database["public"]["Enums"]["payment_method"];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "gym_pay_to_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       gymo_pay_to: {
         Row: {
           account_name: string;
@@ -966,6 +999,87 @@ export type Database = {
           },
         ];
       };
+      renewal_requests: {
+        Row: {
+          amount: number;
+          created_at: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          gym_id: string;
+          id: string;
+          member_id: string;
+          method: Database["public"]["Enums"]["payment_method"];
+          months: number;
+          note: string | null;
+          payment_id: string | null;
+          proof_path: string;
+          status: string;
+          transaction_no: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          gym_id: string;
+          id?: string;
+          member_id: string;
+          method: Database["public"]["Enums"]["payment_method"];
+          months: number;
+          note?: string | null;
+          payment_id?: string | null;
+          proof_path: string;
+          status?: string;
+          transaction_no: string;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          gym_id?: string;
+          id?: string;
+          member_id?: string;
+          method?: Database["public"]["Enums"]["payment_method"];
+          months?: number;
+          note?: string | null;
+          payment_id?: string | null;
+          proof_path?: string;
+          status?: string;
+          transaction_no?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "renewal_requests_decided_by_fkey";
+            columns: ["decided_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "renewal_requests_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "renewal_requests_member_id_fkey";
+            columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "renewal_requests_payment_id_fkey";
+            columns: ["payment_id"];
+            isOneToOne: false;
+            referencedRelation: "payments";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       subscription_payments: {
         Row: {
           amount: number;
@@ -1289,6 +1403,34 @@ export type Database = {
         }[];
       };
       am_i_gymo_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      approve_renewal: {
+        Args: { at_branch?: string; request_id: string };
+        Returns: {
+          auth_user_id: string | null;
+          branch_id: string | null;
+          created_at: string;
+          goal: string | null;
+          goal_weight_kg: number | null;
+          gym_id: string;
+          height_cm: number | null;
+          id: string;
+          membership_end: string | null;
+          must_change_password: boolean;
+          name: string;
+          paused_until: string | null;
+          phone: string;
+          phone_key: string | null;
+          plan_day: number;
+          plan_id: string | null;
+          role: Database["public"]["Enums"]["app_role"];
+        };
+        SetofOptions: {
+          from: "*";
+          to: "profiles";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       book_class: {
         Args: { class: string; member?: string; on_date: string };
         Returns: {
@@ -1312,6 +1454,7 @@ export type Database = {
         Args: { class: string; member?: string; on_date: string };
         Returns: string;
       };
+      cancel_renewal: { Args: { request_id: string }; Returns: string };
       cancel_subscription_payment: { Args: { payment_id: string }; Returns: string };
       check_in: {
         Args: { code: string };
@@ -1564,6 +1707,7 @@ export type Database = {
         Args: { lang: string; platform: string; token: string };
         Returns: undefined;
       };
+      reject_renewal: { Args: { reason: string; request_id: string }; Returns: string };
       remove_branch: { Args: { branch: string; move_to: string }; Returns: string };
       remove_staff: { Args: { staff_id: string }; Returns: string };
       renew_membership: {
@@ -1599,6 +1743,36 @@ export type Database = {
         SetofOptions: {
           from: "*";
           to: "profiles";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      request_renewal: {
+        Args: {
+          method: Database["public"]["Enums"]["payment_method"];
+          months: number;
+          proof: string;
+          transaction_no: string;
+        };
+        Returns: {
+          amount: number;
+          created_at: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          gym_id: string;
+          id: string;
+          member_id: string;
+          method: Database["public"]["Enums"]["payment_method"];
+          months: number;
+          note: string | null;
+          payment_id: string | null;
+          proof_path: string;
+          status: string;
+          transaction_no: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "renewal_requests";
           isOneToOne: true;
           isSetofReturn: false;
         };

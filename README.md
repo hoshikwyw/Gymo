@@ -86,6 +86,9 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
 - A timetable class with spots (`gym_classes.spots`) takes bookings (`class_bookings`): members book the next
   session up to 7 days ahead, a full class has a waiting list, and a cancelled spot goes to the first person
   waiting (with a push). The front desk sees who is coming and books for members. No spots: walk-in.
+- Members can renew in the app (`renewal_requests`): they pay the gym's price to one of its wallet accounts
+  (`gym_pay_to`, set by the owner under More) and send the screenshot and transaction number. The front desk
+  confirms it on Home (the membership is extended and the payment recorded) or turns it down with a reason.
 
 ## Going live
 

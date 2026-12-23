@@ -223,6 +223,11 @@ export function createSeed(): Db {
     // Same as supabase/seed.sql.
     reminders: [{ id: 'rm1', memberId: 'u_paing', sentBy: 'u_hnin', channel: 'viber', createdAt: iso(-1) }],
     // Same timetable as supabase/seed.sql.
+    // Where members pay when they renew in the app.
+    gymPayTo: [
+      { gymId: GYM, method: 'kbzpay', accountName: 'Power House Gym', accountNo: '09 123 456 789' },
+      { gymId: GYM, method: 'wavepay', accountName: 'Ko Zaw', accountNo: '09 123 456 789' },
+    ],
     // Spots: members book these in the app; Aerobics is walk-in.
     classes: ([
       ['06:30', 60, 'Boxing basics', 'Ko Zaw', [2, 4, 6], 12],

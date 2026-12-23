@@ -8,6 +8,7 @@ import ProfileModal from '../../components/ProfileModal';
 import ContactButtons from '../../components/ContactButtons';
 import StatusBadge from '../../components/StatusBadge';
 import { PausedNote } from '../../components/MembershipPause';
+import RenewInApp from '../../components/RenewInApp';
 import { GymHoursLine } from '../../components/Timetable';
 import { useGym, useMe, useMyCheckIns, usePayments, useWorkoutLogs } from '../../data/queries';
 import { formatDate, membershipText } from '../../lib/dates';
@@ -68,6 +69,7 @@ export default function MemberMe() {
                 <div className="muted">{t('members.endsOn', { date: formatDate(me.membershipEnd, lang) })}</div>
               )}
               <PausedNote member={me} />
+              <RenewInApp />
             </div>
 
             <h2 className="section-title">{t('me.myPayments')}</h2>

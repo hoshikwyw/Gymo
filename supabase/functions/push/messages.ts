@@ -73,6 +73,17 @@ const en: Record<string, Words> = {
     title: 'You got a spot',
     body: `A spot opened in ${text(d.name, 60)} on ${formatDay(d.date, l)} at ${formatTime(d.time, l)}. You're booked.`,
   }),
+  renewalRequest: (d) => {
+    const months = count(d.months);
+    return {
+      title: 'Renewal to confirm',
+      body: `${text(d.name, 80)} sent a renewal for ${months === 1 ? '1 month' : `${months} months`}. Check the screenshot and confirm it.`,
+    };
+  },
+  renewalRejected: (d) => ({
+    title: 'Renewal not confirmed',
+    body: text(d.reason) ? `The front desk couldn't confirm your renewal: ${text(d.reason)}` : 'The front desk couldn\'t confirm your renewal.',
+  }),
 };
 
 const my: Record<string, Words> = {
@@ -100,6 +111,14 @@ const my: Record<string, Words> = {
   classSpot: (d, l) => ({
     title: 'နေရာ ရပါပြီ',
     body: `${formatDay(d.date, l)} ${formatTime(d.time, l)} ${text(d.name, 60)} အတန်းတွင် နေရာလွတ်သွားသဖြင့် သင့်အတွက် ဘွတ်ကင် လုပ်ပြီးပါပြီ။`,
+  }),
+  renewalRequest: (d) => ({
+    title: 'အတည်ပြုရန် သက်တမ်းတိုးမှု',
+    body: `${text(d.name, 80)} က ${count(d.months)} လ သက်တမ်းတိုးရန် ပို့ထားပါသည်။ Screenshot ကို စစ်ပြီး အတည်ပြုပါ။`,
+  }),
+  renewalRejected: (d) => ({
+    title: 'သက်တမ်းတိုးမှု အတည်မပြုနိုင်ပါ',
+    body: text(d.reason) ? `ကောင်တာမှ သင့်သက်တမ်းတိုးမှုကို အတည်မပြုနိုင်ပါ- ${text(d.reason)}` : 'ကောင်တာမှ သင့်သက်တမ်းတိုးမှုကို အတည်မပြုနိုင်ပါ။',
   }),
 };
 

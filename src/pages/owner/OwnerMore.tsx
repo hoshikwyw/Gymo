@@ -16,6 +16,7 @@ import { toast, useAction } from '../../lib/notify';
 import { useIsOwner, useSession } from '../../store/session';
 import { IconTile, SectionHead } from '../../components/Tiles';
 import StaffCard from './StaffCard';
+import GymPayToCard from './GymPayToCard';
 import GymModal from '../../components/GymModal';
 import { useShareGymCode } from '../../lib/shareGymCode';
 import { useSetupStore, useSetupSteps } from '../../lib/setup';
@@ -163,6 +164,7 @@ export default function OwnerMore() {
                 </div>
               ))}
             </div>
+            {isOwner && <GymPayToCard gymId={gym.id} />}
           </>
         )}
 

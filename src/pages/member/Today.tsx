@@ -9,12 +9,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import CheckInScanner from '../../components/CheckInScanner';
 import ContactButtons from '../../components/ContactButtons';
+import RenewInApp from '../../components/RenewInApp';
 import { EmptyState, ErrorState, LoadingState, Mascot } from '../../components/Mascot';
 import StatusBadge from '../../components/StatusBadge';
 import { TodayAtGym } from '../../components/Timetable';
 import { api } from '../../data/api';
 import {
-  useAnnouncements, useExercises, useGym, useMe, useMyCheckIns, usePlan, useWorkoutLogs,
+  useAnnouncements, useExercises, useGym, useGymPayTo, useMe, useMyCheckIns, usePlan, useWorkoutLogs,
 } from '../../data/queries';
 import type { WorkoutPlan } from '../../data/types';
 import {
@@ -39,6 +40,7 @@ export default function Today() {
   const status = membershipStatus(me?.membershipEnd, me?.pausedUntil);
   const canTrain = status === 'active' || status === 'expiring';
   const paused = status === 'paused';
+  const { data: payTo = [] } = useGymPayTo();
   // Workouts are for paid-up members; the server refuses the others too.
   const planQuery = usePlan(canTrain ? me?.planId ?? undefined : undefined);
   const plan = planQuery.data;
@@ -91,7 +93,7 @@ export default function Today() {
               {paused && t('pause.memberHint', {
                 date: formatDay(me.pausedUntil!, i18n.language), end: formatDate(me.membershipEnd!, i18n.language),
               })}
-              {!canTrain && !paused && t('today.renewHint')}
+              {!canTrain && !paused && t(payTo.length ? 'today.renewHintApp' : 'today.renewHint')}
             </div>
             {/* This week, Monday first: day initial over a dot that fills on days with a visit. */}
             <div className="week">
@@ -135,6 +137,11 @@ export default function Today() {
               </div>
             )}
           </div>
+
+          {/* Ending soon or ended: renew from here, without a trip to the counter. */}
+          {(status === 'expiring' || status === 'expired' || status === 'none') && (
+            <RenewInApp card />
+          )}
 
           <h2 className="section-title">{t('today.workout')}</h2>
           {!canTrain && <EmptyState pose="coach">{t(paused ? 'today.lockedPaused' : 'today.lockedExpired')}</EmptyState>}

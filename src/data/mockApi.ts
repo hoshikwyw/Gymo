@@ -13,7 +13,7 @@ import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
   Announcement, BodyLog, Branch, BranchInput, CheckIn, ClassBooking, ClassInput, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
-  PayTo, PlanId, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
+  PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
 const KEY = 'gymo-db-v1';
@@ -390,6 +390,8 @@ export const mockApi = {
       db.checkIns = db.checkIns.filter(other);
       db.classes = db.classes?.filter(other);
       db.classBookings = db.classBookings?.filter(other);
+      db.gymPayTo = db.gymPayTo?.filter(other);
+      db.renewalRequests = db.renewalRequests?.filter(other);
       const theirs = (x: { memberId: string }) => !people.has(x.memberId);
       db.pauses = db.pauses?.filter(theirs);
       db.reminders = db.reminders?.filter(theirs);
@@ -712,6 +714,7 @@ export const mockApi = {
       db.payments.forEach((p) => { if (p.memberId === memberId) p.memberId = null; });
       db.checkIns.forEach((c) => { if (c.memberId === memberId) c.memberId = null; });
       db.classBookings = db.classBookings?.filter((b) => b.memberId !== memberId);
+      db.renewalRequests = db.renewalRequests?.filter((r) => r.memberId !== memberId);
       return memberId;
     }),
 
@@ -736,6 +739,86 @@ export const mockApi = {
         branchId: branchFor(db, member.gymId, input.branchId, member.branchId),
       });
       return member;
+    }),
+
+  // ---------- Renewing in the app ----------
+  /** Where the gym's members pay: the gym's wallet accounts. */
+  listGymPayTo: (gymId: string) =>
+    read((db): PayTo[] => (db.gymPayTo ?? []).filter((a) => a.gymId === gymId).map(({ gymId: _g, ...a }) => a)),
+
+  /** The owner replaces the gym's wallet accounts (one per wallet; cash is never one). */
+  setGymPayTo: (gymId: string, accounts: PayTo[]) =>
+    write((db) => {
+      const clean = accounts.filter((a) => a.method !== 'cash')
+        .map((a) => ({ gymId, method: a.method, accountName: a.accountName.trim(), accountNo: a.accountNo.trim() }));
+      if (clean.some((a) => !a.accountName || a.accountNo.length < 3)) throw new AppError('errors.required');
+      db.gymPayTo = [...(db.gymPayTo ?? []).filter((a) => a.gymId !== gymId), ...clean];
+      return clean.map(({ gymId: _g, ...a }) => a);
+    }),
+
+  /** A member's own requests, or (memberId left out, for the front desk) the whole gym's. Newest first. */
+  listRenewalRequests: (gymId: string, memberId?: string) =>
+    read((db) => (db.renewalRequests ?? [])
+      .filter((r) => r.gymId === gymId && (!memberId || r.memberId === memberId))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))),
+
+  /** A member sends a renewal paid by wallet: the gym's price for the months, a screenshot and the number. */
+  requestRenewal: (memberId: string, input: { months: number; method: PaymentMethod; proof?: string; transactionNo: string }) =>
+    write((db): RenewalRequest => {
+      const member = must(db.users.find((u) => u.id === memberId && u.role === 'member'));
+      const gym = must(db.gyms.find((g) => g.id === member.gymId));
+      const price = gym.pricing.find((p) => p.months === input.months)?.price;
+      if (!price || !(db.gymPayTo ?? []).some((a) => a.gymId === gym.id && a.method === input.method)) throw new AppError('errors.invalidInput');
+      if (!input.proof) throw new AppError('errors.proofRequired');
+      const no = checkTransactionNo(db, gym.id, input.method, input.transactionNo);
+      if (!no) throw new AppError('errors.transactionNo');
+      const all = db.renewalRequests ?? [];
+      if (all.some((r) => r.gymId === gym.id && r.method === input.method && r.transactionNo === no && ['pending', 'approved'].includes(r.status))) {
+        throw new AppError('errors.transactionUsed');
+      }
+      if (all.some((r) => r.memberId === memberId && r.status === 'pending')) throw new AppError('errors.renewalPending');
+      const request: RenewalRequest = {
+        id: id('rr'), gymId: gym.id, memberId, months: input.months, amount: price, method: input.method,
+        transactionNo: no, proof: input.proof, status: 'pending', createdAt: new Date().toISOString(),
+      };
+      db.renewalRequests = [...all, request];
+      return request;
+    }),
+
+  /** The member takes back a request nobody has looked at yet. */
+  cancelRenewal: (requestId: string) =>
+    write((db) => {
+      const r = must(db.renewalRequests?.find((x) => x.id === requestId && x.status === 'pending'), 'errors.notAllowed');
+      Object.assign(r, { status: 'cancelled', decidedAt: new Date().toISOString() });
+      return requestId;
+    }),
+
+  /** The front desk confirms: like renewing at the counter, with the member's screenshot and number. */
+  approveRenewal: (requestId: string, branchId?: string | null) =>
+    write((db) => {
+      const r = must(db.renewalRequests?.find((x) => x.id === requestId));
+      if (r.status !== 'pending') throw new AppError('errors.renewalDecided');
+      const member = must(db.users.find((u) => u.id === r.memberId));
+      checkTransactionNo(db, r.gymId, r.method, r.transactionNo);
+      const current = member.membershipEnd ? new Date(member.membershipEnd) : new Date(0);
+      member.membershipEnd = addMonths(current > new Date() ? current : new Date(), r.months).toISOString();
+      db.payments.push({
+        id: id('p'), gymId: r.gymId, memberId: member.id, amount: r.amount, method: r.method, months: r.months,
+        paidAt: new Date().toISOString(), proof: r.proof, transactionNo: r.transactionNo,
+        branchId: branchFor(db, r.gymId, branchId, member.branchId),
+      });
+      Object.assign(r, { status: 'approved', decidedAt: new Date().toISOString() });
+      return member;
+    }),
+
+  /** The front desk turns a request down; the member sees the reason. */
+  rejectRenewal: (requestId: string, reason: string) =>
+    write((db) => {
+      const r = must(db.renewalRequests?.find((x) => x.id === requestId));
+      if (r.status !== 'pending') throw new AppError('errors.renewalDecided');
+      if (!reason.trim() || reason.trim().length > 200) throw new AppError('errors.required');
+      Object.assign(r, { status: 'rejected', note: reason.trim(), decidedAt: new Date().toISOString() });
+      return requestId;
     }),
 
   listPayments: (gymId: string, memberId?: string) =>

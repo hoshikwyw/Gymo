@@ -1189,3 +1189,46 @@ html.lang-my .auth-form .form-group ion-input, html.lang-my ion-input.input-fill
   align-items: flex-start;
   margin-bottom: 12px;
 }
+
+/* Renewing in the app: the member's card, the front desk's review and the owner's wallet accounts. */
+.renew-app { margin-top: 12px; }
+.renew-app.card { margin-top: 0; }
+.renew-app .renew-hint { margin: 6px 0 0; font-size: var(--fs-caption); }
+.renew-pending .row { gap: 8px; }
+.renew-pending p { margin: 4px 0 8px; }
+.renew-pending ion-button { margin: 0; }
+.renew-rejected {
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ion-color-danger) 12%, transparent);
+  color: var(--text-danger);
+}
+.renewal-name { font-size: var(--fs-h3); }
+.renewal-review .row { gap: 10px; }
+.renewal-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  margin: 0;
+}
+.renewal-facts dt { color: var(--text-medium); }
+.renewal-facts dd { margin: 0; font-weight: 600; text-align: end; }
+.renewal-check { align-items: flex-start; margin: 0; }
+.renewal-check ion-icon { flex-shrink: 0; margin-top: 2px; }
+.proof-view {
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--ios-fill, rgba(120, 120, 128, 0.12));
+}
+.proof-view img { display: block; width: 100%; max-height: 70vh; object-fit: contain; }
+.pay-to-account { text-align: end; }
+.pay-to-wallet {
+  border: 0;
+  margin: 0 0 16px;
+  padding: 0;
+}
+.pay-to-wallet legend { font-weight: 700; margin-bottom: 8px; padding: 0; }

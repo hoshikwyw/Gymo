@@ -21,7 +21,8 @@ The app is `com.gymo.app`. That name is permanent once the app is on Play.
 
 Google Play's rules: software a business subscribes to, bought inside an app, must use Google Play's
 billing. An app may not take another kind of payment for it, or point people to another way to pay.
-(Memberships the gyms sell are fine: those pay for a real-world service, the gym itself.)
+(Memberships the gyms sell are fine: those pay for a real-world service, the gym itself. That is why
+members may renew in the app: they pay the gym's own wallet accounts and send the screenshot.)
 
 So the phone apps (`storeRules` in `src/native.ts`) show the gym's Gymo plan, its status, its end
 date and the member count, and a Call / Viber button for the Gymo team. They show no prices, wallet

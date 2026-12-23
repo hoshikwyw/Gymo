@@ -8,6 +8,7 @@ import { PushPrompt } from '../../components/Push';
 import SetupChecklist from '../../components/SetupChecklist';
 import BranchPicker from '../../components/BranchPicker';
 import { TodayClasses } from '../../components/ClassRoster';
+import { PendingRenewals } from '../../components/RenewalRequests';
 import { useBranchView } from '../../lib/branches';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
@@ -130,6 +131,7 @@ export default function Dashboard() {
           </IonList>
         )}
 
+        <PendingRenewals />
         <TodayClasses />
 
         <h2 className="section-title">{t('dashboard.expiringList')}</h2>

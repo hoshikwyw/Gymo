@@ -62,6 +62,22 @@ export const useClasses = () => {
   return useQuery({ queryKey: ['classes', gymId], queryFn: () => api.listClasses(gymId!), enabled: !!gymId });
 };
 
+/** Where the gym's members pay: its wallet accounts. */
+export const useGymPayTo = () => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['gymPayTo', gymId], queryFn: () => api.listGymPayTo(gymId!), enabled: !!gymId });
+};
+
+/** Renewals sent from the app: a member's own, or (`all`, for the front desk) the whole gym's. Newest first. */
+export const useRenewalRequests = (all = false) => {
+  const gymId = useSession((s) => s.gymId);
+  const userId = useSession((s) => s.userId);
+  const memberId = all ? undefined : userId ?? undefined;
+  return useQuery({
+    queryKey: ['renewals', gymId, memberId ?? 'all'], queryFn: () => api.listRenewalRequests(gymId!, memberId), enabled: !!gymId,
+  });
+};
+
 /** How full each bookable class of the next 7 days is, with the signed-in member's own booking. */
 export const useClassSpots = () => {
   const gymId = useSession((s) => s.gymId);

@@ -47,8 +47,29 @@ export type BranchInput = Pick<Branch, 'name' | 'address' | 'phone'>;
 /** A Gymo plan: Ks a month, and how many active members it is meant for (null: no limit). */
 export interface SubscriptionPlan { id: PlanId; price: number; memberLimit: number | null }
 
-/** Where gyms send their Gymo payment. */
+/** A wallet account: where gyms pay Gymo, or where members pay their gym. */
 export interface PayTo { method: PaymentMethod; accountName: string; accountNo: string }
+
+/**
+ * A member's renewal sent from the app: paid by wallet, waiting for the front desk to check the
+ * screenshot and number against the wallet and confirm it (or turn it down, with a note).
+ */
+export interface RenewalRequest {
+  id: string;
+  gymId: string;
+  memberId: string;
+  months: number;
+  amount: number;
+  method: PaymentMethod;
+  transactionNo: string;
+  /** The screenshot. Open it with api.proofUrl(): this is a storage path, not a link. */
+  proof: string;
+  status: 'pending' | 'approved' | 'rejected' | 'cancelled';
+  /** Why the front desk turned it down. */
+  note?: string;
+  createdAt: string;
+  decidedAt?: string;
+}
 
 /** A payment the owner sent to Gymo, waiting for Gymo to confirm it, or done. */
 export interface SubscriptionPayment {
@@ -376,6 +397,8 @@ export interface Db {
   /** Missing in demo data saved before subscriptions. */
   subscriptionPayments?: SubscriptionPayment[];
   payTo?: PayTo[];
+  gymPayTo?: (PayTo & { gymId: string })[];
+  renewalRequests?: RenewalRequest[];
   supportPhone?: string;
   /**
    * Demo only: the other gyms in the admin console have no members or visits of their own,

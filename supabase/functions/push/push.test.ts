@@ -8,7 +8,7 @@ import { run } from './send.ts';
 
 test('every kind has words in English and Burmese', () => {
   assert.deepEqual([...MY_KINDS].sort(), [...KINDS].sort());
-  const data = { title: 'Closed on Thingyan', name: 'Ma Thiri', date: '2027-01-12', time: '18:00', ending: 2, ended: 1, path: '/member/me' };
+  const data = { title: 'Closed on Thingyan', name: 'Ma Thiri', date: '2027-01-12', time: '18:00', months: 3, reason: 'Wrong amount', ending: 2, ended: 1, path: '/member/me' };
   for (const kind of KINDS) {
     for (const lang of ['en', 'my']) {
       const m = buildMessage({ kind, data, lang });

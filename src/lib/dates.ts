@@ -90,6 +90,10 @@ export const timeAgo = (iso: string) => {
 export const formatMMK = (n: number) => `${n.toLocaleString('en-US')} Ks`;
 
 /** "12 days left" / "Ends today" / "Expired 3 days ago" / "Not paid". `t` is i18next's translate function. */
+/** "1 month" / "3 months". */
+export const monthsText = (months: number) =>
+  months === 1 ? i18n.t('members.month') : i18n.t('members.months', { count: months });
+
 export const membershipText = (t: TFunction, iso?: string | null) => {
   if (!iso) return t('status.none');
   const left = daysLeft(iso);
