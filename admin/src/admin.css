@@ -1,0 +1,54 @@
+/* Gymo admin app: its own styles, on top of the gym app's theme (src/theme). */
+.admin-filter { margin-top: 12px; }
+.admin-amount { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-variant-numeric: tabular-nums; }
+.admin-amount strong { font-size: var(--fs-body); white-space: nowrap; }
+.admin-warn { color: var(--text-warning) !important; font-weight: 600; }
+.admin-warn-box { margin: 0; padding: 10px 12px; border-radius: var(--r-small); background: rgba(var(--ion-color-warning-rgb), var(--tint)); font-size: var(--fs-body); }
+.admin-details { display: flex; flex-direction: column; gap: 10px; }
+.stack > .admin-details { margin: 0; }
+.admin-detail { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: var(--fs-body); }
+.admin-detail > span { color: var(--gymo-muted); flex-shrink: 0; }
+.admin-detail > strong { text-align: end; font-weight: 600; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.admin-proof { display: block; border-radius: var(--r-small); overflow: hidden; }
+/* Fixed height (screenshots are tall), so the buttons under it do not move while it loads. */
+.admin-proof img { display: block; width: 100%; height: min(420px, 55vh); max-height: none; object-fit: contain; background: #000; }
+.admin-toggle { display: block; font-size: var(--fs-body); }
+.admin-toggle-hint { display: block; font-size: var(--fs-caption); white-space: normal; margin-top: 2px; }
+.admin-joined { margin: 0; font-size: var(--fs-caption); }
+.admin-hint { margin-top: 12px; }
+
+/* Four tabs: each as wide as its label needs, so long Burmese labels are not cut on small phones. */
+.admin-tabs { grid-auto-columns: minmax(max-content, 1fr); }
+.admin-tabs ion-segment-button { min-width: 0; --padding-start: 8px; --padding-end: 8px; }
+
+/* Overview tab */
+.admin-mrr-value { margin: 0; font-family: var(--gymo-display-font); font-size: var(--fs-kpi); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }
+.admin-mrr-line { margin: 4px 0 0; font-size: var(--fs-body); }
+.admin-mrr-hint { margin: 8px 0 0; font-size: var(--fs-caption); }
+.admin-conversion { margin: -4px 0 0; font-size: var(--fs-caption); }
+.admin-income-hint { margin: 6px 0 0; font-size: var(--fs-caption); }
+.admin-status-chips ion-chip { gap: 6px; min-height: 44px; }
+.admin-status-chips ion-badge { min-width: 24px; font-variant-numeric: tabular-nums; }
+.admin-plans-title { margin: 8px 0 6px; font-size: var(--fs-caption); }
+.admin-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.admin-plan { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: var(--r-small); background: var(--gymo-card); text-align: center; }
+.admin-plan strong { font-size: var(--fs-h2); font-variant-numeric: tabular-nums; }
+.admin-plan span { font-size: var(--fs-caption); color: var(--gymo-muted); overflow-wrap: anywhere; }
+.admin-attention { margin-top: 16px; }
+.admin-attention-head { display: flex; align-items: center; gap: 10px; }
+.admin-attention-head h3 { margin: 0; flex: 1; font-size: var(--fs-body); font-weight: 600; }
+.admin-attention-hint { margin: 4px 0 0; font-size: var(--fs-caption); }
+.admin-attention ion-list { margin-top: 8px; margin-bottom: 0; }
+.admin-show-all { margin: 0 16px; min-height: 44px; }
+.admin-reset { margin: 4px 0 0; min-height: 44px; align-self: flex-start; }
+
+/* Login: the same grouped form as the gym app, in a narrow column. */
+.admin-login { max-width: 420px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 24px) 0 32px; }
+.admin-login-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; }
+.admin-login-bar h1 { margin: 0; line-height: 1; }
+.admin-login-bar ion-segment { width: auto; margin: 0; }
+.admin-login h2 { margin: 32px 16px 4px; font-size: 28px; font-weight: 700; }
+.admin-login .muted { margin: 0 16px 16px; }
+.admin-lang { margin: 24px 0; }
+/* The console title sits on the left, clear of the Log out button, so a long Burmese title still fits at 320px. */
+.admin-top ion-title { text-align: start; padding-inline: 16px 112px; }

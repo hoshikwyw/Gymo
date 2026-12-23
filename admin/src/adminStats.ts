@@ -2,8 +2,8 @@
  * The Gymo admin dashboard's numbers, worked out from the gym list the console already loads.
  * Pure functions, so the same numbers come out for the demo and for Supabase.
  */
-import type { AdminGym, PlanId, SubscriptionPlan } from '../data/types';
-import { REMIND_DAYS, subscriptionState, type SubscriptionStatus } from './subscription';
+import type { AdminGym, PlanId, SubscriptionPlan } from '@gymo/data/types';
+import { REMIND_DAYS, subscriptionState, type SubscriptionStatus } from '@gymo/lib/subscription';
 
 const DAY = 24 * 60 * 60 * 1000;
 /** A gym with no check-in for this many days may have stopped using Gymo. */

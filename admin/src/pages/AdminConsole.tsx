@@ -1,24 +1,25 @@
 import {
-  IonBackButton, IonBadge, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel,
+  IonBadge, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel,
   IonList, IonModal, IonNote, IonPage, IonSearchbar, IonSegment, IonSegmentButton, IonTitle, IonToggle, IonToolbar,
   useIonAlert,
 } from '@ionic/react';
-import ChipButton from '../../components/ChipButton';
+import ChipButton from '@gymo/components/ChipButton';
 import { useQuery } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate } from 'react-router-dom';
-import ContactButtons from '../../components/ContactButtons';
-import { EmptyState, ErrorState, LoadingState } from '../../components/Mascot';
-import { Money, StatTile } from '../../components/Tiles';
-import { api } from '../../data/api';
-import { useAdminGyms, useAdminPayments, useIsGymoAdmin, usePayTo, useSubscriptionPlans, useSupportPhone } from '../../data/queries';
-import type { AdminGym, AdminPayment, PaymentMethod, PlanId } from '../../data/types';
-import { addDays, addMonths, formatDate, formatMMK, timeAgo } from '../../lib/dates';
-import { call, coin, hourglass, key, lock, receipt, people } from '../../lib/icons';
-import { toast, useAction } from '../../lib/notify';
-import { confirmedThisMonth, renewFrom, subStatusColor, subscriptionState } from '../../lib/subscription';
-import { useSession } from '../../store/session';
+import ContactButtons from '@gymo/components/ContactButtons';
+import { EmptyState, ErrorState, LoadingState } from '@gymo/components/Mascot';
+import { Money, StatTile } from '@gymo/components/Tiles';
+import { api } from '@gymo/data/api';
+import LanguageToggle from '@gymo/components/LanguageToggle';
+import { adminApi } from '../adminApi';
+import { useAdminGyms, useAdminPayments } from '../queries';
+import { usePayTo, useSubscriptionPlans, useSupportPhone } from '@gymo/data/queries';
+import type { AdminGym, AdminPayment, PaymentMethod, PlanId } from '@gymo/data/types';
+import { addDays, addMonths, formatDate, formatMMK, timeAgo } from '@gymo/lib/dates';
+import { call, coin, hourglass, key, lock, receipt, people } from '@gymo/lib/icons';
+import { toast, useAction } from '@gymo/lib/notify';
+import { confirmedThisMonth, renewFrom, subStatusColor, subscriptionState } from '@gymo/lib/subscription';
 import Overview from './Overview';
 
 type Tab = 'overview' | 'payments' | 'gyms' | 'accounts';
@@ -28,16 +29,8 @@ const payColor: Record<AdminPayment['status'], string> = {
 };
 
 /** The Gymo team's console: confirm payments, look after gyms' plans, set the wallet accounts gyms pay to. */
-export default function AdminConsole() {
-  const { data: isAdmin, isPending } = useIsGymoAdmin();
-  if (isPending) return <IonPage><IonContent><LoadingState /></IonContent></IonPage>;
-  if (!isAdmin) return <Navigate to="/" replace />;
-  return <Console />;
-}
-
-function Console() {
+export default function AdminConsole({ onLogout }: { onLogout: () => void }) {
   const { t } = useTranslation();
-  const role = useSession((s) => s.role);
   const [tab, setTab] = useState<Tab>('overview');
   const [gymFilter, setGymFilter] = useState<GymFilter>('all');
   const [openGym, setOpenGym] = useState<string>();
@@ -50,12 +43,12 @@ function Console() {
 
   return (
     <IonPage>
-      <IonHeader translucent>
+      <IonHeader translucent className="admin-top">
         <IonToolbar>
-          <IonButtons slot="start">
-            <IonBackButton defaultHref={role === 'member' ? '/member/me' : '/owner/more'} />
-          </IonButtons>
           <IonTitle>{t('admin.title')}</IonTitle>
+          <IonButtons slot="end">
+            <IonButton onClick={onLogout}>{t('admin.login.logout')}</IonButton>
+          </IonButtons>
         </IonToolbar>
       </IonHeader>
       <IonContent fullscreen>
@@ -98,7 +91,7 @@ function Console() {
           </Loaded>
         )}
         {tab === 'accounts' && <AccountsTab />}
-        <div style={{ height: 24 }} />
+        <div className="pad admin-lang"><LanguageToggle /></div>
       </IonContent>
     </IonPage>
   );
@@ -205,7 +198,7 @@ function PaymentSheet({ payment, gym, onClose }: { payment?: AdminPayment; gym?:
         { text: t('common.cancel'), role: 'cancel' },
         {
           text: t('admin.approve'),
-          handler: () => void run(() => api.adminApprovePayment(p.id), { loading: 'toast.saving', success: 'admin.approved' })
+          handler: () => void run(() => adminApi.adminApprovePayment(p.id), { loading: 'toast.saving', success: 'admin.approved' })
             .then((done) => done && onClose()),
         },
       ],
@@ -227,7 +220,7 @@ function PaymentSheet({ payment, gym, onClose }: { payment?: AdminPayment; gym?:
               toast.warning(t('errors.required'));
               return false;
             }
-            void run(() => api.adminRejectPayment(p.id, v.reason.trim()), { loading: 'toast.saving', success: 'admin.rejected' })
+            void run(() => adminApi.adminRejectPayment(p.id, v.reason.trim()), { loading: 'toast.saving', success: 'admin.rejected' })
               .then((done) => done && onClose());
             return true;
           },
@@ -384,7 +377,7 @@ function GymSheet({ gym, payments, onClose }: { gym?: AdminGym; payments: AdminP
         { text: t('common.cancel'), role: 'cancel' },
         {
           text: t('admin.resetOwner'),
-          handler: () => void run(() => api.adminResetOwnerPassword(g.id), { success: 'toast.passwordReset' }).then((code) => {
+          handler: () => void run(() => adminApi.adminResetOwnerPassword(g.id), { success: 'toast.passwordReset' }).then((code) => {
             if (code) {
               void presentCode({
                 cssClass: 'code-alert',
@@ -411,7 +404,7 @@ function GymSheet({ gym, payments, onClose }: { gym?: AdminGym; payments: AdminP
         { text: t('common.cancel'), role: 'cancel' },
         {
           text: t('common.save'),
-          handler: () => void run(() => api.adminSetGymSubscription(g.id, { plan: form.plan, paidUntil, onTrial: form.onTrial }),
+          handler: () => void run(() => adminApi.adminSetGymSubscription(g.id, { plan: form.plan, paidUntil, onTrial: form.onTrial }),
             { loading: 'toast.saving', success: 'admin.saved' }),
         },
       ],
@@ -511,7 +504,7 @@ function AccountsTab() {
               toast.warning(t('errors.invalidInput'));
               return false;
             }
-            void run(() => api.adminSetSupportPhone(v.phone), { loading: 'toast.saving', success: 'admin.supportSaved' });
+            void run(() => adminApi.adminSetSupportPhone(v.phone), { loading: 'toast.saving', success: 'admin.supportSaved' });
             return true;
           },
         },
@@ -537,7 +530,7 @@ function AccountsTab() {
               toast.warning(t('errors.required'));
               return false;
             }
-            void run(() => api.adminSetPayTo({ method, accountName: v.name, accountNo: v.no }), { loading: 'toast.saving', success: 'admin.accountSaved' });
+            void run(() => adminApi.adminSetPayTo({ method, accountName: v.name, accountNo: v.no }), { loading: 'toast.saving', success: 'admin.accountSaved' });
             return true;
           },
         },
@@ -551,7 +544,7 @@ function AccountsTab() {
       message: t('admin.removeAsk', { wallet: t(`pay.${method}`) }),
       buttons: [
         { text: t('common.cancel'), role: 'cancel' },
-        { text: t('admin.removeAccount'), role: 'destructive', handler: () => void run(() => api.adminRemovePayTo(method), { success: 'admin.accountRemoved' }) },
+        { text: t('admin.removeAccount'), role: 'destructive', handler: () => void run(() => adminApi.adminRemovePayTo(method), { success: 'admin.accountRemoved' }) },
       ],
     });
 

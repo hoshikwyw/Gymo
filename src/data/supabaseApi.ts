@@ -12,7 +12,7 @@ import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
   Announcement, BodyLog, CheckIn, ClassInput, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
-  AdminGym, AdminPayment, PlanId, Reminder, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
+  PlanId, Reminder, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
 type Tables = Database['public']['Tables'];
@@ -54,7 +54,7 @@ async function qMaybe<T>(req: PromiseLike<Result<T>>): Promise<T | null> {
 }
 
 /** Like qMaybe, for results that must be there (lists, single rows). */
-async function q<T>(req: PromiseLike<Result<T>>): Promise<NonNullable<T>> {
+export async function q<T>(req: PromiseLike<Result<T>>): Promise<NonNullable<T>> {
   const data = await qMaybe(req);
   if (data === null || data === undefined) throw new AppError('errors.notFound');
   return data as NonNullable<T>;
@@ -96,14 +96,14 @@ const toUser = (r: Row<'profiles'>): User => ({
   heightCm: r.height_cm ?? undefined,
 });
 
-const toGym = (r: Row<'gyms'>): Gym => ({
+export const toGym = (r: Row<'gyms'>): Gym => ({
   id: r.id, name: r.name, joinCode: r.join_code, phone: r.phone, address: r.address,
   pricing: r.pricing as unknown as PricingOption[],
   hours: r.hours as unknown as WeekHours | null,
   plan: r.plan as PlanId, onTrial: r.on_trial, paidUntil: r.paid_until,
 });
 
-const toSubscriptionPayment = (r: Row<'subscription_payments'>): SubscriptionPayment => ({
+export const toSubscriptionPayment = (r: Row<'subscription_payments'>): SubscriptionPayment => ({
   id: r.id, gymId: r.gym_id, gymName: r.gym_name ?? undefined, plan: r.plan as PlanId, months: r.months, amount: r.amount, method: r.method,
   transactionNo: r.transaction_no ?? undefined, proof: r.proof_path, status: r.status as SubscriptionPayment['status'],
   note: r.note ?? undefined, createdAt: r.created_at, decidedAt: r.decided_at ?? undefined,
@@ -544,51 +544,6 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
       await removeFolder(gymId);
       await q(sb.rpc('delete_my_gym', { confirm_name: confirmName }));
       await signedOutAfterDeletion();
-    },
-
-    // ---------- Gymo admin console ----------
-    isGymoAdmin: async () => (await sb.auth.getSession()).data.session ? q(sb.rpc('am_i_gymo_admin')) : false,
-
-    adminGyms: async () =>
-      (await q(sb.rpc('admin_gyms'))).map((r): AdminGym => ({
-        id: r.id, name: r.name, phone: r.phone, address: r.address, createdAt: r.created_at, plan: r.plan as PlanId,
-        onTrial: r.on_trial, paidUntil: r.paid_until, ownerName: r.owner_name ?? undefined, ownerPhone: r.owner_phone ?? undefined,
-        members: r.members, activeMembers: r.active_members, lastCheckIn: r.last_check_in ?? undefined, pending: r.pending,
-      })),
-
-    adminPayments: async () =>
-      (await q(sb.rpc('admin_subscription_payments'))).map((r): AdminPayment => ({
-        ...toSubscriptionPayment({ ...r, requested_by: null }), gymName: r.gym_name, ownerName: r.owner_name ?? undefined,
-        ownerPhone: r.owner_phone ?? undefined, sameNumber: r.same_number,
-      })),
-
-    adminIncomeByMonth: async () =>
-      (await q(sb.rpc('admin_income_by_month'))).map((r) => ({ month: r.month, amount: Number(r.amount), payments: r.payments })),
-
-    adminApprovePayment: async (paymentId) => toGym(await q(sb.rpc('admin_approve_payment', { payment_id: paymentId }).single())),
-
-    adminRejectPayment: async (paymentId, reason) => q(sb.rpc('admin_reject_payment', { payment_id: paymentId, reason })),
-
-    adminSetGymSubscription: async (gymId, input) =>
-      toGym(await q(sb.rpc('admin_set_gym_subscription', {
-        gym: gymId, plan: input.plan, paid_until: input.paidUntil, on_trial: input.onTrial,
-      }).single())),
-
-    adminSetPayTo: async (account) => {
-      const r = await q(sb.rpc('admin_set_pay_to', {
-        method: account.method, account_name: account.accountName, account_no: account.accountNo,
-      }));
-      return { method: r.method, accountName: r.account_name, accountNo: r.account_no };
-    },
-
-    adminSetSupportPhone: async (phone) => {
-      await q(sb.rpc('admin_set_support_phone', { phone }));
-    },
-
-    adminResetOwnerPassword: async (gymId) => q(sb.rpc('admin_reset_owner_password', { gym: gymId })),
-
-    adminRemovePayTo: async (method) => {
-      await q(sb.rpc('admin_remove_pay_to', { method }));
     },
 
     proofUrl: async (proof) => {

@@ -320,56 +320,6 @@ const en = {
       pay: 'Pay now', open: 'See plan',
     },
   },
-  admin: {
-    resetOwner: 'Reset owner password', resetOwnerAsk: 'Call {{name}} on {{phone}} first, from your phone, to make sure it is really them. Then make a one-time code?',
-    ownerCodeHint: 'Tell this code to {{name}} on that call. They log in with {{phone}} and this code, then choose a new password.',
-    supportPhone: 'Support phone', supportHint: 'Owners who forgot their password see this number on the login screen, with Call and Viber.',
-    supportSaved: 'Support phone saved',
-    title: 'Gymo admin', open: 'Gymo admin', tabPayments: 'Payments', tabGyms: 'Gyms', tabAccounts: 'Accounts',
-    waiting: 'Waiting', incomeMonth: 'Income this month', gyms: 'Gyms', late: 'Late or read-only',
-    showWaiting: 'Waiting', showAll: 'All',
-    noWaiting: 'No payments are waiting. Nice work.', noPayments: 'No payments to Gymo yet.',
-    sameNumber: 'Same transaction number as another payment',
-    owner: 'Owner', sent: 'Sent', paidUntilNow: 'Paid until now', paidUntilAfter: 'Paid until after confirming',
-    approve: 'Confirm payment', approveAsk: 'Confirm {{amount}} from {{gym}}? It will be on {{plan}}, paid until {{date}}. Check that the money arrived in Gymo’s wallet first.',
-    approved: 'Payment confirmed', reject: 'Not received',
-    rejectAsk: 'Tell {{gym}} why. They see this message.', reason: 'Reason', rejected: 'Payment refused',
-    noScreenshot: 'The screenshot could not be opened.',
-    search: 'Search gyms, owners or phones', all: 'All', noGyms: 'No gyms match.',
-    membersActive: '{{active}} of {{count}} members active', gym: 'Gym', lastCheckIn: 'Last check-in', noVisits: 'No check-ins yet',
-    pendingMark: 'Payment waiting', created: 'Joined Gymo {{date}}',
-    subscription: 'Plan and paid time', plan: 'Plan', paidUntil: 'Paid until', onTrial: 'Free trial',
-    onTrialHint: 'Off once the gym has paid. Owners see “Free trial” while it is on.',
-    addWeek: '+7 days', addMonth: '+1 month', save: 'Save plan', saveAsk: 'Change {{gym}} to {{plan}}, paid until {{date}}?',
-    saved: 'Plan saved', payments: 'Payments from this gym',
-    accountsHint: 'Gym owners see these accounts on their Gymo plan page and send their payments here.',
-    notSet: 'Not set', accountName: 'Account name', accountNo: 'Account number', accountSaved: 'Account saved',
-    removeAccount: 'Remove', removeAsk: 'Remove the {{wallet}} account? Owners will no longer see it.', accountRemoved: 'Account removed',
-    tabOverview: 'Overview',
-    ov: {
-      monthly: 'Plan income a month', monthlyHint: 'What the plans of paying gyms add up to each month.',
-      paying: '{{count}} paying gyms', paying_one: '1 paying gym',
-      lateMoney: '{{amount}} of it is from gyms paying late',
-      trial: 'On free trial', newGyms: 'New this month', members: 'Active members, all gyms', conversion: 'Trial to paid', conversionOf: '{{paid}} of {{ended}} gyms',
-      noConversion: 'No trial has ended yet',
-      income: 'Income confirmed', incomeHint: 'Tap a month to see its income', month: 'Month', amount: 'Amount',
-      incomeOf: '{{month}} · {{amount}} · {{count}} payments', incomeOf_one: '{{month}} · {{amount}} · 1 payment',
-      status: 'Gyms', plans: 'Paying gyms by plan',
-      attention: 'Needs attention', allGood: 'Nothing needs you today: every gym is paid up and checking members in.',
-      late: 'Paying late', lateHint: 'Call before the gym turns read-only. Check whether a payment is waiting.',
-      lateGrace: 'Read-only in {{count}} days', lateGrace_one: 'Read-only in 1 day',
-      lateLocked: 'Read-only for {{count}} days', lateLocked_one: 'Read-only for 1 day', lateLockedToday: 'Read-only since today',
-      ending: 'Paid time ending', endingHint: 'A friendly call now saves a late payment later.',
-      endingTrial: 'Free trial ends in {{count}} days', endingTrial_one: 'Free trial ends in 1 day', endingTrialToday: 'Free trial ends today',
-      endingPaid: 'Paid time ends in {{count}} days', endingPaid_one: 'Paid time ends in 1 day', endingPaidToday: 'Paid time ends today',
-      quiet: 'No check-ins', quietHint: 'A gym that stops checking members in may stop paying. Ask if they need help.',
-      quietDays: 'No check-in for {{count}} days',
-      quietNever: 'No check-in since joining {{count}} days ago',
-      limit: 'Near the plan’s limit', limitHint: 'These gyms are growing. Offer them the next plan.',
-      limitText: '{{active}} of {{limit}} active members', limitNext: '{{plan}} fits',
-      showAll: 'Show all {{count}}', showLess: 'Show less',
-    },
-  },
   forgot: {
     link: 'Forgot password?', title: 'Forgot your password?',
     intro: 'Gymo logins have no email, so someone who knows you gives you a one-time code. Log in with your phone number and that code, then choose a new password.',
@@ -446,7 +396,7 @@ export default en;
  * Shape every language must match. English singular forms (`key_one`, used when count is 1) are
  * left out: Burmese has no plural forms, so i18next falls back to the plain key for every count.
  */
-type DeepString<T> = {
+export type DeepString<T> = {
   [K in keyof T as K extends `${string}_one` ? never : K]: T[K] extends string ? string : DeepString<T[K]>;
 };
 export type Translation = DeepString<typeof en>;

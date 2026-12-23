@@ -15,7 +15,6 @@ import { homePath, useSession } from './store/session';
 const Welcome = lazy(() => import('./pages/auth/Welcome'));
 const OwnerTabs = lazy(() => import('./pages/owner/OwnerTabs'));
 const MemberTabs = lazy(() => import('./pages/member/MemberTabs'));
-const AdminConsole = lazy(() => import('./pages/admin/AdminConsole'));
 const LegalPage = lazy(() => import('./pages/legal/LegalPage'));
 
 const Loading = () => (
@@ -111,15 +110,6 @@ export default function App() {
             element={
               <RequireRole roles={['member']}>
                 <MemberTabs />
-              </RequireRole>
-            }
-          />
-          {/* Gymo team only: the console checks with the server and sends anyone else home. */}
-          <Route
-            path="/admin"
-            element={
-              <RequireRole roles={['owner', 'staff', 'member']}>
-                <AdminConsole />
               </RequireRole>
             }
           />

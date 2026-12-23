@@ -1,16 +1,17 @@
 import { IonBadge, IonButton, IonItem, IonLabel, IonList } from '@ionic/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import BarChart from '../../components/BarChart';
-import ChipButton from '../../components/ChipButton';
-import { EmptyState, ErrorState, LoadingState } from '../../components/Mascot';
-import { IconTile, Money, StatTile } from '../../components/Tiles';
-import { useAdminIncome, useSubscriptionPlans } from '../../data/queries';
-import type { AdminGym, AdminIncomeMonth } from '../../data/types';
-import { ATTENTION_SHOWN, platformOverview, shortKs, type Attention } from '../../lib/adminStats';
-import { MY_MONTHS, formatMMK, formatMonth } from '../../lib/dates';
-import { add, calendar, flag, hourglass, lock, people, trendUp } from '../../lib/icons';
-import { subStatusColor, type SubscriptionStatus } from '../../lib/subscription';
+import BarChart from '@gymo/components/BarChart';
+import ChipButton from '@gymo/components/ChipButton';
+import { EmptyState, ErrorState, LoadingState } from '@gymo/components/Mascot';
+import { IconTile, Money, StatTile } from '@gymo/components/Tiles';
+import { useSubscriptionPlans } from '@gymo/data/queries';
+import { useAdminIncome } from '../queries';
+import type { AdminGym, AdminIncomeMonth } from '@gymo/data/types';
+import { ATTENTION_SHOWN, platformOverview, shortKs, type Attention } from '../adminStats';
+import { MY_MONTHS, formatMMK, formatMonth } from '@gymo/lib/dates';
+import { add, calendar, flag, hourglass, lock, people, trendUp } from '@gymo/lib/icons';
+import { subStatusColor, type SubscriptionStatus } from '@gymo/lib/subscription';
 
 /** How many months the income chart shows. */
 const CHART_MONTHS = 6;

@@ -11,7 +11,12 @@ It is built as a web app first and packaged for Android and iOS with Capacitor.
 npm install
 npm run dev      # http://localhost:5173
 npm run build    # type-check + production build into dist/
+npm run admin    # the Gymo team's admin app: http://localhost:5174
 ```
+
+The admin app (`admin/`) is a separate website for the Gymo team only: confirming plan payments, looking
+after gyms, wallet accounts and the support phone. None of it is in the gym app or the phone apps.
+`npm run build:admin` builds it into `dist-admin/`; see [docs/PRODUCTION.md](docs/PRODUCTION.md#3-first-admin-support-phone-and-wallets).
 
 On the welcome screen, pick a demo account (owner **Ko Zaw** or a member), or join with gym code `POWER1`.
 Data is stored in the browser's localStorage. **Reset demo data** on the welcome screen restores the sample gym.

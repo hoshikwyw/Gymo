@@ -63,12 +63,23 @@ from outside.
 
 1. Open the live app and create your own gym account with your phone number, so you have a login.
 2. Supabase → **SQL Editor** on the live project: `select private.add_gymo_admin('09xxxxxxxxx');`
-   with that phone number. Log out and in again: **More → Gymo admin** appears.
-3. In the admin console, set the **support phone** (shown on "Forgot password?" and the plan page)
+   with that phone number.
+3. Put the **admin app** online. It is a separate website, not part of the gym app or the phone apps,
+   so gym owners, staff and members never see it:
+   - `npm run build:admin` builds it into `dist-admin/` from the same `.env` files as the gym app
+     (`.env.production.local` for live). Host that folder on its own private address (for example
+     `admin.yourdomain.com`, not linked from anywhere) and route every path to `index.html`.
+   - Put a second lock in front of it: Cloudflare Access (free for small teams) or your host's password
+     protection, so only the Gymo team's emails can even open the page.
+   - The page tells search engines not to list it (`noindex` and `robots.txt`). Only Gymo admins can log in:
+     anyone else is logged straight out, and the database checks every admin call as well.
+   - On your computer: `npm run admin` (http://localhost:5174, your local Supabase) or `npm run admin:demo`
+     (offline demo: log in as 09 123 456 789 with any password).
+4. In the admin app, set the **support phone** (shown on "Forgot password?" and the plan page)
    and the **wallet accounts** gyms pay Gymo to (KBZPay, WavePay…).
-4. Do the same on staging with a test phone, to try payments there.
+5. Do the same on staging with a test phone, to try payments there.
 
-The console opens on **Overview**, the daily check for the Gymo team:
+The admin app opens on **Overview**, the daily check for the Gymo team:
 - **Plan income a month**: what the plans of paying gyms add up to, and how much of it is from gyms paying late.
 - **Free trial, new gyms, trial to paid** (gyms that paid at least once, out of those whose trial is over)
   and active members across all gyms.

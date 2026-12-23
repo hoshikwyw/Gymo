@@ -9,7 +9,7 @@ import AccountSettings from '../../components/AccountSettings';
 import ProfileModal from '../../components/ProfileModal';
 import UserAvatar from '../../components/UserAvatar';
 import { api } from '../../data/api';
-import { useAnnouncements, useGym, useIsGymoAdmin, useMe } from '../../data/queries';
+import { useAnnouncements, useGym, useMe } from '../../data/queries';
 import type { Gym } from '../../data/types';
 import { formatMMK, timeAgo } from '../../lib/dates';
 import { toast, useAction } from '../../lib/notify';
@@ -21,7 +21,7 @@ import { useShareGymCode } from '../../lib/shareGymCode';
 import { useSetupStore, useSetupSteps } from '../../lib/setup';
 import { useNavigate } from 'react-router-dom';
 import { subStatusColor, subscriptionState } from '../../lib/subscription';
-import { add, calendar, checkCircle, coin, copy, edit, lock, qr, receipt, share, star, trash, upload } from '../../lib/icons';
+import { add, calendar, checkCircle, coin, copy, edit, qr, receipt, share, star, trash, upload } from '../../lib/icons';
 
 /**
  * "More" tab: join code, check-in QR, prices and announcements. The owner also edits the gym,
@@ -35,7 +35,6 @@ export default function OwnerMore() {
   const { run, busy } = useAction();
   const [presentAlert] = useIonAlert();
   const { data: me } = useMe();
-  const { data: isGymoAdmin } = useIsGymoAdmin();
   const [editingMe, setEditingMe] = useState(false);
   const [editingGym, setEditingGym] = useState(false);
   const [announcing, setAnnouncing] = useState(false);
@@ -106,12 +105,6 @@ export default function OwnerMore() {
             </div>
 
             <IonList inset className="nav-list">
-              {isGymoAdmin && (
-                <IonItem routerLink="/admin" detail>
-                  <IconTile slot="start" icon={lock} tone="gray" />
-                  <IonLabel>{t('admin.open')}</IonLabel>
-                </IonItem>
-              )}
               {isOwner && <SetupRow gymId={gym.id} />}
               {isOwner && <SubscriptionRow gym={gym} />}
               <IonItem routerLink="/owner/more/checkin-qr" detail>

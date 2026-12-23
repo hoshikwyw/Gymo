@@ -30,6 +30,8 @@ jobs:
       - run: npx tsc -b
       - name: Build the offline demo
         run: npx vite build --mode demo --outDir dist-demo
+      - name: Build the admin app (offline demo)
+        run: npx vite build --config vite.admin.config.ts --mode demo
       # Placeholder values: this only proves the Supabase + crash-report build works. Nothing is uploaded.
       - name: Build for a Supabase project, with crash reports on
         run: npx vite build
@@ -37,6 +39,9 @@ jobs:
           VITE_SUPABASE_URL: https://ci-placeholder.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
           VITE_SENTRY_DSN: https://public@o0.ingest.sentry.io/0
+      # The admin app is a separate website: none of its calls or text may end up in the gym app.
+      - name: The gym app has no admin code in it
+        run: "! grep -rlE 'admin_gyms|am_i_gymo_admin|Gymo admin' dist-demo dist"
 
   database:
     name: Database (migrations, tests, lint, types)
