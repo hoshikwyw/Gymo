@@ -10,6 +10,7 @@
     "build:demo": "tsc -b && vite build --mode demo",
     "build:staging": "node scripts/check-supabase.mjs staging && tsc -b && vite build --mode staging",
     "lint": "oxlint",
+    "e2e": "node e2e/run.mjs",
     "preview": "vite preview",
     "admin": "vite --config vite.admin.config.ts",
     "admin:demo": "vite --config vite.admin.config.ts --mode demo",

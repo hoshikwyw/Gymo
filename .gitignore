@@ -11,6 +11,10 @@ node_modules
 dist
 dist-ssr
 dist-admin
+
+# Browser tests (npm run e2e): demo builds, screenshots and logs
+e2e/.build/
+e2e/.out/
 *.local
 
 # Editor directories and files

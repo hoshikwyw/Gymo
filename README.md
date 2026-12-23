@@ -12,6 +12,7 @@ npm install
 npm run dev      # http://localhost:5173
 npm run build    # type-check + production build into dist/
 npm run admin    # the Gymo team's admin app: http://localhost:5174
+npm run e2e      # browser tests on both demos (needs Google Chrome), see e2e/README.md
 ```
 
 The admin app (`admin/`) is a separate website for the Gymo team only: confirming plan payments, looking

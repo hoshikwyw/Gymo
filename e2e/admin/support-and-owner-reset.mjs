@@ -1,0 +1,28 @@
+// Admin app: set the support phone, and give a gym owner a one-time code after a call.
+import { chromium } from 'playwright-core';
+const BASE = process.env.ADMIN_URL ?? 'http://localhost:5198';
+const errors = [];
+const browser = await chromium.launch({ channel: 'chrome' });
+const clean = (s) => s.replace(/\s+/g, ' ').trim();
+const p = await (await browser.newContext({ viewport: { width: 375, height: 812 } })).newPage();
+p.on('pageerror', (e) => errors.push(e.message));
+p.on('console', (m) => m.type() === 'error' && !/status of 4\d\d|WebSocket|ERR_/.test(m.text()) && errors.push(m.text()));
+const page = () => p.locator('.ion-page:not(.ion-page-hidden)').last();
+await p.goto(`${BASE}/login`); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(1000);
+await page().locator('form input[type=tel]').fill('09 123 456 789'); await page().locator('form input[type=password]').fill('x');
+await page().locator('form ion-button[type=submit]').click(); await p.waitForTimeout(2000);
+await page().locator('ion-segment-button').nth(3).click(); await p.waitForTimeout(700);
+await page().locator('.admin-support ion-item').click(); await p.waitForTimeout(600);
+await p.locator('ion-alert input').fill('09 777 000 999');
+await p.locator('ion-alert button', { hasText: 'Save' }).click(); await p.waitForTimeout(1400);
+console.log('support row:', clean(await page().locator('.admin-support').innerText()));
+await page().locator('ion-segment-button').nth(2).click(); await p.waitForTimeout(700);
+await page().locator('ion-searchbar input').fill('golden'); await p.waitForTimeout(400);
+await page().locator('ion-list ion-item').first().click(); await p.waitForTimeout(1200);
+await p.locator('ion-modal.show-modal ion-button', { hasText: 'Reset owner password' }).click(); await p.waitForTimeout(600);
+console.log('owner reset ask:', clean(await p.locator('ion-alert .alert-message').innerText()));
+await p.locator('ion-alert button', { hasText: 'Reset owner password' }).click(); await p.waitForTimeout(1500);
+console.log('owner code:', clean(await p.locator('ion-alert.code-alert').innerText()));
+await browser.close();
+console.log('errors:', errors.length ? errors : 'none');
+if (errors.length) process.exit(1);

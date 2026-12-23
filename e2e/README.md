@@ -1,0 +1,51 @@
+# Browser tests
+
+Each script opens Google Chrome and runs the offline demo the way a person would: logging in,
+tapping through screens and checking what they show. They need Chrome installed; Playwright
+(`playwright-core`, already in the project) drives it.
+
+```bash
+npm run e2e                    # build both demos, serve them, run every test (about 5 minutes)
+npm run e2e -- staff admin/    # only tests whose path contains one of these words
+npm run e2e -- --no-build      # reuse the last builds
+```
+
+The runner serves the gym demo on port 5197 and the admin demo on 5198, three tests at a time,
+then stops its servers. A test fails when it cannot do a step, when the page reports an error, or
+when one of its own checks fails. Each test's output, screenshots and downloads go to `e2e/.out/`;
+the builds go to `e2e/.build/`. Both are ignored by git.
+
+To run one script against a server you already started, set its address:
+
+```bash
+npx vite preview --mode demo --port 5197     # after npm run build:demo
+GYM_URL=http://localhost:5197 node e2e/gym/tabs.mjs
+```
+
+`GYM_URL`, `ADMIN_URL` and `E2E_OUT` (the output folder, default `e2e/.out`, which must exist)
+set where a script goes. `export`, `pause-membership`, `front-desk-staff` and `renewal-reminders`
+also run against a Supabase build seeded with `supabase/seed.sql`: set `E2E_MODE=sb` so they use
+its member ids.
+
+| Test | What it covers |
+| --- | --- |
+| `gym/smoke` | Demo owner login, switch to Burmese, log out, join a gym with its code |
+| `gym/tabs` | Every member and owner tab opens with its heading |
+| `gym/owner-members` | Members list, add, renew by KBZPay, assign a plan, remove |
+| `gym/owner-workouts-and-more` | Exercises, plans, join code, gym prices, announcements |
+| `gym/member-today-and-me` | Check in with the gym code, workout checklist, edit profile |
+| `gym/member-progress-and-food` | Weight chart, weigh-ins, goal, food log with a photo |
+| `gym/community` | Posts, likes, comments, photos, sharing, owner moderation |
+| `gym/gymo-plan-payment` | Choosing a Gymo plan and sending a wallet payment |
+| `gym/legal-and-delete-account` | Privacy and terms pages, deleting a member account and a gym |
+| `gym/first-day-checklist` | The new-gym checklist |
+| `gym/join-links` | `?mode=` and `?code=` links on the welcome screen |
+| `gym/import-members` | Importing members from Excel, CSV and a pasted list (files in `fixtures/`) |
+| `gym/export` | Members and payments exports |
+| `gym/pause-membership` | Pausing and resuming a membership |
+| `gym/front-desk-staff` | Adding staff and what staff can open |
+| `gym/renewal-reminders` | Renewal reminders by SMS and Viber |
+| `admin/console` | Admin login, payments, plans, wallet accounts, Burmese, log out |
+| `admin/support-and-owner-reset` | Support phone and an owner's one-time code |
+
+The files in `fixtures/` are made-up member lists for the import test.
