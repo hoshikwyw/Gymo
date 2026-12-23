@@ -1,4 +1,20 @@
+import groovy.json.JsonSlurper
+
 apply plugin: 'com.android.application'
+
+// The app's version comes from package.json, so the website, the web app and the phone app agree.
+// Google Play needs a bigger versionCode for every upload: 1.2.3 becomes 10203.
+def gymoVersion = new JsonSlurper().parse(rootProject.file('../package.json')).version as String
+def versionParts = gymoVersion.tokenize('.-')
+def gymoVersionCode = versionParts[0].toInteger() * 10000 + versionParts[1].toInteger() * 100 + versionParts[2].toInteger()
+
+// The upload key that signs release builds. Its passwords live in android/keystore.properties, which is
+// never committed (see docs/PLAY-STORE.md). GYMO_KEYSTORE_PROPERTIES can point to another file.
+def keystorePropertiesFile = file(System.getenv('GYMO_KEYSTORE_PROPERTIES') ?: rootProject.file('keystore.properties').path)
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
 
 def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
 def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
@@ -13,8 +29,8 @@ android {
     defaultConfig {
         applicationId "com.gymo.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode gymoVersionCode
+        versionName gymoVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,8 +38,22 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (keystorePropertiesFile.exists()) {
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
+            // Without the key file the release build stays unsigned, and Google Play will refuse it.
+            if (keystorePropertiesFile.exists()) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

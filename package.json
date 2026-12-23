@@ -17,6 +17,7 @@
     "build:admin": "tsc -b && vite build --config vite.admin.config.ts",
     "preview:admin": "vite preview --config vite.admin.config.ts",
     "sync": "node scripts/check-supabase.mjs && npm run build && npx cap sync",
+    "android:release": "node scripts/android-release.mjs",
     "android": "node scripts/check-supabase.mjs && npm run build && npx cap sync android && npx cap open android",
     "ios": "node scripts/check-supabase.mjs && npm run build && npx cap sync ios && npx cap open ios",
     "brand": "node scripts/render-brand.mjs && npm run assets",
@@ -33,6 +34,7 @@
     "backup": "node scripts/backup.mjs",
     "website": "node scripts/build-website.mjs",
     "website:screens": "node scripts/website-screens.mjs",
+    "play:assets": "node scripts/play-store-assets.mjs",
     "check:supabase": "node scripts/check-supabase.mjs"
   },
   "dependencies": {

@@ -9,6 +9,7 @@ import { ErrorState, LoadingState } from '../../components/Mascot';
 import { ProofPicker } from '../../components/PaymentProof';
 import ContactButtons from '../../components/ContactButtons';
 import { api } from '../../data/api';
+import { storeRules } from '../../native';
 import { useGym, useMembers, usePayTo, useSubscriptionPayments, useSubscriptionPlans, useSupportPhone } from '../../data/queries';
 import type { PaymentMethod, PlanId, SubscriptionPayment } from '../../data/types';
 import { addMonths, formatDate, formatMMK, membershipStatus } from '../../lib/dates';
@@ -22,7 +23,10 @@ const payColor: Record<SubscriptionPayment['status'], string> = {
   pending: 'warning', approved: 'success', rejected: 'danger', cancelled: 'medium',
 };
 
-/** Owner page: the gym's Gymo plan, how long it is paid for, and paying for more by wallet with a screenshot. */
+/**
+ * Owner page: the gym's Gymo plan, how long it is paid for, and paying for more by wallet with a screenshot.
+ * In the phone apps (storeRules) it shows the plan's status only: no prices, accounts or paying.
+ */
 export default function Subscription() {
   const { t, i18n: { language: lang } } = useTranslation();
   const { data: gym, isPending, isError, refetch } = useGym();
@@ -64,9 +68,9 @@ export default function Subscription() {
 
   const statusText = {
     trial: t('sub.trialLeft', { count: state.daysLeft, date: formatDate(gym.paidUntil, lang) }),
-    active: t('sub.activeLeft', { count: state.daysLeft, date: formatDate(gym.paidUntil, lang) }),
-    grace: t('sub.graceLeft', { count: state.daysLeft, date: formatDate(state.lockDate, lang) }),
-    locked: t('sub.lockedText'),
+    active: t(storeRules ? 'sub.store.activeLeft' : 'sub.activeLeft', { count: state.daysLeft, date: formatDate(gym.paidUntil, lang) }),
+    grace: t(storeRules ? 'sub.store.graceLeft' : 'sub.graceLeft', { count: state.daysLeft, date: formatDate(state.lockDate, lang) }),
+    locked: t(storeRules ? 'sub.store.lockedText' : 'sub.lockedText'),
   }[state.status];
 
   const send = async () => {
@@ -104,7 +108,7 @@ export default function Subscription() {
           <div className="row">
             <span className="sub-plan">{t('sub.planName', { plan: planName(gym.plan) })}</span>
             <span className="spacer" />
-            <IonBadge color={subStatusColor[state.status]}>{t(`sub.status.${state.status}`)}</IonBadge>
+            <IonBadge color={subStatusColor[state.status]}>{storeRules && state.status === 'grace' ? t('sub.store.statusGrace') : t(`sub.status.${state.status}`)}</IonBadge>
           </div>
           <p className="sub-status-text">{statusText}</p>
           {current && (
@@ -122,12 +126,20 @@ export default function Subscription() {
                   <span style={{ width: `${Math.min(100, (activeCount / current.memberLimit) * 100)}%` }} />
                 </div>
               )}
-              {overLimit && <p className="sub-warn">{t('sub.overLimit')}</p>}
+              {overLimit && <p className="sub-warn">{t(storeRules ? 'sub.store.overLimit' : 'sub.overLimit')}</p>}
             </div>
           )}
         </div>
 
-        {pending ? (
+        {storeRules ? (
+          support && <div className="card stack sub-contact">
+            <div>
+              <p className="card-title">{t('sub.store.contactTitle')}</p>
+              <p className="sub-status-text" style={{ marginTop: 0 }}>{t('sub.store.contactText')}</p>
+            </div>
+            <ContactButtons phone={support} />
+          </div>
+        ) : pending ? (
           <div className="card sub-pending">
             <p className="card-title">{t('sub.pendingTitle')}</p>
             <p className="sub-status-text">
@@ -225,7 +237,7 @@ export default function Subscription() {
           </>
         )}
 
-        {history.length > 0 && (
+        {!storeRules && history.length > 0 && (
           <>
             <h2 className="section-title">{t('sub.history')}</h2>
             <IonList inset>

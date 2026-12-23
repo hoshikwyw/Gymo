@@ -319,6 +319,18 @@ const en = {
       memberLocked: 'Your gym’s app is read-only for now. You can look, but not record.',
       pay: 'Pay now', open: 'See plan',
     },
+    /** The phone apps: the plan's status only, with no payment wording (see storeRules in src/native.ts). */
+    store: {
+      statusGrace: 'Plan ended',
+      activeLeft: 'Your plan runs until {{date}}. {{count}} days left.', activeLeft_one: 'Your plan runs until {{date}}. 1 day left.',
+      graceLeft: 'Your plan ended. You can keep recording until {{date}}, {{count}} more days.',
+      graceLeft_one: 'Your plan ended. You can keep recording until tomorrow, {{date}}.',
+      lockedText: 'Your gym is read-only. Everything is safe: you can still look at it and export it.',
+      overLimit: 'You have more active members than this plan is for.',
+      bannerGrace: 'Your Gymo plan ended. Recording stops in {{count}} days.', bannerGrace_one: 'Your Gymo plan ended. Recording stops tomorrow.',
+      bannerLocked: 'Your gym is read-only for now. Nothing was lost.',
+      contactTitle: 'Questions about your plan?', contactText: 'Call or Viber the Gymo team.',
+    },
   },
   forgot: {
     link: 'Forgot password?', title: 'Forgot your password?',
@@ -376,7 +388,7 @@ const en = {
     noGym: 'This account is not in a gym any more. Join with your gym code.',
     notAllowed: 'You are not allowed to do that.', invalidInput: 'Please check the values and try again.',
     transactionNo: 'A transaction number has 4 to 40 letters and digits.', transactionUsed: 'This transaction number was already used for another payment.',
-    gymLocked: 'Your gym is read-only until the Gymo plan is paid. Nothing was lost.',
+    gymLocked: 'Your gym is read-only because its Gymo plan has ended. Nothing was lost.',
     paymentPending: 'A payment is already waiting for Gymo. Cancel it first to send another.', proofRequired: 'Add a screenshot of the payment.',
     ownerDeletesGym: 'Owners delete the whole gym instead.', gymNameMismatch: 'The name does not match. Type the gym’s name exactly.',
     network: 'No internet connection. Please try again.', tooMany: 'Too many tries. Please wait a minute.',

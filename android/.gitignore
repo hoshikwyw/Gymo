@@ -92,6 +92,11 @@ lint/tmp/
 # Cordova plugins for Capacitor
 capacitor-cordova-android-plugins
 
+# Signing: the upload key and its passwords never go in git (see docs/PLAY-STORE.md)
+keystore.properties
+*.jks
+*.keystore
+
 # Copied web assets
 app/src/main/assets/public
 

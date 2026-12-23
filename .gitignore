@@ -40,3 +40,4 @@ backups/
 
 # Built website (npm run website)
 website/dist/
+play-store/.build

@@ -12,7 +12,7 @@ npm install
 npm run dev      # http://localhost:5173
 npm run build    # type-check + production build into dist/
 npm run admin    # the Gymo team's admin app: http://localhost:5174
-npm run e2e      # browser tests on both demos (needs Google Chrome), see e2e/README.md
+npm run e2e      # browser tests on the demos (needs Google Chrome), see e2e/README.md
 ```
 
 The admin app (`admin/`) is a separate website for the Gymo team only: confirming plan payments, looking
@@ -38,6 +38,8 @@ The native projects live in `android/` and `ios/` (Capacitor 9, app id `com.gymo
 | `npm run android` | Build, sync, and open the project in Android Studio |
 | `npm run ios` | Build, sync, and open the project in Xcode (Mac only) |
 | `npm run assets` | Regenerate app icons and splash screens from `assets/*.png` |
+| `npm run android:release` | Signed release build for Google Play (AAB; `-- --apk` for an APK too), see [docs/PLAY-STORE.md](docs/PLAY-STORE.md) |
+| `npm run play:assets` | Redraw the Play Store icon, feature graphic and screenshots in `play-store/` |
 
 - **Android** needs **JDK 21** (Android Studio includes it) and the Android SDK.
   From the command line: `cd android && ./gradlew assembleDebug` (APK in `android/app/build/outputs/apk/debug/`).
@@ -45,6 +47,8 @@ The native projects live in `android/` and `ios/` (Capacitor 9, app id `com.gymo
   (Windows blocks symlinks unless Developer Mode is on); running `npx cap sync ios` on the Mac completes it.
 - Native behaviour lives in `src/native.ts`: splash screen, status bar, Android back button
   (closes the app on a tab's first screen), and the service worker (web only).
+- The phone apps show the Gymo plan's status only, with no prices or paying (store rules); owners pay
+  from the web app. See `storeRules` in `src/native.ts`.
 
 ## Database (Supabase)
 

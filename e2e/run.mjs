@@ -1,10 +1,11 @@
-// Runs the browser tests in e2e/gym and e2e/admin against the offline demo builds.
+// Runs the browser tests in e2e/gym, e2e/admin and e2e/store against the offline demo builds.
 //
-//   npm run e2e                     build both demos, serve them, run every test
+//   npm run e2e                     build the demos, serve them, run every test
 //   npm run e2e -- staff admin/     only tests whose path contains one of these words
 //   npm run e2e -- --no-build       reuse the last builds in e2e/.build
 //
-// The gym demo is served on 5197 and the admin demo on 5198. Screenshots, downloads and each test's
+// The gym demo is served on 5197, the admin demo on 5198, and the gym demo as the phone apps build it
+// (VITE_STORE_RULES=true: Gymo plan status only, no paying) on 5199. Screenshots, downloads and each test's
 // output go to e2e/.out. Tests open Google Chrome, which must be installed.
 import { spawn } from 'node:child_process';
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -19,6 +20,7 @@ const BUILD = join(E2E, '.build');
 const VITE = join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js');
 const GYM = { name: 'gym', port: 5197, dir: join(BUILD, 'gym'), config: [] };
 const ADMIN = { name: 'admin', port: 5198, dir: join(BUILD, 'admin'), config: ['--config', 'vite.admin.config.ts'] };
+const STORE = { name: 'store', port: 5199, dir: join(BUILD, 'store'), config: [], env: { VITE_STORE_RULES: 'true' } };
 /** Each test opens its own Chrome: three at a time keeps an ordinary laptop responsive. */
 const AT_ONCE = 3;
 const TEST_TIMEOUT_MS = 4 * 60 * 1000;
@@ -27,14 +29,14 @@ const args = process.argv.slice(2);
 const build = !args.includes('--no-build');
 const filters = args.filter((a) => !a.startsWith('--'));
 
-const tests = ['gym', 'admin']
+const tests = ['gym', 'admin', 'store']
   .flatMap((folder) => readdirSync(join(E2E, folder)).filter((f) => f.endsWith('.mjs')).map((f) => `${folder}/${f}`))
   .filter((t) => !filters.length || filters.some((f) => t.includes(f)));
 if (!tests.length) {
   console.error(`No test matches ${filters.join(', ')}.`);
   process.exit(1);
 }
-const apps = [GYM, ADMIN].filter((app) => tests.some((t) => t.startsWith(`${app.name}/`)));
+const apps = [GYM, ADMIN, STORE].filter((app) => tests.some((t) => t.startsWith(`${app.name}/`)));
 
 function run(cmd, cmdArgs, opts = {}) {
   return new Promise((resolve) => {
@@ -75,19 +77,35 @@ for (const app of apps) {
 }
 
 if (build) {
-  console.log(`Building the ${apps.map((a) => a.name).join(' and ')} demo…`);
-  const results = await Promise.all(apps.map((app) =>
-    run(process.execPath, [VITE, 'build', ...app.config, '--mode', 'demo', '--outDir', app.dir, '--emptyOutDir'])));
-  const failed = results.findIndex((r) => r.code !== 0);
-  if (failed >= 0) {
-    console.error(results[failed].output);
-    console.error(`The ${apps[failed].name} demo did not build.`);
+  console.log(`Building the ${apps.map((a) => a.name).join(', ')} demo…`);
+  const buildApp = async (app) => {
+    const r = await run(process.execPath, [VITE, 'build', ...app.config, '--mode', 'demo', '--outDir', app.dir, '--emptyOutDir'],
+      { env: { ...process.env, ...app.env } });
+    return { ...r, app };
+  };
+  // Vite builds one app per root at a time, and the gym and store builds share the root: the admin
+  // app builds alongside them, the store build after the gym one.
+  const sameRoot = apps.filter((a) => a !== ADMIN);
+  const results = await Promise.all([
+    ...apps.filter((a) => a === ADMIN).map(buildApp),
+    (async () => {
+      const done = [];
+      for (const app of sameRoot) done.push(await buildApp(app));
+      return done;
+    })(),
+  ]).then((r) => r.flat());
+  const failed = results.find((r) => r.code !== 0);
+  if (failed) {
+    console.error(failed.output);
+    console.error(`The ${failed.app.name} demo did not build.`);
     process.exit(1);
   }
 }
 
 const servers = apps.map((app) => spawn(process.execPath,
-  [VITE, 'preview', ...app.config, '--mode', 'demo', '--outDir', app.dir, '--port', String(app.port), '--strictPort'],
+  [VITE, 'preview', ...app.config, '--mode', 'demo', '--outDir', app.dir, '--port', String(app.port), '--strictPort',
+    // The gym and store builds share a root; each preview serves its own folder.
+    '--bypass-lock'],
   { cwd: ROOT, stdio: 'ignore' }));
 const stopServers = () => servers.forEach((s) => s.kill());
 process.on('SIGINT', () => {
@@ -106,6 +124,7 @@ try {
     ...process.env,
     GYM_URL: `http://localhost:${GYM.port}`,
     ADMIN_URL: `http://localhost:${ADMIN.port}`,
+    STORE_URL: `http://localhost:${STORE.port}`,
     E2E_OUT: OUT,
     E2E_MODE: 'demo',
   };

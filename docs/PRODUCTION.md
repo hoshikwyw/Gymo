@@ -23,6 +23,7 @@ keep a copy in a password manager. `.env.example` lists every value.
 - [ ] A restore practised once ([8](#8-restore))
 - [ ] Privacy policy and terms reviewed by a lawyer and a native Burmese speaker (`src/legal/content.ts`)
 - [ ] Website settings filled in and published ([The website](#the-website))
+- [ ] Android app on Google Play ([PLAY-STORE.md](PLAY-STORE.md))
 
 ## 1. Supabase projects
 
@@ -128,7 +129,7 @@ settings, and `SENTRY_*` too for source maps. Send every path to `index.html` (s
 A second site built with `npm run build:staging` (and the staging values) gives testers the TEST app.
 
 The phone apps: `npm run sync` (or `android` / `ios`) builds with `.env.production.local` after
-checking it. Publishing to Google Play is covered separately.
+checking it. Publishing to Google Play: [PLAY-STORE.md](PLAY-STORE.md).
 
 ## The website
 

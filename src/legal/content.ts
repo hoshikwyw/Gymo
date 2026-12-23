@@ -97,7 +97,7 @@ const en: Record<LegalPage, LegalSection[]> = {
     {
       h: 'Gymo plans',
       p: [
-        'Each gym pays Gymo a monthly price for its plan, shown on the Gymo plan page. A new gym gets a free trial first.',
+        'Each gym pays Gymo a monthly price for its plan. A new gym gets a free trial first.',
         'Owners pay by mobile wallet and send a screenshot of the payment. Gymo confirms it and extends the paid time.',
         'If a gym has not paid 7 days after its paid time ends, the gym becomes read-only: nothing new can be saved, but nothing is deleted and data can still be seen and exported. Paying unlocks it.',
         'Payments are not refunded for unused time, unless Gymo made a mistake. Gymo may change prices; we tell owners before a new price applies to them.',
@@ -234,7 +234,7 @@ const my: Record<LegalPage, LegalSection[]> = {
     {
       h: 'Gymo အစီအစဉ်များ',
       p: [
-        'ဂျင်တိုင်းသည် Gymo အစီအစဉ် စာမျက်နှာတွင် ပြထားသော လစဉ်ဈေးနှုန်းကို Gymo သို့ ပေးချေပါသည်။ ဂျင်အသစ်များ အခမဲ့ စမ်းသုံးကာလ အရင်ရပါသည်။',
+        'ဂျင်တိုင်းသည် ၎င်း၏ အစီအစဉ်အတွက် လစဉ်ဈေးနှုန်းကို Gymo သို့ ပေးချေပါသည်။ ဂျင်အသစ်များ အခမဲ့ စမ်းသုံးကာလ အရင်ရပါသည်။',
         'ပိုင်ရှင်များသည် mobile wallet ဖြင့် ပေးချေပြီး screenshot ပို့ပါသည်။ Gymo က အတည်ပြုပြီး ပေးချေပြီးကာလကို တိုးပေးပါသည်။',
         'ပေးချေပြီးကာလ ကုန်ပြီး ၇ ရက်အတွင်း မပေးချေပါက ဂျင်သည် ကြည့်ရုံသာ ဖြစ်သွားပါမည်: အသစ် မသိမ်းနိုင်သော်လည်း ဘာမှ မဖျက်ပါ၊ ဒေတာကို ကြည့်နိုင်ပြီး ထုတ်ယူနိုင်ပါသည်။ ပေးချေလျှင် ပြန်ဖွင့်ပါမည်။',
         'Gymo က အမှားလုပ်မိခြင်း မဟုတ်လျှင် မသုံးရသေးသော ကာလအတွက် ငွေ ပြန်မအမ်းပါ။ Gymo က ဈေးနှုန်း ပြောင်းနိုင်ပြီး ဈေးနှုန်းသစ် မသက်ရောက်မီ ပိုင်ရှင်များကို အသိပေးပါမည်။',

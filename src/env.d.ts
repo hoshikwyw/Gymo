@@ -8,4 +8,6 @@ interface ImportMetaEnv {
   readonly VITE_APP_ENV?: string;
   /** Sentry project DSN for crash reports; unset turns them off. */
   readonly VITE_SENTRY_DSN?: string;
+  /** "true" makes a web build behave like the store apps (no Gymo plan payments), for testing. */
+  readonly VITE_STORE_RULES?: string;
 }

@@ -1,0 +1,28 @@
+Gymo is the gym app made for Myanmar. Owners, front-desk staff and members each get their own view, in Burmese or English.
+
+FOR GYM OWNERS
+• Members and renewals: see who is active, who ends this week and who has expired. Pause a membership while someone travels.
+• Renewal reminders: send a reminder by SMS or Viber from your own phone in one tap. Gymo notes who reminded whom.
+• Record payments: KBZPay, WavePay, AYA Pay or cash, with the screenshot and transaction number kept with each payment. Gymo warns you when a transaction number is used twice.
+• QR check-in: print one QR code for the front desk. Members check in with their phone, with no machine to buy.
+• Workout plans: build plans from an exercise library with videos, give one to each member and see who trains.
+• Reports: monthly income, visits and busiest hours.
+• Your data: import your member list from Excel and export everything at any time.
+• Front-desk staff: staff record payments and check-ins with their own login, without seeing your income or reports.
+
+FOR MEMBERS
+Join with your gym's code and your phone number:
+• Today's workout from your trainer's plan
+• Check in with the gym's QR code
+• Membership days left
+• Weight and progress photos
+• Leaderboard, your gym's posts and announcements
+
+MADE FOR MYANMAR
+• Burmese and English: each person picks their language
+• Loads fast on slow mobile data
+• Every gym sees only its own data; members see only their own records
+
+Gymo is for gyms that use it. Your gym owner gives you the gym code to join.
+
+Train together. Grow together.

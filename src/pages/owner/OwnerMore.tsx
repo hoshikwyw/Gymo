@@ -21,6 +21,7 @@ import { useShareGymCode } from '../../lib/shareGymCode';
 import { useSetupStore, useSetupSteps } from '../../lib/setup';
 import { useNavigate } from 'react-router-dom';
 import { subStatusColor, subscriptionState } from '../../lib/subscription';
+import { storeRules } from '../../native';
 import { add, calendar, checkCircle, coin, copy, edit, qr, receipt, share, star, trash, upload } from '../../lib/icons';
 
 /**
@@ -231,7 +232,7 @@ function SubscriptionRow({ gym }: { gym: Gym }) {
         <p>{t('sub.planName', { plan: t(`sub.plans.${gym.plan}`) })}</p>
       </IonLabel>
       <IonBadge slot="end" color={subStatusColor[state.status]}>
-        {state.status === 'locked' ? t('sub.status.locked') : `${t(`sub.status.${state.status}`)} · ${t('common.days', { count: state.daysLeft })}`}
+        {state.status === 'locked' ? t('sub.status.locked') : `${storeRules && state.status === 'grace' ? t('sub.store.statusGrace') : t(`sub.status.${state.status}`)} · ${t('common.days', { count: state.daysLeft })}`}
       </IonBadge>
     </IonItem>
   );

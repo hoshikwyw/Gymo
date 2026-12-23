@@ -7,6 +7,14 @@ import { SplashScreen } from '@capacitor/splash-screen';
 
 export const isNative = Capacitor.isNativePlatform();
 
+/**
+ * Google Play and the App Store only allow paying for Gymo inside the app through their own billing.
+ * So the phone apps show the Gymo plan's status, with no prices, pay buttons or payment accounts,
+ * and neutral wording; owners pay in the web app. VITE_STORE_RULES=true does the same in a web build,
+ * so the browser tests can check it.
+ */
+export const storeRules = isNative || import.meta.env.VITE_STORE_RULES === 'true';
+
 /** Runs once at startup, before the first render. The status bar follows the theme: see lib/theme.ts. */
 export async function setupPlatform() {
   if (!isNative) {

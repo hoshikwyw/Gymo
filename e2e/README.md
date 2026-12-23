@@ -5,12 +5,13 @@ tapping through screens and checking what they show. They need Chrome installed;
 (`playwright-core`, already in the project) drives it.
 
 ```bash
-npm run e2e                    # build both demos, serve them, run every test (about 5 minutes)
+npm run e2e                    # build the demos, serve them, run every test (about 6 minutes)
 npm run e2e -- staff admin/    # only tests whose path contains one of these words
 npm run e2e -- --no-build      # reuse the last builds
 ```
 
-The runner serves the gym demo on port 5197 and the admin demo on 5198, three tests at a time,
+The runner serves the gym demo on port 5197, the admin demo on 5198 and the gym demo as the phone
+apps build it (`VITE_STORE_RULES=true`) on 5199. It runs three tests at a time,
 then stops its servers. A test fails when it cannot do a step, when the page reports an error, or
 when one of its own checks fails. Each test's output, screenshots and downloads go to `e2e/.out/`;
 the builds go to `e2e/.build/`. Both are ignored by git.
@@ -22,7 +23,7 @@ npx vite preview --mode demo --port 5197     # after npm run build:demo
 GYM_URL=http://localhost:5197 node e2e/gym/tabs.mjs
 ```
 
-`GYM_URL`, `ADMIN_URL` and `E2E_OUT` (the output folder, default `e2e/.out`, which must exist)
+`GYM_URL`, `ADMIN_URL`, `STORE_URL` and `E2E_OUT` (the output folder, default `e2e/.out`, which must exist)
 set where a script goes. `export`, `pause-membership`, `front-desk-staff` and `renewal-reminders`
 also run against a Supabase build seeded with `supabase/seed.sql`: set `E2E_MODE=sb` so they use
 its member ids.
@@ -47,5 +48,6 @@ its member ids.
 | `gym/renewal-reminders` | Renewal reminders by SMS and Viber |
 | `admin/console` | Admin login, payments, plans, wallet accounts, Burmese, log out |
 | `admin/support-and-owner-reset` | Support phone and an owner's one-time code |
+| `store/plan-status-only` | Phone apps: the Gymo plan shows its status only, no prices or paying (Google Play rules) |
 
 The files in `fixtures/` are made-up member lists for the import test.
