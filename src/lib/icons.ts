@@ -125,3 +125,6 @@ export const wifiOff = icon(
   line('M2.5 8.8a14 14 0 0 1 4.6-2.9') + line('M10.6 5.1A14 14 0 0 1 21.5 8.8') + line('M5.6 12.2a9 9 0 0 1 3.7-2.1') +
     line('M14.6 10.1a9 9 0 0 1 3.8 2.1') + line('M8.8 15.6a4.5 4.5 0 0 1 6.4 0') + dot(12, 19) + line('M3 3l18 18'),
 );
+
+/** Cash: a banknote with a coin mark in the middle. */
+export const banknote = icon(box(2.5, 6, 19, 12, 2.5) + circle(12, 12, 2.5) + line('M6 9.5v5M18 9.5v5'));

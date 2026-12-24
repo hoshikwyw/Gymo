@@ -12,7 +12,7 @@ import { addDays, todayKey } from '../lib/dates';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  Announcement, BodyLog, Branch, CheckIn, ClassBooking, ClassInput, ClassReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
   PayTo, PlanId, Reminder, RenewalRequest, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -135,7 +135,12 @@ const toBooking = (r: Row<'class_bookings'>): ClassBooking => ({
 
 const toExpense = (r: Row<'expenses'>): Expense => ({
   id: r.id, gymId: r.gym_id, branchId: r.branch_id, category: r.category as ExpenseCategory, amount: r.amount, spentOn: r.spent_on,
-  note: r.note, recurringId: r.recurring_id, createdAt: r.created_at,
+  note: r.note, recurringId: r.recurring_id, cashCloseId: r.cash_close_id, createdAt: r.created_at,
+});
+const toCashClose = (r: Row<'cash_closes'>): CashClose => ({
+  id: r.id, gymId: r.gym_id, branchId: r.branch_id, closedBy: r.closed_by, openedAt: r.opened_at, closedAt: r.closed_at,
+  opening: r.opening, cashIn: r.cash_in, payments: r.payments, paidOut: r.paid_out, expected: r.expected, counted: r.counted,
+  difference: r.difference ?? r.counted - r.expected, taken: r.taken, note: r.note, requestId: r.request_id ?? undefined,
 });
 const toRecurringExpense = (r: Row<'recurring_expenses'>): RecurringExpense => ({
   id: r.id, gymId: r.gym_id, branchId: r.branch_id, category: r.category as ExpenseCategory, amount: r.amount, note: r.note,
@@ -506,6 +511,33 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
         months: ProfitReport['months']; by_category: ProfitReport['byCategory']; shared: number;
       };
       return { months: r.months, byCategory: r.by_category, shared: r.shared };
+    },
+
+    // ---------- Cash close ----------
+    cashDrawer: async (_gymId, _userId, branchId) => {
+      const r = (await q(sb.rpc('cash_drawer', { at_branch: branchId ?? undefined }))) as unknown as {
+        branch_id: string; since: string; closed_before: boolean; last_by: string | null; opening?: number; cash_in?: number; payments?: number;
+      };
+      return {
+        branchId: r.branch_id, since: r.since, closedBefore: r.closed_before, lastBy: r.last_by,
+        opening: r.opening, cashIn: r.cash_in, payments: r.payments,
+      } satisfies CashDrawer;
+    },
+
+    closeCash: async (_gymId, _userId, input) =>
+      toCashClose(await q(sb.rpc('close_cash', {
+        // Null: the gym's first branch.
+        at_branch: (input.branchId ?? null) as string, counted: input.counted, taken: input.taken,
+        paid_out: input.paidOut.map((x) => ({ category: x.category, amount: x.amount, note: x.note.trim() })) as unknown as Json,
+        note: input.note.trim(), request_id: input.requestId,
+      }).single())),
+
+    // Row security leaves the front desk only the closes they did.
+    listCashCloses: async (gymId, _userId, month) => {
+      const [y, m] = month.split('-').map(Number);
+      return (await q(sb.from('cash_closes').select('*').eq('gym_id', gymId)
+        .gte('closed_at', new Date(y, m - 1, 1).toISOString()).lt('closed_at', new Date(y, m, 1).toISOString())
+        .order('closed_at', { ascending: false }))).map(toCashClose);
     },
 
     // ---------- Personal training ----------

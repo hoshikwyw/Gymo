@@ -115,6 +115,86 @@ export type Database = {
           },
         ];
       };
+      cash_closes: {
+        Row: {
+          branch_id: string;
+          cash_in: number;
+          closed_at: string;
+          closed_by: string | null;
+          counted: number;
+          difference: number | null;
+          expected: number;
+          gym_id: string;
+          id: string;
+          note: string;
+          opened_at: string;
+          opening: number;
+          paid_out: number;
+          payments: number;
+          request_id: string | null;
+          taken: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          branch_id: string;
+          cash_in: number;
+          closed_at?: string;
+          closed_by?: string | null;
+          counted: number;
+          difference?: never;
+          expected: number;
+          gym_id: string;
+          id?: string;
+          note?: string;
+          opened_at: string;
+          opening: number;
+          paid_out?: number;
+          payments: number;
+          request_id?: string | null;
+          taken?: number;
+        };
+        Update: {
+          branch_id?: string;
+          cash_in?: number;
+          closed_at?: string;
+          closed_by?: string | null;
+          counted?: number;
+          difference?: never;
+          expected?: number;
+          gym_id?: string;
+          id?: string;
+          note?: string;
+          opened_at?: string;
+          opening?: number;
+          paid_out?: number;
+          payments?: number;
+          request_id?: string | null;
+          taken?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "cash_closes_branch_id_fkey";
+            columns: ["branch_id"];
+            isOneToOne: false;
+            referencedRelation: "branches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "cash_closes_closed_by_fkey";
+            columns: ["closed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "cash_closes_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       check_ins: {
         Row: {
           at: string;
@@ -333,6 +413,7 @@ export type Database = {
         Row: {
           amount: number;
           branch_id: string | null;
+          cash_close_id: string | null;
           category: string;
           created_at: string;
           created_by: string | null;
@@ -346,6 +427,7 @@ export type Database = {
         Insert: {
           amount: number;
           branch_id?: string | null;
+          cash_close_id?: string | null;
           category: string;
           created_at?: string;
           created_by?: string | null;
@@ -358,6 +440,7 @@ export type Database = {
         Update: {
           amount?: number;
           branch_id?: string | null;
+          cash_close_id?: string | null;
           category?: string;
           created_at?: string;
           created_by?: string | null;
@@ -373,6 +456,13 @@ export type Database = {
             columns: ["branch_id"];
             isOneToOne: false;
             referencedRelation: "branches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "expenses_cash_close_id_fkey";
+            columns: ["cash_close_id"];
+            isOneToOne: false;
+            referencedRelation: "cash_closes";
             referencedColumns: ["id"];
           },
           {
@@ -710,6 +800,7 @@ export type Database = {
         Row: {
           amount: number;
           branch_id: string | null;
+          cash_close_id: string | null;
           gym_id: string;
           id: string;
           member_id: string | null;
@@ -725,6 +816,7 @@ export type Database = {
         Insert: {
           amount: number;
           branch_id?: string | null;
+          cash_close_id?: string | null;
           gym_id: string;
           id?: string;
           member_id?: string | null;
@@ -739,6 +831,7 @@ export type Database = {
         Update: {
           amount?: number;
           branch_id?: string | null;
+          cash_close_id?: string | null;
           gym_id?: string;
           id?: string;
           member_id?: string | null;
@@ -756,6 +849,13 @@ export type Database = {
             columns: ["branch_id"];
             isOneToOne: false;
             referencedRelation: "branches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payments_cash_close_id_fkey";
+            columns: ["cash_close_id"];
+            isOneToOne: false;
+            referencedRelation: "cash_closes";
             referencedColumns: ["id"];
           },
           {
@@ -1786,6 +1886,7 @@ export type Database = {
       };
       cancel_renewal: { Args: { request_id: string }; Returns: string };
       cancel_subscription_payment: { Args: { payment_id: string }; Returns: string };
+      cash_drawer: { Args: { at_branch?: string }; Returns: Json };
       check_in: {
         Args: { code: string };
         Returns: {
@@ -1814,6 +1915,40 @@ export type Database = {
           place: number;
           waiting: number;
         }[];
+      };
+      close_cash: {
+        Args: {
+          at_branch: string;
+          counted: number;
+          note?: string;
+          paid_out?: Json;
+          request_id?: string;
+          taken?: number;
+        };
+        Returns: {
+          branch_id: string;
+          cash_in: number;
+          closed_at: string;
+          closed_by: string | null;
+          counted: number;
+          difference: number | null;
+          expected: number;
+          gym_id: string;
+          id: string;
+          note: string;
+          opened_at: string;
+          opening: number;
+          paid_out: number;
+          payments: number;
+          request_id: string | null;
+          taken: number;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "cash_closes";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       create_gym: {
         Args: { gym_name: string; owner_name: string; owner_phone: string };

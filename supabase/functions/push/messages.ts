@@ -96,6 +96,13 @@ const en: Record<string, Words> = {
   renewalRejected: (d) => ({
     title: 'Renewal not confirmed',
     body: text(d.reason) ? `The front desk couldn't confirm your renewal: ${text(d.reason)}` : 'The front desk couldn\'t confirm your renewal.',
+  }),  cashShort: (d) => ({
+    title: 'Cash drawer short',
+    body: `${text(d.name, 80)} closed the cash${text(d.branch, 80) ? ` at ${text(d.branch, 80)}` : ''} and the count was less than expected. Open to see.`,
+  }),
+  cashOver: (d) => ({
+    title: 'Cash drawer over',
+    body: `${text(d.name, 80)} closed the cash${text(d.branch, 80) ? ` at ${text(d.branch, 80)}` : ''} and the count was more than expected. Open to see.`,
   }),
 };
 
@@ -144,6 +151,13 @@ const my: Record<string, Words> = {
   renewalRejected: (d) => ({
     title: 'သက်တမ်းတိုးမှု အတည်မပြုနိုင်ပါ',
     body: text(d.reason) ? `ကောင်တာမှ သင့်သက်တမ်းတိုးမှုကို အတည်မပြုနိုင်ပါ- ${text(d.reason)}` : 'ကောင်တာမှ သင့်သက်တမ်းတိုးမှုကို အတည်မပြုနိုင်ပါ။',
+  }),  cashShort: (d) => ({
+    title: 'ငွေအိတ် လိုနေသည်',
+    body: `${text(d.name, 80)} က${text(d.branch, 80) ? ` ${text(d.branch, 80)} တွင်` : ''} ငွေစာရင်း ပိတ်ရာ ရေတွက်ငွေ ရှိသင့်သည်ထက် နည်းနေပါသည်။ ဖွင့်ကြည့်ပါ။`,
+  }),
+  cashOver: (d) => ({
+    title: 'ငွေအိတ် ပိုနေသည်',
+    body: `${text(d.name, 80)} က${text(d.branch, 80) ? ` ${text(d.branch, 80)} တွင်` : ''} ငွေစာရင်း ပိတ်ရာ ရေတွက်ငွေ ရှိသင့်သည်ထက် များနေပါသည်။ ဖွင့်ကြည့်ပါ။`,
   }),
 };
 

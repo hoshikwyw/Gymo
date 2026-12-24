@@ -15,6 +15,7 @@ import WalletPayments from './WalletPayments';
 import TimetableEditor from './TimetableEditor';
 import Reports from './Reports';
 import Expenses from './Expenses';
+import CashDrawer from './CashDrawer';
 import Subscription from './Subscription';
 import Branches from './Branches';
 import { useIsOwner } from '../../store/session';
@@ -37,6 +38,7 @@ export default function OwnerTabs() {
         <Route path="/owner/dashboard" element={<Dashboard />} />
         <Route path="/owner/dashboard/report" element={<OwnerOnly><Reports /></OwnerOnly>} />
         <Route path="/owner/dashboard/expenses" element={<OwnerOnly><Expenses /></OwnerOnly>} />
+        <Route path="/owner/dashboard/cash" element={<CashDrawer />} />
         <Route path="/owner/members" element={<Members />} />
         <Route path="/owner/members/:id" element={<MemberDetail />} />
         <Route path="/owner/workouts" element={<OwnerOnly><Workouts /></OwnerOnly>} />

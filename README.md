@@ -98,6 +98,12 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
 - Expenses (owner only): costs by category for the whole gym or a branch (`expenses`), and monthly costs like rent
   and salaries (`recurring_expenses`) that a daily job (`gymo-monthly-expenses`) adds on their day. The monthly
   report shows profit, where the money went and the last six months (`profit_report`); a month downloads as CSV.
+- Cash drawer: at the end of a shift the front desk counts the drawer without seeing what it should hold
+  (`close_cash`), optionally note by note, entering what was paid out of it (added as expenses) and what is taken
+  out. The database works out what should be there: what was left last time plus the cash payments not yet taken
+  by a close (`payments.cash_close_id`), minus what was paid out. The desk then sees whether it matched; the owner
+  sees the drawer now (`cash_drawer`), every close (`cash_closes`) and the month's short and over, and gets a push
+  when a count does not match.
 - Offline front desk: with no internet, check-ins, renewals, training-session ticks and class marks are saved on
   the phone (`src/lib/outbox.ts`, localStorage `gymo-outbox`) and sent by themselves, in order, when it is back.
   Each carries a request id (`request_id` on `check_ins`, `payments`, `pt_sessions`), so a resend records it once,

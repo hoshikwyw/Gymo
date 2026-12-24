@@ -25,7 +25,7 @@ import { lastReminder, reminderLine } from '../../lib/reminder';
 import { daysLeft, formatMMK, formatWeekdayDate, isPaused, membershipStatus, membershipText, todayKey } from '../../lib/dates';
 import { useIsOwner } from '../../store/session';
 import UserAvatar from '../../components/UserAvatar';
-import { bell, chart, clock, coin, hourglass, memberCard, pauseCircle, receipt, turnstile } from '../../lib/icons';
+import { banknote, bell, chart, clock, coin, hourglass, memberCard, pauseCircle, receipt, turnstile } from '../../lib/icons';
 
 /** How far back an expired member still shows in "Renew soon", so owners can chase them. */
 const RECENTLY_EXPIRED_DAYS = 14;
@@ -121,8 +121,16 @@ export default function Dashboard() {
           ))}
         </div>
 
-        {isOwner && (
-          <IonList inset>
+        <IonList inset>
+          <IonItem routerLink="/owner/dashboard/cash" detail>
+            <IconTile slot="start" icon={banknote} tone="green" />
+            <IonLabel>
+              <h3>{t('cash.title')}</h3>
+              <p>{t(isOwner ? 'cash.linkHintOwner' : 'cash.linkHint')}</p>
+            </IonLabel>
+          </IonItem>
+          {isOwner && (
+            <>
             <IonItem routerLink="/owner/dashboard/report" detail>
               <IconTile slot="start" icon={chart} tone="orange" />
               <IonLabel>
@@ -137,8 +145,9 @@ export default function Dashboard() {
                 <p>{t('expenses.linkHint')}</p>
               </IonLabel>
             </IonItem>
-          </IonList>
-        )}
+            </>
+          )}
+        </IonList>
 
         <PendingRenewals />
         <TodayClasses />

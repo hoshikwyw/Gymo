@@ -281,6 +281,22 @@ export function createSeed(): Db {
   // Demo only (not in seed.sql, so the database tests keep exact numbers): three weeks of booked
   // classes marked came or missed, for the owner's report and a member's class record. Ko Htet often misses.
   const PAST_CLASS_PEOPLE = ['u_thiri', 'u_htet', 'u_naylin', 'u_sumyat', 'u_paing'];
+  // Demo only: Ma Hnin closed the cash drawer the last two evenings: 2,000 Ks short, then matched.
+  const evening = (daysAgo: number, hour = 21) => {
+    const d = addDays(now, -daysAgo);
+    d.setHours(hour, 0, 0, 0);
+    return d.toISOString();
+  };
+  db.cashCloses = [
+    {
+      id: 'cc_1', gymId: GYM, branchId: `br_${GYM}`, closedBy: 'u_hnin', openedAt: evening(2, 6), closedAt: evening(2), opening: 0,
+      cashIn: 95000, payments: 2, paidOut: 0, expected: 95000, counted: 93000, difference: -2000, taken: 80000, note: '',
+    },
+    {
+      id: 'cc_2', gymId: GYM, branchId: `br_${GYM}`, closedBy: 'u_hnin', openedAt: evening(2), closedAt: evening(1), opening: 13000,
+      cashIn: 50000, payments: 1, paidOut: 0, expected: 63000, counted: 63000, difference: 0, taken: 50000, note: '',
+    },
+  ];
   db.classBookings = [];
   for (let daysAgo = 1; daysAgo <= 21; daysAgo++) {
     const date = todayKey(addDays(now, -daysAgo));

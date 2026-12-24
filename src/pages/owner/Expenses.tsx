@@ -98,6 +98,7 @@ export default function Expenses() {
                   <p>
                     {formatDay(e.spentOn, lang)}{where(e.branchId)}
                     {e.recurringId && <> · <IonIcon icon={repeat} aria-hidden="true" className="inline-icon" />{t('expenses.monthlyMark')}</>}
+                    {e.cashCloseId && <> · {t('expenses.drawerMark')}</>}
                   </p>
                 </IonLabel>
                 <IonNote slot="end" className="expense-amount">{formatMMK(e.amount)}</IonNote>

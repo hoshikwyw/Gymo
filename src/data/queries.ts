@@ -103,6 +103,23 @@ export const useProfitReport = (month: string, branchId: string | null) => {
   return useQuery({ queryKey: ['profitReport', gymId, month, branchId], queryFn: () => api.profitReport(gymId!, month, branchId), enabled: !!gymId });
 };
 
+/** The cash drawer at a branch since its last close (the money in it for the owner only). */
+export const useCashDrawer = (branchId: string | null) => {
+  const gymId = useSession((s) => s.gymId);
+  const userId = useSession((s) => s.userId);
+  return useQuery({
+    queryKey: ['cashDrawer', gymId, userId, branchId], queryFn: () => api.cashDrawer(gymId!, userId!, branchId), enabled: !!gymId && !!userId,
+  });
+};
+/** A month's cash closes: all of them for the owner, the front desk's own for them. */
+export const useCashCloses = (month: string) => {
+  const gymId = useSession((s) => s.gymId);
+  const userId = useSession((s) => s.userId);
+  return useQuery({
+    queryKey: ['cashCloses', gymId, userId, month], queryFn: () => api.listCashCloses(gymId!, userId!, month), enabled: !!gymId && !!userId,
+  });
+};
+
 /** The personal training packs the gym sells. */
 export const usePtPackages = () => {
   const gymId = useSession((s) => s.gymId);

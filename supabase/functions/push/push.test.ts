@@ -35,6 +35,14 @@ test('a training session says who and how many are left', () => {
   assert.equal(body({ coach: '', left: 0 }), 'Your training session is ticked off. That was the last one in your pack.');
 });
 
+test('a cash count that does not match says who and where, never how much', () => {
+  const m = buildMessage({ kind: 'cashShort', data: { name: 'Ma Hnin', branch: 'Sanchaung', path: '/owner/dashboard/cash' }, lang: 'en' })!;
+  assert.equal(m.body, 'Ma Hnin closed the cash at Sanchaung and the count was less than expected. Open to see.');
+  assert.equal(m.path, '/owner/dashboard/cash');
+  assert.equal(buildMessage({ kind: 'cashOver', data: { name: 'Ma Hnin' }, lang: 'en' })!.body,
+    'Ma Hnin closed the cash and the count was more than expected. Open to see.');
+});
+
 test('the front-desk summary counts, and says nothing when there is nothing', () => {
   assert.equal(buildMessage({ kind: 'deskSummary', data: { ending: 1, ended: 0 }, lang: 'en' })!.body, '1 membership ends this week.');
   assert.equal(buildMessage({ kind: 'deskSummary', data: { ending: 3, ended: 2 }, lang: 'en' })!.body,

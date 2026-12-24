@@ -169,6 +169,8 @@ export interface Expense {
   note: string;
   /** The monthly cost it was added from, if any. */
   recurringId: string | null;
+  /** Paid out of the cash drawer: the cash close it was entered with. */
+  cashCloseId?: string | null;
   createdAt: string;
 }
 export type ExpenseInput = Pick<Expense, 'branchId' | 'category' | 'amount' | 'spentOn' | 'note'>;
@@ -194,6 +196,59 @@ export interface ProfitReport {
   byCategory: { category: ExpenseCategory; amount: number }[];
   /** With a branch chosen: what the whole gym spent that month, not split between branches. */
   shared: number;
+}
+
+/** Money paid out of the cash drawer during a shift. It is added as an expense. */
+export interface PaidOut {
+  category: ExpenseCategory;
+  amount: number;
+  note: string;
+}
+
+/** The front desk counting the cash drawer at the end of a shift. */
+export interface CashClose {
+  id: string;
+  gymId: string;
+  branchId: string;
+  closedBy: string | null;
+  /** The last close at this branch, or the start of the day for the first one. */
+  openedAt: string;
+  closedAt: string;
+  /** Left in the drawer by the last close. */
+  opening: number;
+  /** The cash payments this close took, and how many. */
+  cashIn: number;
+  payments: number;
+  paidOut: number;
+  /** opening + cashIn - paidOut */
+  expected: number;
+  counted: number;
+  /** counted - expected: below 0 is short, above 0 is over. */
+  difference: number;
+  /** Taken out of the drawer (to the owner or the bank); the rest stays for the next shift. */
+  taken: number;
+  note: string;
+  requestId?: string;
+}
+
+export interface CashCloseInput {
+  branchId?: string | null;
+  counted: number;
+  taken: number;
+  paidOut: PaidOut[];
+  note: string;
+  requestId?: string;
+}
+
+/** The drawer at a branch since its last close. The money in it only for the owner. */
+export interface CashDrawer {
+  branchId: string;
+  since: string;
+  closedBefore: boolean;
+  lastBy: string | null;
+  opening?: number;
+  cashIn?: number;
+  payments?: number;
 }
 
 /** A personal training pack the gym sells. */
@@ -308,6 +363,8 @@ export interface Payment {
   transactionNo?: string;
   /** Where it was paid. */
   branchId?: string | null;
+  /** Cash only: the cash close that counted it. Demo only (Supabase keeps it to itself). */
+  cashCloseId?: string | null;
 }
 
 export interface Exercise {
@@ -519,6 +576,7 @@ export interface Db {
   ptPacks?: PtPack[];
   ptSessions?: PtSession[];
   expenses?: Expense[];
+  cashCloses?: CashClose[];
   recurringExpenses?: RecurringExpense[];
   supportPhone?: string;
   /**

@@ -12,7 +12,7 @@ import { MONTH_OPTIONS } from '../lib/subscription';
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  Announcement, BodyLog, Branch, BranchInput, CheckIn, ClassBooking, ClassInput, ClassReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, BranchInput, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -219,6 +219,21 @@ function cleanExpense<T extends { branchId: string | null; category: string; amo
   return { ...input, note: input.note.trim() };
 }
 /** Like the database's daily run: this month's expense for each monthly cost whose day has come. */
+/** Where the next close at a branch starts, like private.cash_since() on Supabase. */
+function cashSince(db: Db, branchId: string) {
+  const closes = (db.cashCloses ?? []).filter((c) => c.branchId === branchId).sort((a, b) => a.closedAt.localeCompare(b.closedAt));
+  const last = closes.at(-1);
+  const startOfDay = new Date(new Date().setHours(0, 0, 0, 0)).toISOString();
+  const floorAt = closes[0]?.openedAt ?? startOfDay;
+  const open = db.payments.filter((p) => p.branchId === branchId && p.method === 'cash' && !p.cashCloseId && p.paidAt >= floorAt);
+  return {
+    openedAt: last?.closedAt ?? startOfDay,
+    opening: last ? last.counted - last.taken : 0,
+    lastBy: last?.closedBy ? db.users.find((u) => u.id === last.closedBy)?.name ?? null : null,
+    open,
+  };
+}
+
 function addDueExpenses(db: Db, gymId: string) {
   const today = todayKey();
   const month = `${today.slice(0, 7)}-01`;
@@ -684,6 +699,57 @@ export const mockApi = {
         shared: branchId ? (db.expenses ?? []).filter((e) => e.gymId === gymId && !e.branchId && e.spentOn.startsWith(month))
           .reduce((s, e) => s + e.amount, 0) : 0,
       };
+    }),
+
+  // ---------- Cash close ----------
+  /** The drawer at a branch since its last close. The money only for the owner: the front desk counts blind. */
+  cashDrawer: (gymId: string, userId: string, branchId?: string | null) =>
+    read((db): CashDrawer => {
+      const me = must(db.users.find((u) => u.id === userId && u.gymId === gymId && u.role !== 'member'), 'errors.notAllowed');
+      const branch = must(branchFor(db, gymId, branchId) ?? undefined, 'errors.invalidInput');
+      const s = cashSince(db, branch);
+      const base = { branchId: branch, since: s.openedAt, closedBefore: (db.cashCloses ?? []).some((c) => c.branchId === branch), lastBy: s.lastBy };
+      return me.role !== 'owner' ? base
+        : { ...base, opening: s.opening, cashIn: s.open.reduce((t, p) => t + p.amount, 0), payments: s.open.length };
+    }),
+
+  /** Closes the drawer: what was counted and taken out, and what was paid out of it (added as expenses). */
+  closeCash: (gymId: string, userId: string, input: CashCloseInput) =>
+    write((db): CashClose => {
+      const me = must(db.users.find((u) => u.id === userId && u.gymId === gymId && u.role !== 'member'), 'errors.notAllowed');
+      const done = input.requestId && db.cashCloses?.find((c) => c.requestId === input.requestId);
+      if (done) return done;
+      const branch = must(branchFor(db, gymId, input.branchId) ?? undefined, 'errors.invalidInput');
+      const whole = (n: number, max = 1_000_000_000) => Number.isInteger(n) && n >= 0 && n <= max;
+      if (!whole(input.counted) || !whole(input.taken) || input.taken > input.counted || input.note.length > 200 || input.paidOut.length > 10
+        || input.paidOut.some((x) => !whole(x.amount) || x.amount < 1 || !EXPENSE_CATEGORIES.includes(x.category) || x.note.length > 200)) {
+        throw new AppError('errors.invalidInput');
+      }
+      const s = cashSince(db, branch);
+      const cashIn = s.open.reduce((t, p) => t + p.amount, 0);
+      const paidOut = input.paidOut.reduce((t, x) => t + x.amount, 0);
+      const expected = s.opening + cashIn - paidOut;
+      const c: CashClose = {
+        id: id('cc'), gymId, branchId: branch, closedBy: me.id, openedAt: s.openedAt, closedAt: new Date().toISOString(),
+        opening: s.opening, cashIn, payments: s.open.length, paidOut, expected, counted: input.counted,
+        difference: input.counted - expected, taken: input.taken, note: input.note.trim(), requestId: input.requestId,
+      };
+      db.cashCloses = [...(db.cashCloses ?? []), c];
+      for (const p of s.open) p.cashCloseId = c.id;
+      db.expenses = [...(db.expenses ?? []), ...input.paidOut.map((x): Expense => ({
+        id: id('ex'), gymId, branchId: branch, category: x.category, amount: x.amount, spentOn: todayKey(), note: x.note.trim(),
+        recurringId: null, cashCloseId: c.id, createdAt: c.closedAt,
+      }))];
+      return c;
+    }),
+
+  /** A month's closes (yyyy-mm), newest first: all of them for the owner, their own for the front desk. */
+  listCashCloses: (gymId: string, userId: string, month: string) =>
+    read((db) => {
+      const me = must(db.users.find((u) => u.id === userId && u.gymId === gymId));
+      return (db.cashCloses ?? [])
+        .filter((c) => c.gymId === gymId && (me.role === 'owner' || c.closedBy === me.id) && todayKey(new Date(c.closedAt)).startsWith(month))
+        .sort((a, b) => b.closedAt.localeCompare(a.closedAt));
     }),
 
   // ---------- Personal training ----------
