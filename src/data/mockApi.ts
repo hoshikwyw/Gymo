@@ -12,7 +12,7 @@ import { MONTH_OPTIONS } from '../lib/subscription';
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  Announcement, BodyLog, Branch, BranchInput, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, BranchInput, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -254,6 +254,28 @@ export interface JoinInput {
   /** A friend's invite code from their link; an unknown one is ignored. */
   ref?: string | null;
 }
+
+/** Checks a type's name and prices like the database does. */
+function cleanType(db: Db, gymId: string, input: MembershipTypeInput, exceptId?: string) {
+  const name = input.name.trim();
+  const note = input.note.trim();
+  const months = input.prices.map((p) => p.months);
+  if (!name || name.length > 40 || note.length > 120 || input.prices.length < 1 || input.prices.length > 12
+    || new Set(months).size !== months.length
+    || input.prices.some((p) => !Number.isInteger(p.months) || p.months < 1 || p.months > 36
+      || !Number.isInteger(p.price) || p.price < 0 || p.price > 100_000_000)) throw new AppError('errors.invalidInput');
+  if ((db.membershipTypes ?? []).some((k) => k.gymId === gymId && k.active && k.id !== exceptId
+    && k.name.trim().toLowerCase() === name.toLowerCase())) throw new AppError('errors.typeNameTaken');
+  return { name, note: note || null, prices: [...input.prices].sort((a, b) => a.months - b.months) };
+}
+
+/** The price of `months` in a type (null: the gym's standard prices); undefined when not sold. */
+const typePrice = (db: Db, gymId: string, typeId: string | null | undefined, months: number) => {
+  const prices = typeId
+    ? db.membershipTypes?.find((k) => k.id === typeId && k.gymId === gymId && k.active)?.prices
+    : db.gyms.find((g) => g.id === gymId)?.pricing;
+  return prices?.find((p) => p.months === months)?.price;
+};
 
 /** Gives a member their invite code if they have none yet (demo data saved before referrals). */
 const referralCodeOf = (db: Db, user: User) => {
@@ -1241,12 +1263,18 @@ export const mockApi = {
     allowRepeat?: boolean;
     /** Where it was paid; default: the member's home branch. */
     branchId?: string | null;
+    /** The membership type; null/missing: the standard prices. */
+    typeId?: string | null;
   } & DeskOptions) =>
     write((db) => {
       const member = must(db.users.find((u) => u.id === memberId));
       // Saved offline and sent again: it was recorded the first time.
       if (input.requestId && db.payments.some((p) => p.requestId === input.requestId)) return member;
       const when = deskTime(input.at);
+      // A type of this gym; one taken off since is still accepted (it may have been sold offline).
+      if (input.typeId && !db.membershipTypes?.some((k) => k.id === input.typeId && k.gymId === member.gymId)) {
+        throw new AppError('errors.invalidInput');
+      }
       const transactionNo = input.method === 'cash' ? undefined
         : checkTransactionNo(db, member.gymId, input.method, input.transactionNo, input.allowRepeat);
       const current = member.membershipEnd ? new Date(member.membershipEnd) : new Date(0);
@@ -1256,6 +1284,7 @@ export const mockApi = {
         id: id('p'), gymId: member.gymId, memberId, amount: input.amount, method: input.method,
         months: input.months, paidAt: when.toISOString(), proof: input.proof, transactionNo,
         branchId: branchFor(db, member.gymId, input.branchId, member.branchId), requestId: input.requestId,
+        typeId: input.typeId ?? null,
       });
       afterMembershipPayment(db, member);
       return member;
@@ -1283,11 +1312,11 @@ export const mockApi = {
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))),
 
   /** A member sends a renewal paid by wallet: the gym's price for the months, a screenshot and the number. */
-  requestRenewal: (memberId: string, input: { months: number; method: PaymentMethod; proof?: string; transactionNo: string }) =>
+  requestRenewal: (memberId: string, input: { months: number; method: PaymentMethod; proof?: string; transactionNo: string; typeId?: string | null }) =>
     write((db): RenewalRequest => {
       const member = must(db.users.find((u) => u.id === memberId && u.role === 'member'));
       const gym = must(db.gyms.find((g) => g.id === member.gymId));
-      const price = gym.pricing.find((p) => p.months === input.months)?.price;
+      const price = typePrice(db, gym.id, input.typeId, input.months);
       if (!price || !(db.gymPayTo ?? []).some((a) => a.gymId === gym.id && a.method === input.method)) throw new AppError('errors.invalidInput');
       if (!input.proof) throw new AppError('errors.proofRequired');
       const no = checkTransactionNo(db, gym.id, input.method, input.transactionNo);
@@ -1299,7 +1328,7 @@ export const mockApi = {
       if (all.some((r) => r.memberId === memberId && r.status === 'pending')) throw new AppError('errors.renewalPending');
       const request: RenewalRequest = {
         id: id('rr'), gymId: gym.id, memberId, months: input.months, amount: price, method: input.method,
-        transactionNo: no, proof: input.proof, status: 'pending', createdAt: new Date().toISOString(),
+        transactionNo: no, proof: input.proof, status: 'pending', createdAt: new Date().toISOString(), typeId: input.typeId ?? null,
       };
       db.renewalRequests = [...all, request];
       return request;
@@ -1325,11 +1354,59 @@ export const mockApi = {
       db.payments.push({
         id: id('p'), gymId: r.gymId, memberId: member.id, amount: r.amount, method: r.method, months: r.months,
         paidAt: new Date().toISOString(), proof: r.proof, transactionNo: r.transactionNo,
-        branchId: branchFor(db, r.gymId, branchId, member.branchId),
+        branchId: branchFor(db, r.gymId, branchId, member.branchId), typeId: r.typeId ?? null,
       });
       afterMembershipPayment(db, member);
       Object.assign(r, { status: 'approved', decidedAt: new Date().toISOString() });
       return member;
+    }),
+
+  // ---------- Membership types ----------
+  listMembershipTypes: (gymId: string) =>
+    read((db): MembershipType[] => (db.membershipTypes ?? []).filter((k) => k.gymId === gymId)
+      .sort((a, b) => Number(b.active) - Number(a.active) || a.createdAt.localeCompare(b.createdAt))),
+
+  saveMembershipType: (gymId: string, input: MembershipTypeInput, typeId?: string) =>
+    write((db): MembershipType => {
+      const clean = cleanType(db, gymId, input, typeId);
+      if (typeId) {
+        const k = must(db.membershipTypes?.find((x) => x.id === typeId && x.gymId === gymId));
+        return Object.assign(k, clean, input.active === undefined ? {} : { active: input.active });
+      }
+      const k: MembershipType = { id: id('mt'), gymId, ...clean, active: true, createdAt: new Date().toISOString() };
+      db.membershipTypes = [...(db.membershipTypes ?? []), k];
+      return k;
+    }),
+
+  /** Deletes a type nobody paid for yet; otherwise takes it off so old payments keep it. */
+  removeMembershipType: (typeId: string) =>
+    write((db): 'deleted' | 'archived' => {
+      const k = must(db.membershipTypes?.find((x) => x.id === typeId));
+      if (db.payments.some((p) => p.typeId === typeId) || db.renewalRequests?.some((r) => r.typeId === typeId)) {
+        k.active = false;
+        return 'archived';
+      }
+      db.membershipTypes = db.membershipTypes!.filter((x) => x.id !== typeId);
+      return 'deleted';
+    }),
+
+  membershipTypeReport: (gymId: string, month: string, branchId?: string | null) =>
+    read((db): TypeReportRow[] => {
+      const rows = new Map<string, TypeReportRow & { who: Set<string> }>();
+      for (const p of db.payments) {
+        if (p.gymId !== gymId || p.months == null || !todayKey(new Date(p.paidAt)).startsWith(month)) continue;
+        if (branchId && p.branchId !== branchId) continue;
+        const key = p.typeId ?? '';
+        const row = rows.get(key) ?? {
+          typeId: p.typeId ?? null, name: p.typeId ? db.membershipTypes?.find((k) => k.id === p.typeId)?.name ?? null : null,
+          payments: 0, members: 0, amount: 0, who: new Set<string>(),
+        };
+        row.payments++; row.amount += p.amount;
+        if (p.memberId) row.who.add(p.memberId);
+        rows.set(key, row);
+      }
+      return [...rows.values()].map(({ who, ...r }) => ({ ...r, members: who.size }))
+        .sort((a, b) => b.amount - a.amount || (a.name ?? '').localeCompare(b.name ?? ''));
     }),
 
   // ---------- Bring a friend ----------

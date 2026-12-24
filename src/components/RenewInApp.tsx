@@ -5,7 +5,7 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../data/api';
-import { useGym, useGymPayTo, useMe, useRenewalRequests } from '../data/queries';
+import { useGym, useGymPayTo, useMe, useMembershipTypes, usePayments, useRenewalRequests } from '../data/queries';
 import type { PaymentMethod } from '../data/types';
 import { formatMMK, monthsText, timeAgo } from '../lib/dates';
 import { toast, useAction } from '../lib/notify';
@@ -13,6 +13,8 @@ import { cleanTransactionNo, isTransactionNo } from '../lib/transactionNo';
 import { clock, copy, phone as walletIcon } from '../lib/icons';
 import ChipButton from './ChipButton';
 import { ProofPicker } from './PaymentProof';
+import { TypePicker } from './MembershipTypes';
+import { pricesOf, typeToOffer } from '../lib/membershipTypes';
 
 
 
@@ -87,23 +89,28 @@ function RenewModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
   const { data: me } = useMe();
   const { data: accounts = [] } = useGymPayTo();
   const { run, busy } = useAction();
-  const pricing = gym?.pricing ?? [];
+  const { data: types = [] } = useMembershipTypes();
+  const { data: payments = [] } = usePayments(me?.id);
+  // undefined until the member picks one: then their own type is offered.
+  const [type, setType] = useState<string | null>();
+  const typeId = typeToOffer(type, payments, types);
+  const pricing = pricesOf(gym, types, typeId);
   const [months, setMonths] = useState<number>();
   const [method, setMethod] = useState<PaymentMethod>();
   const [proof, setProof] = useState<string>();
   const [number, setNumber] = useState('');
-  const chosenMonths = months ?? pricing[0]?.months;
+  const chosenMonths = months && pricing.some((p) => p.months === months) ? months : pricing[0]?.months;
   const chosenMethod = method ?? accounts[0]?.method;
   const price = pricing.find((p) => p.months === chosenMonths)?.price ?? 0;
 
-  const reset = () => { setMonths(undefined); setMethod(undefined); setProof(undefined); setNumber(''); };
+  const reset = () => { setType(undefined); setMonths(undefined); setMethod(undefined); setProof(undefined); setNumber(''); };
   const copyNo = (no: string) => run(() => navigator.clipboard.writeText(no), { success: 'renew.copied' });
 
   const send = async () => {
     if (!me || !chosenMonths || !chosenMethod) return;
     if (!proof) return void toast.warning(t('errors.proofRequired'));
     if (!isTransactionNo(cleanTransactionNo(number))) return void toast.warning(t('errors.transactionNo'));
-    const ok = await run(() => api.requestRenewal(me.id, { months: chosenMonths, method: chosenMethod, proof, transactionNo: number }), {
+    const ok = await run(() => api.requestRenewal(me.id, { months: chosenMonths, method: chosenMethod, proof, transactionNo: number, typeId }), {
       loading: 'toast.saving', success: 'renew.sent',
     });
     if (ok) onClose();
@@ -122,6 +129,7 @@ function RenewModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
       </IonHeader>
       <IonContent className="ion-padding renew-form">
         <div className="stack">
+          <TypePicker value={typeId} onChange={setType} />
           <div>
             <p className="card-title">{t('renew.how')}</p>
             <div className="chips">

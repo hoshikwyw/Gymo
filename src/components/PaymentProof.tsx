@@ -15,6 +15,7 @@ import { compressImage } from '../lib/image';
 import { runAction, toast, useAction } from '../lib/notify';
 import { cleanTransactionNo, isTransactionNo } from '../lib/transactionNo';
 import { useIsOwner } from '../store/session';
+import { useTypeName } from '../lib/membershipTypes';
 
 /** Phone screenshots are tall, and the small print (transaction number) must stay readable. */
 const shrink = (file: File) => compressImage(file, 1600, 0.75);
@@ -122,6 +123,7 @@ export function PaymentList({ payments, all, editable = false, nameOf }: {
 }) {
   const { t, i18n: { language: lang } } = useTranslation();
   const { run } = useAction();
+  const typeName = useTypeName();
   const picker = useRef<HTMLInputElement>(null);
   const target = useRef<string>(undefined);
   const [openId, setOpenId] = useState<string>();
@@ -156,6 +158,7 @@ export function PaymentList({ payments, all, editable = false, nameOf }: {
                 <p>
                   {nameOf && `${formatMMK(p.amount)} · `}
                   {t(`pay.${p.method}`)}
+                  {typeName(p.typeId) && ` · ${typeName(p.typeId)}`}
                   {!nameOf && ` · ${p.months ? t('members.months', { count: p.months }) : t('pt.paymentWhat', { count: p.ptSessions })}`}
                   {` · ${formatDate(p.paidAt, lang)}`}
                 </p>

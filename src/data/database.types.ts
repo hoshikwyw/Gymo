@@ -805,6 +805,45 @@ export type Database = {
           },
         ];
       };
+      membership_types: {
+        Row: {
+          active: boolean;
+          created_at: string;
+          gym_id: string;
+          id: string;
+          name: string;
+          note: string | null;
+          prices: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          created_at?: string;
+          gym_id?: string;
+          id?: string;
+          name: string;
+          note?: string | null;
+          prices: NonNullable<Json>;
+        };
+        Update: {
+          active?: boolean;
+          created_at?: string;
+          gym_id?: string;
+          id?: string;
+          name?: string;
+          note?: string | null;
+          prices?: NonNullable<Json>;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "membership_types_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       payments: {
         Row: {
           amount: number;
@@ -813,6 +852,7 @@ export type Database = {
           gym_id: string;
           id: string;
           member_id: string | null;
+          membership_type_id: string | null;
           method: Database["public"]["Enums"]["payment_method"];
           months: number | null;
           paid_at: string;
@@ -829,6 +869,7 @@ export type Database = {
           gym_id: string;
           id?: string;
           member_id?: string | null;
+          membership_type_id?: string | null;
           method: Database["public"]["Enums"]["payment_method"];
           months?: number | null;
           paid_at?: string;
@@ -844,6 +885,7 @@ export type Database = {
           gym_id?: string;
           id?: string;
           member_id?: string | null;
+          membership_type_id?: string | null;
           method?: Database["public"]["Enums"]["payment_method"];
           months?: number | null;
           paid_at?: string;
@@ -879,6 +921,13 @@ export type Database = {
             columns: ["member_id"];
             isOneToOne: false;
             referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payments_membership_type_id_fkey";
+            columns: ["membership_type_id"];
+            isOneToOne: false;
+            referencedRelation: "membership_types";
             referencedColumns: ["id"];
           },
         ];
@@ -1558,6 +1607,7 @@ export type Database = {
           gym_id: string;
           id: string;
           member_id: string;
+          membership_type_id: string | null;
           method: Database["public"]["Enums"]["payment_method"];
           months: number;
           note: string | null;
@@ -1575,6 +1625,7 @@ export type Database = {
           gym_id: string;
           id?: string;
           member_id: string;
+          membership_type_id?: string | null;
           method: Database["public"]["Enums"]["payment_method"];
           months: number;
           note?: string | null;
@@ -1591,6 +1642,7 @@ export type Database = {
           gym_id?: string;
           id?: string;
           member_id?: string;
+          membership_type_id?: string | null;
           method?: Database["public"]["Enums"]["payment_method"];
           months?: number;
           note?: string | null;
@@ -1619,6 +1671,13 @@ export type Database = {
             columns: ["member_id"];
             isOneToOne: false;
             referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "renewal_requests_membership_type_id_fkey";
+            columns: ["membership_type_id"];
+            isOneToOne: false;
+            referencedRelation: "membership_types";
             referencedColumns: ["id"];
           },
           {
@@ -2357,6 +2416,7 @@ export type Database = {
           visits_30d: number;
         }[];
       };
+      membership_type_report: { Args: { branch?: string; month: string }; Returns: Json };
       my_referrals: { Args: Record<PropertyKey, never>; Returns: Json };
       owner_check_in: {
         Args: { at_branch?: string; happened_at?: string; member_id: string; request_id?: string };
@@ -2455,6 +2515,7 @@ export type Database = {
       };
       reject_renewal: { Args: { reason: string; request_id: string }; Returns: string };
       remove_branch: { Args: { branch: string; move_to: string }; Returns: string };
+      remove_membership_type: { Args: { type_id: string }; Returns: string };
       remove_staff: { Args: { staff_id: string }; Returns: string };
       renew_membership: {
         Args: {
@@ -2463,6 +2524,7 @@ export type Database = {
           at_branch?: string;
           happened_at?: string;
           member_id: string;
+          membership_type?: string;
           method: Database["public"]["Enums"]["payment_method"];
           months: number;
           proof?: string;
@@ -2499,6 +2561,7 @@ export type Database = {
       };
       request_renewal: {
         Args: {
+          membership_type?: string;
           method: Database["public"]["Enums"]["payment_method"];
           months: number;
           proof: string;
@@ -2512,6 +2575,7 @@ export type Database = {
           gym_id: string;
           id: string;
           member_id: string;
+          membership_type_id: string | null;
           method: Database["public"]["Enums"]["payment_method"];
           months: number;
           note: string | null;

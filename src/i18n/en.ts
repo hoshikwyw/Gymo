@@ -346,7 +346,7 @@ const en = {
     col: {
       name: 'Name', phone: 'Phone', status: 'Status', ends: 'Membership ends', plan: 'Plan', goal: 'Goal', joined: 'Joined',
       app: 'Uses app', lastVisit: 'Last visit', visits30d: 'Visits (30 days)', totalPaid: 'Total paid (Ks)',
-      date: 'Date', amount: 'Amount (Ks)', method: 'Paid with', months: 'Months', proof: 'Screenshot', number: 'Transaction number',
+      date: 'Date', amount: 'Amount (Ks)', method: 'Paid with', months: 'Months', type: 'Membership type', proof: 'Screenshot', number: 'Transaction number',
       branch: 'Branch',
     },
   },
@@ -487,6 +487,20 @@ const en = {
     onlyOne: 'A membership works at every branch. Each branch has its own check-in QR.',
     home: 'Home branch', pick: 'Branch',
   },
+  types: {
+    title: 'Membership types', add: 'Add type', edit: 'Change type', type: 'Type',
+    none: 'Sell other kinds besides your prices above: Student, Couple, Morning only, Ladies, each with its own prices.',
+    standard: 'Standard', pick: 'Membership type', takenOff: 'taken off',
+    name: 'Name', nameHint: 'Student', note: 'Who it is for (optional)', noteHint: 'With a student card',
+    nameMissing: 'Give the type a name.', pricesInvalid: 'Each price needs months (1 to 36) and an amount.',
+    monthsTwice: 'Each number of months can have one price only.',
+    saved: 'Membership type saved.', broughtBack: 'The type is sold again.', bringBack: 'Sell it again',
+    remove: 'Remove type', removeTitle: 'Remove {{name}}?',
+    removeAsk: 'If members already paid for it, it is only taken off: their payments keep it.',
+    deleted: 'Membership type deleted.', archived: 'Taken off. Old payments keep it.',
+    reportTitle: 'Membership types', reportPayments: '{{count}} payments', reportPayments_one: '{{count}} payment',
+    reportMembers: '{{count}} members', reportMembers_one: '{{count}} member',
+  },
   referral: {
     title: 'Bring a friend',
     offer: 'Get {{count}} free days for each friend who joins with your code and pays.',
@@ -574,6 +588,7 @@ const en = {
     },
   },
   errors: {
+    typeNameTaken: 'There is already a membership type with this name.',
     referralLocked: 'Free days were already given for this friend, so who brought them cannot change.',
     referralTooLate: 'Too late to change: this member paid more than once, or over 7 days ago.',
     renewalPending: 'You already sent a renewal. Wait for the front desk, or take it back first.',

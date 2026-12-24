@@ -283,6 +283,17 @@ export function createSeed(): Db {
   // Demo only (not in seed.sql, so the database tests keep exact numbers): three weeks of booked
   // classes marked came or missed, for the owner's report and a member's class record. Ko Htet often misses.
   const PAST_CLASS_PEOPLE = ['u_thiri', 'u_htet', 'u_naylin', 'u_sumyat', 'u_paing'];
+  // Demo only: two membership types besides the standard prices.
+  db.membershipTypes = [
+    {
+      id: 'mt_student', gymId: GYM, name: 'Student', note: 'With a student card', active: true, createdAt: iso(-60),
+      prices: [{ months: 1, price: 35000 }, { months: 3, price: 95000 }],
+    },
+    {
+      id: 'mt_morning', gymId: GYM, name: 'Morning only', note: 'Before 12 noon', active: true, createdAt: iso(-50),
+      prices: [{ months: 1, price: 40000 }, { months: 3, price: 110000 }],
+    },
+  ];
   // Demo only: Nay Lin came with Ma Thiri's invite; his first payment gave her 7 free days.
   db.referralRewards = [
     { id: 'rr_naylin', gymId: GYM, referrerId: 'u_thiri', friendId: 'u_naylin', days: 7, paymentId: 'p4', createdAt: iso(-10) },

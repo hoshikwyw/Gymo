@@ -19,6 +19,7 @@ import StaffCard from './StaffCard';
 import GymPayToCard from './GymPayToCard';
 import PtPackagesCard from './PtPackagesCard';
 import { ReferralSettingCard } from '../../components/Referrals';
+import { MembershipTypesCard } from '../../components/MembershipTypes';
 import GymModal from '../../components/GymModal';
 import { useShareGymCode } from '../../lib/shareGymCode';
 import { useSetupStore, useSetupSteps } from '../../lib/setup';
@@ -166,6 +167,7 @@ export default function OwnerMore() {
                 </div>
               ))}
             </div>
+            {isOwner && <MembershipTypesCard gymId={gym.id} />}
             {isOwner && <GymPayToCard gymId={gym.id} />}
             {isOwner && <PtPackagesCard gymId={gym.id} />}
             {isOwner && <ReferralSettingCard gym={gym} />}

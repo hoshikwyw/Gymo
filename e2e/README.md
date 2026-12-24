@@ -49,6 +49,7 @@ its member ids.
 | `gym/renew-in-app` | Wallet accounts, a member renewing in the app, the front desk confirming or turning it down |
 | `gym/class-booking` | Booking a class spot, the waiting list, the front desk's list of who is coming |
 | `gym/expenses` | Adding, changing and deleting expenses, a monthly cost, the CSV, profit in the report |
+| `gym/membership-types` | Adding types (a repeated name refused), renewing a member as a Student at its price, the type on her page and payments and offered next time, the types in in-app renewal, taking off a used type and deleting an unused one, income by type in the report |
 | `gym/referrals` | A member's friend code and free days, joining with an invite link, the friend's first payment rewarding the member, "Brought by" locked after that and picked when adding a member, the owner's reward setting and report |
 | `gym/shop` | Selling for cash and KBZPay, a sale taken back, a sale offline, adding and restocking products, shop sales in the drawer and report |
 | `gym/cash-drawer` | Closing the cash drawer: a blind count by notes, money paid out and taken out, the owner's view, a short count |

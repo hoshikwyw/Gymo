@@ -11,6 +11,7 @@ import { saveTextFile, type SaveResult } from '../../lib/exportFile';
 import { useAction } from '../../lib/notify';
 import { coin, download, info, people } from '../../lib/icons';
 import { useBranchView } from '../../lib/branches';
+import { useTypeName } from '../../lib/membershipTypes';
 
 type Period = 'thisMonth' | 'lastMonth' | 'thisYear' | 'all';
 const PERIODS: Period[] = ['thisMonth', 'lastMonth', 'thisYear', 'all'];
@@ -35,6 +36,7 @@ function period(p: Period, now = new Date()) {
 /** Owner page: members and payments as CSV files for Excel or Google Sheets. */
 export default function ExportData() {
   const { t } = useTranslation();
+  const typeName = useTypeName();
   const { data: members = [] } = useMembers();
   const { data: payments = [] } = usePayments();
   const { data: plans = [] } = usePlans();
@@ -78,10 +80,11 @@ export default function ExportData() {
       const rows = [...chosen].sort((a, b) => a.paidAt.localeCompare(b.paidAt)).map((p) => withBranch([
         day(p.paidAt), name(p)?.name ?? t('export.removedMember'), name(p)?.phone ?? '',
         p.amount, t(`pay.${p.method}`), p.months ?? t('pt.paymentWhat', { count: p.ptSessions }),
+        p.months == null ? '' : typeName(p.typeId) ?? t('types.standard'),
         p.method === 'cash' ? '' : t(p.proof ? 'common.yes' : 'common.no'),
         p.transactionNo ? { code: p.transactionNo } : '',
       ], p.branchId));
-      const header = branchHeader(['date', 'name', 'phone', 'amount', 'method', 'months', 'proof', 'number']).map((c) => t(`export.col.${c}`));
+      const header = branchHeader(['date', 'name', 'phone', 'amount', 'method', 'months', 'type', 'proof', 'number']).map((c) => t(`export.col.${c}`));
       return saveTextFile(`gymo-payments-${range.name}.csv`, toCsv(header, rows));
     }, { loading: 'export.preparing', success: doneMessage });
 

@@ -71,6 +71,33 @@ export interface RenewalRequest {
   note?: string;
   createdAt: string;
   decidedAt?: string;
+  /** The membership type the member chose; null/missing: the gym's standard prices. */
+  typeId?: string | null;
+}
+
+/**
+ * A named kind of membership with its own prices: Student, Couple, Morning only. The gym's own
+ * prices (Gym.pricing) are the "Standard" type and have no row.
+ */
+export interface MembershipType {
+  id: string;
+  gymId: string;
+  name: string;
+  /** Who it is for: "With a student card". */
+  note: string | null;
+  prices: PricingOption[];
+  /** False: taken off; old payments keep it. */
+  active: boolean;
+  createdAt: string;
+}
+export interface MembershipTypeInput { name: string; note: string; prices: PricingOption[]; active?: boolean }
+/** One row of the month's membership income by type; typeId null: the standard prices. */
+export interface TypeReportRow {
+  typeId: string | null;
+  name: string | null;
+  payments: number;
+  members: number;
+  amount: number;
 }
 
 /** A payment the owner sent to Gymo, waiting for Gymo to confirm it, or done. */
@@ -452,6 +479,8 @@ export interface Payment {
   branchId?: string | null;
   /** Cash only: the cash close that counted it. Demo only (Supabase keeps it to itself). */
   cashCloseId?: string | null;
+  /** Membership payments: the type it was sold as; null/missing: the gym's standard prices. */
+  typeId?: string | null;
 }
 
 export interface Exercise {
@@ -667,6 +696,7 @@ export interface Db {
   products?: Product[];
   sales?: Sale[];
   referralRewards?: ReferralReward[];
+  membershipTypes?: MembershipType[];
   recurringExpenses?: RecurringExpense[];
   supportPhone?: string;
   /**

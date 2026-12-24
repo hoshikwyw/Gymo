@@ -16,6 +16,7 @@ import { useSession } from '../../store/session';
 import BranchPicker from '../../components/BranchPicker';
 import UserAvatar from '../../components/UserAvatar';
 import { ReferralReportCard } from '../../components/Referrals';
+import { TypeReportCard } from '../../components/MembershipTypes';
 import { useBranchView } from '../../lib/branches';
 import { arrowDown, arrowUp, chevronLeft, chevronRight, people, personAdd, receipt, turnstile } from '../../lib/icons';
 
@@ -74,6 +75,7 @@ export default function Reports() {
         ) : (
           <div style={{ opacity: isFetching && report.month !== month ? 0.5 : 1 }}>
             <IncomeCard report={report} />
+            <TypeReportCard month={month} branch={branch} />
             <ProfitCard month={month} branch={branch} />
             <VisitsCards report={report} lang={lang} />
             <ShopCard month={month} branch={branch} />

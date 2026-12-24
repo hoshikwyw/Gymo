@@ -104,6 +104,12 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
   "Shop stock" expense (`restock_product`). Cash sales go into the cash drawer count, sales into profit, and the
   monthly report shows the best sellers (`shop_report`). The owner gets a push when something runs low. Stock is
   kept for the whole gym, not per branch.
+- Membership types: besides the gym's own prices by months ("Standard", `gyms.pricing`), the owner adds named
+  types with their own prices (`membership_types`: Student, Couple, Morning only). The desk picks the type when
+  renewing (`renew_membership(membership_type)`), a member when renewing in the app (`request_renewal`, priced
+  from the type), and each payment keeps it (`payments.membership_type_id`). A member's type is that of their latest
+  membership payment. A type that was paid for is taken off instead of deleted (`remove_membership_type`). The
+  owner sees income by type in the monthly report (`membership_type_report`) and in the payments CSV.
 - Bring a friend: every member has a friend code (`profiles.referral_code`) to share; a friend types it when
   joining, or opens `/welcome?mode=join&code=POWER1&ref=K7Q2MP`, or the front desk picks "Brought by" when adding
   them (`referred_by`, changeable with `set_referrer` until 7 days after their first payment). When the friend pays

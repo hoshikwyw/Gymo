@@ -14,10 +14,12 @@ import { formatDate, formatMMK, monthsText, timeAgo } from '../lib/dates';
 import { useAction } from '../lib/notify';
 import { checkCircle, info } from '../lib/icons';
 import UserAvatar from './UserAvatar';
+import { useTypeName } from '../lib/membershipTypes';
 
 /** Home for the owner and front desk: renewals members sent from the app, waiting to be checked. */
 export function PendingRenewals() {
   const { t } = useTranslation();
+  const typeName = useTypeName();
   const { data: requests = [] } = useRenewalRequests(true);
   const { data: members = [] } = useMembers();
   const [open, setOpen] = useState<RenewalRequest | null>(null);
@@ -34,7 +36,7 @@ export function PendingRenewals() {
             <UserAvatar slot="start" id={r.memberId} />
             <IonLabel>
               <h3>{nameOf(r.memberId)}</h3>
-              <p>{monthsText(r.months)} · {formatMMK(r.amount)} · {t(`pay.${r.method}`)}</p>
+              <p>{typeName(r.typeId) && `${typeName(r.typeId)} · `}{monthsText(r.months)} · {formatMMK(r.amount)} · {t(`pay.${r.method}`)}</p>
             </IonLabel>
             <IonNote slot="end">{timeAgo(r.createdAt)}</IonNote>
           </IonItem>
@@ -48,6 +50,7 @@ export function PendingRenewals() {
 /** The screenshot and number next to each other, then Confirm (renews) or Turn down (with a reason). */
 function ReviewModal({ request, name, onClose }: { request: RenewalRequest | null; name: string; onClose: () => void }) {
   const { t, i18n: { language } } = useTranslation();
+  const typeName = useTypeName();
   const { run, busy } = useAction();
   const [presentAlert] = useIonAlert();
   const { at } = useBranchView();
@@ -97,6 +100,7 @@ function ReviewModal({ request, name, onClose }: { request: RenewalRequest | nul
               <strong className="renewal-name">{name}</strong>
             </div>
             <dl className="renewal-facts">
+              {typeName(request.typeId) && <><dt>{t('types.type')}</dt><dd>{typeName(request.typeId)}</dd></>}
               <dt>{t('renew.months')}</dt><dd>{monthsText(request.months)}</dd>
               <dt>{t('renew.amount')}</dt><dd>{formatMMK(request.amount)}</dd>
               <dt>{t('members.method')}</dt><dd>{t(`pay.${request.method}`)}</dd>

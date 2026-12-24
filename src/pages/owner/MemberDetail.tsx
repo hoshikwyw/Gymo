@@ -19,9 +19,11 @@ import { api } from '../../data/api';
 import ClassRecord from '../../components/ClassRecord';
 import { PtFrontDesk } from '../../components/PersonalTraining';
 import { ReferralDesk } from '../../components/Referrals';
-import { useCheckIns, useGym, useGymUsers, useMember, useMemberWorkoutLogs, usePayments, usePlans, useReminders } from '../../data/queries';
+import { TypePicker } from '../../components/MembershipTypes';
+import { latestTypeId, pricesOf, typeToOffer, useTypeName } from '../../lib/membershipTypes';
+import { useCheckIns, useGym, useGymUsers, useMember, useMemberWorkoutLogs, useMembershipTypes, usePayments, usePlans, useReminders } from '../../data/queries';
 import { lastReminder, reminderLine } from '../../lib/reminder';
-import type { PaymentMethod, User } from '../../data/types';
+import type { Payment, PaymentMethod, User } from '../../data/types';
 import { addMonths, formatDate, formatMMK, membershipStatus, membershipText, todayKey } from '../../lib/dates';
 import { useAction } from '../../lib/notify';
 import { actionText, useDeskAction, useOnline, useWaitingFor } from '../../lib/outbox';
@@ -44,6 +46,7 @@ export default function MemberDetail() {
   // Its own hook: one hook shows one alert at a time, and the confirm alert is still closing when the code arrives.
   const [presentCode] = useIonAlert();
   const { data: member, isPending, error, refetch } = useMember(id);
+  const typeName = useTypeName();
   const { data: plans = [] } = usePlans();
   const { data: payments = [] } = usePayments(id);
   const { data: checkIns = [] } = useCheckIns();
@@ -171,6 +174,7 @@ export default function MemberDetail() {
             <div className="card">
               <div className="row">
                 <p className="card-title" style={{ margin: 0 }}>{t('members.membership')}</p>
+                {typeName(latestTypeId(payments)) && <span className="type-tag">{typeName(latestTypeId(payments))}</span>}
                 <span className="spacer" />
                 <StatusBadge end={member.membershipEnd} pausedUntil={member.pausedUntil} />
               </div>
@@ -319,7 +323,7 @@ export default function MemberDetail() {
               <div style={{ height: 40 }} />
             )}
 
-            <RenewModal member={member} isOpen={renewing} onClose={() => setRenewing(false)} />
+            <RenewModal member={member} payments={payments} isOpen={renewing} onClose={() => setRenewing(false)} />
             <ReminderModal member={reminding ? member : null} onClose={() => setReminding(false)} />
           </>
         )}
@@ -328,14 +332,20 @@ export default function MemberDetail() {
   );
 }
 
-function RenewModal({ member, isOpen, onClose }: { member: User; isOpen: boolean; onClose: () => void }) {
+function RenewModal({ member, payments, isOpen, onClose }: { member: User; payments: Payment[]; isOpen: boolean; onClose: () => void }) {
   const { t, i18n: { language: lang } } = useTranslation();
   const { data: gym } = useGym();
+  const { data: types = [] } = useMembershipTypes();
+  // undefined until the desk picks one: then the member's own type is offered.
+  const [type, setType] = useState<string | null>();
+  const typeId = typeToOffer(type, payments, types);
   const { send, busy } = useDeskAction();
   const online = useOnline();
   const { at } = useBranchView();
-  const pricing = gym?.pricing ?? [];
-  const [months, setMonths] = useState(1);
+  const pricing = pricesOf(gym, types, typeId);
+  const [pickedMonths, setMonths] = useState(1);
+  // A type may not sell the months picked before: then its first price.
+  const months = pricing.some((p) => p.months === pickedMonths) ? pickedMonths : pricing[0]?.months ?? pickedMonths;
   const [amount, setAmount] = useState<number | null>(null);
   const [method, setMethod] = useState<PaymentMethod>('cash');
   const [proof, setProof] = useState<string>();
@@ -358,7 +368,7 @@ function RenewModal({ member, isOpen, onClose }: { member: User; isOpen: boolean
     const answer = wallet && navigator.onLine ? await check(member.gymId, method, number) : 'new';
     if (!answer) return;
     const ok = await send<User>({
-      kind: 'renew', memberId: member.id, months, amount: shownAmount, method,
+      kind: 'renew', memberId: member.id, months, amount: shownAmount, method, typeId,
       transactionNo: wallet ? number : undefined, allowRepeat: answer === 'repeat', branchId: at,
       ...(wallet && navigator.onLine && proof ? { proof } : {}),
     }, {
@@ -367,6 +377,7 @@ function RenewModal({ member, isOpen, onClose }: { member: User; isOpen: boolean
     });
     if (ok) {
       setAmount(null);
+      setType(undefined);
       forget();
       onClose();
     }
@@ -390,6 +401,7 @@ function RenewModal({ member, isOpen, onClose }: { member: User; isOpen: boolean
       </IonHeader>
       <IonContent className="ion-padding">
         <div className="stack">
+          <TypePicker value={typeId} onChange={(id) => { setType(id); setAmount(null); }} />
           <div className="chips">
             {pricing.map((p) => (
               <ChipButton

@@ -12,7 +12,7 @@ import { addDays, todayKey } from '../lib/dates';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  Announcement, BodyLog, Branch, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
   PayTo, PlanId, Reminder, RenewalRequest, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -127,7 +127,11 @@ const fromClass = (c: ClassInput) => ({
 const toRenewal = (r: Row<'renewal_requests'>): RenewalRequest => ({
   id: r.id, gymId: r.gym_id, memberId: r.member_id, months: r.months, amount: r.amount, method: r.method,
   transactionNo: r.transaction_no, proof: r.proof_path, status: r.status as RenewalRequest['status'],
-  note: r.note ?? undefined, createdAt: r.created_at, decidedAt: r.decided_at ?? undefined,
+  note: r.note ?? undefined, createdAt: r.created_at, decidedAt: r.decided_at ?? undefined, typeId: r.membership_type_id,
+});
+
+const toMembershipType = (r: Row<'membership_types'>): MembershipType => ({
+  id: r.id, gymId: r.gym_id, name: r.name, note: r.note, prices: r.prices as unknown as PricingOption[], active: r.active, createdAt: r.created_at,
 });
 
 const toBooking = (r: Row<'class_bookings'>): ClassBooking => ({
@@ -182,7 +186,7 @@ const toPlan = (r: Row<'plans'>): WorkoutPlan => ({
 
 const toPayment = (r: Row<'payments'>): Payment => ({
   id: r.id, gymId: r.gym_id, memberId: r.member_id, amount: r.amount, method: r.method, months: r.months ?? undefined, ptSessions: r.pt_sessions ?? undefined, paidAt: r.paid_at,
-  proof: r.proof_path ?? undefined, transactionNo: r.transaction_no ?? undefined, branchId: r.branch_id,
+  proof: r.proof_path ?? undefined, transactionNo: r.transaction_no ?? undefined, branchId: r.branch_id, typeId: r.membership_type_id,
 });
 
 const toWorkoutLog = (r: Row<'workout_logs'>): WorkoutLog => ({
@@ -586,6 +590,33 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
     shopReport: async (_gymId, month, branchId) =>
       (await q(sb.rpc('shop_report', { month: `${month}-01`, branch: branchId ?? undefined }))) as unknown as ShopReport,
 
+    // ---------- Membership types ----------
+    listMembershipTypes: async (gymId) =>
+      (await q(sb.from('membership_types').select('*').eq('gym_id', gymId).order('active', { ascending: false }).order('created_at')))
+        .map(toMembershipType),
+
+    saveMembershipType: async (gymId, input, typeId) => {
+      const prices = [...input.prices].sort((a, b) => a.months - b.months);
+      const row = { name: input.name.trim(), note: input.note.trim() || null, prices: json(prices) };
+      try {
+        return toMembershipType(await q(typeId
+          ? sb.from('membership_types').update({ ...row, ...(input.active === undefined ? {} : { active: input.active }) }).eq('id', typeId).select().single()
+          : sb.from('membership_types').insert({ ...row, gym_id: gymId }).select().single()));
+      } catch (e) {
+        // The only unique rule on types is the name (see toAppError: 23505).
+        throw e instanceof AppError && e.message === 'errors.phoneTaken' ? new AppError('errors.typeNameTaken') : e;
+      }
+    },
+
+    removeMembershipType: async (typeId) =>
+      (await q(sb.rpc('remove_membership_type', { type_id: typeId }))) as 'deleted' | 'archived',
+
+    membershipTypeReport: async (_gymId, month, branchId) => {
+      const rows = (await q(sb.rpc('membership_type_report', { month: `${month}-01`, branch: branchId ?? undefined }))) as unknown as
+        { type_id: string | null; name: string | null; payments: number; members: number; amount: number }[];
+      return rows.map((r): TypeReportRow => ({ typeId: r.type_id, name: r.name, payments: r.payments, members: r.members, amount: r.amount }));
+    },
+
     // ---------- Bring a friend ----------
     setReferrer: async (memberId, referrerId) =>
       toUser(await q(sb.rpc('set_referrer', { member: memberId, referrer: referrerId as string }).single())), // null clears it
@@ -742,7 +773,7 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
         return toUser(await q(sb.rpc('renew_membership', {
           member_id: memberId, months: input.months, amount: input.amount, method: input.method, proof,
           transaction_no: input.transactionNo, allow_repeat: input.allowRepeat, at_branch: input.branchId ?? undefined,
-          request_id: input.requestId, happened_at: input.at,
+          request_id: input.requestId, happened_at: input.at, membership_type: input.typeId ?? undefined,
         }).single()));
       } catch (e) {
         removePhoto(proof);
@@ -813,6 +844,7 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
       try {
         return toRenewal(await q(sb.rpc('request_renewal', {
           months: input.months, method: input.method, proof, transaction_no: input.transactionNo,
+          membership_type: input.typeId ?? undefined,
         }).single()));
       } catch (e) {
         removePhoto(proof);

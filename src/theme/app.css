@@ -1543,3 +1543,37 @@ html.lang-my .auth-form .form-group ion-input, html.lang-my ion-input.input-fill
   gap: 8px;
 }
 .referral-friends li { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+
+/* ---------- Membership types ---------- */
+.type-picker .card-title { margin-bottom: 6px; }
+.type-note { margin: 6px 0 0; }
+.type-tag {
+  margin-left: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: var(--fs-small, 14px);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--ion-color-primary) 14%, transparent);
+  color: var(--ion-color-primary);
+}
+.type-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  border-top: 0.55px solid var(--ion-color-step-150, rgba(127, 127, 127, 0.25));
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.type-row:first-of-type { margin-top: 8px; }
+.type-row.off { opacity: 0.6; }
+.type-row-text { flex: 1; display: grid; gap: 2px; }
+.type-row-prices { font-size: var(--fs-small, 14px); }
+.type-report ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.type-report li { display: grid; gap: 4px; }
+.type-report-bar { height: 6px; border-radius: 3px; background: var(--ion-color-step-100, rgba(127, 127, 127, 0.15)); overflow: hidden; }
+.type-report-bar > span { display: block; height: 100%; border-radius: 3px; background: var(--ion-color-primary); }

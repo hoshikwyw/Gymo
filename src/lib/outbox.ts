@@ -25,6 +25,8 @@ export type DeskAction =
   | {
     kind: 'renew'; memberId: string; months: number; amount: number; method: PaymentMethod;
     transactionNo?: string; allowRepeat?: boolean; branchId?: string | null;
+    /** The membership type; null/missing: the standard prices. */
+    typeId?: string | null;
     /** Only sent when online: a screenshot is too big to keep on the phone, it can be added later. */
     proof?: string;
   }

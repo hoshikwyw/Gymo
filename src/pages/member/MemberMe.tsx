@@ -16,6 +16,7 @@ import { useGym, useMe, useMyCheckIns, usePayments, useWorkoutLogs } from '../..
 import { formatDate, membershipText } from '../../lib/dates';
 import UserAvatar from '../../components/UserAvatar';
 import { edit } from '../../lib/icons';
+import { latestTypeId, useTypeName } from '../../lib/membershipTypes';
 
 /** Member "Me" tab: profile, membership and payments, stats, gym contact, settings. */
 export default function MemberMe() {
@@ -27,6 +28,8 @@ export default function MemberMe() {
   const { data: logs = [] } = useWorkoutLogs();
   const { data: checkIns = [] } = useMyCheckIns();
   const [editing, setEditing] = useState(false);
+  const typeName = useTypeName();
+  const myType = typeName(latestTypeId(payments));
 
   return (
     <IonPage>
@@ -63,6 +66,7 @@ export default function MemberMe() {
             <div className="card">
               <div className="row">
                 <p className="card-title" style={{ margin: 0 }}>{t('members.membership')}</p>
+                {myType && <span className="type-tag">{myType}</span>}
                 <span className="spacer" />
                 <StatusBadge end={me.membershipEnd} pausedUntil={me.pausedUntil} />
               </div>
