@@ -89,11 +89,11 @@ await p.screenshot({ path: `${out}/pt-member.png` });
 // ---- the owner's report
 await login('09 123 456 789', false);
 await go('/owner/dashboard/report', 2500);
-const report = clean(await p.locator('.pt-report').innerText());
+const report = clean(await p.locator('.training-report').innerText());
 console.log('training report:', report);
 expect(report.includes('Ko Zaw') && /packs? sold/.test(report), 'the report shows the coach\'s sessions and sales');
 expect(report.includes('paid sessions still to give'), 'and the sessions still owed');
-await p.locator('.pt-report').scrollIntoViewIfNeeded();
+await p.locator('.training-report').scrollIntoViewIfNeeded();
 await p.screenshot({ path: `${out}/pt-report.png` });
 
 console.log('errors:', errors);

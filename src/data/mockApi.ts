@@ -12,7 +12,7 @@ import { MONTH_OPTIONS } from '../lib/subscription';
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  Announcement, BodyLog, Branch, BranchInput, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, BranchInput, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -249,7 +249,42 @@ function addDueExpenses(db: Db, gymId: string) {
   }
 }
 
-export interface JoinInput { code: string; name: string; phone: string; password: string }
+export interface JoinInput {
+  code: string; name: string; phone: string; password: string;
+  /** A friend's invite code from their link; an unknown one is ignored. */
+  ref?: string | null;
+}
+
+/** Gives a member their invite code if they have none yet (demo data saved before referrals). */
+const referralCodeOf = (db: Db, user: User) => {
+  if (!user.referralCode) {
+    let c = newCode();
+    while (db.users.some((u) => u.referralCode === c)) c = newCode();
+    user.referralCode = c;
+  }
+  return user.referralCode;
+};
+
+/** Like private.grant_referral: the member who brought `friend` gets the gym's free days, once. */
+function grantReferral(db: Db, friend: User, paymentId: string) {
+  const rewards = (db.referralRewards ??= []);
+  if (!friend.referredBy || rewards.some((r) => r.friendId === friend.id)) return;
+  const days = db.gyms.find((g) => g.id === friend.gymId)?.referralDays ?? 0;
+  const by = db.users.find((u) => u.id === friend.referredBy && u.gymId === friend.gymId && u.role === 'member');
+  if (!days || !by) return;
+  rewards.push({ id: id('rr'), gymId: friend.gymId, referrerId: by.id, friendId: friend.id, days, paymentId, createdAt: new Date().toISOString() });
+  const end = by.membershipEnd && new Date(by.membershipEnd) > new Date() ? new Date(by.membershipEnd) : new Date();
+  by.membershipEnd = addDays(end, days).toISOString();
+}
+
+const membershipPayments = (db: Db, memberId: string) =>
+  db.payments.filter((p) => p.memberId === memberId && p.months != null).sort((a, b) => a.paidAt.localeCompare(b.paidAt));
+
+/** After a membership payment: the first one rewards whoever brought the member. */
+function afterMembershipPayment(db: Db, member: User) {
+  const paid = membershipPayments(db, member.id);
+  if (paid.length === 1) grantReferral(db, member, paid[0].id);
+}
 export interface CreateGymInput { gymName: string; name: string; phone: string; password: string }
 /** Tables whose changes other people need to see right away. */
 export type LiveTable = 'posts' | 'comments' | 'post_likes' | 'announcements' | 'check_ins';
@@ -299,15 +334,22 @@ export const mockApi = {
       if (!gym) throw new AppError('errors.invalidCode');
       // The owner may have added this phone as a member or as front-desk staff.
       const added = db.users.find((u) => u.gymId === gym.id && u.role !== 'owner' && samePhone(u.phone, input.phone));
+      const ref = input.ref?.trim().toUpperCase();
+      const broughtBy = ref ? db.users.find((u) => u.gymId === gym.id && u.role === 'member' && u.referralCode === ref) : undefined;
       if (added) {
         delete added.accountDeleted;
         added.appLinked = true;
+        // Someone the front desk added: remember the friend only if nobody was set and nothing was paid yet.
+        if (broughtBy && broughtBy.id !== added.id && added.role === 'member' && !added.referredBy
+          && membershipPayments(db, added.id).length === 0) added.referredBy = broughtBy.id;
         return added;
       }
       const user: User = {
         id: id('u'), gymId: gym.id, role: 'member', name: input.name.trim(), phone: input.phone.trim(),
         createdAt: new Date().toISOString(), membershipEnd: null, planId: null, planDay: 0, appLinked: true,
+        referredBy: broughtBy?.id ?? null,
       };
+      referralCodeOf(db, user);
       db.users.push(user);
       return user;
     }),
@@ -1076,14 +1118,18 @@ export const mockApi = {
   listGymUsers: (gymId: string) =>
     read((db) => db.users.filter((u) => u.gymId === gymId).map(({ id, name, role }) => ({ id, name, role }))),
 
-  addMember: (gymId: string, input: { name: string; phone: string; branchId?: string | null }) =>
+  addMember: (gymId: string, input: { name: string; phone: string; branchId?: string | null; referredBy?: string | null }) =>
     write((db) => {
       if (db.users.some((u) => u.gymId === gymId && samePhone(u.phone, input.phone))) throw new AppError('errors.phoneTaken');
+      if (input.referredBy && !db.users.some((u) => u.id === input.referredBy && u.gymId === gymId && u.role === 'member')) {
+        throw new AppError('errors.invalidInput');
+      }
       const user: User = {
         id: id('u'), gymId, role: 'member', name: input.name.trim(), phone: input.phone.trim(),
         createdAt: new Date().toISOString(), membershipEnd: null, planId: null, planDay: 0,
-        branchId: branchFor(db, gymId, input.branchId),
+        branchId: branchFor(db, gymId, input.branchId), referredBy: input.referredBy ?? null,
       };
+      referralCodeOf(db, user);
       db.users.push(user);
       return user;
     }),
@@ -1179,6 +1225,7 @@ export const mockApi = {
   removeMember: (memberId: string) =>
     write((db) => {
       db.users = db.users.filter((u) => u.id !== memberId);
+      db.users.forEach((u) => { if (u.referredBy === memberId) u.referredBy = null; });
       // Like the database: payments and visits stay in the gym's totals, without the person.
       db.payments.forEach((p) => { if (p.memberId === memberId) p.memberId = null; });
       db.checkIns.forEach((c) => { if (c.memberId === memberId) c.memberId = null; });
@@ -1210,6 +1257,7 @@ export const mockApi = {
         months: input.months, paidAt: when.toISOString(), proof: input.proof, transactionNo,
         branchId: branchFor(db, member.gymId, input.branchId, member.branchId), requestId: input.requestId,
       });
+      afterMembershipPayment(db, member);
       return member;
     }),
 
@@ -1279,8 +1327,60 @@ export const mockApi = {
         paidAt: new Date().toISOString(), proof: r.proof, transactionNo: r.transactionNo,
         branchId: branchFor(db, r.gymId, branchId, member.branchId),
       });
+      afterMembershipPayment(db, member);
       Object.assign(r, { status: 'approved', decidedAt: new Date().toISOString() });
       return member;
+    }),
+
+  // ---------- Bring a friend ----------
+  /**
+   * The front desk sets (or clears) who brought a member: only before the member's first membership
+   * payment or within 7 days of it, and never once a reward was given. Set after that first payment,
+   * the reward is given right away.
+   */
+  setReferrer: (memberId: string, referrerId: string | null) =>
+    write((db) => {
+      const friend = must(db.users.find((u) => u.id === memberId && u.role === 'member'));
+      if (db.referralRewards?.some((r) => r.friendId === friend.id)) throw new AppError('errors.referralLocked');
+      const paid = membershipPayments(db, friend.id);
+      if (paid.length > 1 || (paid.length === 1 && Date.now() - new Date(paid[0].paidAt).getTime() > 7 * 86_400_000)) {
+        throw new AppError('errors.referralTooLate');
+      }
+      if (referrerId && (referrerId === friend.id
+        || !db.users.some((u) => u.id === referrerId && u.gymId === friend.gymId && u.role === 'member'))) {
+        throw new AppError('errors.invalidInput');
+      }
+      friend.referredBy = referrerId;
+      if (paid.length === 1 && referrerId) grantReferral(db, friend, paid[0].id);
+      return friend;
+    }),
+
+  myReferrals: (userId: string) =>
+    write((db): MyReferrals => {
+      const me = must(db.users.find((u) => u.id === userId && u.role === 'member'));
+      const gym = must(db.gyms.find((g) => g.id === me.gymId));
+      const rewards = db.referralRewards ?? [];
+      return {
+        code: referralCodeOf(db, me), joinCode: gym.joinCode, days: gym.referralDays ?? 0,
+        friends: db.users.filter((u) => u.referredBy === me.id)
+          .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+          .map((f) => ({ name: f.name, joinedAt: f.createdAt, days: rewards.find((r) => r.friendId === f.id)?.days ?? null })),
+        earned: rewards.filter((r) => r.referrerId === me.id).reduce((t, r) => t + r.days, 0),
+      };
+    }),
+
+  referralReport: (gymId: string, month: string) =>
+    read((db): ReferralReport => {
+      const inMonth = (at: string) => todayKey(new Date(at)).startsWith(month);
+      const friends = db.users.filter((u) => u.gymId === gymId && u.referredBy && inMonth(u.createdAt));
+      const rewards = (db.referralRewards ?? []).filter((r) => r.gymId === gymId && inMonth(r.createdAt));
+      const count = new Map<string, number>();
+      friends.forEach((f) => count.set(f.referredBy!, (count.get(f.referredBy!) ?? 0) + 1));
+      const top = [...count].flatMap(([memberId, n]) => {
+        const r = db.users.find((u) => u.id === memberId);
+        return r ? [{ memberId, name: r.name, friends: n }] : [];
+      }).sort((a, b) => b.friends - a.friends || a.name.localeCompare(b.name)).slice(0, 5);
+      return { joined: friends.length, rewards: rewards.length, days: rewards.reduce((t, r) => t + r.days, 0), top };
     }),
 
   /** The front desk turns a request down; the member sees the reason. */

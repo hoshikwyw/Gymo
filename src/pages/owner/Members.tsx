@@ -9,7 +9,8 @@ import { useNavigate } from 'react-router-dom';
 import { EmptyState, ErrorState, LoadingState } from '../../components/Mascot';
 import StatusBadge from '../../components/StatusBadge';
 import { api } from '../../data/api';
-import { useMembers } from '../../data/queries';
+import { useGym, useMembers } from '../../data/queries';
+import { BroughtByPicker } from '../../components/Referrals';
 import { daysLeft, membershipStatus, membershipText, type MembershipStatus } from '../../lib/dates';
 import { useAction } from '../../lib/notify';
 import { isMyanmarMobile } from '../../lib/phone';
@@ -142,6 +143,8 @@ function AddMemberModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => v
   // New members get the branch in view (or the staff member's own) as their home branch.
   const { at } = useBranchView();
   const [form, setForm] = useState({ name: '', phone: '' });
+  const [referredBy, setReferredBy] = useState<string | null>(null);
+  const { data: gym } = useGym();
   // Errors show under their field, and only after the first Save, not while the owner is still typing.
   const [tried, setTried] = useState(false);
   const nameRef = useRef<HTMLIonInputElement>(null);
@@ -154,6 +157,7 @@ function AddMemberModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => v
 
   const close = () => {
     setForm({ name: '', phone: '' });
+    setReferredBy(null);
     setTried(false);
     onClose();
   };
@@ -165,7 +169,7 @@ function AddMemberModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => v
       void (nameError ? nameRef : phoneRef).current?.setFocus();
       return;
     }
-    const member = await run(() => api.addMember(gymId, { ...form, branchId: at }), { loading: 'toast.saving', success: 'toast.memberAdded' });
+    const member = await run(() => api.addMember(gymId, { ...form, branchId: at, referredBy }), { loading: 'toast.saving', success: 'toast.memberAdded' });
     if (member) {
       close();
       // Straight to the member page so the owner can record the first payment.
@@ -230,6 +234,12 @@ function AddMemberModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => v
             }
           }}
         />
+        {!!gym?.referralDays && (
+          <>
+            <div style={{ height: 12 }} />
+            <BroughtByPicker value={referredBy} onChange={setReferredBy} />
+          </>
+        )}
       </IonContent>
     </IonModal>
   );

@@ -64,7 +64,7 @@ export function createSeed(): Db {
         joinCode: 'POWER1',
         phone: '09 123 456 789',
         address: 'Bahan, Yangon',
-        plan: 'starter', onTrial: true, paidUntil: iso(23),
+        plan: 'starter', onTrial: true, paidUntil: iso(23), referralDays: 7,
         hours: [
           ...Array(5).fill({ open: '05:30', close: '21:30' }),
           { open: '06:00', close: '20:00' },
@@ -88,11 +88,11 @@ export function createSeed(): Db {
       {
         id: 'u_thiri', gymId: GYM, role: 'member', name: 'Ma Thiri', phone: '09 250 111 222', createdAt: iso(-90), appLinked: true,
         membershipEnd: iso(42), planId: 'plan_fullbody', planDay: 1, goal: 'Lose 5 kg before Thingyan',
-        goalWeightKg: 55, heightCm: 158,
+        goalWeightKg: 55, heightCm: 158, referralCode: 'THIRI7',
       },
       {
         id: 'u_htet', gymId: GYM, role: 'member', name: 'Ko Htet', phone: '09 420 333 444', createdAt: iso(-60), appLinked: true,
-        membershipEnd: iso(3), planId: 'plan_ppl', planDay: 0, goal: 'Bench 80 kg', goalWeightKg: 75, heightCm: 172,
+        membershipEnd: iso(3), planId: 'plan_ppl', planDay: 0, goal: 'Bench 80 kg', goalWeightKg: 75, heightCm: 172, referralCode: 'HTET42',
       },
       {
         id: 'u_paing', gymId: GYM, role: 'member', name: 'Aung Paing', phone: '09 790 555 666', createdAt: iso(-40), appLinked: true,
@@ -105,6 +105,8 @@ export function createSeed(): Db {
       {
         id: 'u_naylin', gymId: GYM, role: 'member', name: 'Nay Lin', phone: '09 455 999 000', createdAt: iso(-10),
         membershipEnd: iso(150), planId: 'plan_ppl', planDay: 1, goal: 'Gain 4 kg muscle', heightCm: 175,
+        // Ma Thiri brought him; she got 7 free days when he paid.
+        referredBy: 'u_thiri', referralCode: 'NAYLN5',
       },
       {
         id: 'u_thura', gymId: GYM, role: 'member', name: 'Thura', phone: '09 430 222 111', createdAt: iso(-4),
@@ -281,6 +283,10 @@ export function createSeed(): Db {
   // Demo only (not in seed.sql, so the database tests keep exact numbers): three weeks of booked
   // classes marked came or missed, for the owner's report and a member's class record. Ko Htet often misses.
   const PAST_CLASS_PEOPLE = ['u_thiri', 'u_htet', 'u_naylin', 'u_sumyat', 'u_paing'];
+  // Demo only: Nay Lin came with Ma Thiri's invite; his first payment gave her 7 free days.
+  db.referralRewards = [
+    { id: 'rr_naylin', gymId: GYM, referrerId: 'u_thiri', friendId: 'u_naylin', days: 7, paymentId: 'p4', createdAt: iso(-10) },
+  ];
   // Demo only: Ma Hnin closed the cash drawer the last two evenings: 2,000 Ks short, then matched.
   const evening = (daysAgo: number, hour = 21) => {
     const d = addDays(now, -daysAgo);

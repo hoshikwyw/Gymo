@@ -135,6 +135,18 @@ export const useShopReport = (month: string, branchId: string | null) => {
   return useQuery({ queryKey: ['shopReport', gymId, month, branchId], queryFn: () => api.shopReport(gymId!, month, branchId), enabled: !!gymId });
 };
 
+/** A member's invite code, the friends they brought and the free days earned. */
+export const useMyReferrals = (enabled = true) => {
+  const userId = useSession((s) => s.userId);
+  return useQuery({ queryKey: ['myReferrals', userId], queryFn: () => api.myReferrals(userId!), enabled: !!userId && enabled });
+};
+
+/** The owner's referral numbers for a month (yyyy-mm). */
+export const useReferralReport = (month: string, enabled = true) => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['referralReport', gymId, month], queryFn: () => api.referralReport(gymId!, month), enabled: !!gymId && enabled });
+};
+
 /** The personal training packs the gym sells. */
 export const usePtPackages = () => {
   const gymId = useSession((s) => s.gymId);

@@ -709,6 +709,7 @@ export type Database = {
           phone: string;
           plan: string;
           pricing: NonNullable<Json>;
+          referral_days: number;
           timezone: string;
         };
         ComputedFields: never;
@@ -724,6 +725,7 @@ export type Database = {
           phone?: string;
           plan?: string;
           pricing?: NonNullable<Json>;
+          referral_days?: number;
           timezone?: string;
         };
         Update: {
@@ -738,6 +740,7 @@ export type Database = {
           phone?: string;
           plan?: string;
           pricing?: NonNullable<Json>;
+          referral_days?: number;
           timezone?: string;
         };
         Relationships: [
@@ -1056,6 +1059,8 @@ export type Database = {
           phone_key: string | null;
           plan_day: number;
           plan_id: string | null;
+          referral_code: string | null;
+          referred_by: string | null;
           role: Database["public"]["Enums"]["app_role"];
         };
         ComputedFields: never;
@@ -1076,6 +1081,8 @@ export type Database = {
           phone_key?: never;
           plan_day?: number;
           plan_id?: string | null;
+          referral_code?: string | null;
+          referred_by?: string | null;
           role: Database["public"]["Enums"]["app_role"];
         };
         Update: {
@@ -1095,6 +1102,8 @@ export type Database = {
           phone_key?: never;
           plan_day?: number;
           plan_id?: string | null;
+          referral_code?: string | null;
+          referred_by?: string | null;
           role?: Database["public"]["Enums"]["app_role"];
         };
         Relationships: [
@@ -1117,6 +1126,13 @@ export type Database = {
             columns: ["plan_id"];
             isOneToOne: false;
             referencedRelation: "plans";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "profiles_referred_by_fkey";
+            columns: ["referred_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
         ];
@@ -1419,6 +1435,66 @@ export type Database = {
             columns: ["gym_id"];
             isOneToOne: false;
             referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      referral_rewards: {
+        Row: {
+          created_at: string;
+          days: number;
+          friend_id: string | null;
+          gym_id: string;
+          id: string;
+          payment_id: string | null;
+          referrer_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          days: number;
+          friend_id?: string | null;
+          gym_id: string;
+          id?: string;
+          payment_id?: string | null;
+          referrer_id?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          days?: number;
+          friend_id?: string | null;
+          gym_id?: string;
+          id?: string;
+          payment_id?: string | null;
+          referrer_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "referral_rewards_friend_id_fkey";
+            columns: ["friend_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "referral_rewards_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "referral_rewards_payment_id_fkey";
+            columns: ["payment_id"];
+            isOneToOne: false;
+            referencedRelation: "payments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "referral_rewards_referrer_id_fkey";
+            columns: ["referrer_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
         ];
@@ -1856,6 +1932,8 @@ export type Database = {
           phone_key: string | null;
           plan_day: number;
           plan_id: string | null;
+          referral_code: string | null;
+          referred_by: string | null;
           role: Database["public"]["Enums"]["app_role"];
         };
         SetofOptions: {
@@ -1879,6 +1957,7 @@ export type Database = {
           phone: string;
           plan: string;
           pricing: NonNullable<Json>;
+          referral_days: number;
           timezone: string;
         };
         SetofOptions: {
@@ -1936,6 +2015,7 @@ export type Database = {
           phone: string;
           plan: string;
           pricing: NonNullable<Json>;
+          referral_days: number;
           timezone: string;
         };
         SetofOptions: {
@@ -2005,6 +2085,8 @@ export type Database = {
           phone_key: string | null;
           plan_day: number;
           plan_id: string | null;
+          referral_code: string | null;
+          referred_by: string | null;
           role: Database["public"]["Enums"]["app_role"];
         };
         SetofOptions: {
@@ -2128,6 +2210,8 @@ export type Database = {
           phone_key: string | null;
           plan_day: number;
           plan_id: string | null;
+          referral_code: string | null;
+          referred_by: string | null;
           role: Database["public"]["Enums"]["app_role"];
         };
         SetofOptions: {
@@ -2158,6 +2242,8 @@ export type Database = {
           phone_key: string | null;
           plan_day: number;
           plan_id: string | null;
+          referral_code: string | null;
+          referred_by: string | null;
           role: Database["public"]["Enums"]["app_role"];
         };
         SetofOptions: {
@@ -2186,7 +2272,7 @@ export type Database = {
       gym_report: { Args: { branch?: string; month: string }; Returns: Json };
       import_members: { Args: { members: Json }; Returns: number };
       join_gym: {
-        Args: { code: string; member_name: string; member_phone: string };
+        Args: { code: string; member_name: string; member_phone: string; ref?: string };
         Returns: {
           auth_user_id: string | null;
           branch_id: string | null;
@@ -2204,6 +2290,8 @@ export type Database = {
           phone_key: string | null;
           plan_day: number;
           plan_id: string | null;
+          referral_code: string | null;
+          referred_by: string | null;
           role: Database["public"]["Enums"]["app_role"];
         };
         SetofOptions: {
@@ -2269,6 +2357,7 @@ export type Database = {
           visits_30d: number;
         }[];
       };
+      my_referrals: { Args: Record<PropertyKey, never>; Returns: Json };
       owner_check_in: {
         Args: { at_branch?: string; happened_at?: string; member_id: string; request_id?: string };
         Returns: {
@@ -2305,6 +2394,8 @@ export type Database = {
           phone_key: string | null;
           plan_day: number;
           plan_id: string | null;
+          referral_code: string | null;
+          referred_by: string | null;
           role: Database["public"]["Enums"]["app_role"];
         };
         SetofOptions: {
@@ -2333,6 +2424,8 @@ export type Database = {
           phone_key: string | null;
           plan_day: number;
           plan_id: string | null;
+          referral_code: string | null;
+          referred_by: string | null;
           role: Database["public"]["Enums"]["app_role"];
         };
         SetofOptions: {
@@ -2355,6 +2448,7 @@ export type Database = {
           token: string;
         }[];
       };
+      referral_report: { Args: { month: string }; Returns: Json };
       register_push_device: {
         Args: { lang: string; platform: string; token: string };
         Returns: undefined;
@@ -2392,6 +2486,8 @@ export type Database = {
           phone_key: string | null;
           plan_day: number;
           plan_id: string | null;
+          referral_code: string | null;
+          referred_by: string | null;
           role: Database["public"]["Enums"]["app_role"];
         };
         SetofOptions: {
@@ -2502,6 +2598,8 @@ export type Database = {
           phone_key: string | null;
           plan_day: number;
           plan_id: string | null;
+          referral_code: string | null;
+          referred_by: string | null;
           role: Database["public"]["Enums"]["app_role"];
         };
         SetofOptions: {
@@ -2572,6 +2670,36 @@ export type Database = {
         };
       };
       set_payment_proof: { Args: { payment_id: string; proof: string }; Returns: string };
+      set_referrer: {
+        Args: { member: string; referrer: string };
+        Returns: {
+          auth_user_id: string | null;
+          branch_id: string | null;
+          created_at: string;
+          goal: string | null;
+          goal_weight_kg: number | null;
+          gym_id: string;
+          height_cm: number | null;
+          id: string;
+          membership_end: string | null;
+          must_change_password: boolean;
+          name: string;
+          paused_until: string | null;
+          phone: string;
+          phone_key: string | null;
+          plan_day: number;
+          plan_id: string | null;
+          referral_code: string | null;
+          referred_by: string | null;
+          role: Database["public"]["Enums"]["app_role"];
+        };
+        SetofOptions: {
+          from: "*";
+          to: "profiles";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       set_transaction_no: {
         Args: { allow_repeat?: boolean; payment_id: string; transaction_no: string };
         Returns: string;
@@ -2621,6 +2749,8 @@ export type Database = {
           phone_key: string | null;
           plan_day: number;
           plan_id: string | null;
+          referral_code: string | null;
+          referred_by: string | null;
           role: Database["public"]["Enums"]["app_role"];
         };
         SetofOptions: {

@@ -82,7 +82,7 @@ console.log('detail:', detail.slice(0, 500));
 await shot('5-renewed');
 
 // Assign plan
-await vis('ion-select').click();
+await vis('ion-select').first().click();
 await wait(700);
 await page.locator('ion-action-sheet button', { hasText: 'Push / Pull / Legs' }).click();
 await wait(1500);

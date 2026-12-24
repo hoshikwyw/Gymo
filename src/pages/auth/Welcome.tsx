@@ -11,7 +11,7 @@ import { api, backend } from '../../data/api';
 import { useDemoUsers } from '../../data/queries';
 import type { User } from '../../data/types';
 import { toast, useAction } from '../../lib/notify';
-import { call, dumbbell, eye, eyeOff, key, person, qr } from '../../lib/icons';
+import { call, dumbbell, eye, eyeOff, gift, key, person, qr } from '../../lib/icons';
 import { isMyanmarMobile } from '../../lib/phone';
 import { homePath, useSession } from '../../store/session';
 import i18n from '../../i18n';
@@ -20,16 +20,17 @@ import ForgotPassword from '../../components/ForgotPassword';
 
 type Mode = 'login' | 'join' | 'create';
 
-const empty = { code: '', gymName: '', name: '', phone: '', password: '' };
+const empty = { code: '', gymName: '', name: '', phone: '', password: '', ref: '' };
 
 /** Links can open a tab and fill the gym code: /welcome?mode=create (the website's "Start free"),
- *  /welcome?mode=join&code=POWER1 (a gym's invite link). */
+ *  /welcome?mode=join&code=POWER1 (a gym's invite link), and a friend's code: …&ref=K7Q2MP. */
 const linkParams = () => {
   const q = new URLSearchParams(window.location.search);
   const code = (q.get('code') ?? '').trim().toUpperCase().slice(0, 12);
+  const ref = (q.get('ref') ?? '').trim().toUpperCase().slice(0, 6);
   const asked = q.get('mode');
   const mode: Mode = asked === 'create' || asked === 'join' ? asked : code ? 'join' : 'login';
-  return { mode, code };
+  return { mode, code, ref };
 };
 
 export default function Welcome() {
@@ -40,7 +41,7 @@ export default function Welcome() {
   const [mode, setMode] = useState<Mode>(() => linkParams().mode);
   const [forgot, setForgot] = useState(false);
   const router = useIonRouter();
-  const [form, setForm] = useState(() => ({ ...empty, code: linkParams().code }));
+  const [form, setForm] = useState(() => ({ ...empty, code: linkParams().code, ref: linkParams().ref }));
 
   const set = (field: keyof typeof empty) => (e: CustomEvent<{ value?: string | null }>) =>
     setForm((f) => ({ ...f, [field]: String(e.detail.value ?? '') }));
@@ -169,6 +170,15 @@ export default function Welcome() {
             <IonIcon slot="start" icon={key} aria-hidden="true" />
             <IonInputPasswordToggle slot="end" showIcon={eye} hideIcon={eyeOff} />
           </IonInput>
+          {mode === 'join' && (
+            <IonInput
+              label={t('referral.friendCode')} labelPlacement="stacked" placeholder="K7Q2MP" autocapitalize="characters"
+              spellcheck={false} maxlength={6} helperText={t('referral.friendCodeHint')}
+              value={form.ref} onIonInput={set('ref')}
+            >
+              <IonIcon slot="start" icon={gift} aria-hidden="true" />
+            </IonInput>
+          )}
           </div>
           <IonButton type="submit" expand="block" disabled={busy}>
             {t(mode === 'login' ? 'auth.login' : mode === 'join' ? 'auth.join' : 'auth.create')}

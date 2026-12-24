@@ -15,6 +15,7 @@ import { formatMMK, formatMonth, formatWeekdayDate, shiftMonth, todayKey } from 
 import { useSession } from '../../store/session';
 import BranchPicker from '../../components/BranchPicker';
 import UserAvatar from '../../components/UserAvatar';
+import { ReferralReportCard } from '../../components/Referrals';
 import { useBranchView } from '../../lib/branches';
 import { arrowDown, arrowUp, chevronLeft, chevronRight, people, personAdd, receipt, turnstile } from '../../lib/icons';
 
@@ -77,6 +78,7 @@ export default function Reports() {
             <VisitsCards report={report} lang={lang} />
             <ShopCard month={month} branch={branch} />
             <TrainingCard month={month} />
+            <ReferralReportCard month={month} />
             <ClassesCard month={month} />
           </div>
         )}
@@ -200,7 +202,7 @@ function TrainingCard({ month }: { month: string }) {
   return (
     <>
       <h2 className="section-title">{t('pt.title')}</h2>
-      <div className="card pt-report">
+      <div className="card pt-report training-report">
         <div className="pt-report-totals">
           <div><strong>{sessions}</strong><span className="muted">{t('pt.reportSessions')}</span></div>
           <div><strong><Money text={formatMMK(income)} /></strong><span className="muted">{t('pt.reportSold')}</span></div>

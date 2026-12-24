@@ -104,6 +104,12 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
   "Shop stock" expense (`restock_product`). Cash sales go into the cash drawer count, sales into profit, and the
   monthly report shows the best sellers (`shop_report`). The owner gets a push when something runs low. Stock is
   kept for the whole gym, not per branch.
+- Bring a friend: every member has a friend code (`profiles.referral_code`) to share; a friend types it when
+  joining, or opens `/welcome?mode=join&code=POWER1&ref=K7Q2MP`, or the front desk picks "Brought by" when adding
+  them (`referred_by`, changeable with `set_referrer` until 7 days after their first payment). When the friend pays
+  for their first membership, the member who brought them gets the owner's free days (`gyms.referral_days`, 0 =
+  off) added to their membership once (`referral_rewards`) and a push. Members see it on Me (`my_referrals`), the
+  owner in the monthly report (`referral_report`).
 - Cash drawer: at the end of a shift the front desk counts the drawer without seeing what it should hold
   (`close_cash`), optionally note by note, entering what was paid out of it (added as expenses) and what is taken
   out. The database works out what should be there: what was left last time plus the cash payments not yet taken

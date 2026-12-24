@@ -24,7 +24,7 @@ const en: Record<LegalPage, LegalSection[]> = {
       h: 'What we collect',
       p: [
         'Your account: your name, your phone number and your password. The password is stored only as a scrambled code (a hash): nobody at Gymo or at your gym can read it.',
-        'Records your gym keeps about members: membership dates, payments (amount, how it was paid, transaction numbers and payment screenshots), check-ins, paused memberships, renewal reminders and the workout plan the gym gave you.',
+        'Records your gym keeps about members: membership dates, payments (amount, how it was paid, transaction numbers and payment screenshots), check-ins, paused memberships, renewal reminders, the workout plan the gym gave you, and which member brought you to the gym (and the free days they got for it).',
         'What you add yourself: workouts, body weight, height and goals, your food log, progress photos, and posts, comments and likes in your gym’s community.',
         'For gym owners: the gym’s name, address, phone, prices, opening hours and timetable, the wallet accounts members pay to, front-desk staff, and payments made to Gymo with their screenshots.',
         'If you turn on notifications in the phone app: a code for your phone (a push token) and the app’s language, so Gymo can send you notifications. It is removed when you turn them off, log out or delete your account.',
@@ -164,7 +164,7 @@ const my: Record<LegalPage, LegalSection[]> = {
       h: 'ကျွန်ုပ်တို့ စုဆောင်းသည့် အချက်အလက်',
       p: [
         'သင့်အကောင့်: အမည်၊ ဖုန်းနံပါတ်နှင့် စကားဝှက်။ စကားဝှက်ကို ဖတ်၍မရသော ကုဒ် (hash) အဖြစ်သာ သိမ်းသဖြင့် Gymo နှင့် သင့်ဂျင်ရှိ မည်သူမျှ ဖတ်၍ မရပါ။',
-        'ဂျင်က အသင်းဝင်များအတွက် ထားသည့် မှတ်တမ်း: အသင်းဝင် ရက်စွဲများ၊ ငွေပေးချေမှု (ပမာဏ၊ ပေးချေနည်း၊ လုပ်ငန်းစဉ်နံပါတ်နှင့် screenshot)၊ check-in၊ ခဏရပ်ခြင်း၊ သက်တမ်းတိုးရန် သတိပေးချက်နှင့် ဂျင်က ပေးသော လေ့ကျင့်ခန်း အစီအစဉ်။',
+        'ဂျင်က အသင်းဝင်များအတွက် ထားသည့် မှတ်တမ်း: အသင်းဝင် ရက်စွဲများ၊ ငွေပေးချေမှု (ပမာဏ၊ ပေးချေနည်း၊ လုပ်ငန်းစဉ်နံပါတ်နှင့် screenshot)၊ check-in၊ ခဏရပ်ခြင်း၊ သက်တမ်းတိုးရန် သတိပေးချက်၊ ဂျင်က ပေးသော လေ့ကျင့်ခန်း အစီအစဉ်နှင့် သင့်ကို ဂျင်သို့ ခေါ်လာသော အသင်းဝင် (၎င်းရရှိသော အခမဲ့ရက်များ)။',
         'သင်ကိုယ်တိုင် ထည့်သည်များ: လေ့ကျင့်ခန်း၊ ကိုယ်အလေးချိန်၊ အရပ်နှင့် ပန်းတိုင်၊ အစားအသောက် မှတ်တမ်း၊ တိုးတက်မှု ဓာတ်ပုံနှင့် ဂျင် community ရှိ ပို့စ်၊ မှတ်ချက်၊ like များ။',
         'ဂျင်ပိုင်ရှင်များအတွက်: ဂျင်အမည်၊ လိပ်စာ၊ ဖုန်း၊ ဈေးနှုန်း၊ ဖွင့်ချိန်နှင့် အချိန်ဇယား၊ အသင်းဝင်များ ငွေလွှဲရမည့် wallet အကောင့်များ၊ ကောင်တာ ဝန်ထမ်းများနှင့် Gymo သို့ ပေးချေမှုများနှင့် ၎င်းတို့၏ screenshot။',
         'ဖုန်း app တွင် အသိပေးချက်များ ဖွင့်ထားလျှင်: Gymo က အသိပေးချက် ပို့နိုင်ရန် သင့်ဖုန်း၏ ကုဒ် (push token) နှင့် app ၏ ဘာသာစကား။ အသိပေးချက် ပိတ်လျှင်၊ log out လုပ်လျှင် သို့မဟုတ် အကောင့် ဖျက်လျှင် ဖယ်ရှားပါသည်။',

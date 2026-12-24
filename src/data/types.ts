@@ -26,6 +26,8 @@ export interface Gym {
   plan: PlanId;
   onTrial: boolean;
   paidUntil: string;
+  /** Free days a member gets when a friend they brought pays for their first membership; 0 (or missing) = off. */
+  referralDays?: number;
 }
 
 export type PlanId = 'starter' | 'growth' | 'multi';
@@ -305,6 +307,33 @@ export interface ShopReport {
   products: { name: string; qty: number; amount: number }[];
 }
 
+/** Free days given to a member because a friend they brought paid for their first membership. */
+export interface ReferralReward {
+  id: string;
+  gymId: string;
+  referrerId: string;
+  friendId: string;
+  days: number;
+  paymentId: string | null;
+  createdAt: string;
+}
+/** What a member sees on Me: their code, the gym's reward, the friends they brought and the days earned. */
+export interface MyReferrals {
+  code: string;
+  joinCode: string;
+  days: number;
+  /** days: the reward given for this friend, null while they have not paid yet. */
+  friends: { name: string; joinedAt: string; days: number | null }[];
+  earned: number;
+}
+/** The month's referrals: friends who joined, rewards given, and who brought the most. */
+export interface ReferralReport {
+  joined: number;
+  rewards: number;
+  days: number;
+  top: { memberId: string; name: string; friends: number }[];
+}
+
 /** A personal training pack the gym sells. */
 export interface PtPackage {
   id: string;
@@ -395,6 +424,10 @@ export interface User {
   goal?: string;
   goalWeightKg?: number;
   heightCm?: number;
+  /** Members: their invite code for friends (missing in demo data saved before referrals). */
+  referralCode?: string | null;
+  /** Members: the member who brought them. */
+  referredBy?: string | null;
 }
 
 export interface Payment {
@@ -633,6 +666,7 @@ export interface Db {
   cashCloses?: CashClose[];
   products?: Product[];
   sales?: Sale[];
+  referralRewards?: ReferralReward[];
   recurringExpenses?: RecurringExpense[];
   supportPhone?: string;
   /**

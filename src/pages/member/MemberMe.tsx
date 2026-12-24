@@ -10,6 +10,7 @@ import StatusBadge from '../../components/StatusBadge';
 import { PausedNote } from '../../components/MembershipPause';
 import RenewInApp from '../../components/RenewInApp';
 import { PtMine } from '../../components/PersonalTraining';
+import { ReferralCard } from '../../components/Referrals';
 import { GymHoursLine } from '../../components/Timetable';
 import { useGym, useMe, useMyCheckIns, usePayments, useWorkoutLogs } from '../../data/queries';
 import { formatDate, membershipText } from '../../lib/dates';
@@ -74,6 +75,7 @@ export default function MemberMe() {
             </div>
 
             <PtMine memberId={me.id} />
+            <ReferralCard />
 
             <h2 className="section-title">{t('me.myPayments')}</h2>
             {payments.length === 0 ? (

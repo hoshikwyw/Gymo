@@ -1530,3 +1530,16 @@ html.lang-my .auth-form .form-group ion-input, html.lang-my ion-input.input-fill
 }
 .gain .profit-track > span { left: 50%; background: var(--ion-color-success); border-radius: 0 4px 4px 0; }
 .loss .profit-track > span { right: 50%; background: var(--ion-color-danger); border-radius: 4px 0 0 4px; }
+
+/* ---------- Bring a friend ---------- */
+.referral-icon { font-size: 22px; color: var(--ion-color-primary); margin-right: 8px; flex: none; }
+.referral-offer { margin: 8px 0 0; font-weight: 600; }
+.referral-earned { margin: 14px 0 6px; font-weight: 600; }
+.referral-friends {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.referral-friends li { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }

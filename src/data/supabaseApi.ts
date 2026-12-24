@@ -96,6 +96,8 @@ const toUser = (r: Row<'profiles'>): User => ({
   goalWeightKg: r.goal_weight_kg ?? undefined,
   heightCm: r.height_cm ?? undefined,
   branchId: r.branch_id,
+  referralCode: r.referral_code,
+  referredBy: r.referred_by,
 });
 
 const toBranch = (r: Row<'branches'>): Branch => ({
@@ -106,7 +108,7 @@ export const toGym = (r: Row<'gyms'>): Gym => ({
   id: r.id, name: r.name, joinCode: r.join_code, phone: r.phone, address: r.address,
   pricing: r.pricing as unknown as PricingOption[],
   hours: r.hours as unknown as WeekHours | null,
-  plan: r.plan as PlanId, onTrial: r.on_trial, paidUntil: r.paid_until,
+  plan: r.plan as PlanId, onTrial: r.on_trial, paidUntil: r.paid_until, referralDays: r.referral_days,
 });
 
 export const toSubscriptionPayment = (r: Row<'subscription_payments'>): SubscriptionPayment => ({
@@ -355,7 +357,7 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
       // Check the code first, so a typo does not create an account.
       await api.gymByCode(input.code);
       return withAccount(input.phone, input.password, () =>
-        q(sb.rpc('join_gym', { code: input.code, member_name: input.name, member_phone: input.phone }).single()));
+        q(sb.rpc('join_gym', { code: input.code, member_name: input.name, member_phone: input.phone, ref: input.ref || undefined }).single()));
     },
 
     createGym: async (input: CreateGymInput) =>
@@ -424,6 +426,7 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
         name: patch.name, phone: patch.phone, address: patch.address,
         pricing: patch.pricing && json(patch.pricing),
         ...('hours' in patch ? { hours: patch.hours ? json(patch.hours) : null } : {}),
+        referral_days: patch.referralDays,
       }).eq('id', gymId).select().single())),
 
     // ---------- Timetable ----------
@@ -583,6 +586,28 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
     shopReport: async (_gymId, month, branchId) =>
       (await q(sb.rpc('shop_report', { month: `${month}-01`, branch: branchId ?? undefined }))) as unknown as ShopReport,
 
+    // ---------- Bring a friend ----------
+    setReferrer: async (memberId, referrerId) =>
+      toUser(await q(sb.rpc('set_referrer', { member: memberId, referrer: referrerId as string }).single())), // null clears it
+
+    myReferrals: async () => {
+      const r = (await q(sb.rpc('my_referrals'))) as unknown as {
+        code: string; join_code: string; days: number; earned: number;
+        friends: { name: string; joined_at: string; days: number | null }[];
+      };
+      return {
+        code: r.code, joinCode: r.join_code, days: r.days, earned: r.earned,
+        friends: r.friends.map((f) => ({ name: f.name, joinedAt: f.joined_at, days: f.days })),
+      };
+    },
+
+    referralReport: async (_gymId, month) => {
+      const r = (await q(sb.rpc('referral_report', { month: `${month}-01` }))) as unknown as {
+        joined: number; rewards: number; days: number; top: { member_id: string; name: string; friends: number }[];
+      };
+      return { ...r, top: r.top.map((x) => ({ memberId: x.member_id, name: x.name, friends: x.friends })) };
+    },
+
     // ---------- Personal training ----------
     listPtPackages: async (gymId) =>
       (await q(sb.from('pt_packages').select('*').eq('gym_id', gymId).order('created_at'))).map(toPtPackage),
@@ -669,6 +694,7 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
         gym_id: gymId, role: 'member', name: input.name.trim(), phone: input.phone.trim(),
         // Without one, the database picks the front desk's branch, or the first.
         ...(input.branchId ? { branch_id: input.branchId } : {}),
+        ...(input.referredBy ? { referred_by: input.referredBy } : {}),
       }).select().single())),
 
     importMembers: async (_gymId, members) => q(sb.rpc('import_members', { members: json(members) })),

@@ -49,6 +49,11 @@ test('low stock says what and how many are left', () => {
   assert.equal(body(0).title, 'Sold out');
 });
 
+test('a referral reward says who joined and how many days', () => {
+  assert.equal(buildMessage({ kind: 'referralReward', data: { name: 'Ma Su', days: 7, path: '/member/me' }, lang: 'en' })!.body,
+    'Ma Su joined the gym with your invite. 7 free days were added to your membership.');
+});
+
 test('the front-desk summary counts, and says nothing when there is nothing', () => {
   assert.equal(buildMessage({ kind: 'deskSummary', data: { ending: 1, ended: 0 }, lang: 'en' })!.body, '1 membership ends this week.');
   assert.equal(buildMessage({ kind: 'deskSummary', data: { ending: 3, ended: 2 }, lang: 'en' })!.body,

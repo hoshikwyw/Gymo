@@ -18,6 +18,7 @@ import { EmptyState, ErrorState, LoadingState } from '../../components/Mascot';
 import { api } from '../../data/api';
 import ClassRecord from '../../components/ClassRecord';
 import { PtFrontDesk } from '../../components/PersonalTraining';
+import { ReferralDesk } from '../../components/Referrals';
 import { useCheckIns, useGym, useGymUsers, useMember, useMemberWorkoutLogs, usePayments, usePlans, useReminders } from '../../data/queries';
 import { lastReminder, reminderLine } from '../../lib/reminder';
 import type { PaymentMethod, User } from '../../data/types';
@@ -268,6 +269,7 @@ export default function MemberDetail() {
             </div>
 
             <PtFrontDesk member={member} />
+            <ReferralDesk member={member} />
 
             <ClassRecord memberId={member.id} />
 

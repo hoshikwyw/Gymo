@@ -108,6 +108,10 @@ const en: Record<string, Words> = {
     title: count(d.left) === 0 ? 'Sold out' : 'Running low',
     body: count(d.left) === 0 ? `${text(d.name, 60)} is sold out in the shop.` : `${text(d.name, 60)}: ${count(d.left)} left in the shop.`,
   }),
+  referralReward: (d) => ({
+    title: 'Free days for you',
+    body: `${text(d.name, 60)} joined the gym with your invite. ${count(d.days) === 1 ? '1 free day was' : `${count(d.days)} free days were`} added to your membership.`,
+  }),
 };
 
 const my: Record<string, Words> = {
@@ -166,6 +170,10 @@ const my: Record<string, Words> = {
   lowStock: (d) => ({
     title: count(d.left) === 0 ? 'ကုန်သွားပါပြီ' : 'နည်းနေပါပြီ',
     body: count(d.left) === 0 ? `ဆိုင်တွင် ${text(d.name, 60)} ကုန်သွားပါပြီ။` : `ဆိုင်တွင် ${text(d.name, 60)} ${count(d.left)} ခုသာ ကျန်ပါသည်။`,
+  }),
+  referralReward: (d) => ({
+    title: 'အခမဲ့ ရက်များ ရပါပြီ',
+    body: `${text(d.name, 60)} သည် သင့်ဖိတ်ခေါ်မှုဖြင့် ဂျင်သို့ ဝင်လာပါပြီ။ သင့်အသင်းဝင်ခြင်းတွင် အခမဲ့ ${count(d.days)} ရက် ထည့်ပေးပြီးပါပြီ။`,
   }),
 };
 
