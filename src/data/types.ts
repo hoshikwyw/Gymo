@@ -154,7 +154,7 @@ export interface ClassBooking {
 }
 
 export type ExpenseCategory =
-  | 'rent' | 'salary' | 'coach' | 'electricity' | 'fuel' | 'water' | 'equipment' | 'repairs' | 'marketing' | 'other';
+  | 'rent' | 'salary' | 'coach' | 'electricity' | 'fuel' | 'water' | 'equipment' | 'repairs' | 'marketing' | 'stock' | 'other';
 
 /** Money the gym spent. Owner only. */
 export interface Expense {
@@ -219,8 +219,11 @@ export interface CashClose {
   /** The cash payments this close took, and how many. */
   cashIn: number;
   payments: number;
+  /** The cash shop sales it took, and how many. */
+  shopIn: number;
+  sales: number;
   paidOut: number;
-  /** opening + cashIn - paidOut */
+  /** opening + cashIn + shopIn - paidOut */
   expected: number;
   counted: number;
   /** counted - expected: below 0 is short, above 0 is over. */
@@ -249,6 +252,57 @@ export interface CashDrawer {
   opening?: number;
   cashIn?: number;
   payments?: number;
+  shopIn?: number;
+  sales?: number;
+}
+
+/** Something the front desk sells: water, a drink, a supplement, towel hire. */
+export interface Product {
+  id: string;
+  gymId: string;
+  name: string;
+  price: number;
+  /** Null: not counted (a service, or something that never runs out). */
+  stock: number | null;
+  /** Warn the owner when the stock comes down to this. */
+  lowAt: number;
+  /** False: taken off the shop. */
+  active: boolean;
+  createdAt: string;
+}
+/** The stock is only set when a product is added; after that it changes by selling and restocking. */
+export type ProductInput = Pick<Product, 'name' | 'price' | 'lowAt'> & { stock?: number | null; active?: boolean };
+
+export interface SaleItem {
+  productId: string | null;
+  /** The name and price as they were when sold. */
+  name: string;
+  price: number;
+  qty: number;
+}
+export interface Sale {
+  id: string;
+  gymId: string;
+  branchId: string | null;
+  soldBy: string | null;
+  method: PaymentMethod;
+  total: number;
+  soldAt: string;
+  items: SaleItem[];
+  /** Demo only: see DeskOptions. */
+  requestId?: string;
+  /** Demo only: the cash close that counted it. */
+  cashCloseId?: string | null;
+}
+export interface SaleLine {
+  productId: string;
+  qty: number;
+}
+/** The month's shop sales: the total, how many, and the best sellers. */
+export interface ShopReport {
+  total: number;
+  sales: number;
+  products: { name: string; qty: number; amount: number }[];
 }
 
 /** A personal training pack the gym sells. */
@@ -577,6 +631,8 @@ export interface Db {
   ptSessions?: PtSession[];
   expenses?: Expense[];
   cashCloses?: CashClose[];
+  products?: Product[];
+  sales?: Sale[];
   recurringExpenses?: RecurringExpense[];
   supportPhone?: string;
   /**

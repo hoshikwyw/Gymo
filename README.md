@@ -98,6 +98,12 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
 - Expenses (owner only): costs by category for the whole gym or a branch (`expenses`), and monthly costs like rent
   and salaries (`recurring_expenses`) that a daily job (`gymo-monthly-expenses`) adds on their day. The monthly
   report shows profit, where the money went and the last six months (`profit_report`); a month downloads as CSV.
+- Shop: the owner lists what the front desk sells (`products`: price, stock if counted, when to warn). The desk
+  taps items into a sale paid by cash or a wallet (`sell`, `sales`, `sale_items`), also offline through the
+  outbox, and can take one back until a cash close counts it (`undo_sale`). Restocking can add its cost as a
+  "Shop stock" expense (`restock_product`). Cash sales go into the cash drawer count, sales into profit, and the
+  monthly report shows the best sellers (`shop_report`). The owner gets a push when something runs low. Stock is
+  kept for the whole gym, not per branch.
 - Cash drawer: at the end of a shift the front desk counts the drawer without seeing what it should hold
   (`close_cash`), optionally note by note, entering what was paid out of it (added as expenses) and what is taken
   out. The database works out what should be there: what was left last time plus the cash payments not yet taken

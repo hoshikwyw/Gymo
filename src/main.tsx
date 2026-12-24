@@ -47,7 +47,7 @@ function Toasts() {
 const CACHE_AGE = 3 * 24 * 60 * 60 * 1000;
 const KEPT_OFFLINE = new Set([
   'members', 'user', 'gym', 'gymUsers', 'branches', 'classes', 'classSpots', 'classBookings', 'ptPackages', 'ptPacks',
-  'ptSessions', 'checkIns', 'payments', 'pauses', 'plans', 'plan', 'reminders', 'staff',
+  'ptSessions', 'checkIns', 'payments', 'pauses', 'plans', 'plan', 'reminders', 'staff', 'products',
 ]);
 
 const queryClient = new QueryClient({

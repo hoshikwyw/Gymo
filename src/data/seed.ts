@@ -290,13 +290,21 @@ export function createSeed(): Db {
   db.cashCloses = [
     {
       id: 'cc_1', gymId: GYM, branchId: `br_${GYM}`, closedBy: 'u_hnin', openedAt: evening(2, 6), closedAt: evening(2), opening: 0,
-      cashIn: 95000, payments: 2, paidOut: 0, expected: 95000, counted: 93000, difference: -2000, taken: 80000, note: '',
+      cashIn: 95000, payments: 2, shopIn: 0, sales: 0, paidOut: 0, expected: 95000, counted: 93000, difference: -2000, taken: 80000, note: '',
     },
     {
       id: 'cc_2', gymId: GYM, branchId: `br_${GYM}`, closedBy: 'u_hnin', openedAt: evening(2), closedAt: evening(1), opening: 13000,
-      cashIn: 50000, payments: 1, paidOut: 0, expected: 63000, counted: 63000, difference: 0, taken: 50000, note: '',
+      cashIn: 50000, payments: 1, shopIn: 0, sales: 0, paidOut: 0, expected: 63000, counted: 63000, difference: 0, taken: 50000, note: '',
     },
   ];
+  // Demo only: what the front desk sells. The energy drink is already running low.
+  db.products = ([
+    ['pr_water', 'Water 1 L', 500, 40, 10], ['pr_energy', 'Energy drink', 1500, 4, 5],
+    ['pr_shake', 'Protein shake', 3000, 15, 5], ['pr_towel', 'Towel hire', 1000, null, 5],
+  ] as const).map(([pid, name, price, stock, lowAt], i) => ({
+    id: pid, gymId: GYM, name, price, stock, lowAt, active: true, createdAt: iso(-60 + i),
+  }));
+  db.sales = [];
   db.classBookings = [];
   for (let daysAgo = 1; daysAgo <= 21; daysAgo++) {
     const date = todayKey(addDays(now, -daysAgo));

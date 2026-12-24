@@ -12,7 +12,7 @@ import { MONTH_OPTIONS } from '../lib/subscription';
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  Announcement, BodyLog, Branch, BranchInput, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, BranchInput, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -210,7 +210,7 @@ const recordCheckIn = (db: Db, member: User, branchId?: string | null, desk: Des
   return ci;
 };
 
-const EXPENSE_CATEGORIES = ['rent', 'salary', 'coach', 'electricity', 'fuel', 'water', 'equipment', 'repairs', 'marketing', 'other'];
+const EXPENSE_CATEGORIES = ['rent', 'salary', 'coach', 'electricity', 'fuel', 'water', 'equipment', 'repairs', 'marketing', 'stock', 'other'];
 /** Same checks as the expenses tables. */
 function cleanExpense<T extends { branchId: string | null; category: string; amount: number; note: string }>(db: Db, gymId: string, input: T): T {
   if (!EXPENSE_CATEGORIES.includes(input.category) || !Number.isInteger(input.amount) || input.amount < 1 || input.amount > 1_000_000_000
@@ -226,11 +226,13 @@ function cashSince(db: Db, branchId: string) {
   const startOfDay = new Date(new Date().setHours(0, 0, 0, 0)).toISOString();
   const floorAt = closes[0]?.openedAt ?? startOfDay;
   const open = db.payments.filter((p) => p.branchId === branchId && p.method === 'cash' && !p.cashCloseId && p.paidAt >= floorAt);
+  const openSales = (db.sales ?? []).filter((x) => x.branchId === branchId && x.method === 'cash' && !x.cashCloseId && x.soldAt >= floorAt);
   return {
     openedAt: last?.closedAt ?? startOfDay,
     opening: last ? last.counted - last.taken : 0,
     lastBy: last?.closedBy ? db.users.find((u) => u.id === last.closedBy)?.name ?? null : null,
     open,
+    openSales,
   };
 }
 
@@ -687,7 +689,8 @@ export const mockApi = {
       const spent = (db.expenses ?? []).filter((e) => e.gymId === gymId && here(e));
       const months = Array.from({ length: 6 }, (_, i) => todayKey(new Date(y, m - 6 + i, 1)).slice(0, 7)).map((key) => ({
         month: key,
-        income: db.payments.filter((p) => p.gymId === gymId && here(p) && todayKey(new Date(p.paidAt)).startsWith(key)).reduce((s, p) => s + p.amount, 0),
+        income: db.payments.filter((p) => p.gymId === gymId && here(p) && todayKey(new Date(p.paidAt)).startsWith(key)).reduce((s, p) => s + p.amount, 0)
+          + (db.sales ?? []).filter((x) => x.gymId === gymId && here(x) && todayKey(new Date(x.soldAt)).startsWith(key)).reduce((s, x) => s + x.total, 0),
         expenses: spent.filter((e) => e.spentOn.startsWith(key)).reduce((s, e) => s + e.amount, 0),
       }));
       const byCategory = new Map<Expense['category'], number>();
@@ -710,7 +713,10 @@ export const mockApi = {
       const s = cashSince(db, branch);
       const base = { branchId: branch, since: s.openedAt, closedBefore: (db.cashCloses ?? []).some((c) => c.branchId === branch), lastBy: s.lastBy };
       return me.role !== 'owner' ? base
-        : { ...base, opening: s.opening, cashIn: s.open.reduce((t, p) => t + p.amount, 0), payments: s.open.length };
+        : {
+          ...base, opening: s.opening, cashIn: s.open.reduce((t, p) => t + p.amount, 0), payments: s.open.length,
+          shopIn: s.openSales.reduce((t, x) => t + x.total, 0), sales: s.openSales.length,
+        };
     }),
 
   /** Closes the drawer: what was counted and taken out, and what was paid out of it (added as expenses). */
@@ -727,15 +733,17 @@ export const mockApi = {
       }
       const s = cashSince(db, branch);
       const cashIn = s.open.reduce((t, p) => t + p.amount, 0);
+      const shopIn = s.openSales.reduce((t, x) => t + x.total, 0);
       const paidOut = input.paidOut.reduce((t, x) => t + x.amount, 0);
-      const expected = s.opening + cashIn - paidOut;
+      const expected = s.opening + cashIn + shopIn - paidOut;
       const c: CashClose = {
         id: id('cc'), gymId, branchId: branch, closedBy: me.id, openedAt: s.openedAt, closedAt: new Date().toISOString(),
-        opening: s.opening, cashIn, payments: s.open.length, paidOut, expected, counted: input.counted,
+        opening: s.opening, cashIn, payments: s.open.length, shopIn, sales: s.openSales.length, paidOut, expected, counted: input.counted,
         difference: input.counted - expected, taken: input.taken, note: input.note.trim(), requestId: input.requestId,
       };
       db.cashCloses = [...(db.cashCloses ?? []), c];
       for (const p of s.open) p.cashCloseId = c.id;
+      for (const x of s.openSales) x.cashCloseId = c.id;
       db.expenses = [...(db.expenses ?? []), ...input.paidOut.map((x): Expense => ({
         id: id('ex'), gymId, branchId: branch, category: x.category, amount: x.amount, spentOn: todayKey(), note: x.note.trim(),
         recurringId: null, cashCloseId: c.id, createdAt: c.closedAt,
@@ -750,6 +758,107 @@ export const mockApi = {
       return (db.cashCloses ?? [])
         .filter((c) => c.gymId === gymId && (me.role === 'owner' || c.closedBy === me.id) && todayKey(new Date(c.closedAt)).startsWith(month))
         .sort((a, b) => b.closedAt.localeCompare(a.closedAt));
+    }),
+
+  // ---------- Shop ----------
+  /** What the front desk sells; the ones taken off the shop last. */
+  listProducts: (gymId: string) =>
+    read((db) => (db.products ?? []).filter((x) => x.gymId === gymId)
+      .sort((a, b) => Number(b.active) - Number(a.active) || a.createdAt.localeCompare(b.createdAt))),
+
+  /** Adds a product (with its starting stock) or changes one (not its stock). */
+  saveProduct: (gymId: string, input: ProductInput, productId?: string) =>
+    write((db): Product => {
+      const name = input.name.trim();
+      if (!name || name.length > 60 || !Number.isInteger(input.price) || input.price < 1 || input.price > 100_000_000
+        || !Number.isInteger(input.lowAt) || input.lowAt < 0 || input.lowAt > 10_000) throw new AppError('errors.invalidInput');
+      if (productId) {
+        const x = must(db.products?.find((p) => p.id === productId));
+        return Object.assign(x, { name, price: input.price, lowAt: input.lowAt, active: input.active ?? x.active });
+      }
+      const stock = input.stock ?? null;
+      if (stock !== null && (!Number.isInteger(stock) || stock < 0 || stock > 1_000_000)) throw new AppError('errors.invalidInput');
+      const x: Product = { id: id('pr'), gymId, name, price: input.price, stock, lowAt: input.lowAt, active: true, createdAt: new Date().toISOString() };
+      db.products = [...(db.products ?? []), x];
+      return x;
+    }),
+
+  /** Adds stock; with a cost, also a "stock" expense. */
+  restockProduct: (productId: string, qty: number, cost?: number | null) =>
+    write((db): Product => {
+      const x = must(db.products?.find((p) => p.id === productId));
+      if (x.stock === null || !Number.isInteger(qty) || qty < 1 || qty > 10_000 || (cost != null && (!Number.isInteger(cost) || cost < 1))) {
+        throw new AppError('errors.invalidInput');
+      }
+      x.stock += qty;
+      if (cost != null) {
+        db.expenses = [...(db.expenses ?? []), {
+          id: id('ex'), gymId: x.gymId, branchId: null, category: 'stock', amount: cost, spentOn: todayKey(), note: `${x.name} × ${qty}`,
+          recurringId: null, createdAt: new Date().toISOString(),
+        }];
+      }
+      return x;
+    }),
+
+  /** The front desk sells. Refused when something has run out. Like sell() on Supabase. */
+  sell: (gymId: string, userId: string, lines: SaleLine[], method: PaymentMethod, branchId?: string | null, desk: DeskOptions = {}) =>
+    write((db): Sale => {
+      const me = must(db.users.find((u) => u.id === userId && u.gymId === gymId && u.role !== 'member'), 'errors.notAllowed');
+      const done = desk.requestId && db.sales?.find((x) => x.requestId === desk.requestId);
+      if (done) return done;
+      if (lines.length < 1 || lines.length > 20 || lines.some((l) => !Number.isInteger(l.qty) || l.qty < 1 || l.qty > 100)) {
+        throw new AppError('errors.invalidInput');
+      }
+      const qty = new Map<string, number>();
+      for (const l of lines) qty.set(l.productId, (qty.get(l.productId) ?? 0) + l.qty);
+      const picked = [...qty].map(([pid, n]) => {
+        const x = must(db.products?.find((p) => p.id === pid && p.gymId === gymId && p.active));
+        if (x.stock !== null && x.stock < n) throw new AppError('errors.outOfStock');
+        return { x, n };
+      });
+      for (const { x, n } of picked) if (x.stock !== null) x.stock -= n;
+      const sale: Sale = {
+        id: id('sa'), gymId, branchId: branchFor(db, gymId, branchId, me.branchId), soldBy: me.id, method,
+        total: picked.reduce((t, { x, n }) => t + x.price * n, 0), soldAt: deskTime(desk.at).toISOString(),
+        items: picked.map(({ x, n }) => ({ productId: x.id, name: x.name, price: x.price, qty: n })), requestId: desk.requestId,
+      };
+      db.sales = [...(db.sales ?? []), sale];
+      return sale;
+    }),
+
+  /** Takes a sale back: the stock comes back. Not once a cash close counted it. */
+  undoSale: (saleId: string) =>
+    write((db) => {
+      const sale = must(db.sales?.find((x) => x.id === saleId));
+      if (sale.cashCloseId) throw new AppError('errors.saleClosed');
+      for (const i of sale.items) {
+        const x = db.products?.find((p) => p.id === i.productId);
+        if (x && x.stock !== null) x.stock += i.qty;
+      }
+      db.sales = db.sales!.filter((x) => x.id !== saleId);
+      return saleId;
+    }),
+
+  /** One day's sales (yyyy-mm-dd), newest first. */
+  listSales: (gymId: string, day: string) =>
+    read((db) => (db.sales ?? []).filter((x) => x.gymId === gymId && todayKey(new Date(x.soldAt)) === day)
+      .sort((a, b) => b.soldAt.localeCompare(a.soldAt))),
+
+  /** The month's shop sales (yyyy-mm). */
+  shopReport: (gymId: string, month: string, branchId?: string | null) =>
+    read((db): ShopReport => {
+      const sales = (db.sales ?? []).filter((x) => x.gymId === gymId && (!branchId || x.branchId === branchId)
+        && todayKey(new Date(x.soldAt)).startsWith(month));
+      const byName = new Map<string, { name: string; qty: number; amount: number }>();
+      for (const i of sales.flatMap((x) => x.items)) {
+        const row = byName.get(i.name) ?? { name: i.name, qty: 0, amount: 0 };
+        row.qty += i.qty; row.amount += i.qty * i.price;
+        byName.set(i.name, row);
+      }
+      return {
+        total: sales.reduce((t, x) => t + x.total, 0), sales: sales.length,
+        products: [...byName.values()].sort((a, b) => b.amount - a.amount || a.name.localeCompare(b.name)).slice(0, 10),
+      };
     }),
 
   // ---------- Personal training ----------

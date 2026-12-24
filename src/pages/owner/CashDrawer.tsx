@@ -88,9 +88,10 @@ export default function CashDrawer() {
             )}
             {isOwner && drawer?.cashIn !== undefined ? (
               <>
-                <div className="big-number"><Money text={formatMMK((drawer.opening ?? 0) + drawer.cashIn)} /></div>
+                <div className="big-number"><Money text={formatMMK((drawer.opening ?? 0) + drawer.cashIn + (drawer.shopIn ?? 0))} /></div>
                 <p className="muted cash-parts">
                   {t('cash.parts', { left: formatMMK(drawer.opening ?? 0), cash: formatMMK(drawer.cashIn), count: drawer.payments ?? 0 })}
+                  {(drawer.sales ?? 0) > 0 && ` + ${t('cash.shopPart', { amount: formatMMK(drawer.shopIn ?? 0), count: drawer.sales })}`}
                 </p>
               </>
             ) : (
@@ -166,6 +167,7 @@ function CloseDetail({ close, who, where, onClose }: { close: CashClose | null; 
             <dl className="profit-sum cash-lines">
               {line(t('cash.opening'), formatMMK(c.opening))}
               {line(t('cash.cashIn', { count: c.payments }), `+${formatMMK(c.cashIn)}`)}
+              {c.sales > 0 && line(t('cash.shopIn', { count: c.sales }), `+${formatMMK(c.shopIn)}`)}
               {c.paidOut > 0 && line(t('cash.paidOut'), `−${formatMMK(c.paidOut)}`)}
               {line(t('cash.expected'), formatMMK(c.expected), true)}
               {line(t('cash.counted'), formatMMK(c.counted), true)}

@@ -59,6 +59,8 @@ function OutboxModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
   const [presentAlert] = useIonAlert();
   const [sending, setSending] = useState(false);
   const nameOf = (id: string) => members.find((m) => m.id === id)?.name ?? '—';
+  // "Su Myat · " before a member's action; a shop sale has no member.
+  const who = (i: OutboxItem) => (i.action.memberId ? `${nameOf(i.action.memberId)} · ` : '');
 
   const sendNow = async () => {
     setSending(true);
@@ -73,7 +75,7 @@ function OutboxModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
   const askRemove = (item: OutboxItem) =>
     presentAlert({
       header: t('offline.removeTitle'),
-      message: t(item.failed ? 'offline.removeFailedAsk' : 'offline.removeAsk', { what: `${nameOf(item.action.memberId)} · ${actionText(item)}` }),
+      message: t(item.failed ? 'offline.removeFailedAsk' : 'offline.removeAsk', { what: `${who(item)}${actionText(item)}` }),
       buttons: [
         { text: t('common.cancel'), role: 'cancel' },
         { text: t('offline.remove'), role: 'destructive', handler: () => { remove(item.id); toast.info(t('offline.removed')); } },
@@ -97,7 +99,7 @@ function OutboxModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
             {items.map((i) => (
               <IonItem key={i.id} className={i.failed ? 'failed' : ''}>
                 <IonLabel className="ion-text-wrap">
-                  <h3>{nameOf(i.action.memberId)} · {actionText(i)}</h3>
+                  <h3>{who(i)}{actionText(i)}</h3>
                   <p>{when(i.at, lang)}</p>
                   {i.failed ? <p className="outbox-reason">{t(i.failed)}</p> : <p className="outbox-waiting">{t('offline.waiting')}</p>}
                 </IonLabel>

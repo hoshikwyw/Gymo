@@ -128,3 +128,8 @@ export const wifiOff = icon(
 
 /** Cash: a banknote with a coin mark in the middle. */
 export const banknote = icon(box(2.5, 6, 19, 12, 2.5) + circle(12, 12, 2.5) + line('M6 9.5v5M18 9.5v5'));
+
+export const minus = icon(line('M5 12h14'));
+
+/** The shop: a shopping bag with handles. */
+export const bag = icon(line('M5.5 8h13l-1 11.5a1.5 1.5 0 0 1-1.5 1.4H8a1.5 1.5 0 0 1-1.5-1.4zM9 10V6.5a3 3 0 0 1 6 0V10'));

@@ -14,7 +14,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { api } from '../data/api';
 import { AppError } from '../data/errors';
-import type { PaymentMethod } from '../data/types';
+import type { PaymentMethod, SaleLine } from '../data/types';
 import i18n from '../i18n';
 import { useSession } from '../store/session';
 import { formatMMK } from './dates';
@@ -29,7 +29,9 @@ export type DeskAction =
     proof?: string;
   }
   | { kind: 'ptSession'; memberId: string; packId: string; coach?: string }
-  | { kind: 'attendance'; memberId: string; classId: string; date: string; came: boolean | null };
+  | { kind: 'attendance'; memberId: string; classId: string; date: string; came: boolean | null }
+  // A shop sale belongs to no member: memberId is ''. `total` and `items` are for the list on the phone.
+  | { kind: 'sale'; memberId: ''; lines: SaleLine[]; method: PaymentMethod; branchId?: string | null; total: number; items: number };
 
 export interface OutboxItem {
   /** Also the request id the server sees. */
@@ -75,6 +77,7 @@ export function actionText(item: OutboxItem) {
     case 'renew': return i18n.t('offline.kind.renew', { months: i18n.t('members.months', { count: a.months }), amount: formatMMK(a.amount) });
     case 'ptSession': return i18n.t('offline.kind.ptSession');
     case 'attendance': return i18n.t(a.came === null ? 'offline.kind.unmark' : a.came ? 'offline.kind.came' : 'offline.kind.missed');
+    case 'sale': return i18n.t('offline.kind.sale', { count: a.items, amount: formatMMK(a.total) });
   }
 }
 
@@ -100,6 +103,10 @@ function perform(item: OutboxItem): Promise<unknown> {
     case 'renew': return api.renewMembership(a.memberId, { ...a, ...desk });
     case 'ptSession': return api.tickPtSession(a.packId, a.coach, desk);
     case 'attendance': return api.markAttendance(a.classId, a.date, a.memberId, a.came);
+    case 'sale': {
+      const { gymId, userId } = useSession.getState();
+      return api.sell(gymId ?? '', userId ?? '', a.lines, a.method, a.branchId, desk);
+    }
   }
 }
 

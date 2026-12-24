@@ -104,6 +104,10 @@ const en: Record<string, Words> = {
     title: 'Cash drawer over',
     body: `${text(d.name, 80)} closed the cash${text(d.branch, 80) ? ` at ${text(d.branch, 80)}` : ''} and the count was more than expected. Open to see.`,
   }),
+  lowStock: (d) => ({
+    title: count(d.left) === 0 ? 'Sold out' : 'Running low',
+    body: count(d.left) === 0 ? `${text(d.name, 60)} is sold out in the shop.` : `${text(d.name, 60)}: ${count(d.left)} left in the shop.`,
+  }),
 };
 
 const my: Record<string, Words> = {
@@ -158,6 +162,10 @@ const my: Record<string, Words> = {
   cashOver: (d) => ({
     title: 'ငွေအိတ် ပိုနေသည်',
     body: `${text(d.name, 80)} က${text(d.branch, 80) ? ` ${text(d.branch, 80)} တွင်` : ''} ငွေစာရင်း ပိတ်ရာ ရေတွက်ငွေ ရှိသင့်သည်ထက် များနေပါသည်။ ဖွင့်ကြည့်ပါ။`,
+  }),
+  lowStock: (d) => ({
+    title: count(d.left) === 0 ? 'ကုန်သွားပါပြီ' : 'နည်းနေပါပြီ',
+    body: count(d.left) === 0 ? `ဆိုင်တွင် ${text(d.name, 60)} ကုန်သွားပါပြီ။` : `ဆိုင်တွင် ${text(d.name, 60)} ${count(d.left)} ခုသာ ကျန်ပါသည်။`,
   }),
 };
 

@@ -1095,6 +1095,37 @@ html.lang-my .auth-form .form-group ion-input, html.lang-my ion-input.input-fill
 .sub-banner p { margin: 0; font-size: var(--fs-body); line-height: 1.45; }
 .sub-banner ion-button { margin: 10px 0 0; min-height: 44px; }
 
+/* ---------- Shop: product tiles, the cart, today's sales ---------- */
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; padding: 4px 16px 12px; }
+.shop-tile {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 96px;
+  padding: 14px; border: 1.5px solid transparent; border-radius: var(--r-card); background: var(--gymo-card);
+  color: var(--ion-text-color); font: inherit; text-align: left; cursor: pointer;
+  transition: transform 120ms ease, border-color 120ms ease;
+}
+.shop-tile:active { transform: scale(0.97); }
+.shop-tile:focus-visible { outline: 2px solid var(--ion-color-primary); outline-offset: 2px; }
+.shop-tile.picked { border-color: var(--ion-color-primary); }
+.shop-tile.out { opacity: 0.5; cursor: default; }
+.shop-tile strong { font-size: var(--fs-body); line-height: 1.3; padding-right: 28px; }
+.shop-price { font-variant-numeric: tabular-nums; color: var(--text-primary); font-weight: 600; }
+.shop-stock { font-size: var(--fs-caption); color: var(--text-medium); }
+.shop-stock.low, .shop-low { color: var(--text-warning); font-weight: 600; }
+.shop-count {
+  position: absolute; top: 10px; right: 10px; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 999px;
+  display: grid; place-items: center; background: var(--ion-color-primary); color: var(--ion-color-primary-contrast);
+  font-size: var(--fs-caption); font-weight: 700;
+}
+.shop-cart { display: grid; gap: 6px; }
+.shop-line { gap: 2px; }
+.shop-line-name { flex: 1; min-width: 0; }
+.shop-qty { min-width: 22px; text-align: center; font-variant-numeric: tabular-nums; }
+.shop-line-total { min-width: 84px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.shop-cart ion-segment { margin: 8px 0 4px; }
+.shop-empty { display: grid; justify-items: center; gap: 12px; }
+.shop-products ion-item.off { opacity: 0.6; }
+.shop-products ion-button[size='small'] { min-height: 36px; }
+
 /* ---------- Cash drawer: the count, the closes, short and over ---------- */
 .cash-drawer .big-number { margin: 4px 0 2px; }
 .cash-since, .cash-parts { margin: 0 0 10px; font-size: var(--fs-caption); }

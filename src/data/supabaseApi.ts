@@ -12,7 +12,7 @@ import { addDays, todayKey } from '../lib/dates';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  Announcement, BodyLog, Branch, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
   PayTo, PlanId, Reminder, RenewalRequest, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -137,9 +137,16 @@ const toExpense = (r: Row<'expenses'>): Expense => ({
   id: r.id, gymId: r.gym_id, branchId: r.branch_id, category: r.category as ExpenseCategory, amount: r.amount, spentOn: r.spent_on,
   note: r.note, recurringId: r.recurring_id, cashCloseId: r.cash_close_id, createdAt: r.created_at,
 });
+const toProduct = (r: Row<'products'>): Product => ({
+  id: r.id, gymId: r.gym_id, name: r.name, price: r.price, stock: r.stock, lowAt: r.low_at, active: r.active, createdAt: r.created_at,
+});
+const toSale = (r: Row<'sales'> & { sale_items?: Row<'sale_items'>[] }): Sale => ({
+  id: r.id, gymId: r.gym_id, branchId: r.branch_id, soldBy: r.sold_by, method: r.method, total: r.total, soldAt: r.sold_at,
+  items: (r.sale_items ?? []).map((i): SaleItem => ({ productId: i.product_id, name: i.name, price: i.price, qty: i.qty })),
+});
 const toCashClose = (r: Row<'cash_closes'>): CashClose => ({
   id: r.id, gymId: r.gym_id, branchId: r.branch_id, closedBy: r.closed_by, openedAt: r.opened_at, closedAt: r.closed_at,
-  opening: r.opening, cashIn: r.cash_in, payments: r.payments, paidOut: r.paid_out, expected: r.expected, counted: r.counted,
+  opening: r.opening, cashIn: r.cash_in, payments: r.payments, shopIn: r.shop_in, sales: r.sales, paidOut: r.paid_out, expected: r.expected, counted: r.counted,
   difference: r.difference ?? r.counted - r.expected, taken: r.taken, note: r.note, requestId: r.request_id ?? undefined,
 });
 const toRecurringExpense = (r: Row<'recurring_expenses'>): RecurringExpense => ({
@@ -517,10 +524,11 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
     cashDrawer: async (_gymId, _userId, branchId) => {
       const r = (await q(sb.rpc('cash_drawer', { at_branch: branchId ?? undefined }))) as unknown as {
         branch_id: string; since: string; closed_before: boolean; last_by: string | null; opening?: number; cash_in?: number; payments?: number;
+        shop_in?: number; sales?: number;
       };
       return {
         branchId: r.branch_id, since: r.since, closedBefore: r.closed_before, lastBy: r.last_by,
-        opening: r.opening, cashIn: r.cash_in, payments: r.payments,
+        opening: r.opening, cashIn: r.cash_in, payments: r.payments, shopIn: r.shop_in, sales: r.sales,
       } satisfies CashDrawer;
     },
 
@@ -539,6 +547,41 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
         .gte('closed_at', new Date(y, m - 1, 1).toISOString()).lt('closed_at', new Date(y, m, 1).toISOString())
         .order('closed_at', { ascending: false }))).map(toCashClose);
     },
+
+    // ---------- Shop ----------
+    listProducts: async (gymId) =>
+      (await q(sb.from('products').select('*').eq('gym_id', gymId).order('active', { ascending: false }).order('created_at'))).map(toProduct),
+
+    saveProduct: async (gymId, input, productId) => {
+      const row = { name: input.name.trim(), price: input.price, low_at: input.lowAt };
+      return toProduct(await q(productId
+        ? sb.from('products').update({ ...row, ...(input.active === undefined ? {} : { active: input.active }) }).eq('id', productId).select().single()
+        : sb.from('products').insert({ ...row, gym_id: gymId, stock: input.stock ?? null }).select().single()));
+    },
+
+    restockProduct: async (productId, qty, cost) =>
+      toProduct(await q(sb.rpc('restock_product', { product: productId, qty, cost: cost ?? undefined }).single())),
+
+    sell: async (_gymId, _userId, lines, method, branchId, desk = {}) => {
+      const s = (await q(sb.rpc('sell', {
+        items: lines.map((l) => ({ product: l.productId, qty: l.qty })) as unknown as Json, method,
+        at_branch: branchId ?? undefined, request_id: desk.requestId, happened_at: desk.at,
+      }).single())) as unknown as { id: string };
+      // The RPC returns the sale without its lines: read them back.
+      return toSale(await q(sb.from('sales').select('*, sale_items(*)').eq('id', s.id).single()));
+    },
+
+    undoSale: async (saleId) => (await q(sb.rpc('undo_sale', { sale_id: saleId }))) as string,
+
+    listSales: async (gymId, day) => {
+      const [y, m, d] = day.split('-').map(Number);
+      return (await q(sb.from('sales').select('*, sale_items(*)').eq('gym_id', gymId)
+        .gte('sold_at', new Date(y, m - 1, d).toISOString()).lt('sold_at', new Date(y, m - 1, d + 1).toISOString())
+        .order('sold_at', { ascending: false }))).map(toSale);
+    },
+
+    shopReport: async (_gymId, month, branchId) =>
+      (await q(sb.rpc('shop_report', { month: `${month}-01`, branch: branchId ?? undefined }))) as unknown as ShopReport,
 
     // ---------- Personal training ----------
     listPtPackages: async (gymId) =>

@@ -43,6 +43,12 @@ test('a cash count that does not match says who and where, never how much', () =
     'Ma Hnin closed the cash and the count was more than expected. Open to see.');
 });
 
+test('low stock says what and how many are left', () => {
+  const body = (left: number) => buildMessage({ kind: 'lowStock', data: { name: 'Water', left, path: '/owner/dashboard/shop' }, lang: 'en' })!;
+  assert.equal(body(3).body, 'Water: 3 left in the shop.');
+  assert.equal(body(0).title, 'Sold out');
+});
+
 test('the front-desk summary counts, and says nothing when there is nothing', () => {
   assert.equal(buildMessage({ kind: 'deskSummary', data: { ending: 1, ended: 0 }, lang: 'en' })!.body, '1 membership ends this week.');
   assert.equal(buildMessage({ kind: 'deskSummary', data: { ending: 3, ended: 2 }, lang: 'en' })!.body,

@@ -120,6 +120,21 @@ export const useCashCloses = (month: string) => {
   });
 };
 
+/** What the front desk sells. */
+export const useProducts = () => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['products', gymId], queryFn: () => api.listProducts(gymId!), enabled: !!gymId });
+};
+/** One day's shop sales (yyyy-mm-dd). */
+export const useSales = (day: string) => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['sales', gymId, day], queryFn: () => api.listSales(gymId!, day), enabled: !!gymId });
+};
+export const useShopReport = (month: string, branchId: string | null) => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['shopReport', gymId, month, branchId], queryFn: () => api.shopReport(gymId!, month, branchId), enabled: !!gymId });
+};
+
 /** The personal training packs the gym sells. */
 export const usePtPackages = () => {
   const gymId = useSession((s) => s.gymId);

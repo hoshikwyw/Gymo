@@ -9,7 +9,7 @@ import BarChart from '../../components/BarChart';
 import { ErrorState, LoadingState } from '../../components/Mascot';
 import { Money, StatTile } from '../../components/Tiles';
 import { api } from '../../data/api';
-import { useClassReport, useProfitReport, usePtReport } from '../../data/queries';
+import { useClassReport, useProfitReport, usePtReport, useShopReport } from '../../data/queries';
 import type { GymReport } from '../../data/types';
 import { formatMMK, formatMonth, formatWeekdayDate, shiftMonth, todayKey } from '../../lib/dates';
 import { useSession } from '../../store/session';
@@ -64,7 +64,7 @@ export default function Reports() {
         </IonToolbar>
       </IonHeader>
       <IonContent fullscreen>
-        <IonRefresher slot="fixed" onIonRefresh={async (e) => { await Promise.all([qc.invalidateQueries({ queryKey: ['report'] }), qc.invalidateQueries({ queryKey: ['classReport'] }), qc.invalidateQueries({ queryKey: ['ptReport'] }), qc.invalidateQueries({ queryKey: ['profitReport'] })]); e.detail.complete(); }}>
+        <IonRefresher slot="fixed" onIonRefresh={async (e) => { await Promise.all([qc.invalidateQueries({ queryKey: ['report'] }), qc.invalidateQueries({ queryKey: ['classReport'] }), qc.invalidateQueries({ queryKey: ['ptReport'] }), qc.invalidateQueries({ queryKey: ['profitReport'] }), qc.invalidateQueries({ queryKey: ['shopReport'] })]); e.detail.complete(); }}>
           <IonRefresherContent />
         </IonRefresher>
         <BranchPicker />
@@ -75,6 +75,7 @@ export default function Reports() {
             <IncomeCard report={report} />
             <ProfitCard month={month} branch={branch} />
             <VisitsCards report={report} lang={lang} />
+            <ShopCard month={month} branch={branch} />
             <TrainingCard month={month} />
             <ClassesCard month={month} />
           </div>
@@ -159,6 +160,32 @@ function ProfitCard({ month, branch }: { month: string; branch: string | null })
           </IonButton>
         </div>
       )}
+    </>
+  );
+}
+
+/** The month's shop sales and the best sellers. */
+function ShopCard({ month, branch }: { month: string; branch: string | null }) {
+  const { t } = useTranslation();
+  const { data } = useShopReport(month, branch);
+  if (!data || data.sales === 0) return null;
+  return (
+    <>
+      <h2 className="section-title">{t('shop.title')}</h2>
+      <div className="card pt-report shop-report">
+        <div className="pt-report-totals">
+          <div><strong><Money text={formatMMK(data.total)} /></strong><span className="muted">{t('shop.reportTotal')}</span></div>
+          <div><strong>{data.sales}</strong><span className="muted">{t('shop.reportSales', { count: data.sales })}</span></div>
+        </div>
+        <ul>
+          {data.products.map((x) => (
+            <li key={x.name}>
+              <strong>{x.name}</strong>
+              <span className="muted">{t('shop.reportLine', { count: x.qty, amount: formatMMK(x.amount) })}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </>
   );
 }

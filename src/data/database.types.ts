@@ -132,6 +132,8 @@ export type Database = {
           paid_out: number;
           payments: number;
           request_id: string | null;
+          sales: number;
+          shop_in: number;
           taken: number;
         };
         ComputedFields: never;
@@ -151,6 +153,8 @@ export type Database = {
           paid_out?: number;
           payments: number;
           request_id?: string | null;
+          sales?: number;
+          shop_in?: number;
           taken?: number;
         };
         Update: {
@@ -169,6 +173,8 @@ export type Database = {
           paid_out?: number;
           payments?: number;
           request_id?: string | null;
+          sales?: number;
+          shop_in?: number;
           taken?: number;
         };
         Relationships: [
@@ -990,6 +996,48 @@ export type Database = {
           },
         ];
       };
+      products: {
+        Row: {
+          active: boolean;
+          created_at: string;
+          gym_id: string;
+          id: string;
+          low_at: number;
+          name: string;
+          price: number;
+          stock: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          created_at?: string;
+          gym_id?: string;
+          id?: string;
+          low_at?: number;
+          name: string;
+          price: number;
+          stock?: number | null;
+        };
+        Update: {
+          active?: boolean;
+          created_at?: string;
+          gym_id?: string;
+          id?: string;
+          low_at?: number;
+          name?: string;
+          price?: number;
+          stock?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "products_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           auth_user_id: string | null;
@@ -1506,6 +1554,115 @@ export type Database = {
           },
         ];
       };
+      sale_items: {
+        Row: {
+          id: number;
+          name: string;
+          price: number;
+          product_id: string | null;
+          qty: number;
+          sale_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: never;
+          name: string;
+          price: number;
+          product_id?: string | null;
+          qty: number;
+          sale_id: string;
+        };
+        Update: {
+          id?: never;
+          name?: string;
+          price?: number;
+          product_id?: string | null;
+          qty?: number;
+          sale_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "sale_items_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "sale_items_sale_id_fkey";
+            columns: ["sale_id"];
+            isOneToOne: false;
+            referencedRelation: "sales";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      sales: {
+        Row: {
+          branch_id: string | null;
+          cash_close_id: string | null;
+          gym_id: string;
+          id: string;
+          method: Database["public"]["Enums"]["payment_method"];
+          request_id: string | null;
+          sold_at: string;
+          sold_by: string | null;
+          total: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          branch_id?: string | null;
+          cash_close_id?: string | null;
+          gym_id: string;
+          id?: string;
+          method: Database["public"]["Enums"]["payment_method"];
+          request_id?: string | null;
+          sold_at?: string;
+          sold_by?: string | null;
+          total: number;
+        };
+        Update: {
+          branch_id?: string | null;
+          cash_close_id?: string | null;
+          gym_id?: string;
+          id?: string;
+          method?: Database["public"]["Enums"]["payment_method"];
+          request_id?: string | null;
+          sold_at?: string;
+          sold_by?: string | null;
+          total?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "sales_branch_id_fkey";
+            columns: ["branch_id"];
+            isOneToOne: false;
+            referencedRelation: "branches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "sales_cash_close_id_fkey";
+            columns: ["cash_close_id"];
+            isOneToOne: false;
+            referencedRelation: "cash_closes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "sales_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "sales_sold_by_fkey";
+            columns: ["sold_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       subscription_payments: {
         Row: {
           amount: number;
@@ -1941,6 +2098,8 @@ export type Database = {
           paid_out: number;
           payments: number;
           request_id: string | null;
+          sales: number;
+          shop_in: number;
           taken: number;
         };
         SetofOptions: {
@@ -2305,6 +2464,25 @@ export type Database = {
       };
       reset_member_password: { Args: { member_id: string }; Returns: string };
       reset_staff_password: { Args: { staff_id: string }; Returns: string };
+      restock_product: {
+        Args: { cost?: number; product: string; qty: number };
+        Returns: {
+          active: boolean;
+          created_at: string;
+          gym_id: string;
+          id: string;
+          low_at: number;
+          name: string;
+          price: number;
+          stock: number | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "products";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       resume_membership: {
         Args: { member_id: string };
         Returns: {
@@ -2334,6 +2512,32 @@ export type Database = {
         };
       };
       rotate_checkin_code: { Args: { branch?: string }; Returns: string };
+      sell: {
+        Args: {
+          at_branch?: string;
+          happened_at?: string;
+          items: Json;
+          method: Database["public"]["Enums"]["payment_method"];
+          request_id?: string;
+        };
+        Returns: {
+          branch_id: string | null;
+          cash_close_id: string | null;
+          gym_id: string;
+          id: string;
+          method: Database["public"]["Enums"]["payment_method"];
+          request_id: string | null;
+          sold_at: string;
+          sold_by: string | null;
+          total: number;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "sales";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       sell_pt_pack: {
         Args: {
           allow_repeat?: boolean;
@@ -2372,6 +2576,7 @@ export type Database = {
         Args: { allow_repeat?: boolean; payment_id: string; transaction_no: string };
         Returns: string;
       };
+      shop_report: { Args: { branch?: string; month: string }; Returns: Json };
       toggle_like: { Args: { post_id: string }; Returns: boolean };
       undo_pt_session: {
         Args: { session_id: string };
@@ -2396,6 +2601,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      undo_sale: { Args: { sale_id: string }; Returns: string };
       unlink_member_account: {
         Args: { member_id: string };
         Returns: {
