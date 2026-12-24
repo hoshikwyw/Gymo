@@ -17,10 +17,12 @@ type Props = {
   onClose: () => void;
   /** Checks in with the code. Resolves true when done; false keeps the scanner open to try again. */
   onCode: (code: string) => Promise<boolean>;
+  /** The modal's title; "Check in" when left out. Staff use the same QR to clock in. */
+  title?: string;
 };
 
 /** Scan the front-desk QR to check in, or type the code printed under it. */
-export default function CheckInScanner({ isOpen, onClose, onCode }: Props) {
+export default function CheckInScanner({ isOpen, onClose, onCode, title }: Props) {
   const { t } = useTranslation();
   const [typing, setTyping] = useState(false);
   // Why the camera could not be used; shown above the code form.
@@ -49,7 +51,7 @@ export default function CheckInScanner({ isOpen, onClose, onCode }: Props) {
     <IonModal isOpen={isOpen} onDidDismiss={() => { onClose(); setTyping(false); setTyped(''); setProblem(undefined); }}>
       <IonHeader>
         <IonToolbar>
-          <IonTitle>{t('scan.title')}</IonTitle>
+          <IonTitle>{title ?? t('scan.title')}</IonTitle>
           <IonButtons slot="end">
             <IonButton onClick={onClose}>{t('common.close')}</IonButton>
           </IonButtons>

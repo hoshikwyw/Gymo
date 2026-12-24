@@ -1704,6 +1704,59 @@ export type Database = {
           },
         ];
       };
+      salary_payments: {
+        Row: {
+          amount: number;
+          created_at: string;
+          expense_id: string;
+          gym_id: string;
+          id: string;
+          month: string;
+          staff_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          created_at?: string;
+          expense_id: string;
+          gym_id: string;
+          id?: string;
+          month: string;
+          staff_id: string;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          expense_id?: string;
+          gym_id?: string;
+          id?: string;
+          month?: string;
+          staff_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "salary_payments_expense_id_fkey";
+            columns: ["expense_id"];
+            isOneToOne: true;
+            referencedRelation: "expenses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "salary_payments_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "salary_payments_staff_id_fkey";
+            columns: ["staff_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       sale_items: {
         Row: {
           id: number;
@@ -1807,6 +1860,102 @@ export type Database = {
           {
             foreignKeyName: "sales_sold_by_fkey";
             columns: ["sold_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      staff_pay: {
+        Row: {
+          gym_id: string;
+          salary: number | null;
+          shift_start: string | null;
+          staff_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          gym_id: string;
+          salary?: number | null;
+          shift_start?: string | null;
+          staff_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          gym_id?: string;
+          salary?: number | null;
+          shift_start?: string | null;
+          staff_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "staff_pay_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "staff_pay_staff_id_fkey";
+            columns: ["staff_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      staff_shifts: {
+        Row: {
+          branch_id: string | null;
+          clock_in: string;
+          clock_out: string | null;
+          forgot: boolean;
+          gym_id: string;
+          id: string;
+          late_minutes: number;
+          staff_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          branch_id?: string | null;
+          clock_in?: string;
+          clock_out?: string | null;
+          forgot?: boolean;
+          gym_id: string;
+          id?: string;
+          late_minutes?: number;
+          staff_id: string;
+        };
+        Update: {
+          branch_id?: string | null;
+          clock_in?: string;
+          clock_out?: string | null;
+          forgot?: boolean;
+          gym_id?: string;
+          id?: string;
+          late_minutes?: number;
+          staff_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "staff_shifts_branch_id_fkey";
+            columns: ["branch_id"];
+            isOneToOne: false;
+            referencedRelation: "branches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "staff_shifts_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "staff_shifts_staff_id_fkey";
+            columns: ["staff_id"];
             isOneToOne: false;
             referencedRelation: "profiles";
             referencedColumns: ["id"];
@@ -2235,6 +2384,44 @@ export type Database = {
           waiting: number;
         }[];
       };
+      clock_in: {
+        Args: { code: string };
+        Returns: {
+          branch_id: string | null;
+          clock_in: string;
+          clock_out: string | null;
+          forgot: boolean;
+          gym_id: string;
+          id: string;
+          late_minutes: number;
+          staff_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "staff_shifts";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      clock_out: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          branch_id: string | null;
+          clock_in: string;
+          clock_out: string | null;
+          forgot: boolean;
+          gym_id: string;
+          id: string;
+          late_minutes: number;
+          staff_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "staff_shifts";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       close_cash: {
         Args: {
           at_branch: string;
@@ -2514,6 +2701,24 @@ export type Database = {
         SetofOptions: {
           from: "*";
           to: "profiles";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      pay_salary: {
+        Args: { amount: number; month: string; staff: string };
+        Returns: {
+          amount: number;
+          created_at: string;
+          expense_id: string;
+          gym_id: string;
+          id: string;
+          month: string;
+          staff_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "salary_payments";
           isOneToOne: true;
           isSetofReturn: false;
         };
@@ -2815,11 +3020,28 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      set_staff_pay: {
+        Args: { salary: number; shift_start: string; staff: string };
+        Returns: {
+          gym_id: string;
+          salary: number | null;
+          shift_start: string | null;
+          staff_id: string;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "staff_pay";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       set_transaction_no: {
         Args: { allow_repeat?: boolean; payment_id: string; transaction_no: string };
         Returns: string;
       };
       shop_report: { Args: { branch?: string; month: string }; Returns: Json };
+      staff_month: { Args: { month: string }; Returns: Json };
       toggle_like: { Args: { post_id: string }; Returns: boolean };
       undo_pt_session: {
         Args: { session_id: string };

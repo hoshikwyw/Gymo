@@ -18,6 +18,7 @@ import Expenses from './Expenses';
 import CashDrawer from './CashDrawer';
 import Shop from './Shop';
 import WinBack from './WinBack';
+import StaffHours from './StaffHours';
 import Subscription from './Subscription';
 import Branches from './Branches';
 import { useIsOwner } from '../../store/session';
@@ -43,6 +44,7 @@ export default function OwnerTabs() {
         <Route path="/owner/dashboard/cash" element={<CashDrawer />} />
         <Route path="/owner/dashboard/shop" element={<Shop />} />
         <Route path="/owner/dashboard/winback" element={<WinBack />} />
+        <Route path="/owner/dashboard/staff" element={<OwnerOnly><StaffHours /></OwnerOnly>} />
         <Route path="/owner/members" element={<Members />} />
         <Route path="/owner/members/:id" element={<MemberDetail />} />
         <Route path="/owner/workouts" element={<OwnerOnly><Workouts /></OwnerOnly>} />

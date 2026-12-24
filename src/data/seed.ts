@@ -315,6 +315,23 @@ export function createSeed(): Db {
       cashIn: 50000, payments: 1, shopIn: 0, sales: 0, paidOut: 0, expected: 63000, counted: 63000, difference: 0, taken: 50000, note: '',
     },
   ];
+  // Demo only: Ma Hnin's salary and morning shift, and her shifts of the last two weeks (two late starts).
+  db.staffPay = [{ staffId: 'u_hnin', salary: 250000, shiftStart: '06:00' }];
+  const shiftAt = (daysAgo: number, hour: number, minute: number) => {
+    const d = addDays(now, -daysAgo);
+    d.setHours(hour, minute, 0, 0);
+    return d.toISOString();
+  };
+  db.staffShifts = [];
+  for (let daysAgo = 1; daysAgo <= 14; daysAgo++) {
+    if (daysAgo % 7 === 0) continue; // her day off
+    const late = daysAgo === 3 ? 12 : daysAgo === 9 ? 25 : 0;
+    db.staffShifts.push({
+      id: `sh_${daysAgo}`, gymId: GYM, staffId: 'u_hnin', branchId: `br_${GYM}`,
+      clockIn: shiftAt(daysAgo, 6, late), clockOut: shiftAt(daysAgo, 14, 5), lateMinutes: late, forgot: false,
+    });
+  }
+  db.salaryPayments = [];
   // Demo only: what the front desk sells. The energy drink is already running low.
   db.products = ([
     ['pr_water', 'Water 1 L', 500, 40, 10], ['pr_energy', 'Energy drink', 1500, 4, 5],

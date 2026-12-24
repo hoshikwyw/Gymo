@@ -12,7 +12,7 @@ import { addDays, todayKey } from '../lib/dates';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  Announcement, BodyLog, Branch, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
   PayTo, PlanId, Reminder, RenewalRequest, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -132,6 +132,16 @@ const toRenewal = (r: Row<'renewal_requests'>): RenewalRequest => ({
   transactionNo: r.transaction_no, proof: r.proof_path, status: r.status as RenewalRequest['status'],
   note: r.note ?? undefined, createdAt: r.created_at, decidedAt: r.decided_at ?? undefined, typeId: r.membership_type_id,
 });
+
+const toShift = (r: Row<'staff_shifts'>): StaffShift => ({
+  id: r.id, gymId: r.gym_id, staffId: r.staff_id, branchId: r.branch_id, clockIn: r.clock_in, clockOut: r.clock_out,
+  lateMinutes: r.late_minutes, forgot: r.forgot,
+});
+const toSalaryPayment = (r: Row<'salary_payments'>): SalaryPayment => ({
+  id: r.id, gymId: r.gym_id, staffId: r.staff_id, month: r.month.slice(0, 7), amount: r.amount, expenseId: r.expense_id, createdAt: r.created_at,
+});
+/** "06:00:00" from Postgres as "06:00". */
+const hhmm = (time: string | null) => (time ? time.slice(0, 5) : null);
 
 const toMembershipType = (r: Row<'membership_types'>): MembershipType => ({
   id: r.id, gymId: r.gym_id, name: r.name, note: r.note, prices: r.prices as unknown as PricingOption[], active: r.active, createdAt: r.created_at,
@@ -691,6 +701,45 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
 
     logReminder: async (memberId, channel) =>
       toReminder(await q(sb.rpc('log_reminder', { member_id: memberId, channel }).single())),
+
+    // ---------- Staff attendance and salary ----------
+    getStaffPay: async (staffId) => {
+      const r = (await qMaybe(sb.from('staff_pay').select('*').eq('staff_id', staffId).maybeSingle())) as Row<'staff_pay'> | null;
+      return r ? { staffId: r.staff_id, salary: r.salary, shiftStart: hhmm(r.shift_start) } : null;
+    },
+
+    setStaffPay: async (staffId, salary, shiftStart) => {
+      const r = (await q(sb.rpc('set_staff_pay', { staff: staffId, salary: salary as number, shift_start: shiftStart as string }))) as unknown as Row<'staff_pay'>;
+      return { staffId: r.staff_id, salary: r.salary, shiftStart: hhmm(r.shift_start) };
+    },
+
+    listStaffShifts: async (staffId, month) => {
+      // Shifts are counted by the gym's day (Yangon, +06:30), like the database.
+      const [y, mo] = month.split('-').map(Number);
+      const next = mo === 12 ? `${y + 1}-01` : `${y}-${String(mo + 1).padStart(2, '0')}`;
+      const from = `${month}-01T00:00:00+06:30`;
+      const to = `${next}-01T00:00:00+06:30`;
+      const rows: Row<'staff_shifts'>[] = await q(sb.from('staff_shifts').select('*').eq('staff_id', staffId)
+        .or(`clock_out.is.null,and(clock_in.gte.${from},clock_in.lt.${to})`).order('clock_in', { ascending: false }));
+      return rows.map(toShift);
+    },
+
+    clockIn: async (_userId, code) => toShift(await q(sb.rpc('clock_in', { code }).single())),
+    clockOut: async () => toShift(await q(sb.rpc('clock_out').single())),
+
+    staffMonth: async (_gymId, month) => {
+      const rows = (await q(sb.rpc('staff_month', { month: `${month}-01` }))) as unknown as {
+        staff_id: string; name: string; branch_id: string | null; salary: number | null; shift_start: string | null;
+        days: number; minutes: number; late_days: number; on_shift: boolean; paid: { amount: number; paid_at: string } | null;
+      }[];
+      return rows.map((r): StaffMonthRow => ({
+        staffId: r.staff_id, name: r.name, branchId: r.branch_id, salary: r.salary, shiftStart: r.shift_start, days: r.days,
+        minutes: r.minutes, lateDays: r.late_days, onShift: r.on_shift, paid: r.paid && { amount: r.paid.amount, paidAt: r.paid.paid_at },
+      }));
+    },
+
+    paySalary: async (staffId, month, amount) =>
+      toSalaryPayment(await q(sb.rpc('pay_salary', { staff: staffId, month: `${month}-01`, amount }).single())),
 
     // ---------- Win back ----------
     setComebackOffer: async (_gymId, offer) =>

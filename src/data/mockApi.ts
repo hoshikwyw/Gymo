@@ -12,7 +12,7 @@ import { MONTH_OPTIONS } from '../lib/subscription';
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  Announcement, BodyLog, Branch, BranchInput, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, BranchInput, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -711,6 +711,8 @@ export const mockApi = {
     write((db) => {
       must(db.expenses?.find((x) => x.id === expenseId));
       db.expenses = db.expenses!.filter((x) => x.id !== expenseId);
+      // Deleting a salary's expense takes the payment back, like the database.
+      db.salaryPayments = db.salaryPayments?.filter((s) => s.expenseId !== expenseId);
       return expenseId;
     }),
 
@@ -1056,6 +1058,96 @@ export const mockApi = {
       const reminder: Reminder = { id: id('rm'), memberId, sentBy: userId, channel, createdAt: new Date().toISOString() };
       db.reminders = [...(db.reminders ?? []), reminder];
       return reminder;
+    }),
+
+  // ---------- Staff attendance and salary ----------
+  getStaffPay: (staffId: string) =>
+    read((db): StaffPay | null => db.staffPay?.find((x) => x.staffId === staffId) ?? null),
+
+  setStaffPay: (staffId: string, salary: number | null, shiftStart: string | null) =>
+    write((db): StaffPay => {
+      must(db.users.find((u) => u.id === staffId && u.role === 'staff'), 'errors.notAllowed');
+      if (salary !== null && (!Number.isInteger(salary) || salary < 0 || salary > 100_000_000)) throw new AppError('errors.invalidInput');
+      if (shiftStart !== null && !/^([01]\d|2[0-3]):[0-5]\d$/.test(shiftStart)) throw new AppError('errors.invalidInput');
+      const row: StaffPay = { staffId, salary, shiftStart };
+      db.staffPay = [...(db.staffPay ?? []).filter((x) => x.staffId !== staffId), row];
+      return row;
+    }),
+
+  /** A staff member's shifts that started in a month (yyyy-mm), and the open one, newest first. */
+  listStaffShifts: (staffId: string, month: string) =>
+    read((db): StaffShift[] => (db.staffShifts ?? [])
+      .filter((s) => s.staffId === staffId && (s.clockOut === null || todayKey(new Date(s.clockIn)).startsWith(month)))
+      .sort((a, b) => b.clockIn.localeCompare(a.clockIn))),
+
+  clockIn: (userId: string, code: string) =>
+    write((db): StaffShift => {
+      const me = must(db.users.find((u) => u.id === userId));
+      if (me.role !== 'staff') throw new AppError('errors.notAllowed');
+      const branch = branchesOf(db, me.gymId).find((b) => checkInCodeOf(db, b.id) === parseCheckInCode(code));
+      if (!branch) throw new AppError('errors.wrongCheckInCode');
+      const now = new Date();
+      const today = todayKey(now);
+      const shifts = (db.staffShifts ??= []);
+      const open = shifts.find((s) => s.staffId === userId && s.clockOut === null);
+      if (open) {
+        if (todayKey(new Date(open.clockIn)) === today) throw new AppError('errors.alreadyClockedIn');
+        Object.assign(open, { clockOut: open.clockIn, forgot: true });
+      }
+      const start = db.staffPay?.find((x) => x.staffId === userId)?.shiftStart;
+      let lateMinutes = 0;
+      if (start && !shifts.some((s) => s.staffId === userId && todayKey(new Date(s.clockIn)) === today)) {
+        const [h, mi] = start.split(':').map(Number);
+        lateMinutes = Math.max(0, Math.floor((now.getHours() * 60 + now.getMinutes()) - (h * 60 + mi)));
+      }
+      const shift: StaffShift = {
+        id: id('sh'), gymId: me.gymId, staffId: userId, branchId: branch.id, clockIn: now.toISOString(), clockOut: null, lateMinutes, forgot: false,
+      };
+      shifts.push(shift);
+      return shift;
+    }),
+
+  clockOut: (userId: string) =>
+    write((db): StaffShift => {
+      const open = db.staffShifts?.find((s) => s.staffId === userId && s.clockOut === null);
+      if (!open) throw new AppError('errors.notClockedIn');
+      open.clockOut = new Date().toISOString();
+      return open;
+    }),
+
+  staffMonth: (gymId: string, month: string) =>
+    read((db): StaffMonthRow[] => db.users.filter((u) => u.gymId === gymId && u.role === 'staff')
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((s) => {
+        const shifts = (db.staffShifts ?? []).filter((x) => x.staffId === s.id && todayKey(new Date(x.clockIn)).startsWith(month));
+        const pay = db.staffPay?.find((x) => x.staffId === s.id);
+        const paid = db.salaryPayments?.find((x) => x.staffId === s.id && x.month === month);
+        return {
+          staffId: s.id, name: s.name, branchId: s.branchId ?? null, salary: pay?.salary ?? null, shiftStart: pay?.shiftStart ?? null,
+          days: new Set(shifts.map((x) => todayKey(new Date(x.clockIn)))).size,
+          minutes: shifts.filter((x) => x.clockOut && !x.forgot)
+            .reduce((n, x) => n + Math.floor((new Date(x.clockOut!).getTime() - new Date(x.clockIn).getTime()) / MINUTE), 0),
+          lateDays: shifts.filter((x) => x.lateMinutes > 0).length,
+          onShift: (db.staffShifts ?? []).some((x) => x.staffId === s.id && x.clockOut === null),
+          paid: paid ? { amount: paid.amount, paidAt: paid.createdAt } : null,
+        };
+      })),
+
+  /** The owner pays a month's salary: it is added to expenses as a salary cost at the staff member's branch. */
+  paySalary: (staffId: string, month: string, amount: number) =>
+    write((db): SalaryPayment => {
+      const s = must(db.users.find((u) => u.id === staffId && u.role === 'staff'), 'errors.notAllowed');
+      if (!Number.isInteger(amount) || amount < 1 || amount > 100_000_000) throw new AppError('errors.invalidInput');
+      if (db.salaryPayments?.some((x) => x.staffId === staffId && x.month === month)) throw new AppError('errors.salaryPaid');
+      const now = new Date().toISOString();
+      const e: Expense = {
+        id: id('ex'), gymId: s.gymId, branchId: s.branchId ?? null, category: 'salary', amount, spentOn: todayKey(),
+        note: `${s.name} · ${month}`, recurringId: null, createdAt: now,
+      };
+      db.expenses = [...(db.expenses ?? []), e];
+      const pay: SalaryPayment = { id: id('sp'), gymId: s.gymId, staffId, month, amount, expenseId: e.id, createdAt: now };
+      db.salaryPayments = [...(db.salaryPayments ?? []), pay];
+      return pay;
     }),
 
   // ---------- Win back ----------

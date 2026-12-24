@@ -110,6 +110,11 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
   or free days, until a date) that goes in the message and that the desk applies when such a member renews
   (`renew_membership(comeback)`: free days are added there, the payment is marked `comeback`). The owner sees how
   many messaged members renewed within 30 days and what they paid (`winback_report`).
+- Staff attendance and salary: front-desk staff clock in on Home by scanning their branch's check-in QR
+  (`clock_in`, one open shift at a time; a shift left open from an earlier day is closed as forgotten and counts
+  no hours) and clock out (`clock_out`). The owner sets each person's monthly salary and shift start
+  (`set_staff_pay`; the day's first clock-in after it counts as late) and sees the month's days, hours and late
+  days (`staff_month`). Paying a month's salary (`pay_salary`, once per month) adds a Salary expense at their branch.
 - Membership types: besides the gym's own prices by months ("Standard", `gyms.pricing`), the owner adds named
   types with their own prices (`membership_types`: Student, Couple, Morning only). The desk picks the type when
   renewing (`renew_membership(membership_type)`), a member when renewing in the app (`request_renewal`, priced

@@ -9,6 +9,7 @@ import { PushPrompt } from '../../components/Push';
 import SetupChecklist from '../../components/SetupChecklist';
 import BranchPicker from '../../components/BranchPicker';
 import { TodayClasses } from '../../components/ClassRoster';
+import StaffClock from '../../components/StaffShifts';
 import { PendingRenewals } from '../../components/RenewalRequests';
 import { useBranchView } from '../../lib/branches';
 import { useQueryClient } from '@tanstack/react-query';
@@ -109,6 +110,7 @@ export default function Dashboard() {
 
         <BranchPicker />
         <PushPrompt who="desk" />
+        {!isOwner && <StaffClock />}
         {isOwner && <SetupChecklist />}
 
         {loading ? (
@@ -152,6 +154,13 @@ export default function Dashboard() {
               <IonLabel>
                 <h3>{t('report.title')}</h3>
                 <p>{t('report.linkHint')}</p>
+              </IonLabel>
+            </IonItem>
+            <IonItem routerLink="/owner/dashboard/staff" detail>
+              <IconTile slot="start" icon={clock} tone="blue" />
+              <IonLabel>
+                <h3>{t('shift.pageTitle')}</h3>
+                <p>{t('shift.linkHint')}</p>
               </IonLabel>
             </IonItem>
             <IonItem routerLink="/owner/dashboard/expenses" detail>

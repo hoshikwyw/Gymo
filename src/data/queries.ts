@@ -141,6 +141,20 @@ export const useWinbackReport = (month: string, enabled = true) => {
   return useQuery({ queryKey: ['winbackReport', gymId, month], queryFn: () => api.winbackReport(gymId!, month), enabled: !!gymId && enabled });
 };
 
+/** A staff member's shifts that started in a month (yyyy-mm), and the open one, newest first. */
+export const useStaffShifts = (staffId: string | null | undefined, month: string) =>
+  useQuery({ queryKey: ['staffShifts', staffId, month], queryFn: () => api.listStaffShifts(staffId!, month), enabled: !!staffId });
+
+/** A staff member's salary and shift start. */
+export const useStaffPay = (staffId: string | null | undefined) =>
+  useQuery({ queryKey: ['staffPay', staffId], queryFn: () => api.getStaffPay(staffId!), enabled: !!staffId });
+
+/** The owner's month of staff attendance and salary. */
+export const useStaffMonth = (month: string) => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['staffMonth', gymId, month], queryFn: () => api.staffMonth(gymId!, month), enabled: !!gymId });
+};
+
 /** The gym's membership types (Student, Couple…), taken-off ones last. */
 export const useMembershipTypes = () => {
   const gymId = useSession((s) => s.gymId);

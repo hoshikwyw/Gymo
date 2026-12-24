@@ -49,6 +49,7 @@ its member ids.
 | `gym/renew-in-app` | Wallet accounts, a member renewing in the app, the front desk confirming or turning it down |
 | `gym/class-booking` | Booking a class spot, the waiting list, the front desk's list of who is coming |
 | `gym/expenses` | Adding, changing and deleting expenses, a monthly cost, the CSV, profit in the report |
+| `gym/staff-attendance` | The front desk clocking in with the check-in code (late after the shift start, only the day's first shift), clocking out and seeing the month's shifts; the owner seeing days, hours and late days, setting salary and shift start, and paying the salary into expenses |
 | `gym/win-back` | Members whose membership ended listed by when, picking several and messaging them at once with the comeback offer, renewing with the offer (free days, marked as a comeback; not for active members), the owner changing the offer to % off and seeing who came back |
 | `gym/membership-types` | Adding types (a repeated name refused), renewing a member as a Student at its price, the type on her page and payments and offered next time, the types in in-app renewal, taking off a used type and deleting an unused one, income by type in the report |
 | `gym/referrals` | A member's friend code and free days, joining with an invite link, the friend's first payment rewarding the member, "Brought by" locked after that and picked when adding a member, the owner's reward setting and report |

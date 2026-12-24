@@ -91,6 +91,51 @@ export interface RenewalRequest {
   typeId?: string | null;
 }
 
+/** One time a front-desk staff member was at work: clocked in with the branch's check-in code, then out. */
+export interface StaffShift {
+  id: string;
+  gymId: string;
+  staffId: string;
+  branchId: string | null;
+  clockIn: string;
+  /** Null while at work. */
+  clockOut: string | null;
+  /** Minutes after the shift start, for the first shift of the day. */
+  lateMinutes: number;
+  /** Left open on an earlier day and closed by the next clock-in: no hours counted. */
+  forgot: boolean;
+}
+/** A staff member's monthly salary and shift start ("06:00", the gym's time). */
+export interface StaffPay {
+  staffId: string;
+  salary: number | null;
+  shiftStart: string | null;
+}
+/** One staff member's month for the owner. */
+export interface StaffMonthRow {
+  staffId: string;
+  name: string;
+  branchId: string | null;
+  salary: number | null;
+  shiftStart: string | null;
+  days: number;
+  minutes: number;
+  lateDays: number;
+  onShift: boolean;
+  paid: { amount: number; paidAt: string } | null;
+}
+/** A month's salary the owner paid; it is also an expense. */
+export interface SalaryPayment {
+  id: string;
+  gymId: string;
+  staffId: string;
+  /** yyyy-mm */
+  month: string;
+  amount: number;
+  expenseId: string;
+  createdAt: string;
+}
+
 /**
  * A named kind of membership with its own prices: Student, Couple, Morning only. The gym's own
  * prices (Gym.pricing) are the "Standard" type and have no row.
@@ -717,6 +762,9 @@ export interface Db {
   sales?: Sale[];
   referralRewards?: ReferralReward[];
   membershipTypes?: MembershipType[];
+  staffPay?: StaffPay[];
+  staffShifts?: StaffShift[];
+  salaryPayments?: SalaryPayment[];
   recurringExpenses?: RecurringExpense[];
   supportPhone?: string;
   /**

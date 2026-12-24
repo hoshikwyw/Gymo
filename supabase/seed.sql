@@ -248,3 +248,7 @@ insert into public.membership_pauses (gym_id, member_id, starts, ends, days, rea
 insert into public.reminders (gym_id, member_id, sent_by, channel, created_at) values
   ('10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000004',
    '20000000-0000-4000-8000-000000000009', 'viber', now() - interval '1 day');
+
+-- Ma Hnin's salary and morning shift (clocking in after 06:00 counts as late). Same as src/data/seed.ts.
+insert into public.staff_pay (staff_id, gym_id, salary, shift_start) values
+  ('20000000-0000-4000-8000-000000000009', '10000000-0000-4000-8000-000000000001', 250000, '06:00');
