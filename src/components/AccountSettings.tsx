@@ -1,4 +1,4 @@
-import { IonItem, IonLabel, IonList } from '@ionic/react';
+import { IonItem, IonLabel, IonList, useIonAlert } from '@ionic/react';
 import { useTranslation } from 'react-i18next';
 import LanguageToggle from './LanguageToggle';
 import SoundToggle from './SoundToggle';
@@ -11,6 +11,7 @@ import { backend } from '../data/api';
 import { contrast, feed, globe, info, signOut, speaker } from '../lib/icons';
 import { appEnv, appVersion } from '../lib/monitoring';
 import { useLogout } from '../lib/logout';
+import { useMyOutbox } from '../lib/outbox';
 import { useSession } from '../store/session';
 
 /** Language, appearance and sound switches, password and log out, shared by the owner "More" tab and the member "Me" tab. */
@@ -18,6 +19,15 @@ export default function AccountSettings() {
   const { t } = useTranslation();
   const logout = useLogout();
   const theme = useSession((s) => s.theme);
+  const [presentAlert] = useIonAlert();
+  const waiting = useMyOutbox().filter((i) => !i.failed).length;
+
+  // Front-desk actions saved offline stay on this phone and send when the same person logs in again.
+  const askLogout = () => (waiting === 0 ? logout() : presentAlert({
+    header: t('offline.logoutTitle'),
+    message: t('offline.logoutAsk', { count: waiting }),
+    buttons: [{ text: t('common.cancel'), role: 'cancel' }, { text: t('common.logout'), role: 'destructive', handler: logout }],
+  }));
 
   return (
     <>
@@ -56,7 +66,7 @@ export default function AccountSettings() {
       </IonList>
       {/* On its own, so it is not tapped by accident. */}
       <IonList inset className="settings-list log-out">
-        <IonItem button detail={false} onClick={logout}>
+        <IonItem button detail={false} onClick={askLogout}>
           <IconTile slot="start" icon={signOut} tone="red" />
           <IonLabel><h3>{t('common.logout')}</h3></IonLabel>
         </IonItem>

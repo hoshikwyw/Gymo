@@ -49,6 +49,7 @@ its member ids.
 | `gym/renew-in-app` | Wallet accounts, a member renewing in the app, the front desk confirming or turning it down |
 | `gym/class-booking` | Booking a class spot, the waiting list, the front desk's list of who is coming |
 | `gym/expenses` | Adding, changing and deleting expenses, a monthly cost, the CSV, profit in the report |
+| `gym/offline-desk` | No internet: a check-in, a renewal and a training session saved on the phone, sent when back online, one refused and removed |
 | `gym/personal-training` | Training packs: adding one, selling it, ticking sessions off and undoing, the member's count, the coach report |
 | `gym/class-attendance` | Marking who came to a class, a check-in marking it, a member's class record, the classes report |
 | `gym/branches` | The Multi-branch plan, adding and removing branches, branch chips, home branches, a QR per branch |

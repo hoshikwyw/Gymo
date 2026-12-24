@@ -1095,6 +1095,26 @@ html.lang-my .auth-form .form-group ion-input, html.lang-my ion-input.input-fill
 .sub-banner p { margin: 0; font-size: var(--fs-body); line-height: 1.45; }
 .sub-banner ion-button { margin: 10px 0 0; min-height: 44px; }
 
+/* ---------- Offline front desk: the banner, the saved list, waiting marks ---------- */
+.desk-sync {
+  display: flex; align-items: center; gap: 12px; margin: 4px 16px 12px; padding: 12px 8px 12px 14px;
+  border-radius: var(--r-small); background: rgba(var(--ion-color-medium-rgb), var(--tint));
+}
+.desk-sync.sending { background: rgba(var(--ion-color-primary-rgb), var(--tint)); }
+.desk-sync.failed { background: rgba(var(--ion-color-danger-rgb), var(--tint)); }
+.desk-sync > ion-icon { flex-shrink: 0; font-size: 24px; color: var(--text-medium); }
+.desk-sync.sending > ion-icon { color: var(--text-primary); }
+.desk-sync.failed > ion-icon { color: var(--text-danger); }
+.desk-sync-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; line-height: 1.4; }
+.desk-sync-text strong { font-size: var(--fs-body); }
+.desk-sync-text span { font-size: var(--fs-caption); color: var(--text-medium); }
+.desk-sync ion-button { margin: 0; min-height: 44px; }
+.outbox-list .outbox-reason { color: var(--text-danger) !important; white-space: normal; }
+.outbox-list .outbox-waiting { color: var(--text-medium) !important; }
+.desk-queued { margin: 4px 0 0; font-size: var(--fs-caption); color: var(--text-warning) !important; }
+.desk-waiting .row { gap: 8px; margin-top: 6px; }
+.desk-waiting ion-icon { color: var(--text-warning); flex-shrink: 0; }
+
 /* ---------- Legal pages, forgot password, deleting an account ---------- */
 .legal { max-width: 680px; margin: 0 auto; padding: 8px 20px 40px; line-height: 1.6; }
 .legal h1 { font-size: var(--fs-h1); font-weight: 700; letter-spacing: -0.02em; margin: 8px 0 4px; }

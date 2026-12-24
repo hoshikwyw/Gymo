@@ -4,6 +4,7 @@ import {
 } from '@ionic/react';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import SubscriptionBanner from '../../components/SubscriptionBanner';
+import DeskSyncBanner from '../../components/DeskSyncBanner';
 import { PushPrompt } from '../../components/Push';
 import SetupChecklist from '../../components/SetupChecklist';
 import BranchPicker from '../../components/BranchPicker';
@@ -94,6 +95,7 @@ export default function Dashboard() {
       <IonContent fullscreen>
         <LargeTitle title={gym?.name ?? 'Gymo'} above={formatWeekdayDate(new Date(), i18n.language)} />
         <SubscriptionBanner who={isOwner ? 'owner' : 'staff'} />
+        <DeskSyncBanner />
         <IonRefresher slot="fixed" onIonRefresh={async (e) => { await qc.invalidateQueries(); e.detail.complete(); }}>
           <IonRefresherContent />
         </IonRefresher>

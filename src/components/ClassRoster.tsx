@@ -10,6 +10,7 @@ import type { ClassBooking, GymClass, User } from '../data/types';
 import i18n from '../i18n';
 import { todayKey } from '../lib/dates';
 import { useAction } from '../lib/notify';
+import { useDeskAction, useMyOutbox } from '../lib/outbox';
 import { canMarkClass, classState, classesOn, formatClock, isoWeekday } from '../lib/timetable';
 import { add, check, clear, cross, search, trash } from '../lib/icons';
 import UserAvatar from './UserAvatar';
@@ -53,12 +54,21 @@ export function RosterModal({ c, date, onClose }: { c: GymClass | null; date: st
   const { t, i18n: { language } } = useTranslation();
   const { data: bookings = [] } = useClassBookings(c?.id, date);
   const { data: members = [] } = useMembers();
-  const { run, busy } = useAction();
+  const { run, busy: booking } = useAction();
+  const desk = useDeskAction();
+  const busy = booking || desk.busy;
   const [presentAlert] = useIonAlert();
   const [adding, setAdding] = useState(false);
   const [query, setQuery] = useState('');
   const nameOf = (id: string) => members.find((m) => m.id === id)?.name ?? '—';
-  const booked = bookings.filter((b) => !b.waiting);
+  // Marks saved on the phone while offline show as made; the latest one for a member wins.
+  const outbox = useMyOutbox();
+  const queuedMark = (memberId: string) => outbox.findLast((i) => !i.failed && i.action.kind === 'attendance'
+    && i.action.classId === c?.id && i.action.date === date && i.action.memberId === memberId);
+  const booked = bookings.filter((b) => !b.waiting).map((b) => {
+    const q = queuedMark(b.memberId);
+    return q?.action.kind === 'attendance' ? { ...b, attended: q.action.came, queued: true } : b;
+  });
   const waiting = bookings.filter((b) => b.waiting);
   const open = c && date === todayKey() ? classState(c) === 'later' : true;
   const marking = !!c && canMarkClass(c, date);
@@ -93,7 +103,7 @@ export function RosterModal({ c, date, onClose }: { c: GymClass | null; date: st
   const mark = (b: ClassBooking, value: boolean) => {
     const next = b.attended === value ? null : value;
     const name = nameOf(b.memberId);
-    return c && run(() => api.markAttendance(c.id, date, b.memberId, next), {
+    return c && desk.send({ kind: 'attendance', memberId: b.memberId, classId: c.id, date, came: next }, {
       loading: 'toast.saving',
       success: () => i18n.t(next === null ? 'attendance.cleared' : next ? 'attendance.cameToast' : 'attendance.missedToast', { name }),
     });
@@ -102,7 +112,10 @@ export function RosterModal({ c, date, onClose }: { c: GymClass | null; date: st
   const markRow = (b: ClassBooking) => (
     <IonItem key={b.memberId} className="attend-row">
       <UserAvatar slot="start" id={b.memberId} />
-      <IonLabel>{nameOf(b.memberId)}</IonLabel>
+      <IonLabel>
+        {nameOf(b.memberId)}
+        {'queued' in b && <p className="desk-queued">{t('offline.waiting')}</p>}
+      </IonLabel>
       <div slot="end" className="attend-marks" role="group" aria-label={t('attendance.markFor', { name: nameOf(b.memberId) })}>
         <button type="button" className={`attend-mark came${b.attended === true ? ' on' : ''}`} disabled={busy}
           aria-pressed={b.attended === true} onClick={() => mark(b, true)}>

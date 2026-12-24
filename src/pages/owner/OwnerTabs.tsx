@@ -18,6 +18,7 @@ import Expenses from './Expenses';
 import Subscription from './Subscription';
 import Branches from './Branches';
 import { useIsOwner } from '../../store/session';
+import { useOutboxSync } from '../../lib/outbox';
 import { dumbbell, feed, home, more, people } from '../../lib/icons';
 
 /** Owner-only screens: front-desk staff opening one by link land on the dashboard. */
@@ -28,6 +29,8 @@ function OwnerOnly({ children }: { children: React.ReactNode }) {
 export default function OwnerTabs() {
   const { t } = useTranslation();
   const isOwner = useIsOwner();
+  // Sends what the front desk saved while offline once the phone is back online.
+  useOutboxSync();
   return (
     <IonTabs>
       <IonRouterOutlet>

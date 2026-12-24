@@ -12,7 +12,7 @@ import { MONTH_OPTIONS } from '../lib/subscription';
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  Announcement, BodyLog, Branch, BranchInput, CheckIn, ClassBooking, ClassInput, ClassReport, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, BranchInput, CheckIn, ClassBooking, ClassInput, ClassReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -175,20 +175,32 @@ const bookableClass = (db: Db, classId: string, day: string) => {
   return c;
 };
 
-/** Paid-up members only, once a day. Counts at the branch given, or the member's home branch. */
-const recordCheckIn = (db: Db, member: User, branchId?: string | null): CheckIn => {
+/** When a front-desk action happened: now, or a time saved offline in the last 3 days (like desk_time() on Supabase). */
+const deskTime = (at?: string) => {
+  if (!at) return new Date();
+  const t = new Date(at);
+  if (Number.isNaN(t.getTime()) || t.getTime() > Date.now() + 10 * 60_000) throw new AppError('errors.invalidInput');
+  if (t.getTime() < Date.now() - 3 * 86_400_000) throw new AppError('errors.offlineTooOld');
+  return t.getTime() > Date.now() ? new Date() : t;
+};
+
+/** Paid-up members only, once a day (the day it happened). Counts at the branch given, or the member's home branch. */
+const recordCheckIn = (db: Db, member: User, branchId?: string | null, desk: DeskOptions = {}): CheckIn => {
+  const had = desk.requestId && db.checkIns.find((c) => c.requestId === desk.requestId);
+  if (had) return had;
+  const when = deskTime(desk.at);
   mustBePaidUp(member);
-  const today = todayKey();
+  const today = todayKey(when);
   if (db.checkIns.some((c) => c.memberId === member.id && todayKey(new Date(c.at)) === today)) {
     throw new AppError('errors.alreadyCheckedIn');
   }
-  const ci = {
-    id: id('ci'), gymId: member.gymId, memberId: member.id, at: new Date().toISOString(),
-    branchId: branchFor(db, member.gymId, branchId, member.branchId),
+  const ci: CheckIn = {
+    id: id('ci'), gymId: member.gymId, memberId: member.id, at: when.toISOString(),
+    branchId: branchFor(db, member.gymId, branchId, member.branchId), requestId: desk.requestId,
   };
   db.checkIns.push(ci);
   // Checking in from 90 minutes before a booked class until it ends counts as coming to it.
-  const now = Date.now();
+  const now = when.getTime();
   for (const b of db.classBookings ?? []) {
     const c = db.classes?.find((x) => x.id === b.classId);
     if (!c || b.memberId !== member.id || b.waiting || b.date !== today || b.attended != null) continue;
@@ -736,15 +748,17 @@ export const mockApi = {
     }),
 
   /** Ticks one session off a pack, with the coach who took it (default: the pack's coach). */
-  tickPtSession: (packId: string, coach?: string) =>
+  tickPtSession: (packId: string, coach?: string, desk: DeskOptions = {}) =>
     write((db): PtPack => {
       const k = must(db.ptPacks?.find((x) => x.id === packId));
+      if (desk.requestId && db.ptSessions?.some((s) => s.requestId === desk.requestId)) return k;
+      const when = deskTime(desk.at);
       if (k.used >= k.sessions) throw new AppError('errors.ptUsedUp');
-      if (k.endsOn && k.endsOn < todayKey()) throw new AppError('errors.ptExpired');
+      if (k.endsOn && k.endsOn < todayKey(when)) throw new AppError('errors.ptExpired');
       const who = coach?.trim() || k.coach;
       if (who.length > 60) throw new AppError('errors.invalidInput');
       db.ptSessions = [...(db.ptSessions ?? []),
-        { id: id('pts'), gymId: k.gymId, packId: k.id, memberId: k.memberId, coach: who, at: new Date().toISOString() }];
+        { id: id('pts'), gymId: k.gymId, packId: k.id, memberId: k.memberId, coach: who, at: when.toISOString(), requestId: desk.requestId }];
       k.used++;
       return k;
     }),
@@ -1005,18 +1019,21 @@ export const mockApi = {
     allowRepeat?: boolean;
     /** Where it was paid; default: the member's home branch. */
     branchId?: string | null;
-  }) =>
+  } & DeskOptions) =>
     write((db) => {
       const member = must(db.users.find((u) => u.id === memberId));
+      // Saved offline and sent again: it was recorded the first time.
+      if (input.requestId && db.payments.some((p) => p.requestId === input.requestId)) return member;
+      const when = deskTime(input.at);
       const transactionNo = input.method === 'cash' ? undefined
         : checkTransactionNo(db, member.gymId, input.method, input.transactionNo, input.allowRepeat);
       const current = member.membershipEnd ? new Date(member.membershipEnd) : new Date(0);
-      const from = current > new Date() ? current : new Date();
+      const from = current > when ? current : when;
       member.membershipEnd = addMonths(from, input.months).toISOString();
       db.payments.push({
         id: id('p'), gymId: member.gymId, memberId, amount: input.amount, method: input.method,
-        months: input.months, paidAt: new Date().toISOString(), proof: input.proof, transactionNo,
-        branchId: branchFor(db, member.gymId, input.branchId, member.branchId),
+        months: input.months, paidAt: when.toISOString(), proof: input.proof, transactionNo,
+        branchId: branchFor(db, member.gymId, input.branchId, member.branchId), requestId: input.requestId,
       });
       return member;
     }),
@@ -1212,8 +1229,8 @@ export const mockApi = {
     }),
 
   /** The front desk checks a member in by hand, at a branch (default: the member's home branch). */
-  ownerCheckIn: (memberId: string, branchId?: string | null) =>
-    write((db) => recordCheckIn(db, must(db.users.find((u) => u.id === memberId && u.role === 'member')), branchId)),
+  ownerCheckIn: (memberId: string, branchId?: string | null, desk?: DeskOptions) =>
+    write((db) => recordCheckIn(db, must(db.users.find((u) => u.id === memberId && u.role === 'member')), branchId, desk)),
 
   /** A branch's check-in code (default: the first branch's). */
   getCheckInCode: (gymId: string, branchId?: string | null) =>

@@ -12,6 +12,7 @@ import { useBranchView } from '../lib/branches';
 import { formatDate, formatDay, formatMMK } from '../lib/dates';
 import { add, check, undo } from '../lib/icons';
 import { useAction } from '../lib/notify';
+import { useDeskAction, useMyOutbox } from '../lib/outbox';
 import { endsOnFor, packState, sortPacks, undoable } from '../lib/pt';
 import { formatClock } from '../lib/timetable';
 import ChipButton from './ChipButton';
@@ -51,9 +52,15 @@ function PackLine({ k, lang }: { k: PtPack; lang: string }) {
 export function PtFrontDesk({ member }: { member: User }) {
   const { t, i18n: { language: lang } } = useTranslation();
   const { data: packages = [] } = usePtPackages();
-  const { data: packs = [] } = usePtPacks(member.id);
+  const { data: saved = [] } = usePtPacks(member.id);
   const { data: sessions = [] } = usePtSessions(member.id);
-  const { run, busy } = useAction();
+  const { run, busy: undoing } = useAction();
+  const desk = useDeskAction();
+  const busy = undoing || desk.busy;
+  // Ticks saved on the phone while offline already count against what is left.
+  const outbox = useMyOutbox();
+  const queued = (packId: string) => outbox.filter((i) => !i.failed && i.action.kind === 'ptSession' && i.action.packId === packId).length;
+  const packs = saved.map((k) => ({ ...k, used: Math.min(k.sessions, k.used + queued(k.id)) }));
   const [presentAlert] = useIonAlert();
   const [selling, setSelling] = useState(false);
   if (packages.length === 0 && packs.length === 0) return null;
@@ -68,7 +75,7 @@ export function PtFrontDesk({ member }: { member: User }) {
         { text: t('common.cancel'), role: 'cancel' },
         {
           text: t('pt.tick'),
-          handler: (v: { coach?: string }) => void run(() => api.tickPtSession(k.id, v.coach), {
+          handler: (v: { coach?: string }) => void desk.send<PtPack>({ kind: 'ptSession', memberId: member.id, packId: k.id, coach: v.coach }, {
             loading: 'toast.saving',
             success: (after) => i18n.t('pt.ticked', { count: after.sessions - after.used }),
           }),
@@ -99,6 +106,7 @@ export function PtFrontDesk({ member }: { member: User }) {
                 <h3>{k.name}{k.coach && <span className="muted"> · {k.coach}</span>}</h3>
                 <PackBar k={k} />
                 <p><PackLine k={k} lang={lang} /></p>
+                {queued(k.id) > 0 && <p className="desk-queued">{t('offline.ticksWaiting', { count: queued(k.id) })}</p>}
               </IonLabel>
               {packState(k) === 'open' && (
                 <IonButton slot="end" size="small" disabled={busy} onClick={() => tick(k)}>

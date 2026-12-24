@@ -98,6 +98,12 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
 - Expenses (owner only): costs by category for the whole gym or a branch (`expenses`), and monthly costs like rent
   and salaries (`recurring_expenses`) that a daily job (`gymo-monthly-expenses`) adds on their day. The monthly
   report shows profit, where the money went and the last six months (`profit_report`); a month downloads as CSV.
+- Offline front desk: with no internet, check-ins, renewals, training-session ticks and class marks are saved on
+  the phone (`src/lib/outbox.ts`, localStorage `gymo-outbox`) and sent by themselves, in order, when it is back.
+  Each carries a request id (`request_id` on `check_ins`, `payments`, `pt_sessions`), so a resend records it once,
+  and the time it happened (`happened_at`, up to 3 days back). A banner counts what is waiting and lists anything
+  the server refused, with the reason. Members, plans and classes the desk has looked at are kept on the phone for
+  3 days (`gymo-cache`), so the app opens offline; logging out clears them.
 - Members can renew in the app (`renewal_requests`): they pay the gym's price to one of its wallet accounts
   (`gym_pay_to`, set by the owner under More) and send the screenshot and transaction number. The front desk
   confirms it on Home (the membership is extended and the payment recorded) or turns it down with a reason.

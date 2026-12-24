@@ -232,6 +232,8 @@ export interface PtSession {
   memberId: string;
   coach: string;
   at: string;
+  /** Demo only: see DeskOptions. */
+  requestId?: string;
 }
 
 /** The owner's personal training numbers for a month. */
@@ -297,6 +299,8 @@ export interface Payment {
   months?: number;
   /** Sessions of a personal training pack it paid for. */
   ptSessions?: number;
+  /** Demo only: see DeskOptions. */
+  requestId?: string;
   paidAt: string;
   /** The payment screenshot. Open it with api.proofUrl(): this is a storage path, not a link. */
   proof?: string;
@@ -408,6 +412,17 @@ export interface CheckIn {
   at: string;
   /** Where the visit was. */
   branchId?: string | null;
+  /** Demo only: the phone's id for a check-in saved offline, so sending it twice records it once. */
+  requestId?: string;
+}
+
+/**
+ * For front-desk actions saved on the phone while offline: the phone's own id for the action (sending
+ * it again records it once) and when it really happened (ISO; up to 3 days back).
+ */
+export interface DeskOptions {
+  requestId?: string;
+  at?: string;
 }
 
 /** The owner's monthly report. Amounts in MMK. */

@@ -23,6 +23,8 @@ import { lastReminder, reminderLine } from '../../lib/reminder';
 import type { PaymentMethod, User } from '../../data/types';
 import { addMonths, formatDate, formatMMK, membershipStatus, membershipText, todayKey } from '../../lib/dates';
 import { useAction } from '../../lib/notify';
+import { actionText, useDeskAction, useOnline, useWaitingFor } from '../../lib/outbox';
+import DeskSyncBanner from '../../components/DeskSyncBanner';
 import i18n from '../../i18n';
 import { useIsOwner } from '../../store/session';
 import UserAvatar from '../../components/UserAvatar';
@@ -52,9 +54,13 @@ export default function MemberDetail() {
   const view = useBranchView();
   const status = membershipStatus(member?.membershipEnd, member?.pausedUntil);
   const canTrain = status === 'active' || status === 'expiring';
+  const waiting = useWaitingFor(id);
+  const checkInWaiting = waiting.some((i) => i.action.kind === 'checkIn');
   const checkedInToday = checkIns.some((c) => c.memberId === id && todayKey(new Date(c.at)) === todayKey());
+  const desk = useDeskAction();
 
-  const checkIn = () => run(() => api.ownerCheckIn(id!, view.at), { loading: 'toast.working', success: 'toast.memberCheckedIn' });
+  const checkIn = () =>
+    desk.send({ kind: 'checkIn', memberId: id!, branchId: view.at }, { loading: 'toast.working', success: 'toast.memberCheckedIn' });
   const [renewing, setRenewing] = useState(false);
 
   const confirmRemove = () =>
@@ -148,6 +154,19 @@ export default function MemberDetail() {
               <ContactButtons phone={member.phone} />
             </div>
 
+            <DeskSyncBanner />
+            {waiting.length > 0 && (
+              <div className="card desk-waiting">
+                <p className="card-title">{t('offline.waitingHere')}</p>
+                {waiting.map((i) => (
+                  <div key={i.id} className="row">
+                    <IonIcon icon={clock} aria-hidden="true" />
+                    <span>{actionText(i)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
             <div className="card">
               <div className="row">
                 <p className="card-title" style={{ margin: 0 }}>{t('members.membership')}</p>
@@ -168,8 +187,14 @@ export default function MemberDetail() {
                     <span className="muted">{t('today.checkedIn')}</span>
                   </div>
                 )}
-                {canTrain && !checkedInToday && (
-                  <IonButton expand="block" fill="outline" disabled={busy} onClick={checkIn}>
+                {canTrain && !checkedInToday && checkInWaiting && (
+                  <div className="row checkin-status">
+                    <IonIcon icon={clock} aria-hidden="true" />
+                    <span className="muted">{t('offline.checkInWaiting')}</span>
+                  </div>
+                )}
+                {canTrain && !checkedInToday && !checkInWaiting && (
+                  <IonButton expand="block" fill="outline" disabled={busy || desk.busy} onClick={checkIn}>
                     <IonIcon slot="start" icon={turnstile} />
                     {t('members.checkInNow')}
                   </IonButton>
@@ -304,7 +329,8 @@ export default function MemberDetail() {
 function RenewModal({ member, isOpen, onClose }: { member: User; isOpen: boolean; onClose: () => void }) {
   const { t, i18n: { language: lang } } = useTranslation();
   const { data: gym } = useGym();
-  const { run, busy } = useAction();
+  const { send, busy } = useDeskAction();
+  const online = useOnline();
   const { at } = useBranchView();
   const pricing = gym?.pricing ?? [];
   const [months, setMonths] = useState(1);
@@ -326,12 +352,14 @@ function RenewModal({ member, isOpen, onClose }: { member: User; isOpen: boolean
 
   const save = async () => {
     const wallet = method !== 'cash';
-    const answer = wallet ? await check(member.gymId, method, number) : 'new';
+    // Offline the number can't be checked against earlier payments; the server still refuses a repeat.
+    const answer = wallet && navigator.onLine ? await check(member.gymId, method, number) : 'new';
     if (!answer) return;
-    const ok = await run(() => api.renewMembership(member.id, {
-      months, amount: shownAmount, method, proof: wallet ? proof : undefined, transactionNo: wallet ? number : undefined,
-      allowRepeat: answer === 'repeat', branchId: at,
-    }), {
+    const ok = await send<User>({
+      kind: 'renew', memberId: member.id, months, amount: shownAmount, method,
+      transactionNo: wallet ? number : undefined, allowRepeat: answer === 'repeat', branchId: at,
+      ...(wallet && navigator.onLine && proof ? { proof } : {}),
+    }, {
       loading: 'toast.saving',
       success: (m) => i18n.t('toast.renewed', { date: formatDate(m.membershipEnd!, lang) }),
     });
@@ -398,7 +426,7 @@ function RenewModal({ member, isOpen, onClose }: { member: User; isOpen: boolean
 
           {method !== 'cash' && (
             <>
-              <ProofPicker photo={proof} onChange={setProof} />
+              {online ? <ProofPicker photo={proof} onChange={setProof} /> : <p className="muted">{t('offline.noProof')}</p>}
               <IonInput
                 label={t('proof.number')} labelPlacement="stacked" fill="outline" autocomplete="off" autocapitalize="characters"
                 maxlength={60} helperText={t('proof.numberHint')} value={number} onIonInput={(e) => setNumber(e.detail.value ?? '')}

@@ -16,6 +16,7 @@ import { isMyanmarMobile } from '../../lib/phone';
 import { useIsOwner, useSession } from '../../store/session';
 import UserAvatar from '../../components/UserAvatar';
 import BranchPicker from '../../components/BranchPicker';
+import DeskSyncBanner from '../../components/DeskSyncBanner';
 import { useBranchView } from '../../lib/branches';
 import { add, clear, search } from '../../lib/icons';
 
@@ -88,6 +89,7 @@ export default function Members() {
             </IonSegment>
           </IonToolbar>
         </LargeTitle>
+        <DeskSyncBanner />
         <BranchPicker />
         {isPending ? (
           <LoadingState />

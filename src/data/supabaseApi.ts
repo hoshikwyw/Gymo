@@ -540,7 +540,8 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
       }
     },
 
-    tickPtSession: async (packId, coach) => toPtPack(await q(sb.rpc('use_pt_session', { pack: packId, coach }).single())),
+    tickPtSession: async (packId, coach, desk) =>
+      toPtPack(await q(sb.rpc('use_pt_session', { pack: packId, coach, request_id: desk?.requestId, happened_at: desk?.at }).single())),
 
     undoPtSession: async (sessionId) => toPtPack(await q(sb.rpc('undo_pt_session', { session_id: sessionId }).single())),
 
@@ -640,6 +641,7 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
         return toUser(await q(sb.rpc('renew_membership', {
           member_id: memberId, months: input.months, amount: input.amount, method: input.method, proof,
           transaction_no: input.transactionNo, allow_repeat: input.allowRepeat, at_branch: input.branchId ?? undefined,
+          request_id: input.requestId, happened_at: input.at,
         }).single()));
       } catch (e) {
         removePhoto(proof);
@@ -828,8 +830,10 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
 
     // ---------- Check-ins ----------
     checkIn: async (_memberId, code) => toCheckIn(await q(sb.rpc('check_in', { code }).single())),
-    ownerCheckIn: async (memberId, branchId) =>
-      toCheckIn(await q(sb.rpc('owner_check_in', { member_id: memberId, at_branch: branchId ?? undefined }).single())),
+    ownerCheckIn: async (memberId, branchId, desk) =>
+      toCheckIn(await q(sb.rpc('owner_check_in', {
+        member_id: memberId, at_branch: branchId ?? undefined, request_id: desk?.requestId, happened_at: desk?.at,
+      }).single())),
     getCheckInCode: async (gymId, branchId) => {
       const branch = branchId ?? (await api.listBranches(gymId))[0]?.id;
       if (!branch) throw new AppError('errors.notFound');

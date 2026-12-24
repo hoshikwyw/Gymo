@@ -122,6 +122,7 @@ export type Database = {
           gym_id: string;
           id: string;
           member_id: string | null;
+          request_id: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -130,6 +131,7 @@ export type Database = {
           gym_id: string;
           id?: string;
           member_id?: string | null;
+          request_id?: string | null;
         };
         Update: {
           at?: string;
@@ -137,6 +139,7 @@ export type Database = {
           gym_id?: string;
           id?: string;
           member_id?: string | null;
+          request_id?: string | null;
         };
         Relationships: [
           {
@@ -715,6 +718,7 @@ export type Database = {
           paid_at: string;
           proof_path: string | null;
           pt_sessions: number | null;
+          request_id: string | null;
           transaction_no: string | null;
         };
         ComputedFields: never;
@@ -729,6 +733,7 @@ export type Database = {
           paid_at?: string;
           proof_path?: string | null;
           pt_sessions?: number | null;
+          request_id?: string | null;
           transaction_no?: string | null;
         };
         Update: {
@@ -742,6 +747,7 @@ export type Database = {
           paid_at?: string;
           proof_path?: string | null;
           pt_sessions?: number | null;
+          request_id?: string | null;
           transaction_no?: string | null;
         };
         Relationships: [
@@ -1130,6 +1136,7 @@ export type Database = {
           marked_by: string | null;
           member_id: string;
           pack_id: string;
+          request_id: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -1140,6 +1147,7 @@ export type Database = {
           marked_by?: string | null;
           member_id: string;
           pack_id: string;
+          request_id?: string | null;
         };
         Update: {
           at?: string;
@@ -1149,6 +1157,7 @@ export type Database = {
           marked_by?: string | null;
           member_id?: string;
           pack_id?: string;
+          request_id?: string | null;
         };
         Relationships: [
           {
@@ -1785,6 +1794,7 @@ export type Database = {
           gym_id: string;
           id: string;
           member_id: string | null;
+          request_id: string | null;
         };
         SetofOptions: {
           from: "*";
@@ -1966,13 +1976,14 @@ export type Database = {
         }[];
       };
       owner_check_in: {
-        Args: { at_branch?: string; member_id: string };
+        Args: { at_branch?: string; happened_at?: string; member_id: string; request_id?: string };
         Returns: {
           at: string;
           branch_id: string | null;
           gym_id: string;
           id: string;
           member_id: string | null;
+          request_id: string | null;
         };
         SetofOptions: {
           from: "*";
@@ -2062,10 +2073,12 @@ export type Database = {
           allow_repeat?: boolean;
           amount: number;
           at_branch?: string;
+          happened_at?: string;
           member_id: string;
           method: Database["public"]["Enums"]["payment_method"];
           months: number;
           proof?: string;
+          request_id?: string;
           transaction_no?: string;
         };
         Returns: {
@@ -2295,7 +2308,7 @@ export type Database = {
         };
       };
       use_pt_session: {
-        Args: { coach?: string; pack: string };
+        Args: { coach?: string; happened_at?: string; pack: string; request_id?: string };
         Returns: {
           coach: string;
           created_at: string;

@@ -6,7 +6,7 @@
  */
 import type { Lang } from '../i18n';
 
-export const LEGAL_UPDATED = '2026-12-23';
+export const LEGAL_UPDATED = '2026-12-24';
 
 export type LegalPage = 'privacy' | 'terms' | 'deleteAccount';
 export interface LegalSection { h: string; p: string[] }
@@ -29,6 +29,7 @@ const en: Record<LegalPage, LegalSection[]> = {
         'For gym owners: the gym’s name, address, phone, prices, opening hours and timetable, the wallet accounts members pay to, front-desk staff, and payments made to Gymo with their screenshots.',
         'If you turn on notifications in the phone app: a code for your phone (a push token) and the app’s language, so Gymo can send you notifications. It is removed when you turn them off, log out or delete your account.',
         'Your language, look and sound settings stay on your phone. Gymo does not use advertising or tracking tools.',
+        'So the front desk can work without internet, the owner’s and front-desk staff’s phones keep a copy of the gym’s members, plans and classes for up to 3 days, and keep check-ins, renewals and other actions done offline until they are sent. Logging out removes the copy.',
       ],
     },
     {
@@ -168,6 +169,7 @@ const my: Record<LegalPage, LegalSection[]> = {
         'ဂျင်ပိုင်ရှင်များအတွက်: ဂျင်အမည်၊ လိပ်စာ၊ ဖုန်း၊ ဈေးနှုန်း၊ ဖွင့်ချိန်နှင့် အချိန်ဇယား၊ အသင်းဝင်များ ငွေလွှဲရမည့် wallet အကောင့်များ၊ ကောင်တာ ဝန်ထမ်းများနှင့် Gymo သို့ ပေးချေမှုများနှင့် ၎င်းတို့၏ screenshot။',
         'ဖုန်း app တွင် အသိပေးချက်များ ဖွင့်ထားလျှင်: Gymo က အသိပေးချက် ပို့နိုင်ရန် သင့်ဖုန်း၏ ကုဒ် (push token) နှင့် app ၏ ဘာသာစကား။ အသိပေးချက် ပိတ်လျှင်၊ log out လုပ်လျှင် သို့မဟုတ် အကောင့် ဖျက်လျှင် ဖယ်ရှားပါသည်။',
         'ဘာသာစကား၊ အသွင်အပြင်နှင့် အသံ ဆက်တင်များ သင့်ဖုန်းထဲတွင်သာ ရှိပါသည်။ Gymo သည် ကြော်ငြာ သို့မဟုတ် ခြေရာခံ ကိရိယာ မသုံးပါ။',
+        'အင်တာနက်မရှိဘဲ ကောင်တာ အလုပ်လုပ်နိုင်ရန် ပိုင်ရှင်နှင့် ကောင်တာ ဝန်ထမ်းများ၏ ဖုန်းတွင် ဂျင်၏ အသင်းဝင်များ၊ အစီအစဉ်များနှင့် အတန်းများ၏ မိတ္တူကို ၃ ရက်အထိ သိမ်းထားပြီး အင်တာနက်မရှိစဉ် လုပ်ခဲ့သော check-in၊ သက်တမ်းတိုးမှုနှင့် အခြားလုပ်ဆောင်ချက်များကို ပို့ပြီးသည်အထိ သိမ်းထားပါသည်။ Log out လုပ်လျှင် မိတ္တူကို ဖယ်ရှားပါသည်။',
       ],
     },
     {
