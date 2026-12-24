@@ -12,7 +12,7 @@ import { addDays, todayKey } from '../lib/dates';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  Announcement, BodyLog, Branch, CheckIn, ClassBooking, ClassInput, ClassReport, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, CheckIn, ClassBooking, ClassInput, ClassReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
   PayTo, PlanId, Reminder, RenewalRequest, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -132,6 +132,19 @@ const toBooking = (r: Row<'class_bookings'>): ClassBooking => ({
   id: r.id, gymId: r.gym_id, classId: r.class_id, date: r.class_date, memberId: r.member_id, waiting: r.waiting, createdAt: r.created_at,
   attended: r.attended,
 });
+
+const toExpense = (r: Row<'expenses'>): Expense => ({
+  id: r.id, gymId: r.gym_id, branchId: r.branch_id, category: r.category as ExpenseCategory, amount: r.amount, spentOn: r.spent_on,
+  note: r.note, recurringId: r.recurring_id, createdAt: r.created_at,
+});
+const toRecurringExpense = (r: Row<'recurring_expenses'>): RecurringExpense => ({
+  id: r.id, gymId: r.gym_id, branchId: r.branch_id, category: r.category as ExpenseCategory, amount: r.amount, note: r.note,
+  day: r.day, lastMonth: r.last_month,
+});
+const monthEnd = (month: string) => {
+  const [y, m] = month.split('-').map(Number);
+  return `${month}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}`;
+};
 
 const toPtPackage = (r: Row<'pt_packages'>): PtPackage => ({
   id: r.id, gymId: r.gym_id, name: r.name, sessions: r.sessions, price: r.price, days: r.days,
@@ -451,6 +464,48 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
         classes: ClassReport['classes']; missers: { member_id: string; name: string; missed: number; booked: number }[];
       };
       return { classes: r.classes, missers: r.missers.map(({ member_id, ...m }) => ({ memberId: member_id, ...m })) };
+    },
+
+    // ---------- Expenses (owner) ----------
+    listExpenses: async (gymId, month) =>
+      (await q(sb.from('expenses').select('*').eq('gym_id', gymId).gte('spent_on', `${month}-01`).lte('spent_on', monthEnd(month))
+        .order('spent_on', { ascending: false }).order('created_at', { ascending: false }))).map(toExpense),
+
+    addExpense: async (gymId, input) =>
+      toExpense(await q(sb.from('expenses').insert({
+        gym_id: gymId, branch_id: input.branchId, category: input.category, amount: input.amount, spent_on: input.spentOn, note: input.note.trim(),
+      }).select().single())),
+
+    updateExpense: async (expenseId, input) =>
+      toExpense(await q(sb.from('expenses').update({
+        branch_id: input.branchId, category: input.category, amount: input.amount, spent_on: input.spentOn, note: input.note.trim(),
+      }).eq('id', expenseId).select().single())),
+
+    deleteExpense: async (expenseId) => deleted(sb.from('expenses').delete().eq('id', expenseId).select('id'), expenseId),
+
+    listRecurringExpenses: async (gymId) =>
+      (await q(sb.from('recurring_expenses').select('*').eq('gym_id', gymId).order('day').order('amount', { ascending: false })))
+        .map(toRecurringExpense),
+
+    // The database adds this month's expense right away if its day has come.
+    addRecurringExpense: async (gymId, input) =>
+      toRecurringExpense(await q(sb.from('recurring_expenses').insert({
+        gym_id: gymId, branch_id: input.branchId, category: input.category, amount: input.amount, note: input.note.trim(), day: input.day,
+      }).select().single())),
+
+    updateRecurringExpense: async (recurringId, input) =>
+      toRecurringExpense(await q(sb.from('recurring_expenses').update({
+        branch_id: input.branchId, category: input.category, amount: input.amount, note: input.note.trim(), day: input.day,
+      }).eq('id', recurringId).select().single())),
+
+    deleteRecurringExpense: async (recurringId) =>
+      deleted(sb.from('recurring_expenses').delete().eq('id', recurringId).select('id'), recurringId),
+
+    profitReport: async (_gymId, month, branchId) => {
+      const r = (await q(sb.rpc('profit_report', { month: `${month}-01`, branch: branchId ?? undefined }))) as unknown as {
+        months: ProfitReport['months']; by_category: ProfitReport['byCategory']; shared: number;
+      };
+      return { months: r.months, byCategory: r.by_category, shared: r.shared };
     },
 
     // ---------- Personal training ----------

@@ -1,4 +1,4 @@
-import { addDays, todayKey } from '../lib/dates';
+import { addDays, shiftMonth, todayKey } from '../lib/dates';
 import type { Db, Exercise } from './types';
 
 const GYM = 'gym_powerhouse';
@@ -244,6 +244,24 @@ export function createSeed(): Db {
         days.map((d) => ({ id: `ci_${memberId}_${d}`, gymId: GYM, memberId, at: visitAt(d, k) }))),
     ],
   };
+  // Demo only: a small gym's costs, this month and last. Rent comes every month on the 1st.
+  const thisMonth = todayKey(now).slice(0, 7);
+  const lastMonth = shiftMonth(thisMonth, -1);
+  // A day of the month, but never after today.
+  const on = (month: string, day: number) => {
+    const key = `${month}-${String(day).padStart(2, '0')}`;
+    return key > todayKey(now) ? todayKey(now) : key;
+  };
+  db.recurringExpenses = [
+    { id: 'rx_rent', gymId: GYM, branchId: null, category: 'rent', amount: 250000, note: 'Shop rent', day: 1, lastMonth: `${thisMonth}-01` },
+  ];
+  db.expenses = ([
+    [lastMonth, 1, 'rent', 250000, 'Shop rent', 'rx_rent'], [lastMonth, 6, 'electricity', 65000, '', null], [lastMonth, 15, 'fuel', 40000, '', null],
+    [thisMonth, 1, 'rent', 250000, 'Shop rent', 'rx_rent'], [thisMonth, 6, 'electricity', 70000, '', null], [thisMonth, 12, 'fuel', 35000, 'Power cuts', null],
+  ] as const).map(([month, day, category, amount, note, recurringId], i) => ({
+    id: `ex${i + 1}`, gymId: GYM, branchId: null, category, amount, spentOn: on(month, day), note, recurringId, createdAt: iso(-1),
+  }));
+
   // Personal training: the same packs as supabase/seed.sql. Demo only: Ma Thiri bought 10 sessions
   // with Ko Zaw 20 days ago and has used 3.
   db.ptPackages = [

@@ -46,6 +46,9 @@ keep a copy in a password manager. `.env.example` lists every value.
    Only values starting with `VITE_` go into the app. `check:supabase` fails if a secret is in one.
 4. Install the database on each: `npm run db:push:staging`, then `npm run db:push:production`.
    This installs the tables, security rules, functions and the photo storage. The demo data is never sent.
+   It also schedules the database's own jobs with pg_cron (SQL editor: `select jobname, schedule from cron.job`):
+   `gymo-monthly-expenses` adds owners' monthly costs on their day, and the push jobs are described under
+   [Push notifications](#push-notifications).
 
 ## 2. Dashboard settings (both projects)
 

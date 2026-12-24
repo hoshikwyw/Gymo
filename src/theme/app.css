@@ -1377,3 +1377,76 @@ html.lang-my .auth-form .form-group ion-input, html.lang-my ion-input.input-fill
 }
 .pt-report li { display: grid; gap: 2px; }
 .pt-owed { margin: 12px 0 0; }
+
+/* ---------- Expenses and profit ---------- */
+.expense-amount { font-variant-numeric: tabular-nums; color: var(--text-primary); font-weight: 600; }
+.expense-list .inline-icon { font-size: 14px; vertical-align: -2px; margin-right: 2px; }
+.monthly-toggle { --background: transparent; --padding-start: 0; --inner-padding-end: 0; }
+.monthly-hint { margin: 2px 0 0; font-size: var(--fs-small, 14px); }
+/* Expenses wear a neutral ink, so they don't read as income (orange). */
+.method-fill.expense-fill { background: var(--text-medium); }
+
+.profit-sum {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.profit-sum > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.profit-sum dt { color: var(--text-medium); }
+.profit-sum dd { margin: 0; font-variant-numeric: tabular-nums; }
+.profit-total {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  align-items: baseline;
+}
+.profit-total dt { color: inherit; font-weight: 700; }
+.profit-total dd { font-size: var(--fs-h2); font-weight: 700; }
+.profit-total.gain dd { color: var(--text-success); }
+.profit-total.loss dd { color: var(--text-danger); }
+.profit-shared { margin: 10px 0 0; }
+
+/* Six months of profit: a bar to the right of the middle line for a profit, to the left for a loss. */
+.profit-months {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.profit-months li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-small, 14px);
+}
+.profit-month { color: var(--text-medium); white-space: nowrap; min-width: 5.5em; }
+.profit-months li.even .profit-amount { color: var(--text-medium); font-weight: 400; }
+.profit-amount { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 7.5em; text-align: end; }
+.profit-months li.gain .profit-amount { color: var(--text-success); }
+.profit-months li.loss .profit-amount { color: var(--text-danger); }
+.profit-track {
+  position: relative;
+  height: 10px;
+}
+.profit-track::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  bottom: -3px;
+  width: 1px;
+  background: var(--line-strong);
+}
+.profit-track > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.gain .profit-track > span { left: 50%; background: var(--ion-color-success); border-radius: 0 4px 4px 0; }
+.loss .profit-track > span { right: 50%; background: var(--ion-color-danger); border-radius: 4px 0 0 4px; }

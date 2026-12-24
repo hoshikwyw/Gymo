@@ -12,7 +12,7 @@ import { MONTH_OPTIONS } from '../lib/subscription';
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  Announcement, BodyLog, Branch, BranchInput, CheckIn, ClassBooking, ClassInput, ClassReport, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, BranchInput, CheckIn, ClassBooking, ClassInput, ClassReport, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -197,6 +197,28 @@ const recordCheckIn = (db: Db, member: User, branchId?: string | null): CheckIn 
   }
   return ci;
 };
+
+const EXPENSE_CATEGORIES = ['rent', 'salary', 'coach', 'electricity', 'fuel', 'water', 'equipment', 'repairs', 'marketing', 'other'];
+/** Same checks as the expenses tables. */
+function cleanExpense<T extends { branchId: string | null; category: string; amount: number; note: string }>(db: Db, gymId: string, input: T): T {
+  if (!EXPENSE_CATEGORIES.includes(input.category) || !Number.isInteger(input.amount) || input.amount < 1 || input.amount > 1_000_000_000
+    || input.note.length > 200) throw new AppError('errors.invalidInput');
+  if (input.branchId && !db.branches?.some((b) => b.id === input.branchId && b.gymId === gymId)) throw new AppError('errors.invalidInput');
+  return { ...input, note: input.note.trim() };
+}
+/** Like the database's daily run: this month's expense for each monthly cost whose day has come. */
+function addDueExpenses(db: Db, gymId: string) {
+  const today = todayKey();
+  const month = `${today.slice(0, 7)}-01`;
+  for (const r of (db.recurringExpenses ?? []).filter((x) => x.gymId === gymId)) {
+    if ((r.lastMonth && r.lastMonth >= month) || Number(today.slice(8)) < r.day) continue;
+    db.expenses = [...(db.expenses ?? []), {
+      id: id('ex'), gymId, branchId: r.branchId, category: r.category, amount: r.amount, note: r.note,
+      spentOn: `${today.slice(0, 7)}-${String(r.day).padStart(2, '0')}`, recurringId: r.id, createdAt: new Date().toISOString(),
+    }];
+    r.lastMonth = month;
+  }
+}
 
 export interface JoinInput { code: string; name: string; phone: string; password: string }
 export interface CreateGymInput { gymName: string; name: string; phone: string; password: string }
@@ -567,6 +589,88 @@ export const mockApi = {
         classes: [...classes.values()].map(({ keys, ...r }) => ({ ...r, sessions: keys.size }))
           .sort((a, b) => b.booked - a.booked || a.name.localeCompare(b.name)),
         missers: [...people.values()].filter((p) => p.missed >= 2).sort((a, b) => b.missed - a.missed || a.name.localeCompare(b.name)),
+      };
+    }),
+
+  // ---------- Expenses (owner) ----------
+  /** A month's expenses (yyyy-mm), newest first. */
+  listExpenses: (gymId: string, month: string) =>
+    write((db) => {
+      addDueExpenses(db, gymId);
+      return (db.expenses ?? []).filter((e) => e.gymId === gymId && e.spentOn.startsWith(month))
+        .sort((a, b) => b.spentOn.localeCompare(a.spentOn) || b.createdAt.localeCompare(a.createdAt));
+    }),
+
+  addExpense: (gymId: string, input: ExpenseInput) =>
+    write((db): Expense => {
+      const e: Expense = { ...cleanExpense(db, gymId, input), id: id('ex'), gymId, recurringId: null, createdAt: new Date().toISOString() };
+      db.expenses = [...(db.expenses ?? []), e];
+      return e;
+    }),
+
+  updateExpense: (expenseId: string, input: ExpenseInput) =>
+    write((db): Expense => {
+      const e = must(db.expenses?.find((x) => x.id === expenseId));
+      return Object.assign(e, cleanExpense(db, e.gymId, input));
+    }),
+
+  deleteExpense: (expenseId: string) =>
+    write((db) => {
+      must(db.expenses?.find((x) => x.id === expenseId));
+      db.expenses = db.expenses!.filter((x) => x.id !== expenseId);
+      return expenseId;
+    }),
+
+  listRecurringExpenses: (gymId: string) =>
+    read((db) => (db.recurringExpenses ?? []).filter((r) => r.gymId === gymId).sort((a, b) => a.day - b.day || b.amount - a.amount)),
+
+  /** A cost that comes every month. If its day has come this month, this month's is added right away. */
+  addRecurringExpense: (gymId: string, input: RecurringExpenseInput) =>
+    write((db): RecurringExpense => {
+      if (!Number.isInteger(input.day) || input.day < 1 || input.day > 28) throw new AppError('errors.invalidInput');
+      const r: RecurringExpense = { ...cleanExpense(db, gymId, input), id: id('rx'), gymId, lastMonth: null };
+      db.recurringExpenses = [...(db.recurringExpenses ?? []), r];
+      addDueExpenses(db, gymId);
+      return r;
+    }),
+
+  /** Changes the coming months; expenses already added stay as they are. */
+  updateRecurringExpense: (recurringId: string, input: RecurringExpenseInput) =>
+    write((db): RecurringExpense => {
+      const r = must(db.recurringExpenses?.find((x) => x.id === recurringId));
+      if (!Number.isInteger(input.day) || input.day < 1 || input.day > 28) throw new AppError('errors.invalidInput');
+      return Object.assign(r, cleanExpense(db, r.gymId, input));
+    }),
+
+  /** Stops a monthly cost; expenses already added stay. */
+  deleteRecurringExpense: (recurringId: string) =>
+    write((db) => {
+      must(db.recurringExpenses?.find((x) => x.id === recurringId));
+      db.recurringExpenses = db.recurringExpenses!.filter((x) => x.id !== recurringId);
+      for (const e of db.expenses ?? []) if (e.recurringId === recurringId) e.recurringId = null;
+      return recurringId;
+    }),
+
+  /** Income and expenses for the six months up to `month` (yyyy-mm), like profit_report() on Supabase. */
+  profitReport: (gymId: string, month: string, branchId?: string | null) =>
+    write((db): ProfitReport => {
+      addDueExpenses(db, gymId);
+      const [y, m] = month.split('-').map(Number);
+      const here = (x: { branchId?: string | null }) => !branchId || x.branchId === branchId;
+      const spent = (db.expenses ?? []).filter((e) => e.gymId === gymId && here(e));
+      const months = Array.from({ length: 6 }, (_, i) => todayKey(new Date(y, m - 6 + i, 1)).slice(0, 7)).map((key) => ({
+        month: key,
+        income: db.payments.filter((p) => p.gymId === gymId && here(p) && todayKey(new Date(p.paidAt)).startsWith(key)).reduce((s, p) => s + p.amount, 0),
+        expenses: spent.filter((e) => e.spentOn.startsWith(key)).reduce((s, e) => s + e.amount, 0),
+      }));
+      const byCategory = new Map<Expense['category'], number>();
+      for (const e of spent.filter((x) => x.spentOn.startsWith(month))) byCategory.set(e.category, (byCategory.get(e.category) ?? 0) + e.amount);
+      return {
+        months,
+        byCategory: [...byCategory].map(([category, amount]) => ({ category, amount }))
+          .sort((a, b) => b.amount - a.amount || a.category.localeCompare(b.category)),
+        shared: branchId ? (db.expenses ?? []).filter((e) => e.gymId === gymId && !e.branchId && e.spentOn.startsWith(month))
+          .reduce((s, e) => s + e.amount, 0) : 0,
       };
     }),
 

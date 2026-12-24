@@ -95,6 +95,9 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
   that leaves the membership alone) and ticks sessions off (`use_pt_session`, undo the same day). Members see
   sessions left on Me and get a push after each one; the monthly report shows each coach's sessions and sales
   and the paid sessions still owed (`pt_report`).
+- Expenses (owner only): costs by category for the whole gym or a branch (`expenses`), and monthly costs like rent
+  and salaries (`recurring_expenses`) that a daily job (`gymo-monthly-expenses`) adds on their day. The monthly
+  report shows profit, where the money went and the last six months (`profit_report`); a month downloads as CSV.
 - Members can renew in the app (`renewal_requests`): they pay the gym's price to one of its wallet accounts
   (`gym_pay_to`, set by the owner under More) and send the screenshot and transaction number. The front desk
   confirms it on Home (the membership is extended and the payment recorded) or turns it down with a reason.

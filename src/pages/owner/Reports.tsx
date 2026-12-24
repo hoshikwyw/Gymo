@@ -9,19 +9,14 @@ import BarChart from '../../components/BarChart';
 import { ErrorState, LoadingState } from '../../components/Mascot';
 import { Money, StatTile } from '../../components/Tiles';
 import { api } from '../../data/api';
-import { useClassReport, usePtReport } from '../../data/queries';
+import { useClassReport, useProfitReport, usePtReport } from '../../data/queries';
 import type { GymReport } from '../../data/types';
-import { formatMMK, formatMonth, formatWeekdayDate, todayKey } from '../../lib/dates';
+import { formatMMK, formatMonth, formatWeekdayDate, shiftMonth, todayKey } from '../../lib/dates';
 import { useSession } from '../../store/session';
 import BranchPicker from '../../components/BranchPicker';
 import UserAvatar from '../../components/UserAvatar';
 import { useBranchView } from '../../lib/branches';
 import { arrowDown, arrowUp, chevronLeft, chevronRight, people, personAdd, receipt, turnstile } from '../../lib/icons';
-
-const shiftMonth = (month: string, by: number) => {
-  const [y, m] = month.split('-').map(Number);
-  return todayKey(new Date(y, m - 1 + by, 1)).slice(0, 7);
-};
 
 /** Gyms keep these hours; hours outside are shown only when someone actually came then. */
 const OPEN_FROM = 5;
@@ -69,7 +64,7 @@ export default function Reports() {
         </IonToolbar>
       </IonHeader>
       <IonContent fullscreen>
-        <IonRefresher slot="fixed" onIonRefresh={async (e) => { await Promise.all([qc.invalidateQueries({ queryKey: ['report'] }), qc.invalidateQueries({ queryKey: ['classReport'] }), qc.invalidateQueries({ queryKey: ['ptReport'] })]); e.detail.complete(); }}>
+        <IonRefresher slot="fixed" onIonRefresh={async (e) => { await Promise.all([qc.invalidateQueries({ queryKey: ['report'] }), qc.invalidateQueries({ queryKey: ['classReport'] }), qc.invalidateQueries({ queryKey: ['ptReport'] }), qc.invalidateQueries({ queryKey: ['profitReport'] })]); e.detail.complete(); }}>
           <IonRefresherContent />
         </IonRefresher>
         <BranchPicker />
@@ -78,6 +73,7 @@ export default function Reports() {
         ) : (
           <div style={{ opacity: isFetching && report.month !== month ? 0.5 : 1 }}>
             <IncomeCard report={report} />
+            <ProfitCard month={month} branch={branch} />
             <VisitsCards report={report} lang={lang} />
             <TrainingCard month={month} />
             <ClassesCard month={month} />
@@ -86,6 +82,84 @@ export default function Reports() {
         <div style={{ height: 24 }} />
       </IonContent>
     </IonPage>
+  );
+}
+
+const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${formatMMK(Math.abs(n))}`;
+
+/** Income minus expenses: this month, its expenses by category, and the last six months. */
+function ProfitCard({ month, branch }: { month: string; branch: string | null }) {
+  const { t, i18n: { language: lang } } = useTranslation();
+  const { data } = useProfitReport(month, branch);
+  if (!data) return null;
+  const now = data.months[data.months.length - 1];
+  const profit = now.income - now.expenses;
+  const top = Math.max(1, ...data.byCategory.map((c) => c.amount));
+  const widest = Math.max(1, ...data.months.map((m) => Math.abs(m.income - m.expenses)));
+  // Short in English ("Dec 2026") so a row fits one line; Burmese month names stay whole.
+  const monthName = (key: string) => {
+    const [y, m] = key.split('-').map(Number);
+    const d = new Date(y, m - 1, 1);
+    return lang === 'my' ? formatMonth(d, lang) : d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+  };
+
+  return (
+    <>
+      <h2 className="section-title">{t('profit.title')}</h2>
+      {data.months.every((m) => m.expenses === 0) ? (
+        <div className="card profit-card">
+          <p className="muted" style={{ marginTop: 0 }}>{t('profit.empty')}</p>
+          <IonButton routerLink="/owner/dashboard/expenses" fill="outline" size="small">{t('profit.addExpenses')}</IonButton>
+        </div>
+      ) : (
+        <div className="card profit-card">
+          <dl className="profit-sum">
+            <div><dt>{t('report.income')}</dt><dd>{formatMMK(now.income)}</dd></div>
+            <div><dt>{t('profit.expenses')}</dt><dd>−{formatMMK(now.expenses)}</dd></div>
+            <div className={`profit-total ${profit < 0 ? 'loss' : 'gain'}`}>
+              <dt>{t(profit < 0 ? 'profit.loss' : 'profit.profit')}</dt>
+              <dd><Money text={signed(profit)} /></dd>
+            </div>
+          </dl>
+          {data.byCategory.length > 0 && (
+            <>
+              <p className="card-title" style={{ marginTop: 16 }}>{t('profit.byCategory')}</p>
+              <ul className="method-bars">
+                {data.byCategory.map((c) => (
+                  <li key={c.category}>
+                    <span className="method-name">{t(`expenses.cat.${c.category}`)}</span>
+                    <span className="method-track" aria-hidden="true">
+                      <span className="method-fill expense-fill" style={{ width: `${(c.amount / top) * 100}%` }} />
+                    </span>
+                    <span className="method-amount">{formatMMK(c.amount)}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {data.shared > 0 && <p className="muted profit-shared">{t('profit.shared', { amount: formatMMK(data.shared) })}</p>}
+
+          <p className="card-title" style={{ marginTop: 16 }}>{t('profit.trend')}</p>
+          <ul className="profit-months">
+            {data.months.map((m) => {
+              const p = m.income - m.expenses;
+              return (
+                <li key={m.month} className={p < 0 ? 'loss' : p > 0 ? 'gain' : 'even'}>
+                  <span className="profit-month">{monthName(m.month)}</span>
+                  <span className="profit-track" aria-hidden="true">
+                    <span style={{ width: `${(Math.abs(p) / widest) * 50}%` }} />
+                  </span>
+                  <span className="profit-amount">{m.income === 0 && m.expenses === 0 ? '—' : signed(p)}</span>
+                </li>
+              );
+            })}
+          </ul>
+          <IonButton routerLink="/owner/dashboard/expenses" fill="outline" expand="block" style={{ marginTop: 12 }}>
+            {t('profit.seeExpenses')}
+          </IonButton>
+        </div>
+      )}
+    </>
   );
 }
 

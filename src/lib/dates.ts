@@ -11,6 +11,11 @@ export const todayKey = (d = new Date()) => {
 };
 
 export const addDays = (d: Date, n: number) => new Date(d.getTime() + n * DAY);
+/** The month (yyyy-mm) `by` months after `month`. */
+export const shiftMonth = (month: string, by: number) => {
+  const [y, m] = month.split('-').map(Number);
+  return todayKey(new Date(y, m - 1 + by, 1)).slice(0, 7);
+};
 
 export const addMonths = (d: Date, n: number) => {
   const r = new Date(d);

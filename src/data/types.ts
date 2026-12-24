@@ -153,6 +153,49 @@ export interface ClassBooking {
   attended?: boolean | null;
 }
 
+export type ExpenseCategory =
+  | 'rent' | 'salary' | 'coach' | 'electricity' | 'fuel' | 'water' | 'equipment' | 'repairs' | 'marketing' | 'other';
+
+/** Money the gym spent. Owner only. */
+export interface Expense {
+  id: string;
+  gymId: string;
+  /** Null: the whole gym (shared by its branches). */
+  branchId: string | null;
+  category: ExpenseCategory;
+  amount: number;
+  /** yyyy-mm-dd */
+  spentOn: string;
+  note: string;
+  /** The monthly cost it was added from, if any. */
+  recurringId: string | null;
+  createdAt: string;
+}
+export type ExpenseInput = Pick<Expense, 'branchId' | 'category' | 'amount' | 'spentOn' | 'note'>;
+
+/** A cost that comes every month (rent, salaries): added by itself on `day` of each month. */
+export interface RecurringExpense {
+  id: string;
+  gymId: string;
+  branchId: string | null;
+  category: ExpenseCategory;
+  amount: number;
+  note: string;
+  /** 1–28 */
+  day: number;
+  /** First day of the month whose expense was added last. */
+  lastMonth: string | null;
+}
+export type RecurringExpenseInput = Pick<RecurringExpense, 'branchId' | 'category' | 'amount' | 'note' | 'day'>;
+
+/** Income and expenses for the six months up to the chosen one, and its expenses by category. */
+export interface ProfitReport {
+  months: { month: string; income: number; expenses: number }[];
+  byCategory: { category: ExpenseCategory; amount: number }[];
+  /** With a branch chosen: what the whole gym spent that month, not split between branches. */
+  shared: number;
+}
+
 /** A personal training pack the gym sells. */
 export interface PtPackage {
   id: string;
@@ -460,6 +503,8 @@ export interface Db {
   ptPackages?: PtPackage[];
   ptPacks?: PtPack[];
   ptSessions?: PtSession[];
+  expenses?: Expense[];
+  recurringExpenses?: RecurringExpense[];
   supportPhone?: string;
   /**
    * Demo only: the other gyms in the admin console have no members or visits of their own,

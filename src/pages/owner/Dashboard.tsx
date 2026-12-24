@@ -24,7 +24,7 @@ import { lastReminder, reminderLine } from '../../lib/reminder';
 import { daysLeft, formatMMK, formatWeekdayDate, isPaused, membershipStatus, membershipText, todayKey } from '../../lib/dates';
 import { useIsOwner } from '../../store/session';
 import UserAvatar from '../../components/UserAvatar';
-import { bell, chart, clock, coin, hourglass, memberCard, pauseCircle, turnstile } from '../../lib/icons';
+import { bell, chart, clock, coin, hourglass, memberCard, pauseCircle, receipt, turnstile } from '../../lib/icons';
 
 /** How far back an expired member still shows in "Renew soon", so owners can chase them. */
 const RECENTLY_EXPIRED_DAYS = 14;
@@ -126,6 +126,13 @@ export default function Dashboard() {
               <IonLabel>
                 <h3>{t('report.title')}</h3>
                 <p>{t('report.linkHint')}</p>
+              </IonLabel>
+            </IonItem>
+            <IonItem routerLink="/owner/dashboard/expenses" detail>
+              <IconTile slot="start" icon={receipt} tone="purple" />
+              <IonLabel>
+                <h3>{t('expenses.title')}</h3>
+                <p>{t('expenses.linkHint')}</p>
               </IonLabel>
             </IonItem>
           </IonList>

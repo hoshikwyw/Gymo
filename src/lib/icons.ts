@@ -94,6 +94,7 @@ export const add = icon(line('M12 5v14M5 12h14'));
 export const edit = icon(line('M15.2 4.3a1.9 1.9 0 0 1 2.7 0l1.8 1.8a1.9 1.9 0 0 1 0 2.7L8.7 19.8l-5.2.7.7-5.2zM13 6.5l4.5 4.5'));
 export const trash = icon(line('M4 6.5h16M9.5 6.5V4.8a1.3 1.3 0 0 1 1.3-1.3h2.4a1.3 1.3 0 0 1 1.3 1.3v1.7M6 6.5l.8 12.1a2 2 0 0 0 2 1.9h6.4a2 2 0 0 0 2-1.9L18 6.5M10 10.5v6M14 10.5v6'));
 export const undo = icon(line('M9 14.5L4.5 10 9 5.5M4.5 10h10a5 5 0 0 1 0 10H11'));
+export const repeat = icon(line('M17 3.5l3 3-3 3M20 6.5H8.5A4.5 4.5 0 0 0 4 11v1M7 20.5l-3-3 3-3M4 17.5h11.5A4.5 4.5 0 0 0 20 13v-1'));
 export const copy = icon(box(8.5, 8.5, 12, 12, 2) + line('M5.5 15.5H5A1.5 1.5 0 0 1 3.5 14V5A1.5 1.5 0 0 1 5 3.5h9A1.5 1.5 0 0 1 15.5 5v.5'));
 export const download = icon(line('M12 3.5V15M7.5 10.5L12 15l4.5-4.5M4 17v1.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V17'));
 export const upload = icon(line('M12 15V3.5M7.5 8L12 3.5 16.5 8M4 17v1.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V17'));

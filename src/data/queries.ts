@@ -89,6 +89,20 @@ export const useClassSpots = () => {
 export const useClassBookings = (classId?: string, date?: string) =>
   useQuery({ queryKey: ['classBookings', classId, date], queryFn: () => api.listClassBookings(classId!, date!), enabled: !!classId && !!date });
 
+/** The owner's expenses for a month (yyyy-mm), the monthly costs, and the profit report. */
+export const useExpenses = (month: string) => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['expenses', gymId, month], queryFn: () => api.listExpenses(gymId!, month), enabled: !!gymId });
+};
+export const useRecurringExpenses = () => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['recurringExpenses', gymId], queryFn: () => api.listRecurringExpenses(gymId!), enabled: !!gymId });
+};
+export const useProfitReport = (month: string, branchId: string | null) => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['profitReport', gymId, month, branchId], queryFn: () => api.profitReport(gymId!, month, branchId), enabled: !!gymId });
+};
+
 /** The personal training packs the gym sells. */
 export const usePtPackages = () => {
   const gymId = useSession((s) => s.gymId);

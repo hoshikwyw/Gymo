@@ -326,6 +326,75 @@ export type Database = {
           },
         ];
       };
+      expenses: {
+        Row: {
+          amount: number;
+          branch_id: string | null;
+          category: string;
+          created_at: string;
+          created_by: string | null;
+          gym_id: string;
+          id: string;
+          note: string;
+          recurring_id: string | null;
+          spent_on: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          branch_id?: string | null;
+          category: string;
+          created_at?: string;
+          created_by?: string | null;
+          gym_id?: string;
+          id?: string;
+          note?: string;
+          recurring_id?: string | null;
+          spent_on: string;
+        };
+        Update: {
+          amount?: number;
+          branch_id?: string | null;
+          category?: string;
+          created_at?: string;
+          created_by?: string | null;
+          gym_id?: string;
+          id?: string;
+          note?: string;
+          recurring_id?: string | null;
+          spent_on?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "expenses_branch_id_fkey";
+            columns: ["branch_id"];
+            isOneToOne: false;
+            referencedRelation: "branches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "expenses_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "expenses_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "expenses_recurring_id_fkey";
+            columns: ["recurring_id"];
+            isOneToOne: false;
+            referencedRelation: "recurring_expenses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       food_logs: {
         Row: {
           created_at: string;
@@ -1145,6 +1214,58 @@ export type Database = {
           },
         ];
       };
+      recurring_expenses: {
+        Row: {
+          amount: number;
+          branch_id: string | null;
+          category: string;
+          created_at: string;
+          day: number;
+          gym_id: string;
+          id: string;
+          last_month: string | null;
+          note: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          branch_id?: string | null;
+          category: string;
+          created_at?: string;
+          day: number;
+          gym_id?: string;
+          id?: string;
+          last_month?: string | null;
+          note?: string;
+        };
+        Update: {
+          amount?: number;
+          branch_id?: string | null;
+          category?: string;
+          created_at?: string;
+          day?: number;
+          gym_id?: string;
+          id?: string;
+          last_month?: string | null;
+          note?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recurring_expenses_branch_id_fkey";
+            columns: ["branch_id"];
+            isOneToOne: false;
+            referencedRelation: "branches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recurring_expenses_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       reminders: {
         Row: {
           channel: string;
@@ -1916,6 +2037,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      profit_report: { Args: { branch?: string; month: string }; Returns: Json };
       pt_report: { Args: { month: string }; Returns: Json };
       push_forget: { Args: { tokens: string[] }; Returns: undefined };
       push_take: {

@@ -9,6 +9,7 @@ select plan(30);
 -- -03 Ko Htet, -09 Ma Hnin (front desk); profiles 20000000-… alike.
 insert into public.pt_packages (id, gym_id, name, sessions, price, days) values
   ('70000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', '10 sessions', 10, 250000, 60),
+  ('70000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001', '20 sessions', 20, 450000, 120),
   ('70000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000001', 'Single session', 1, 30000, null)
 on conflict (id) do nothing;
 create temporary table ids (k text primary key, v uuid, d date);
@@ -70,7 +71,7 @@ set local role authenticated;
 set local "request.jwt.claims" to '{"sub": "30000000-0000-4000-8000-000000000002", "role": "authenticated"}';
 select results_eq($$select count(*)::int from public.pt_packs$$, array[2], 'members see their own packs');
 select results_eq($$select count(*)::int from public.pt_sessions$$, array[2], 'and sessions');
-select results_eq($$select count(*)::int from public.pt_packages$$, array[2], 'and the gym''s packs');
+select results_eq($$select count(*)::int from public.pt_packages$$, array[3], 'and the gym''s packs');
 select throws_ok($$select public.use_pt_session(pg_temp.v('ten'))$$, 'P0001', 'errors.notAllowed', 'members cannot tick off sessions');
 select throws_ok($$select public.sell_pt_pack('20000000-0000-4000-8000-000000000002', '70000000-0000-4000-8000-000000000001', 'cash')$$,
   'P0001', 'errors.notAllowed', 'or sell themselves a pack');
