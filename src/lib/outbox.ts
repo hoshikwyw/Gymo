@@ -27,6 +27,8 @@ export type DeskAction =
     transactionNo?: string; allowRepeat?: boolean; branchId?: string | null;
     /** The membership type; null/missing: the standard prices. */
     typeId?: string | null;
+    /** A lapsed member comes back with the comeback offer. */
+    comeback?: boolean;
     /** Only sent when online: a screenshot is too big to keep on the phone, it can be added later. */
     proof?: string;
   }

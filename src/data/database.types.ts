@@ -699,6 +699,9 @@ export type Database = {
       gyms: {
         Row: {
           address: string;
+          comeback_kind: string | null;
+          comeback_until: string | null;
+          comeback_value: number | null;
           created_at: string;
           hours: Json | null;
           id: string;
@@ -715,6 +718,9 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           address?: string;
+          comeback_kind?: string | null;
+          comeback_until?: string | null;
+          comeback_value?: number | null;
           created_at?: string;
           hours?: Json | null;
           id?: string;
@@ -730,6 +736,9 @@ export type Database = {
         };
         Update: {
           address?: string;
+          comeback_kind?: string | null;
+          comeback_until?: string | null;
+          comeback_value?: number | null;
           created_at?: string;
           hours?: Json | null;
           id?: string;
@@ -849,6 +858,7 @@ export type Database = {
           amount: number;
           branch_id: string | null;
           cash_close_id: string | null;
+          comeback: boolean;
           gym_id: string;
           id: string;
           member_id: string | null;
@@ -866,6 +876,7 @@ export type Database = {
           amount: number;
           branch_id?: string | null;
           cash_close_id?: string | null;
+          comeback?: boolean;
           gym_id: string;
           id?: string;
           member_id?: string | null;
@@ -882,6 +893,7 @@ export type Database = {
           amount?: number;
           branch_id?: string | null;
           cash_close_id?: string | null;
+          comeback?: boolean;
           gym_id?: string;
           id?: string;
           member_id?: string | null;
@@ -1554,6 +1566,7 @@ export type Database = {
           created_at: string;
           gym_id: string;
           id: string;
+          kind: string;
           member_id: string;
           sent_by: string | null;
         };
@@ -1563,6 +1576,7 @@ export type Database = {
           created_at?: string;
           gym_id: string;
           id?: string;
+          kind?: string;
           member_id: string;
           sent_by?: string | null;
         };
@@ -1571,6 +1585,7 @@ export type Database = {
           created_at?: string;
           gym_id?: string;
           id?: string;
+          kind?: string;
           member_id?: string;
           sent_by?: string | null;
         };
@@ -2006,6 +2021,9 @@ export type Database = {
         Args: { payment_id: string };
         Returns: {
           address: string;
+          comeback_kind: string | null;
+          comeback_until: string | null;
+          comeback_value: number | null;
           created_at: string;
           hours: Json | null;
           id: string;
@@ -2064,6 +2082,9 @@ export type Database = {
         Args: { gym: string; on_trial: boolean; paid_until: string; plan: string };
         Returns: {
           address: string;
+          comeback_kind: string | null;
+          comeback_until: string | null;
+          comeback_value: number | null;
           created_at: string;
           hours: Json | null;
           id: string;
@@ -2375,6 +2396,7 @@ export type Database = {
           created_at: string;
           gym_id: string;
           id: string;
+          kind: string;
           member_id: string;
           sent_by: string | null;
         };
@@ -2385,6 +2407,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      log_winback: { Args: { channel: string; member_ids: string[] }; Returns: number };
       mark_attendance: {
         Args: { came: boolean; class: string; member: string; on_date: string };
         Returns: {
@@ -2522,6 +2545,7 @@ export type Database = {
           allow_repeat?: boolean;
           amount: number;
           at_branch?: string;
+          comeback?: boolean;
           happened_at?: string;
           member_id: string;
           membership_type?: string;
@@ -2733,6 +2757,33 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      set_comeback_offer: {
+        Args: { kind: string; until: string; value: number };
+        Returns: {
+          address: string;
+          comeback_kind: string | null;
+          comeback_until: string | null;
+          comeback_value: number | null;
+          created_at: string;
+          hours: Json | null;
+          id: string;
+          join_code: string;
+          name: string;
+          on_trial: boolean;
+          paid_until: string;
+          phone: string;
+          plan: string;
+          pricing: NonNullable<Json>;
+          referral_days: number;
+          timezone: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "gyms";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       set_payment_proof: { Args: { payment_id: string; proof: string }; Returns: string };
       set_referrer: {
         Args: { member: string; referrer: string };
@@ -2865,6 +2916,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      winback_report: { Args: { month: string }; Returns: Json };
     };
     Enums: {
       app_role: "owner" | "member" | "staff";

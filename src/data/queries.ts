@@ -135,6 +135,12 @@ export const useShopReport = (month: string, branchId: string | null) => {
   return useQuery({ queryKey: ['shopReport', gymId, month, branchId], queryFn: () => api.shopReport(gymId!, month, branchId), enabled: !!gymId });
 };
 
+/** The owner's win-back numbers for a month (yyyy-mm). */
+export const useWinbackReport = (month: string, enabled = true) => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['winbackReport', gymId, month], queryFn: () => api.winbackReport(gymId!, month), enabled: !!gymId && enabled });
+};
+
 /** The gym's membership types (Student, Couple…), taken-off ones last. */
 export const useMembershipTypes = () => {
   const gymId = useSession((s) => s.gymId);

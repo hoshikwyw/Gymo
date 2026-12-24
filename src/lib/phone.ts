@@ -33,5 +33,9 @@ export const telLink =(phone: string) => `tel:${digits(phone)}`;
 /** Opens the SMS app with the message filled in (`?body=` works on Android and current iOS). */
 export const smsLink = (phone: string, body: string) => `sms:${digits(phone)}?body=${encodeURIComponent(body)}`;
 
+/** One SMS to several people: Android's SMS app takes the numbers separated by commas. */
+export const smsLinkMany = (phones: string[], body: string) =>
+  `sms:${phones.map(digits).join(',')}?body=${encodeURIComponent(body)}`;
+
 /** Opens a Viber chat with the number (Viber is the most used messenger in Myanmar). */
 export const viberLink = (phone: string) => `viber://chat?number=${encodeURIComponent(toIntl(phone))}`;

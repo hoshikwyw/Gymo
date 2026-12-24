@@ -28,6 +28,22 @@ export interface Gym {
   paidUntil: string;
   /** Free days a member gets when a friend they brought pays for their first membership; 0 (or missing) = off. */
   referralDays?: number;
+  /** The comeback offer for members whose membership ended; null/missing: none. */
+  comeback?: ComebackOffer | null;
+}
+
+/** A percent off, an amount off (Ks) or free days, for a lapsed member who renews by `until` (yyyy-mm-dd). */
+export interface ComebackOffer {
+  kind: 'percent' | 'amount' | 'days';
+  value: number;
+  until: string;
+}
+/** The month's win-back: members messaged, how many renewed within 30 days, what they paid, offers used. */
+export interface WinbackReport {
+  messaged: number;
+  cameBack: number;
+  amount: number;
+  offers: number;
 }
 
 export type PlanId = 'starter' | 'growth' | 'multi';
@@ -481,6 +497,8 @@ export interface Payment {
   cashCloseId?: string | null;
   /** Membership payments: the type it was sold as; null/missing: the gym's standard prices. */
   typeId?: string | null;
+  /** A lapsed member came back with the comeback offer. */
+  comeback?: boolean;
 }
 
 export interface Exercise {
@@ -609,6 +627,8 @@ export interface Reminder {
   sentBy: string | null; // who sent it; null if they were removed since
   channel: ReminderChannel;
   createdAt: string;
+  /** 'winback': a message to a member whose membership ended. Missing: a renewal reminder. */
+  kind?: 'renewal' | 'winback';
 }
 
 export interface MembershipPause {

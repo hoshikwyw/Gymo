@@ -22,9 +22,10 @@ import { ReferralDesk } from '../../components/Referrals';
 import { TypePicker } from '../../components/MembershipTypes';
 import { latestTypeId, pricesOf, typeToOffer, useTypeName } from '../../lib/membershipTypes';
 import { useCheckIns, useGym, useGymUsers, useMember, useMemberWorkoutLogs, useMembershipTypes, usePayments, usePlans, useReminders } from '../../data/queries';
-import { lastReminder, reminderLine } from '../../lib/reminder';
+import { lastReminder, offerRuns, offerWords, reminderLine } from '../../lib/reminder';
+import type { Lang } from '../../i18n';
 import type { Payment, PaymentMethod, User } from '../../data/types';
-import { addMonths, formatDate, formatMMK, membershipStatus, membershipText, todayKey } from '../../lib/dates';
+import { addDays, addMonths, formatDate, formatMMK, membershipStatus, membershipText, todayKey } from '../../lib/dates';
 import { useAction } from '../../lib/notify';
 import { actionText, useDeskAction, useOnline, useWaitingFor } from '../../lib/outbox';
 import DeskSyncBanner from '../../components/DeskSyncBanner';
@@ -352,12 +353,18 @@ function RenewModal({ member, payments, isOpen, onClose }: { member: User; payme
   const [number, setNumber] = useState('');
   const { check, checking } = useRepeatCheck();
 
+  // The comeback offer: for a membership that has ended, while the offer runs.
+  const offer = gym && offerRuns(gym.comeback) && membershipStatus(member.membershipEnd, member.pausedUntil) === 'expired' ? gym.comeback : null;
+  const [useOffer, setUseOffer] = useState(false);
+  const applied = !!offer && useOffer;
   const priceFor = (m: number) => pricing.find((p) => p.months === m)?.price ?? 0;
-  const shownAmount = amount ?? priceFor(months);
+  const offerPrice = (base: number) => !applied || offer.kind === 'days' ? base
+    : offer.kind === 'percent' ? Math.round((base * (100 - offer.value)) / 100) : Math.max(0, base - offer.value);
+  const shownAmount = amount ?? offerPrice(priceFor(months));
 
   // Same rule as the API: extend from the current end date if it is still in the future.
   const current = member.membershipEnd ? new Date(member.membershipEnd) : new Date(0);
-  const newEnd = addMonths(current > new Date() ? current : new Date(), months);
+  const newEnd = addDays(addMonths(current > new Date() ? current : new Date(), months), applied && offer.kind === 'days' ? offer.value : 0);
 
   // A screenshot and its number belong to this payment only: never carry them over to the next one.
   const forget = () => { setProof(undefined); setNumber(''); };
@@ -368,7 +375,7 @@ function RenewModal({ member, payments, isOpen, onClose }: { member: User; payme
     const answer = wallet && navigator.onLine ? await check(member.gymId, method, number) : 'new';
     if (!answer) return;
     const ok = await send<User>({
-      kind: 'renew', memberId: member.id, months, amount: shownAmount, method, typeId,
+      kind: 'renew', memberId: member.id, months, amount: shownAmount, method, typeId, ...(applied ? { comeback: true } : {}),
       transactionNo: wallet ? number : undefined, allowRepeat: answer === 'repeat', branchId: at,
       ...(wallet && navigator.onLine && proof ? { proof } : {}),
     }, {
@@ -378,6 +385,7 @@ function RenewModal({ member, payments, isOpen, onClose }: { member: User; payme
     if (ok) {
       setAmount(null);
       setType(undefined);
+      setUseOffer(false);
       forget();
       onClose();
     }
@@ -416,6 +424,14 @@ function RenewModal({ member, payments, isOpen, onClose }: { member: User; payme
               </ChipButton>
             ))}
           </div>
+
+          {offer && (
+            <div className="comeback-chip">
+              <ChipButton selected={useOffer} onClick={() => { setUseOffer(!useOffer); setAmount(null); }}>
+                {t('winback.apply', { offer: offerWords(offer, lang as Lang) })}
+              </ChipButton>
+            </div>
+          )}
 
           <IonInput
             label={t('members.amount')}

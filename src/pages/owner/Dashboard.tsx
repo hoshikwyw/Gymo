@@ -25,7 +25,7 @@ import { lastReminder, reminderLine } from '../../lib/reminder';
 import { daysLeft, formatMMK, formatWeekdayDate, isPaused, membershipStatus, membershipText, todayKey } from '../../lib/dates';
 import { useIsOwner } from '../../store/session';
 import UserAvatar from '../../components/UserAvatar';
-import { bag, banknote, bell, chart, clock, coin, hourglass, memberCard, pauseCircle, receipt, turnstile } from '../../lib/icons';
+import { bag, banknote, bell, megaphone, chart, clock, coin, hourglass, memberCard, pauseCircle, receipt, turnstile } from '../../lib/icons';
 
 /** How far back an expired member still shows in "Renew soon", so owners can chase them. */
 const RECENTLY_EXPIRED_DAYS = 14;
@@ -61,6 +61,8 @@ export default function Dashboard() {
   // Members who can train now. Paused members are not active (staff see them in their own "Paused now" tile).
   const active = members.filter((m) => ['active', 'expiring'].includes(membershipStatus(m.membershipEnd, m.pausedUntil)));
   const expiring = members.filter((m) => membershipStatus(m.membershipEnd, m.pausedUntil) === 'expiring');
+  // Ended in the last 90 days and not renewed: the win-back list.
+  const lapsedCount = members.filter((m) => !isPaused(m.pausedUntil) && daysLeft(m.membershipEnd) <= -1 && daysLeft(m.membershipEnd) >= -90 && !!m.membershipEnd).length;
   const renewSoon = members
     .filter((m) => {
       const left = daysLeft(m.membershipEnd);
@@ -134,6 +136,13 @@ export default function Dashboard() {
             <IonLabel>
               <h3>{t('cash.title')}</h3>
               <p>{t(isOwner ? 'cash.linkHintOwner' : 'cash.linkHint')}</p>
+            </IonLabel>
+          </IonItem>
+          <IonItem routerLink="/owner/dashboard/winback" detail>
+            <IconTile slot="start" icon={megaphone} tone="red" />
+            <IonLabel>
+              <h3>{t('winback.title')}</h3>
+              <p>{t('winback.linkHint', { count: lapsedCount })}</p>
             </IonLabel>
           </IonItem>
           {isOwner && (

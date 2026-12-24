@@ -104,6 +104,12 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
   "Shop stock" expense (`restock_product`). Cash sales go into the cash drawer count, sales into profit, and the
   monthly report shows the best sellers (`shop_report`). The owner gets a push when something runs low. Stock is
   kept for the whole gym, not per branch.
+- Win back: Home links to the members whose membership ended in the last 90 days (not paused). The desk picks
+  several and sends one message from the phone (one SMS to all, or copied for Viber), logged for each
+  (`log_winback`, `reminders.kind = 'winback'`). The owner sets a comeback offer (`set_comeback_offer`: % off, Ks off
+  or free days, until a date) that goes in the message and that the desk applies when such a member renews
+  (`renew_membership(comeback)`: free days are added there, the payment is marked `comeback`). The owner sees how
+  many messaged members renewed within 30 days and what they paid (`winback_report`).
 - Membership types: besides the gym's own prices by months ("Standard", `gyms.pricing`), the owner adds named
   types with their own prices (`membership_types`: Student, Couple, Morning only). The desk picks the type when
   renewing (`renew_membership(membership_type)`), a member when renewing in the app (`request_renewal`, priced

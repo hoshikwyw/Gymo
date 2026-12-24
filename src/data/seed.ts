@@ -65,6 +65,7 @@ export function createSeed(): Db {
         phone: '09 123 456 789',
         address: 'Bahan, Yangon',
         plan: 'starter', onTrial: true, paidUntil: iso(23), referralDays: 7,
+        comeback: { kind: 'days', value: 7, until: todayKey(addDays(now, 20)) },
         hours: [
           ...Array(5).fill({ open: '05:30', close: '21:30' }),
           { open: '06:00', close: '20:00' },

@@ -1,7 +1,7 @@
 /** The renewal reminder message a gym sends by SMS or Viber, and who was reminded last. */
 import i18n, { type Lang } from '../i18n';
-import type { Gym, Reminder, User } from '../data/types';
-import { daysLeft, formatDate, timeAgo } from './dates';
+import type { ComebackOffer, Gym, Reminder, User } from '../data/types';
+import { daysLeft, formatDate, timeAgo, todayKey } from './dates';
 
 /** A price as people write it in a text message: "50,000 Ks" / "50,000 ကျပ်". */
 const price = (n: number, lang: Lang) => `${n.toLocaleString('en-US')} ${lang === 'my' ? 'ကျပ်' : 'Ks'}`;
@@ -22,6 +22,37 @@ export function reminderText(member: User, gym: Gym, lang: Lang): string {
     member.membershipEnd
       ? t(ended ? 'reminder.msgEnded' : 'reminder.msgEnds', { gym: gym.name, date: formatDate(member.membershipEnd, lang) })
       : t('reminder.msgNone', { gym: gym.name }),
+    prices && t('reminder.msgPrices', { prices }),
+    t('reminder.msgPay', { phone: gym.phone }),
+    t('app.slogan'),
+  ].filter(Boolean).join('\n');
+}
+
+/** The comeback offer in words, in `lang`: "7 free days" / "10% off" / "5,000 Ks off". */
+export function offerWords(offer: ComebackOffer, lang: Lang): string {
+  const t = i18n.getFixedT(lang);
+  if (offer.kind === 'days') return t('winback.offerDays', { count: offer.value });
+  if (offer.kind === 'percent') return t('winback.offerPercent', { value: offer.value });
+  return t('winback.offerAmount', { amount: price(offer.value, lang) });
+}
+
+/** Whether the offer still runs today. */
+export const offerRuns = (offer: ComebackOffer | null | undefined): offer is ComebackOffer => !!offer && offer.until >= todayKey();
+
+/**
+ * The win-back message, in `lang`. Sent to one member it greets them by name; to several (one SMS)
+ * it greets everyone. Then: we miss you, the comeback offer while it runs, the prices, how to pay.
+ */
+export function winbackText(gym: Gym, lang: Lang, name?: string): string {
+  const t = i18n.getFixedT(lang);
+  const prices = gym.pricing
+    .slice(0, 3)
+    .map((p) => `${t('members.months', { count: p.months })} ${price(p.price, lang)}`)
+    .join(lang === 'my' ? '၊ ' : ', ');
+  return [
+    name ? t('reminder.msgHello', { name }) : t('winback.msgHelloAll'),
+    t('winback.msgMiss', { gym: gym.name }),
+    offerRuns(gym.comeback) && t('winback.msgOffer', { offer: offerWords(gym.comeback, lang), date: formatDate(gym.comeback.until, lang) }),
     prices && t('reminder.msgPrices', { prices }),
     t('reminder.msgPay', { phone: gym.phone }),
     t('app.slogan'),

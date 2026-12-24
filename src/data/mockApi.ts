@@ -12,7 +12,7 @@ import { MONTH_OPTIONS } from '../lib/subscription';
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  Announcement, BodyLog, Branch, BranchInput, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, BranchInput, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -1058,6 +1058,52 @@ export const mockApi = {
       return reminder;
     }),
 
+  // ---------- Win back ----------
+  /** The owner sets the comeback offer, or turns it off with null. */
+  setComebackOffer: (gymId: string, offer: ComebackOffer | null) =>
+    write((db): Gym => {
+      const gym = must(db.gyms.find((g) => g.id === gymId));
+      if (offer) {
+        if (offer.until < todayKey()) throw new AppError('errors.offerEnded');
+        const max = { percent: 90, amount: 10_000_000, days: 60 }[offer.kind];
+        if (!Number.isInteger(offer.value) || offer.value < 1 || offer.value > max) throw new AppError('errors.invalidInput');
+      }
+      gym.comeback = offer;
+      return gym;
+    }),
+
+  /** Logs one win-back message for each member it went to. Returns how many. */
+  logWinback: (memberIds: string[], channel: ReminderChannel, userId: string) =>
+    write((db): number => {
+      const ids = [...new Set(memberIds)];
+      if (ids.length < 1 || ids.length > 200) throw new AppError('errors.invalidInput');
+      const at = new Date().toISOString();
+      for (const memberId of ids) {
+        must(db.users.find((u) => u.id === memberId && u.role === 'member'));
+        db.reminders = [...(db.reminders ?? []), { id: id('rm'), memberId, sentBy: userId, channel, createdAt: at, kind: 'winback' }];
+      }
+      return ids.length;
+    }),
+
+  winbackReport: (gymId: string, month: string) =>
+    read((db): WinbackReport => {
+      const members = new Set(db.users.filter((u) => u.gymId === gymId).map((u) => u.id));
+      const first = new Map<string, string>();
+      for (const r of db.reminders ?? []) {
+        if (r.kind !== 'winback' || !members.has(r.memberId) || !todayKey(new Date(r.createdAt)).startsWith(month)) continue;
+        if (!first.has(r.memberId) || r.createdAt < first.get(r.memberId)!) first.set(r.memberId, r.createdAt);
+      }
+      let cameBack = 0;
+      let amount = 0;
+      for (const [memberId, at] of first) {
+        const until = addDays(new Date(at), 30).toISOString();
+        const paid = db.payments.filter((p) => p.memberId === memberId && p.months != null && p.paidAt >= at && p.paidAt < until);
+        if (paid.length) { cameBack++; amount += paid.reduce((n, p) => n + p.amount, 0); }
+      }
+      const offers = db.payments.filter((p) => p.gymId === gymId && p.comeback && todayKey(new Date(p.paidAt)).startsWith(month)).length;
+      return { messaged: first.size, cameBack, amount, offers };
+    }),
+
   // ---------- Branches ----------
   listBranches: (gymId: string) => read((db): Branch[] => branchesOf(db, gymId)),
 
@@ -1265,6 +1311,8 @@ export const mockApi = {
     branchId?: string | null;
     /** The membership type; null/missing: the standard prices. */
     typeId?: string | null;
+    /** A lapsed member comes back with the comeback offer (free days are added here). */
+    comeback?: boolean;
   } & DeskOptions) =>
     write((db) => {
       const member = must(db.users.find((u) => u.id === memberId));
@@ -1275,16 +1323,23 @@ export const mockApi = {
       if (input.typeId && !db.membershipTypes?.some((k) => k.id === input.typeId && k.gymId === member.gymId)) {
         throw new AppError('errors.invalidInput');
       }
+      let bonus = 0;
+      if (input.comeback) {
+        const offer = db.gyms.find((g) => g.id === member.gymId)?.comeback;
+        if (!offer || todayKey(when) > offer.until) throw new AppError('errors.offerEnded');
+        if (!member.membershipEnd || new Date(member.membershipEnd) >= when) throw new AppError('errors.offerNotLapsed');
+        if (offer.kind === 'days') bonus = offer.value;
+      }
       const transactionNo = input.method === 'cash' ? undefined
         : checkTransactionNo(db, member.gymId, input.method, input.transactionNo, input.allowRepeat);
       const current = member.membershipEnd ? new Date(member.membershipEnd) : new Date(0);
       const from = current > when ? current : when;
-      member.membershipEnd = addMonths(from, input.months).toISOString();
+      member.membershipEnd = addDays(addMonths(from, input.months), bonus).toISOString();
       db.payments.push({
         id: id('p'), gymId: member.gymId, memberId, amount: input.amount, method: input.method,
         months: input.months, paidAt: when.toISOString(), proof: input.proof, transactionNo,
         branchId: branchFor(db, member.gymId, input.branchId, member.branchId), requestId: input.requestId,
-        typeId: input.typeId ?? null,
+        typeId: input.typeId ?? null, comeback: !!input.comeback,
       });
       afterMembershipPayment(db, member);
       return member;

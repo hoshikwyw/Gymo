@@ -1577,3 +1577,13 @@ html.lang-my .auth-form .form-group ion-input, html.lang-my ion-input.input-fill
 .type-report li { display: grid; gap: 4px; }
 .type-report-bar { height: 6px; border-radius: 3px; background: var(--ion-color-step-100, rgba(127, 127, 127, 0.15)); overflow: hidden; }
 .type-report-bar > span { display: block; height: 100%; border-radius: 3px; background: var(--ion-color-primary); }
+
+/* ---------- Win back ---------- */
+.winback-pick-all { align-items: center; margin-top: 8px; }
+.winback-list ion-checkbox { margin-inline-end: 12px; }
+.winback-list ion-note { font-size: var(--fs-small, 14px); }
+.winback-sent { color: var(--ion-color-success) !important; }
+.winback-offer-text { margin: 8px 0 0; }
+.winback-to { margin: 0; font-weight: 600; }
+.winback-send ion-button { --box-shadow: 0 8px 24px rgba(var(--ion-color-primary-rgb), 0.35); min-height: 50px; margin: 0; }
+.comeback-chip { margin-top: -4px; }

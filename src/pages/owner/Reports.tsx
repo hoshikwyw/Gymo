@@ -9,7 +9,7 @@ import BarChart from '../../components/BarChart';
 import { ErrorState, LoadingState } from '../../components/Mascot';
 import { Money, StatTile } from '../../components/Tiles';
 import { api } from '../../data/api';
-import { useClassReport, useProfitReport, usePtReport, useShopReport } from '../../data/queries';
+import { useClassReport, useProfitReport, usePtReport, useShopReport, useWinbackReport } from '../../data/queries';
 import type { GymReport } from '../../data/types';
 import { formatMMK, formatMonth, formatWeekdayDate, shiftMonth, todayKey } from '../../lib/dates';
 import { useSession } from '../../store/session';
@@ -81,6 +81,7 @@ export default function Reports() {
             <ShopCard month={month} branch={branch} />
             <TrainingCard month={month} />
             <ReferralReportCard month={month} />
+            <WinbackCard month={month} />
             <ClassesCard month={month} />
           </div>
         )}
@@ -189,6 +190,25 @@ function ShopCard({ month, branch }: { month: string; branch: string | null }) {
             </li>
           ))}
         </ul>
+      </div>
+    </>
+  );
+}
+
+/** Win-back: members messaged after their membership ended, how many came back and what they paid. */
+function WinbackCard({ month }: { month: string }) {
+  const { t } = useTranslation();
+  const { data } = useWinbackReport(month);
+  if (!data || (data.messaged === 0 && data.offers === 0)) return null;
+  return (
+    <>
+      <h2 className="section-title">{t('winback.title')}</h2>
+      <div className="card pt-report winback-report">
+        <div className="pt-report-totals">
+          <div><strong>{data.cameBack} / {data.messaged}</strong><span className="muted">{t('winback.cameBack')}</span></div>
+          <div><strong><Money text={formatMMK(data.amount)} /></strong><span className="muted">{t('winback.theyPaid')}</span></div>
+        </div>
+        {data.offers > 0 && <p className="muted" style={{ margin: 0 }}>{t('winback.offersUsed', { count: data.offers })}</p>}
       </div>
     </>
   );

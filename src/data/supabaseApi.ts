@@ -12,7 +12,7 @@ import { addDays, todayKey } from '../lib/dates';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  Announcement, BodyLog, Branch, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
   PayTo, PlanId, Reminder, RenewalRequest, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -77,6 +77,7 @@ async function deleted(req: PromiseLike<Result<{ id: string }[]>>, id: string) {
 
 const toReminder = (r: Row<'reminders'>): Reminder => ({
   id: r.id, memberId: r.member_id, sentBy: r.sent_by, channel: r.channel as Reminder['channel'], createdAt: r.created_at,
+  kind: r.kind as Reminder['kind'],
 });
 
 const toUser = (r: Row<'profiles'>): User => ({
@@ -109,6 +110,8 @@ export const toGym = (r: Row<'gyms'>): Gym => ({
   pricing: r.pricing as unknown as PricingOption[],
   hours: r.hours as unknown as WeekHours | null,
   plan: r.plan as PlanId, onTrial: r.on_trial, paidUntil: r.paid_until, referralDays: r.referral_days,
+  comeback: r.comeback_kind && r.comeback_value != null && r.comeback_until
+    ? { kind: r.comeback_kind as ComebackOffer['kind'], value: r.comeback_value, until: r.comeback_until } : null,
 });
 
 export const toSubscriptionPayment = (r: Row<'subscription_payments'>): SubscriptionPayment => ({
@@ -187,6 +190,7 @@ const toPlan = (r: Row<'plans'>): WorkoutPlan => ({
 const toPayment = (r: Row<'payments'>): Payment => ({
   id: r.id, gymId: r.gym_id, memberId: r.member_id, amount: r.amount, method: r.method, months: r.months ?? undefined, ptSessions: r.pt_sessions ?? undefined, paidAt: r.paid_at,
   proof: r.proof_path ?? undefined, transactionNo: r.transaction_no ?? undefined, branchId: r.branch_id, typeId: r.membership_type_id,
+  comeback: r.comeback,
 });
 
 const toWorkoutLog = (r: Row<'workout_logs'>): WorkoutLog => ({
@@ -688,6 +692,20 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
     logReminder: async (memberId, channel) =>
       toReminder(await q(sb.rpc('log_reminder', { member_id: memberId, channel }).single())),
 
+    // ---------- Win back ----------
+    setComebackOffer: async (_gymId, offer) =>
+      toGym(await q(sb.rpc('set_comeback_offer', {
+        kind: offer?.kind as string, value: offer?.value as number, until: offer?.until as string, // nulls turn it off
+      }).single())),
+
+    logWinback: async (memberIds, channel) => q(sb.rpc('log_winback', { member_ids: memberIds, channel })),
+
+    winbackReport: async (_gymId, month) => {
+      const r = (await q(sb.rpc('winback_report', { month: `${month}-01` }))) as unknown as
+        { messaged: number; came_back: number; amount: number; offers: number };
+      return { messaged: r.messaged, cameBack: r.came_back, amount: r.amount, offers: r.offers };
+    },
+
     // ---------- Staff ----------
     listStaff: async (gymId) =>
       (await q(sb.from('profiles').select('*').eq('gym_id', gymId).eq('role', 'staff').order('name'))).map(toUser),
@@ -773,7 +791,7 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
         return toUser(await q(sb.rpc('renew_membership', {
           member_id: memberId, months: input.months, amount: input.amount, method: input.method, proof,
           transaction_no: input.transactionNo, allow_repeat: input.allowRepeat, at_branch: input.branchId ?? undefined,
-          request_id: input.requestId, happened_at: input.at, membership_type: input.typeId ?? undefined,
+          request_id: input.requestId, happened_at: input.at, membership_type: input.typeId ?? undefined, comeback: input.comeback,
         }).single()));
       } catch (e) {
         removePhoto(proof);
