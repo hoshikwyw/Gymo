@@ -28,6 +28,17 @@ export function reminderText(member: User, gym: Gym, lang: Lang): string {
   ].filter(Boolean).join('\n');
 }
 
+/** The message about what a member still owes, in `lang`: greeting, how much, how to pay. */
+export function owedText(member: User, gym: Gym, lang: Lang, amount: number): string {
+  const t = i18n.getFixedT(lang);
+  return [
+    t('reminder.msgHello', { name: member.name }),
+    t('owed.msgOwes', { gym: gym.name, amount: price(amount, lang) }),
+    t('owed.msgPay', { phone: gym.phone }),
+    t('app.slogan'),
+  ].join('\n');
+}
+
 /** The comeback offer in words, in `lang`: "7 free days" / "10% off" / "5,000 Ks off". */
 export function offerWords(offer: ComebackOffer, lang: Lang): string {
   const t = i18n.getFixedT(lang);
@@ -59,8 +70,12 @@ export function winbackText(gym: Gym, lang: Lang, name?: string): string {
   ].filter(Boolean).join('\n');
 }
 
-/** The newest reminder for a member (the list comes newest first). */
-export const lastReminder = (reminders: Reminder[], memberId: string) => reminders.find((r) => r.memberId === memberId);
+/**
+ * The newest reminder for a member (the list comes newest first): about what they owe, or any other
+ * (renewal and win-back messages both chase a membership).
+ */
+export const lastReminder = (reminders: Reminder[], memberId: string, kind: 'renewal' | 'owed' = 'renewal') =>
+  reminders.find((r) => r.memberId === memberId && (r.kind === 'owed') === (kind === 'owed'));
 
 /** "Reminded 2 days ago by Ma Hnin" */
 export const reminderLine = (r: Reminder, people: { id: string; name: string }[]) => {

@@ -843,6 +843,7 @@ export type Database = {
       gyms: {
         Row: {
           address: string;
+          allow_owing: boolean;
           comeback_kind: string | null;
           comeback_until: string | null;
           comeback_value: number | null;
@@ -863,6 +864,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           address?: string;
+          allow_owing?: boolean;
           comeback_kind?: string | null;
           comeback_until?: string | null;
           comeback_value?: number | null;
@@ -882,6 +884,7 @@ export type Database = {
         };
         Update: {
           address?: string;
+          allow_owing?: boolean;
           comeback_kind?: string | null;
           comeback_until?: string | null;
           comeback_value?: number | null;
@@ -1014,6 +1017,8 @@ export type Database = {
           months: number | null;
           paid_at: string;
           proof_path: string | null;
+          owed: number;
+          pays_off: string | null;
           pt_sessions: number | null;
           request_id: string | null;
           transaction_no: string | null;
@@ -1032,6 +1037,8 @@ export type Database = {
           months?: number | null;
           paid_at?: string;
           proof_path?: string | null;
+          owed?: number;
+          pays_off?: string | null;
           pt_sessions?: number | null;
           request_id?: string | null;
           transaction_no?: string | null;
@@ -1049,6 +1056,8 @@ export type Database = {
           months?: number | null;
           paid_at?: string;
           proof_path?: string | null;
+          owed?: number;
+          pays_off?: string | null;
           pt_sessions?: number | null;
           request_id?: string | null;
           transaction_no?: string | null;
@@ -2317,6 +2326,7 @@ export type Database = {
         Args: { payment_id: string };
         Returns: {
           address: string;
+          allow_owing: boolean;
           comeback_kind: string | null;
           comeback_until: string | null;
           comeback_value: number | null;
@@ -2379,6 +2389,7 @@ export type Database = {
         Args: { gym: string; on_trial: boolean; paid_until: string; plan: string };
         Returns: {
           address: string;
+          allow_owing: boolean;
           comeback_kind: string | null;
           comeback_until: string | null;
           comeback_value: number | null;
@@ -2727,7 +2738,7 @@ export type Database = {
         }[];
       };
       log_reminder: {
-        Args: { channel: string; member_id: string };
+        Args: { channel: string; kind?: string; member_id: string };
         Returns: {
           channel: string;
           created_at: string;
@@ -2855,6 +2866,20 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      pay_owed: {
+        Args: {
+          allow_repeat?: boolean;
+          amount: number;
+          at_branch?: string;
+          happened_at?: string;
+          method: Database["public"]["Enums"]["payment_method"];
+          payment_id: string;
+          proof?: string;
+          request_id?: string;
+          transaction_no?: string;
+        };
+        Returns: number;
+      };
       pay_salary: {
         Args: { amount: number; month: string; staff: string };
         Returns: {
@@ -2906,6 +2931,7 @@ export type Database = {
           membership_type?: string;
           method: Database["public"]["Enums"]["payment_method"];
           months: number;
+          owed?: number;
           proof?: string;
           request_id?: string;
           transaction_no?: string;
@@ -3146,10 +3172,40 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      set_allow_owing: {
+        Args: { allow: boolean };
+        Returns: {
+          address: string;
+          allow_owing: boolean;
+          comeback_kind: string | null;
+          comeback_until: string | null;
+          comeback_value: number | null;
+          created_at: string;
+          day_pass_options: NonNullable<Json>;
+          hours: Json | null;
+          id: string;
+          join_code: string;
+          name: string;
+          on_trial: boolean;
+          paid_until: string;
+          phone: string;
+          plan: string;
+          pricing: NonNullable<Json>;
+          referral_days: number;
+          timezone: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "gyms";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       set_comeback_offer: {
         Args: { kind: string; until: string; value: number };
         Returns: {
           address: string;
+          allow_owing: boolean;
           comeback_kind: string | null;
           comeback_until: string | null;
           comeback_value: number | null;
@@ -3178,6 +3234,7 @@ export type Database = {
         Args: { options: Json };
         Returns: {
           address: string;
+          allow_owing: boolean;
           comeback_kind: string | null;
           comeback_until: string | null;
           comeback_value: number | null;

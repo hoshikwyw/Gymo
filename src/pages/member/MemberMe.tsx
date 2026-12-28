@@ -17,6 +17,7 @@ import { formatDate, membershipText } from '../../lib/dates';
 import UserAvatar from '../../components/UserAvatar';
 import { edit } from '../../lib/icons';
 import { latestTypeId, useTypeName } from '../../lib/membershipTypes';
+import { MemberOwedNote } from '../../components/Owed';
 
 /** Member "Me" tab: profile, membership and payments, stats, gym contact, settings. */
 export default function MemberMe() {
@@ -77,6 +78,7 @@ export default function MemberMe() {
               <PausedNote member={me} />
               <RenewInApp />
             </div>
+            <MemberOwedNote payments={payments} />
 
             <PtMine memberId={me.id} />
             <ReferralCard />

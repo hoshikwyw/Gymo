@@ -24,6 +24,7 @@ import { useCheckIns, useGym, useGymUsers, useMe, useMembers, usePayments, useRe
 import type { User } from '../../data/types';
 import { lastReminder, reminderLine } from '../../lib/reminder';
 import { daysLeft, formatMMK, formatWeekdayDate, isPaused, membershipStatus, membershipText, todayKey } from '../../lib/dates';
+import { owingMembers } from '../../lib/owed';
 import { useIsOwner } from '../../store/session';
 import UserAvatar from '../../components/UserAvatar';
 import { ticket, bag, banknote, bell, megaphone, chart, clock, coin, hourglass, memberCard, pauseCircle, receipt, turnstile } from '../../lib/icons';
@@ -63,6 +64,8 @@ export default function Dashboard() {
   const active = members.filter((m) => ['active', 'expiring'].includes(membershipStatus(m.membershipEnd, m.pausedUntil)));
   const expiring = members.filter((m) => membershipStatus(m.membershipEnd, m.pausedUntil) === 'expiring');
   // Ended in the last 90 days and not renewed: the win-back list.
+  // Members in view who still owe for a membership they paid part of.
+  const owing = owingMembers(paymentsQuery.data ?? []).filter((o) => members.some((m) => m.id === o.memberId));
   const lapsedCount = members.filter((m) => !isPaused(m.pausedUntil) && daysLeft(m.membershipEnd) <= -1 && daysLeft(m.membershipEnd) >= -90 && !!m.membershipEnd).length;
   const renewSoon = members
     .filter((m) => {
@@ -147,6 +150,17 @@ export default function Dashboard() {
               <p>{t(isOwner ? 'cash.linkHintOwner' : 'cash.linkHint')}</p>
             </IonLabel>
           </IonItem>
+          {(gym?.allowOwing || owing.length > 0) && (
+            <IonItem routerLink="/owner/dashboard/owed" detail>
+              <IconTile slot="start" icon={coin} tone="orange" />
+              <IonLabel>
+                <h3>{t('owed.title')}</h3>
+                <p>{owing.length > 0
+                  ? `${t('owed.members', { count: owing.length })} · ${formatMMK(owing.reduce((s, o) => s + o.left, 0))}`
+                  : t('owed.linkHint')}</p>
+              </IonLabel>
+            </IonItem>
+          )}
           <IonItem routerLink="/owner/dashboard/winback" detail>
             <IconTile slot="start" icon={megaphone} tone="red" />
             <IonLabel>

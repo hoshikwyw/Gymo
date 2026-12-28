@@ -18,6 +18,7 @@ import UserAvatar from '../../components/UserAvatar';
 import { ReferralReportCard } from '../../components/Referrals';
 import { TypeReportCard } from '../../components/MembershipTypes';
 import { DayPassReportCard } from '../../components/DayPasses';
+import { OwedReportCard } from '../../components/Owed';
 import { useBranchView } from '../../lib/branches';
 import { arrowDown, arrowUp, chevronLeft, chevronRight, people, personAdd, receipt, turnstile } from '../../lib/icons';
 
@@ -81,6 +82,7 @@ export default function Reports() {
             <VisitsCards report={report} lang={lang} />
             <ShopCard month={month} branch={branch} />
             <DayPassReportCard month={month} branch={branch} />
+            <OwedReportCard month={month} branch={branch} />
             <TrainingCard month={month} />
             <ReferralReportCard month={month} />
             <WinbackCard month={month} />

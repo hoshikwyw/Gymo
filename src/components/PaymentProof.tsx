@@ -159,7 +159,8 @@ export function PaymentList({ payments, all, editable = false, nameOf }: {
                   {nameOf && `${formatMMK(p.amount)} · `}
                   {t(`pay.${p.method}`)}
                   {typeName(p.typeId) && ` · ${typeName(p.typeId)}`}
-                  {!nameOf && ` · ${p.months ? t('members.months', { count: p.months }) : t('pt.paymentWhat', { count: p.ptSessions })}`}
+                  {!nameOf && ` · ${p.months ? t('members.months', { count: p.months }) : p.paysOff ? t('owed.part') : t('pt.paymentWhat', { count: p.ptSessions })}`}
+                  {!!p.owed && ` · ${t('owed.partOf', { owed: formatMMK(p.owed) })}`}
                   {` · ${formatDate(p.paidAt, lang)}`}
                 </p>
                 {p.transactionNo && <p className="txn-no">{p.transactionNo}</p>}

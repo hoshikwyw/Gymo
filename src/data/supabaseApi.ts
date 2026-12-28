@@ -113,6 +113,7 @@ export const toGym = (r: Row<'gyms'>): Gym => ({
   comeback: r.comeback_kind && r.comeback_value != null && r.comeback_until
     ? { kind: r.comeback_kind as ComebackOffer['kind'], value: r.comeback_value, until: r.comeback_until } : null,
   dayPasses: r.day_pass_options as unknown as DayPassOption[],
+  allowOwing: r.allow_owing,
 });
 const toDayPass = (r: Row<'day_passes'> & { day_pass_visits?: { at: string }[] }): DayPass => ({
   id: r.id, gymId: r.gym_id, branchId: r.branch_id, saleId: r.sale_id, soldBy: r.sold_by, pass: r.pass, visits: r.visits, price: r.price,
@@ -206,7 +207,7 @@ const toPlan = (r: Row<'plans'>): WorkoutPlan => ({
 const toPayment = (r: Row<'payments'>): Payment => ({
   id: r.id, gymId: r.gym_id, memberId: r.member_id, amount: r.amount, method: r.method, months: r.months ?? undefined, ptSessions: r.pt_sessions ?? undefined, paidAt: r.paid_at,
   proof: r.proof_path ?? undefined, transactionNo: r.transaction_no ?? undefined, branchId: r.branch_id, typeId: r.membership_type_id,
-  comeback: r.comeback,
+  comeback: r.comeback, owed: r.owed, paysOff: r.pays_off,
 });
 
 const toWorkoutLog = (r: Row<'workout_logs'>): WorkoutLog => ({
@@ -705,8 +706,8 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
         .gte('created_at', new Date(Date.now() - 60 * 86_400_000).toISOString())
         .order('created_at', { ascending: false }))).map(toReminder),
 
-    logReminder: async (memberId, channel) =>
-      toReminder(await q(sb.rpc('log_reminder', { member_id: memberId, channel }).single())),
+    logReminder: async (memberId, channel, _userId, kind = 'renewal') =>
+      toReminder(await q(sb.rpc('log_reminder', { member_id: memberId, channel, kind }).single())),
 
     // ---------- Staff attendance and salary ----------
     getStaffPay: async (staffId) => {
@@ -777,6 +778,22 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
         sold: number; income: number; visits: number; visitors: number; joined: number; by_pass: { pass: string; sold: number; amount: number }[];
       };
       return { sold: r.sold, income: r.income, visits: r.visits, visitors: r.visitors, joined: r.joined, byPass: r.by_pass };
+    },
+
+    // ---------- Paying in parts ----------
+    setAllowOwing: async (_gymId, allow) => toGym(await q(sb.rpc('set_allow_owing', { allow }).single())),
+
+    payOwed: async (paymentId, input) => {
+      const proof = input.proof ? await uploadPhoto(input.proof, 'payments') : undefined;
+      try {
+        return await q(sb.rpc('pay_owed', {
+          payment_id: paymentId, amount: input.amount, method: input.method, proof, transaction_no: input.transactionNo,
+          allow_repeat: input.allowRepeat, at_branch: input.branchId ?? undefined, request_id: input.requestId, happened_at: input.at,
+        }));
+      } catch (e) {
+        removePhoto(proof);
+        throw e;
+      }
     },
 
     // ---------- Win back ----------
@@ -879,6 +896,7 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
           member_id: memberId, months: input.months, amount: input.amount, method: input.method, proof,
           transaction_no: input.transactionNo, allow_repeat: input.allowRepeat, at_branch: input.branchId ?? undefined,
           request_id: input.requestId, happened_at: input.at, membership_type: input.typeId ?? undefined, comeback: input.comeback,
+          owed: input.owed,
         }).single()));
       } catch (e) {
         removePhoto(proof);

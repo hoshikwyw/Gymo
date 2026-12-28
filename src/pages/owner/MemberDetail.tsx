@@ -19,6 +19,7 @@ import { api } from '../../data/api';
 import ClassRecord from '../../components/ClassRecord';
 import { PtFrontDesk } from '../../components/PersonalTraining';
 import { ReferralDesk } from '../../components/Referrals';
+import { OwedDeskCard } from '../../components/Owed';
 import { TypePicker } from '../../components/MembershipTypes';
 import { latestTypeId, pricesOf, typeToOffer, useTypeName } from '../../lib/membershipTypes';
 import { useCheckIns, useGym, useGymUsers, useMember, useMemberWorkoutLogs, useMembershipTypes, usePayments, usePlans, useReminders } from '../../data/queries';
@@ -26,7 +27,7 @@ import { lastReminder, offerRuns, offerWords, reminderLine } from '../../lib/rem
 import type { Lang } from '../../i18n';
 import type { Payment, PaymentMethod, User } from '../../data/types';
 import { addDays, addMonths, formatDate, formatMMK, membershipStatus, membershipText, todayKey } from '../../lib/dates';
-import { useAction } from '../../lib/notify';
+import { toast, useAction } from '../../lib/notify';
 import { actionText, useDeskAction, useOnline, useWaitingFor } from '../../lib/outbox';
 import DeskSyncBanner from '../../components/DeskSyncBanner';
 import i18n from '../../i18n';
@@ -223,6 +224,8 @@ export default function MemberDetail() {
               </div>
             </div>
 
+            <OwedDeskCard member={member} payments={payments} />
+
             {view.multi && (
               <IonList inset>
                 <IonItem>
@@ -361,6 +364,12 @@ function RenewModal({ member, payments, isOpen, onClose }: { member: User; payme
   const offerPrice = (base: number) => !applied || offer.kind === 'days' ? base
     : offer.kind === 'percent' ? Math.round((base * (100 - offer.value)) / 100) : Math.max(0, base - offer.value);
   const shownAmount = amount ?? offerPrice(priceFor(months));
+  // Paying in parts: part of the price now, the rest owed.
+  const [parts, setParts] = useState(false);
+  const [paidNow, setPaidNow] = useState<number | null>(null);
+  const inParts = parts && !!gym?.allowOwing;
+  const owe = inParts ? shownAmount - (paidNow ?? 0) : 0;
+  const partsWrong = inParts && (!paidNow || paidNow < 1 || paidNow >= shownAmount);
 
   // Same rule as the API: extend from the current end date if it is still in the future.
   const current = member.membershipEnd ? new Date(member.membershipEnd) : new Date(0);
@@ -370,12 +379,14 @@ function RenewModal({ member, payments, isOpen, onClose }: { member: User; payme
   const forget = () => { setProof(undefined); setNumber(''); };
 
   const save = async () => {
+    if (partsWrong) return void toast.warning(t('owed.paidNowWrong'));
     const wallet = method !== 'cash';
     // Offline the number can't be checked against earlier payments; the server still refuses a repeat.
     const answer = wallet && navigator.onLine ? await check(member.gymId, method, number) : 'new';
     if (!answer) return;
     const ok = await send<User>({
-      kind: 'renew', memberId: member.id, months, amount: shownAmount, method, typeId, ...(applied ? { comeback: true } : {}),
+      kind: 'renew', memberId: member.id, months, amount: inParts ? paidNow! : shownAmount, method, typeId,
+      ...(applied ? { comeback: true } : {}), ...(inParts ? { owed: owe } : {}),
       transactionNo: wallet ? number : undefined, allowRepeat: answer === 'repeat', branchId: at,
       ...(wallet && navigator.onLine && proof ? { proof } : {}),
     }, {
@@ -386,6 +397,8 @@ function RenewModal({ member, payments, isOpen, onClose }: { member: User; payme
       setAmount(null);
       setType(undefined);
       setUseOffer(false);
+      setParts(false);
+      setPaidNow(null);
       forget();
       onClose();
     }
@@ -403,7 +416,7 @@ function RenewModal({ member, payments, isOpen, onClose }: { member: User; payme
           </IonButtons>
           <IonTitle>{t('members.renew')}</IonTitle>
           <IonButtons slot="end">
-            <IonButton strong disabled={busy || checking || shownAmount <= 0} onClick={save}>{t('common.save')}</IonButton>
+            <IonButton strong disabled={busy || checking || shownAmount <= 0 || partsWrong} onClick={save}>{t('common.save')}</IonButton>
           </IonButtons>
         </IonToolbar>
       </IonHeader>
@@ -434,7 +447,7 @@ function RenewModal({ member, payments, isOpen, onClose }: { member: User; payme
           )}
 
           <IonInput
-            label={t('members.amount')}
+            label={t(inParts ? 'owed.price' : 'members.amount')}
             labelPlacement="stacked"
             fill="outline"
             type="number"
@@ -442,6 +455,22 @@ function RenewModal({ member, payments, isOpen, onClose }: { member: User; payme
             value={shownAmount}
             onIonInput={(e) => setAmount(Number(e.detail.value) || 0)}
           />
+
+          {gym?.allowOwing && (
+            <div className="owe-toggle">
+              <ChipButton selected={parts} onClick={() => { setParts(!parts); setPaidNow(null); }}>{t('owed.payInParts')}</ChipButton>
+            </div>
+          )}
+          {inParts && (
+            <>
+              <IonInput
+                className="owe-paid-now" label={t('owed.paidNow')} labelPlacement="stacked" fill="outline" type="number" inputmode="numeric"
+                value={paidNow ?? ''} helperText={t('owed.paidNowHint')}
+                onIonInput={(e) => setPaidNow(e.detail.value ? Number(e.detail.value) || 0 : null)}
+              />
+              {!partsWrong && <p className="owe-left">{t('owed.stillOwes', { amount: formatMMK(owe) })}</p>}
+            </>
+          )}
 
           <div>
             <p className="card-title">{t('members.method')}</p>

@@ -32,6 +32,8 @@ export interface Gym {
   comeback?: ComebackOffer | null;
   /** The passes the front desk sells to walk-in visitors (up to 4); empty/missing: none. */
   dayPasses?: DayPassOption[];
+  /** The front desk may renew with part of the price paid now and the rest owed. */
+  allowOwing?: boolean;
 }
 
 /** A pass for visitors who are not members: "Day pass", 1 visit in 1 day, 5,000 Ks. One visit a day. */
@@ -595,6 +597,10 @@ export interface Payment {
   typeId?: string | null;
   /** A lapsed member came back with the comeback offer. */
   comeback?: boolean;
+  /** Membership payments: what was left to pay later when it was sold (see lib/owed.ts). */
+  owed?: number;
+  /** A payment toward what a renewal left owed: that renewal's id. It has no months or training. */
+  paysOff?: string | null;
 }
 
 export interface Exercise {
@@ -723,8 +729,8 @@ export interface Reminder {
   sentBy: string | null; // who sent it; null if they were removed since
   channel: ReminderChannel;
   createdAt: string;
-  /** 'winback': a message to a member whose membership ended. Missing: a renewal reminder. */
-  kind?: 'renewal' | 'winback';
+  /** 'winback': a message to a member whose membership ended; 'owed': about what they still owe. Missing: a renewal reminder. */
+  kind?: 'renewal' | 'winback' | 'owed';
 }
 
 export interface MembershipPause {

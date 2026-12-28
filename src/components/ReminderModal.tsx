@@ -10,15 +10,16 @@ import type { Gym, ReminderChannel, User } from '../data/types';
 import type { Lang } from '../i18n';
 import { useAction } from '../lib/notify';
 import { smsLink, viberLink } from '../lib/phone';
-import { lastReminder, reminderLine, reminderText } from '../lib/reminder';
+import { lastReminder, owedText, reminderLine, reminderText } from '../lib/reminder';
 import { useSession } from '../store/session';
 import { chat, clock, textMessage } from '../lib/icons';
 
 /**
- * A ready-made renewal reminder. It goes out from the phone's own SMS or Viber app (no SMS
- * costs for the gym); Gymo records that it was sent so the owner and front desk don't both chase.
+ * A ready-made renewal reminder, or (with `owed`) a reminder about what the member still owes. It goes
+ * out from the phone's own SMS or Viber app (no SMS costs for the gym); Gymo records that it was sent
+ * so the owner and front desk don't both chase.
  */
-export default function ReminderModal({ member, onClose }: { member: User | null; onClose: () => void }) {
+export default function ReminderModal({ member, owed, onClose }: { member: User | null; owed?: number; onClose: () => void }) {
   const { t } = useTranslation();
   const { data: gym } = useGym();
   // Most members read Burmese; the sender can switch for those who prefer English.
@@ -31,34 +32,35 @@ export default function ReminderModal({ member, onClose }: { member: User | null
           <IonButtons slot="start">
             <IonButton onClick={onClose}>{t('common.cancel')}</IonButton>
           </IonButtons>
-          <IonTitle>{t('reminder.title')}</IonTitle>
+          <IonTitle>{t(owed ? 'owed.reminderTitle' : 'reminder.title')}</IonTitle>
         </IonToolbar>
       </IonHeader>
       <IonContent className="ion-padding">
         {member && gym && (
           // Keyed so switching language or member starts again from the ready-made text.
-          <ReminderForm key={`${member.id}-${lang}`} member={member} gym={gym} lang={lang} setLang={setLang} onSent={onClose} />
+          <ReminderForm key={`${member.id}-${lang}`} member={member} gym={gym} lang={lang} setLang={setLang} owed={owed} onSent={onClose} />
         )}
       </IonContent>
     </IonModal>
   );
 }
 
-function ReminderForm({ member, gym, lang, setLang, onSent }: {
-  member: User; gym: Gym; lang: Lang; setLang: (l: Lang) => void; onSent: () => void;
+function ReminderForm({ member, gym, lang, setLang, owed, onSent }: {
+  member: User; gym: Gym; lang: Lang; setLang: (l: Lang) => void; owed?: number; onSent: () => void;
 }) {
+  const kind = owed ? 'owed' : 'renewal';
   const { t } = useTranslation();
   const userId = useSession((s) => s.userId)!;
   const { data: reminders = [] } = useReminders();
   const { data: people = [] } = useGymUsers();
   const { run, busy } = useAction();
-  const [text, setText] = useState(() => reminderText(member, gym, lang));
-  const last = lastReminder(reminders, member.id);
+  const [text, setText] = useState(() => (owed ? owedText(member, gym, lang, owed) : reminderText(member, gym, lang)));
+  const last = lastReminder(reminders, member.id, kind);
 
   const send = async (channel: ReminderChannel) => {
     // Copy first, while the tap still counts as a user action for the clipboard.
     if (channel === 'viber') await navigator.clipboard?.writeText(text).catch(() => {});
-    const logged = await run(() => api.logReminder(member.id, channel, userId), {
+    const logged = await run(() => api.logReminder(member.id, channel, userId, kind), {
       loading: 'toast.working',
       success: channel === 'viber' ? 'toast.reminderCopied' : 'toast.reminderSms',
     });

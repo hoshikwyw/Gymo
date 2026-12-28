@@ -116,6 +116,12 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
   taking the sale back takes the pass back; the sale is the first visit) and ticks off later visits (`use_day_pass`).
   Both work offline. The owner's report shows passes sold, income, visits and visitors who later became members by
   phone (`day_pass_report`).
+- Paying in parts: when the owner allows it (`gyms.allow_owing`, `set_allow_owing`), the desk renews with part of
+  the price paid now and the rest owed (`renew_membership(owed)`; the membership runs in full). Payments toward it
+  (`pay_owed`, up to what is left, also with the switch off and offline) are their own payment rows pointing at the
+  renewal (`payments.pays_off`, no months), so they count in income, the cash drawer and profit. Home and Money owed
+  list who owes, the member's page takes a payment and has a payment reminder (`log_reminder(kind => 'owed')`), the
+  member sees what they owe on Me and in a push, and the report shows what is owed (`src/lib/owed.ts`).
 - Staff attendance and salary: front-desk staff clock in on Home by scanning their branch's check-in QR
   (`clock_in`, one open shift at a time; a shift left open from an earlier day is closed as forgotten and counts
   no hours) and clock out (`clock_out`). The owner sets each person's monthly salary and shift start

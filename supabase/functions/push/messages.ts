@@ -3,7 +3,8 @@
  * details (supabase/migrations/20270107000000_push_notifications.sql); this turns them into a title
  * and a line, in the language of the phone it goes to. Have a native speaker check the Burmese.
  *
- * Phone apps follow Google Play's rules: nothing here mentions paying for the Gymo plan.
+ * Phone apps follow Google Play's rules: nothing here mentions paying for the Gymo plan. (What a member
+ * owes their own gym for their membership is the gym's business, shown in Ks in the app as well.)
  */
 export type Lang = 'en' | 'my';
 
@@ -44,13 +45,22 @@ export function formatTime(time: unknown, lang: Lang): string {
 
 const text = (v: unknown, max = 120) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 const count = (v: unknown) => Math.max(0, Math.floor(Number(v) || 0));
+/** An amount as people write it: "20,000 Ks" / "20,000 ကျပ်". */
+const ks = (v: unknown, lang: Lang) => `${count(v).toLocaleString('en-US')} ${lang === 'my' ? 'ကျပ်' : 'Ks'}`;
 
 type Words = (d: Record<string, unknown>, lang: Lang) => { title: string; body: string } | null;
 
 const en: Record<string, Words> = {
   announcement: (d) => ({ title: 'New announcement', body: text(d.title) }),
   comment: (d) => ({ title: 'New comment', body: `${text(d.name, 80)} commented on your post.` }),
-  renewed: (d, l) => ({ title: 'Membership renewed', body: `Your membership now runs until ${formatDay(d.date, l)}.` }),
+  renewed: (d, l) => ({
+    title: 'Membership renewed',
+    body: `Your membership now runs until ${formatDay(d.date, l)}.${count(d.owed) > 0 ? ` You still owe ${ks(d.owed, l)}.` : ''}`,
+  }),
+  owedPaid: (d, l) => ({
+    title: 'Payment received',
+    body: count(d.left) > 0 ? `${ks(d.amount, l)} received. You still owe ${ks(d.left, l)}.` : `${ks(d.amount, l)} received. You owe nothing now. Thank you!`,
+  }),
   memberJoined: (d) => ({ title: 'New member', body: `${text(d.name, 80)} joined your gym on Gymo.` }),
   endsSoon: (d, l) => ({
     title: 'Membership ends soon',
@@ -117,7 +127,14 @@ const en: Record<string, Words> = {
 const my: Record<string, Words> = {
   announcement: (d) => ({ title: 'ကြေညာချက် အသစ်', body: text(d.title) }),
   comment: (d) => ({ title: 'မှတ်ချက် အသစ်', body: `${text(d.name, 80)} က သင့်ပို့စ်တွင် မှတ်ချက်ပေးခဲ့သည်။` }),
-  renewed: (d, l) => ({ title: 'သက်တမ်းတိုးပြီးပါပြီ', body: `သင့်အသင်းဝင်ခြင်း ${formatDay(d.date, l)} အထိ ရှိပါသည်။` }),
+  renewed: (d, l) => ({
+    title: 'သက်တမ်းတိုးပြီးပါပြီ',
+    body: `သင့်အသင်းဝင်ခြင်း ${formatDay(d.date, l)} အထိ ရှိပါသည်။${count(d.owed) > 0 ? ` ${ks(d.owed, l)} ပေးရန် ကျန်ပါသေးသည်။` : ''}`,
+  }),
+  owedPaid: (d, l) => ({
+    title: 'ငွေ လက်ခံရရှိပါပြီ',
+    body: count(d.left) > 0 ? `${ks(d.amount, l)} လက်ခံရရှိပါပြီ။ ${ks(d.left, l)} ပေးရန် ကျန်ပါသေးသည်။` : `${ks(d.amount, l)} လက်ခံရရှိပါပြီ။ ပေးရန် ကျန်ငွေ မရှိတော့ပါ။ ကျေးဇူးတင်ပါသည်။`,
+  }),
   memberJoined: (d) => ({ title: 'အသင်းဝင် အသစ်', body: `${text(d.name, 80)} သည် Gymo တွင် သင့်ဂျင်သို့ ဝင်လာပါပြီ။` }),
   endsSoon: (d, l) => ({
     title: 'အသင်းဝင်ခြင်း မကြာမီ ကုန်မည်',

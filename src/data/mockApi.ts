@@ -303,6 +303,13 @@ const membershipPayments = (db: Db, memberId: string) =>
   db.payments.filter((p) => p.memberId === memberId && p.months != null).sort((a, b) => a.paidAt.localeCompare(b.paidAt));
 
 /** After a membership payment: the first one rewards whoever brought the member. */
+/** What is still owed on a renewal: its owed amount less the payments toward it. */
+function owedLeft(db: Db, paymentId: string) {
+  const r = db.payments.find((p) => p.id === paymentId);
+  if (!r) return 0;
+  return Math.max(0, (r.owed ?? 0) - db.payments.filter((p) => p.paysOff === r.id).reduce((s, p) => s + p.amount, 0));
+}
+
 function afterMembershipPayment(db: Db, member: User) {
   const paid = membershipPayments(db, member.id);
   if (paid.length === 1) grantReferral(db, member, paid[0].id);
@@ -1055,11 +1062,11 @@ export const mockApi = {
       .filter((r) => db.users.some((u) => u.id === r.memberId && u.gymId === gymId))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))),
 
-  /** Records that the owner or front desk (`userId`) reminded a member to renew. */
-  logReminder: (memberId: string, channel: ReminderChannel, userId: string) =>
+  /** Records that the owner or front desk (`userId`) reminded a member to renew, or about what they owe. */
+  logReminder: (memberId: string, channel: ReminderChannel, userId: string, kind: 'renewal' | 'owed' = 'renewal') =>
     write((db) => {
       must(db.users.find((u) => u.id === memberId && u.role === 'member'));
-      const reminder: Reminder = { id: id('rm'), memberId, sentBy: userId, channel, createdAt: new Date().toISOString() };
+      const reminder: Reminder = { id: id('rm'), memberId, sentBy: userId, channel, createdAt: new Date().toISOString(), kind };
       db.reminders = [...(db.reminders ?? []), reminder];
       return reminder;
     }),
@@ -1249,6 +1256,38 @@ export const mockApi = {
         joined: joined.size,
         byPass: [...byPass.values()].sort((a, b) => b.amount - a.amount || a.pass.localeCompare(b.pass)),
       };
+    }),
+
+  // ---------- Paying in parts ----------
+  /** The owner lets the front desk take part payments, or stops it (what is owed can still be paid). */
+  setAllowOwing: (gymId: string, allow: boolean) =>
+    write((db): Gym => {
+      const gym = must(db.gyms.find((g) => g.id === gymId));
+      gym.allowOwing = allow;
+      return gym;
+    }),
+
+  /** A payment toward what a renewal left owed, up to what is left. Returns what is still owed after it. */
+  payOwed: (paymentId: string, input: {
+    amount: number; method: PaymentMethod; proof?: string; transactionNo?: string; allowRepeat?: boolean; branchId?: string | null;
+  } & DeskOptions) =>
+    write((db): number => {
+      const done = input.requestId && db.payments.find((p) => p.requestId === input.requestId);
+      if (done) return owedLeft(db, done.paysOff ?? '');
+      const r = must(db.payments.find((p) => p.id === paymentId && p.memberId));
+      const member = must(db.users.find((u) => u.id === r.memberId));
+      if (!Number.isInteger(input.amount) || input.amount < 1) throw new AppError('errors.invalidInput');
+      const left = owedLeft(db, r.id);
+      if (left === 0) throw new AppError('errors.owedPaid');
+      if (input.amount > left) throw new AppError('errors.owedTooMuch');
+      const transactionNo = input.method === 'cash' ? undefined
+        : checkTransactionNo(db, r.gymId, input.method, input.transactionNo, input.allowRepeat);
+      db.payments.push({
+        id: id('p'), gymId: r.gymId, memberId: member.id, amount: input.amount, method: input.method, paysOff: r.id,
+        paidAt: deskTime(input.at).toISOString(), proof: input.proof, transactionNo,
+        branchId: branchFor(db, r.gymId, input.branchId, member.branchId), requestId: input.requestId,
+      });
+      return left - input.amount;
     }),
 
   // ---------- Win back ----------
@@ -1506,12 +1545,20 @@ export const mockApi = {
     typeId?: string | null;
     /** A lapsed member comes back with the comeback offer (free days are added here). */
     comeback?: boolean;
+    /** Left to pay later (paying in parts): the gym must allow it, and `amount` is what was paid now. */
+    owed?: number;
   } & DeskOptions) =>
     write((db) => {
       const member = must(db.users.find((u) => u.id === memberId));
       // Saved offline and sent again: it was recorded the first time.
       if (input.requestId && db.payments.some((p) => p.requestId === input.requestId)) return member;
       const when = deskTime(input.at);
+      const owed = input.owed ?? 0;
+      if (!Number.isInteger(owed) || owed < 0 || owed > 100_000_000) throw new AppError('errors.invalidInput');
+      if (owed > 0) {
+        if (!db.gyms.find((g) => g.id === member.gymId)?.allowOwing) throw new AppError('errors.owingOff');
+        if (input.amount < 1) throw new AppError('errors.invalidInput');
+      }
       // A type of this gym; one taken off since is still accepted (it may have been sold offline).
       if (input.typeId && !db.membershipTypes?.some((k) => k.id === input.typeId && k.gymId === member.gymId)) {
         throw new AppError('errors.invalidInput');
@@ -1532,7 +1579,7 @@ export const mockApi = {
         id: id('p'), gymId: member.gymId, memberId, amount: input.amount, method: input.method,
         months: input.months, paidAt: when.toISOString(), proof: input.proof, transactionNo,
         branchId: branchFor(db, member.gymId, input.branchId, member.branchId), requestId: input.requestId,
-        typeId: input.typeId ?? null, comeback: !!input.comeback,
+        typeId: input.typeId ?? null, comeback: !!input.comeback, owed,
       });
       afterMembershipPayment(db, member);
       return member;

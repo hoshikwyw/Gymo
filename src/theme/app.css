@@ -1640,3 +1640,15 @@ html.lang-my .auth-form .form-group ion-input, html.lang-my ion-input.input-fill
 .day-pass-numbers ion-input { flex: 1; }
 .day-pass-report ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
 .day-pass-joined { margin: 4px 0 0; font-weight: 600; color: var(--text-success); }
+
+/* ---------- Paying in parts ---------- */
+.owe-toggle { margin-top: -4px; }
+.owe-left { margin: -4px 0 0; font-weight: 700; color: var(--text-warning); }
+.owed-card .owed-amount { margin: 4px 0 2px; color: var(--text-warning); }
+.owed-row-amount { color: var(--text-warning) !important; font-weight: 700; }
+.owed-top .money { display: block; margin: 4px 0; }
+.owed-note { display: flex; gap: 12px; align-items: flex-start; border: 1px solid color-mix(in srgb, var(--text-warning) 35%, transparent); }
+.owed-note ion-icon { font-size: 26px; color: var(--text-warning); flex-shrink: 0; }
+.owed-note p { margin: 0; font-weight: 600; }
+.owed-report p { margin-top: 6px; }
+.owed-row ion-button { margin-inline-start: 8px; }

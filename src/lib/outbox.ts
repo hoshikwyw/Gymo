@@ -29,8 +29,15 @@ export type DeskAction =
     typeId?: string | null;
     /** A lapsed member comes back with the comeback offer. */
     comeback?: boolean;
+    /** Paying in parts: left to pay later (`amount` is what was paid now). */
+    owed?: number;
     /** Only sent when online: a screenshot is too big to keep on the phone, it can be added later. */
     proof?: string;
+  }
+  | {
+    // A payment toward what a renewal (paymentId) left owed.
+    kind: 'payOwed'; memberId: string; paymentId: string; amount: number; method: PaymentMethod;
+    transactionNo?: string; allowRepeat?: boolean; branchId?: string | null; proof?: string;
   }
   | { kind: 'ptSession'; memberId: string; packId: string; coach?: string }
   | { kind: 'attendance'; memberId: string; classId: string; date: string; came: boolean | null }
@@ -82,6 +89,7 @@ export function actionText(item: OutboxItem) {
   switch (a.kind) {
     case 'checkIn': return i18n.t('offline.kind.checkIn');
     case 'renew': return i18n.t('offline.kind.renew', { months: i18n.t('members.months', { count: a.months }), amount: formatMMK(a.amount) });
+    case 'payOwed': return i18n.t('offline.kind.payOwed', { amount: formatMMK(a.amount) });
     case 'ptSession': return i18n.t('offline.kind.ptSession');
     case 'attendance': return i18n.t(a.came === null ? 'offline.kind.unmark' : a.came ? 'offline.kind.came' : 'offline.kind.missed');
     case 'sale': return i18n.t('offline.kind.sale', { count: a.items, amount: formatMMK(a.total) });
@@ -110,6 +118,7 @@ function perform(item: OutboxItem): Promise<unknown> {
   switch (a.kind) {
     case 'checkIn': return api.ownerCheckIn(a.memberId, a.branchId, desk);
     case 'renew': return api.renewMembership(a.memberId, { ...a, ...desk });
+    case 'payOwed': return api.payOwed(a.paymentId, { ...a, ...desk });
     case 'ptSession': return api.tickPtSession(a.packId, a.coach, desk);
     case 'attendance': return api.markAttendance(a.classId, a.date, a.memberId, a.came);
     case 'sale': {
@@ -213,7 +222,8 @@ export function useDeskAction() {
       return result;
     } catch (e) {
       if (isNetworkError(e)) {
-        add(item.action.kind === 'renew' ? { ...item, action: { ...item.action, proof: undefined } } : item);
+        const a = item.action;
+        add(a.kind === 'renew' || a.kind === 'payOwed' ? { ...item, action: { ...a, proof: undefined } } : item);
         toast.update(id, { type: 'info', title: i18n.t('offline.saved'), duration: 4000 });
         return 'saved';
       }

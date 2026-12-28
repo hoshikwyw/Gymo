@@ -13,7 +13,11 @@ test('every kind has words in English and Burmese', () => {
     for (const lang of ['en', 'my']) {
       const m = buildMessage({ kind, data, lang });
       assert.ok(m?.title && m.body, `${kind} ${lang}`);
-      assert.doesNotMatch(`${m.title} ${m.body}`, /\bpay|ပေးချေ|Ks\b|ကျပ်|undefined|NaN/i, `${kind} ${lang} has no pay wording`);
+      // owedPaid is about what a member owes their own gym (shown in Ks on their Me tab too), never the Gymo plan.
+      if (kind !== 'owedPaid') {
+        assert.doesNotMatch(`${m.title} ${m.body}`, /\bpay|ပေးချေ|Ks\b|ကျပ်|undefined|NaN/i, `${kind} ${lang} has no pay wording`);
+      }
+      assert.doesNotMatch(`${m.title} ${m.body}`, /undefined|NaN/, `${kind} ${lang} has no missing values`);
     }
   }
 });
@@ -47,6 +51,17 @@ test('low stock says what and how many are left', () => {
   const body = (left: number) => buildMessage({ kind: 'lowStock', data: { name: 'Water', left, path: '/owner/dashboard/shop' }, lang: 'en' })!;
   assert.equal(body(3).body, 'Water: 3 left in the shop.');
   assert.equal(body(0).title, 'Sold out');
+});
+
+test('a renewal with part left says what is owed; a payment toward it says what is left', () => {
+  assert.equal(buildMessage({ kind: 'renewed', data: { date: '2027-02-10', owed: 20000, path: '/member/me' }, lang: 'en' })!.body,
+    'Your membership now runs until 10 Feb 2027. You still owe 20,000 Ks.');
+  assert.equal(buildMessage({ kind: 'renewed', data: { date: '2027-02-10', path: '/member/me' }, lang: 'en' })!.body,
+    'Your membership now runs until 10 Feb 2027.');
+  assert.equal(buildMessage({ kind: 'owedPaid', data: { amount: 5000, left: 15000, path: '/member/me' }, lang: 'en' })!.body,
+    '5,000 Ks received. You still owe 15,000 Ks.');
+  assert.equal(buildMessage({ kind: 'owedPaid', data: { amount: 15000, left: 0, path: '/member/me' }, lang: 'my' })!.body,
+    '15,000 ကျပ် လက်ခံရရှိပါပြီ။ ပေးရန် ကျန်ငွေ မရှိတော့ပါ။ ကျေးဇူးတင်ပါသည်။');
 });
 
 test('a referral reward says who joined and how many days', () => {

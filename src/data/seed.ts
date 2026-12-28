@@ -67,6 +67,7 @@ export function createSeed(): Db {
         plan: 'starter', onTrial: true, paidUntil: iso(23), referralDays: 7,
         comeback: { kind: 'days', value: 7, until: todayKey(addDays(now, 20)) },
         dayPasses: [{ name: 'Day pass', visits: 1, days: 1, price: 5000 }, { name: '10 visits', visits: 10, days: 60, price: 40000 }],
+        allowOwing: true,
         hours: [
           ...Array(5).fill({ open: '05:30', close: '21:30' }),
           { open: '06:00', close: '20:00' },
@@ -126,7 +127,9 @@ export function createSeed(): Db {
       { id: 'p2', gymId: GYM, memberId: 'u_htet', amount: 50000, method: 'cash', months: 1, paidAt: iso(-27) },
       { id: 'p3', gymId: GYM, memberId: 'u_sumyat', amount: 50000, method: 'wavepay', months: 1, paidAt: iso(-24) },
       { id: 'p4', gymId: GYM, memberId: 'u_naylin', amount: 250000, method: 'kbzpay', months: 6, paidAt: iso(-30) },
-      { id: 'p5', gymId: GYM, memberId: 'u_thura', amount: 50000, method: 'kbzpay', months: 1, paidAt: iso(-4) },
+      // Thura paid 30,000 of 50,000 and 5,000 more since: he still owes 15,000.
+      { id: 'p5', gymId: GYM, memberId: 'u_thura', amount: 30000, method: 'kbzpay', months: 1, paidAt: iso(-4), owed: 20000 },
+      { id: 'p5b', gymId: GYM, memberId: 'u_thura', amount: 5000, method: 'kbzpay', paysOff: 'p5', paidAt: iso(-2), transactionNo: '01003984021955' },
       { id: 'p6', gymId: GYM, memberId: 'u_eimon', amount: 135000, method: 'wavepay', months: 3, paidAt: iso(-10) },
     ],
     exercises: [
