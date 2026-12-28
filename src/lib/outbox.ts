@@ -39,6 +39,11 @@ export type DeskAction =
     kind: 'payOwed'; memberId: string; paymentId: string; amount: number; method: PaymentMethod;
     transactionNo?: string; allowRepeat?: boolean; branchId?: string | null; proof?: string;
   }
+  // Renewing a whole family; memberId is the payer. `people` is for the list on the phone.
+  | {
+    kind: 'renewFamily'; memberId: string; familyId: string; people: number; months: number; amount: number; method: PaymentMethod;
+    transactionNo?: string; allowRepeat?: boolean; branchId?: string | null; owed?: number; proof?: string;
+  }
   // Renting a locker, or extending the member's own. `number` is for the list on the phone.
   | {
     kind: 'rentLocker'; memberId: string; lockerId: string; number: string; months: number; amount: number; method: PaymentMethod;
@@ -95,6 +100,7 @@ export function actionText(item: OutboxItem) {
     case 'checkIn': return i18n.t('offline.kind.checkIn');
     case 'renew': return i18n.t('offline.kind.renew', { months: i18n.t('members.months', { count: a.months }), amount: formatMMK(a.amount) });
     case 'payOwed': return i18n.t('offline.kind.payOwed', { amount: formatMMK(a.amount) });
+    case 'renewFamily': return i18n.t('offline.kind.renewFamily', { count: a.people, months: i18n.t('members.months', { count: a.months }), amount: formatMMK(a.amount) });
     case 'rentLocker': return i18n.t('offline.kind.rentLocker', { number: a.number, months: i18n.t('members.months', { count: a.months }), amount: formatMMK(a.amount) });
     case 'ptSession': return i18n.t('offline.kind.ptSession');
     case 'attendance': return i18n.t(a.came === null ? 'offline.kind.unmark' : a.came ? 'offline.kind.came' : 'offline.kind.missed');
@@ -125,6 +131,7 @@ function perform(item: OutboxItem): Promise<unknown> {
     case 'checkIn': return api.ownerCheckIn(a.memberId, a.branchId, desk);
     case 'renew': return api.renewMembership(a.memberId, { ...a, ...desk });
     case 'payOwed': return api.payOwed(a.paymentId, { ...a, ...desk });
+    case 'renewFamily': return api.renewFamily(a.familyId, { ...a, ...desk });
     case 'rentLocker': return api.rentLocker(a.lockerId, a.memberId, { ...a, ...desk }, useSession.getState().userId ?? '');
     case 'ptSession': return api.tickPtSession(a.packId, a.coach, desk);
     case 'attendance': return api.markAttendance(a.classId, a.date, a.memberId, a.came);
@@ -230,7 +237,7 @@ export function useDeskAction() {
     } catch (e) {
       if (isNetworkError(e)) {
         const a = item.action;
-        add(a.kind === 'renew' || a.kind === 'payOwed' ? { ...item, action: { ...a, proof: undefined } } : item);
+        add(a.kind === 'renew' || a.kind === 'payOwed' || a.kind === 'renewFamily' ? { ...item, action: { ...a, proof: undefined } } : item);
         toast.update(id, { type: 'info', title: i18n.t('offline.saved'), duration: 4000 });
         return 'saved';
       }

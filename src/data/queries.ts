@@ -165,6 +165,16 @@ export const useLockerRentals = (memberId?: string) => {
   return useQuery({ queryKey: ['lockerRentals', gymId, memberId], queryFn: () => api.listLockerRentals(gymId!, memberId), enabled: !!gymId });
 };
 
+/** The gym's families (members renewed together), for the owner and front desk. */
+export const useFamilies = () => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['families', gymId], queryFn: () => api.listFamilies(gymId!), enabled: !!gymId });
+};
+
+/** The member's own family, as they see it on Me. */
+export const useMyFamily = (memberId?: string) =>
+  useQuery({ queryKey: ['myFamily', memberId], queryFn: () => api.myFamily(memberId!), enabled: !!memberId });
+
 /** The owner's month (yyyy-mm) of day passes. */
 export const useDayPassReport = (month: string, branch: string | null) => {
   const gymId = useSession((s) => s.gymId);

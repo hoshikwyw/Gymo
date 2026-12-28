@@ -14,7 +14,7 @@ import { LOCKER_MONTHS, liveRentals, nextDay, rentalUntil } from '../lib/lockers
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  Announcement, BodyLog, Branch, BranchInput, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, BranchInput, Family, FamilyPrice, MyFamilyRow, Payment, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -1431,6 +1431,104 @@ export const mockApi = {
         if (r.lockerId === rental.lockerId && r.memberId === rental.memberId && !r.endedAt && r.until >= rental.fromDate) r.endedAt = at;
       }
       return rental;
+    }),
+
+  // ---------- Family memberships ----------
+  /** The owner sets the family prices: at most 12, for 2 to 5 people, one per people and months. */
+  setFamilyPricing: (gymId: string, prices: FamilyPrice[]) =>
+    write((db): Gym => {
+      if (prices.length > 12 || prices.some((p) => ![2, 3, 4, 5].includes(p.people) || !Number.isInteger(p.months) || p.months < 1
+        || p.months > 36 || !Number.isInteger(p.price) || p.price < 1 || p.price > 100_000_000)) throw new AppError('errors.invalidInput');
+      if (new Set(prices.map((p) => `${p.people}-${p.months}`)).size !== prices.length) throw new AppError('errors.familyPriceTwice');
+      const gym = must(db.gyms.find((g) => g.id === gymId));
+      gym.familyPricing = [...prices].map(({ people, months, price }) => ({ people, months, price }))
+        .sort((a, b) => a.people - b.people || a.months - b.months);
+      return gym;
+    }),
+
+  listFamilies: (gymId: string) => read((db): Family[] => (db.families ?? []).filter((f) => f.gymId === gymId)),
+
+  /** The desk makes a family (no id) or changes one: name, 2 to 5 members, the payer. One family per member. */
+  saveFamily: (gymId: string, input: { id?: string; name: string; memberIds: string[]; payerId: string }) =>
+    write((db): Family => {
+      const ids = [...new Set(input.memberIds)];
+      if (ids.length < 2 || ids.length > 5) throw new AppError('errors.familySize');
+      const name = input.name.trim();
+      if (!name || name.length > 60 || !ids.includes(input.payerId)) throw new AppError('errors.invalidInput');
+      const people = ids.map((id) => must(db.users.find((u) => u.id === id && u.gymId === gymId && u.role === 'member'), 'errors.notAllowed'));
+      if (people.some((u) => u.familyId && u.familyId !== input.id)) throw new AppError('errors.inFamily');
+      let family: Family;
+      if (input.id) {
+        family = must(db.families?.find((f) => f.id === input.id && f.gymId === gymId), 'errors.notAllowed');
+        family.name = name;
+        family.payerId = input.payerId;
+        for (const u of db.users) if (u.familyId === family.id && !ids.includes(u.id)) u.familyId = null;
+      } else {
+        family = { id: id('fa'), gymId, name, payerId: input.payerId, createdAt: new Date().toISOString() };
+        db.families = [...(db.families ?? []), family];
+      }
+      for (const u of people) u.familyId = family.id;
+      return family;
+    }),
+
+  /** The desk breaks a family up; its payments stay. */
+  deleteFamily: (familyId: string) =>
+    write((db): string => {
+      must(db.families?.find((f) => f.id === familyId));
+      for (const u of db.users) if (u.familyId === familyId) u.familyId = null;
+      db.families = db.families?.filter((f) => f.id !== familyId);
+      for (const p of db.payments) if (p.familyId === familyId) p.familyId = null;
+      return familyId;
+    }),
+
+  /**
+   * The desk renews a whole family, paid by the payer. Everyone ends on the same day: `months` after the
+   * latest membership end among them that is still ahead, else after the payment.
+   */
+  renewFamily: (familyId: string, input: {
+    months: number; amount: number; method: PaymentMethod; proof?: string; transactionNo?: string; allowRepeat?: boolean;
+    branchId?: string | null; owed?: number;
+  } & DeskOptions) =>
+    write((db): Payment => {
+      const done = input.requestId && db.payments.find((p) => p.requestId === input.requestId);
+      if (done) return done;
+      const family = must(db.families?.find((f) => f.id === familyId));
+      const gym = must(db.gyms.find((g) => g.id === family.gymId));
+      const people = db.users.filter((u) => u.familyId === family.id);
+      if (people.length < 2) throw new AppError('errors.familySize');
+      const payer = people.find((u) => u.id === family.payerId);
+      if (!payer) throw new AppError('errors.familyNoPayer');
+      const owed = input.owed ?? 0;
+      if (!Number.isInteger(input.months) || input.months < 1 || input.months > 36 || !Number.isInteger(input.amount) || input.amount < 0
+        || !Number.isInteger(owed) || owed < 0 || owed > 100_000_000) throw new AppError('errors.invalidInput');
+      if (owed > 0) {
+        if (!gym.allowOwing) throw new AppError('errors.owingOff');
+        if (input.amount < 1) throw new AppError('errors.invalidInput');
+      }
+      const when = deskTime(input.at);
+      const transactionNo = input.method === 'cash' ? undefined
+        : checkTransactionNo(db, gym.id, input.method, input.transactionNo, input.allowRepeat);
+      const latest = Math.max(when.getTime(), ...people.map((u) => (u.membershipEnd ? new Date(u.membershipEnd).getTime() : 0)));
+      const ends = addMonths(new Date(latest), input.months).toISOString();
+      for (const u of people) u.membershipEnd = ends;
+      const payment: Payment = {
+        id: id('p'), gymId: gym.id, memberId: payer.id, amount: input.amount, method: input.method, months: input.months,
+        paidAt: when.toISOString(), proof: input.proof, transactionNo, branchId: branchFor(db, gym.id, input.branchId, payer.branchId),
+        requestId: input.requestId, owed, familyId: family.id, familySize: people.length,
+      };
+      db.payments.push(payment);
+      return payment;
+    }),
+
+  /** A member's family as they see it: the payer first. */
+  myFamily: (memberId: string) =>
+    read((db): MyFamilyRow[] => {
+      const me = db.users.find((u) => u.id === memberId);
+      const family = me?.familyId ? db.families?.find((f) => f.id === me.familyId) : undefined;
+      if (!family) return [];
+      return db.users.filter((u) => u.familyId === family.id)
+        .map((u) => ({ familyName: family.name, name: u.name, payer: u.id === family.payerId, me: u.id === memberId }))
+        .sort((a, b) => Number(b.payer) - Number(a.payer) || a.name.localeCompare(b.name));
     }),
 
   // ---------- Win back ----------

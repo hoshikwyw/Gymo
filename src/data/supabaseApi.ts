@@ -12,7 +12,7 @@ import { addDays, todayKey } from '../lib/dates';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  Announcement, BodyLog, Branch, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, FamilyPrice, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
   PayTo, PlanId, Reminder, RenewalRequest, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -92,6 +92,7 @@ const toUser = (r: Row<'profiles'>): User => ({
   membershipEnd: r.membership_end,
   birthMonth: r.birth_month,
   birthDay: r.birth_day,
+  familyId: r.family_id,
   pausedUntil: r.paused_until,
   planId: r.plan_id,
   planDay: r.plan_day,
@@ -118,6 +119,7 @@ export const toGym = (r: Row<'gyms'>): Gym => ({
   allowOwing: r.allow_owing,
   birthdayGiftDays: r.birthday_gift_days,
   lockerPrice: r.locker_price,
+  familyPricing: r.family_pricing as unknown as FamilyPrice[],
 });
 const toLocker = (r: Row<'lockers'>): Locker => ({
   id: r.id, gymId: r.gym_id, branchId: r.branch_id, number: r.number, active: r.active, createdAt: r.created_at,
@@ -219,6 +221,7 @@ const toPayment = (r: Row<'payments'>): Payment => ({
   id: r.id, gymId: r.gym_id, memberId: r.member_id, amount: r.amount, method: r.method, months: r.months ?? undefined, ptSessions: r.pt_sessions ?? undefined, paidAt: r.paid_at,
   proof: r.proof_path ?? undefined, transactionNo: r.transaction_no ?? undefined, branchId: r.branch_id, typeId: r.membership_type_id,
   comeback: r.comeback, owed: r.owed, paysOff: r.pays_off, lockerMonths: r.locker_months ?? undefined,
+  familyId: r.family_id, familySize: r.family_size ?? undefined,
 });
 
 const toWorkoutLog = (r: Row<'workout_logs'>): WorkoutLog => ({
@@ -849,6 +852,41 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
 
     endLockerRental: async (rentalId) =>
       toLockerRental((await q(sb.rpc('end_locker_rental', { rental_id: rentalId }).single())) as Row<'locker_rentals'>),
+
+    // ---------- Family memberships ----------
+    setFamilyPricing: async (_gymId, prices) =>
+      toGym(await q(sb.rpc('set_family_pricing', { prices: prices as unknown as Json }).single())),
+
+    listFamilies: async (gymId) =>
+      (await q(sb.from('families').select('*').eq('gym_id', gymId))).map((r) => ({
+        id: r.id, gymId: r.gym_id, name: r.name, payerId: r.payer_id, createdAt: r.created_at,
+      })),
+
+    saveFamily: async (_gymId, input) => {
+      const r = (await q(sb.rpc('save_family', {
+        family_id: input.id as string, name: input.name, member_ids: input.memberIds, payer_id: input.payerId, // null id: a new family
+      }).single())) as Row<'families'>;
+      return { id: r.id, gymId: r.gym_id, name: r.name, payerId: r.payer_id, createdAt: r.created_at };
+    },
+
+    deleteFamily: async (familyId) => q(sb.rpc('delete_family', { family_id: familyId })),
+
+    renewFamily: async (familyId, input) => {
+      const proof = input.proof ? await uploadPhoto(input.proof, 'payments') : undefined;
+      try {
+        return toPayment((await q(sb.rpc('renew_family', {
+          family_id: familyId, months: input.months, amount: input.amount, method: input.method, proof,
+          transaction_no: input.transactionNo, allow_repeat: input.allowRepeat, at_branch: input.branchId ?? undefined,
+          request_id: input.requestId, happened_at: input.at, owed: input.owed ?? 0,
+        }).single())) as Row<'payments'>);
+      } catch (e) {
+        removePhoto(proof);
+        throw e;
+      }
+    },
+
+    myFamily: async () =>
+      (await q(sb.rpc('my_family'))).map((r) => ({ familyName: r.family_name, name: r.name, payer: r.payer, me: r.me })),
 
     // ---------- Win back ----------
     setComebackOffer: async (_gymId, offer) =>

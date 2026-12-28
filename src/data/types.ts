@@ -38,6 +38,30 @@ export interface Gym {
   birthdayGiftDays?: number;
   /** The monthly rent of a locker; 0/missing: not set. */
   lockerPrice?: number;
+  /** Prices for renewing a family together, by how many people and months; empty/missing: none set. */
+  familyPricing?: FamilyPrice[];
+}
+
+/** "2 people · 1 month · 90,000 Ks". */
+export interface FamilyPrice {
+  people: number;
+  months: number;
+  price: number;
+}
+/** 2 to 5 members renewed together, paid by one (the payer). Who is in it: User.familyId. */
+export interface Family {
+  id: string;
+  gymId: string;
+  name: string;
+  payerId: string | null;
+  createdAt: string;
+}
+/** A member's family as they see it on Me. */
+export interface MyFamilyRow {
+  familyName: string;
+  name: string;
+  payer: boolean;
+  me: boolean;
 }
 
 /** A numbered locker at a branch. `active` false: taken off by the owner (kept for its history). */
@@ -631,6 +655,8 @@ export interface User {
   /** Members: their birthday, month (1-12) and day, no year. Both or neither. */
   birthMonth?: number | null;
   birthDay?: number | null;
+  /** The family they renew with, if any. */
+  familyId?: string | null;
 }
 
 export interface Payment {
@@ -665,6 +691,9 @@ export interface Payment {
   paysOff?: string | null;
   /** Locker rent: for how many months. It has no membership months. */
   lockerMonths?: number;
+  /** A family renewal, paid by memberId for familySize people (the family may be gone since). */
+  familyId?: string | null;
+  familySize?: number;
 }
 
 export interface Exercise {
@@ -891,6 +920,7 @@ export interface Db {
   /** Missing in demo data saved before lockers. */
   lockers?: Locker[];
   lockerRentals?: LockerRental[];
+  families?: Family[];
   staffShifts?: StaffShift[];
   salaryPayments?: SalaryPayment[];
   recurringExpenses?: RecurringExpense[];

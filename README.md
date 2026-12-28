@@ -137,6 +137,13 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
   last day (`locker_rentals`); the rent is a payment with `payments.locker_months` and no membership months, so it
   counts in income, the cash drawer and profit and adds no membership time. The member's page and Me show their
   locker, Home shows how many are free and the report the month's rent (`src/lib/lockers.ts`).
+- Family memberships: the owner sets family prices by people (2 to 5) and months (`gyms.family_pricing`,
+  `set_family_pricing`). The desk puts members in a family with one payer from a member's page (`families`,
+  `profiles.family_id`, changed only by `save_family` and `delete_family`; one family per member) and renews it
+  together (`renew_family`, also offline and in parts): one payment by the payer with `payments.family_id` and
+  `family_size`, and everyone ends on the same day, months after the latest end among them that is still ahead, so
+  nobody loses days (the window says who gets extra days when their ends differ). Everyone gets the renewed push.
+  Members see their family on Me (`my_family`); the report shows family renewals (`src/lib/families.ts`).
 - Staff attendance and salary: front-desk staff clock in on Home by scanning their branch's check-in QR
   (`clock_in`, one open shift at a time; a shift left open from an earlier day is closed as forgotten and counts
   no hours) and clock out (`clock_out`). The owner sets each person's monthly salary and shift start

@@ -20,6 +20,7 @@ import { latestTypeId, useTypeName } from '../../lib/membershipTypes';
 import { MemberOwedNote } from '../../components/Owed';
 import { MilestonesCard } from '../../components/Celebrations';
 import { MyLockerNote } from '../../components/Lockers';
+import { MyFamilyCard } from '../../components/Families';
 
 /** Member "Me" tab: profile, membership and payments, stats, gym contact, settings. */
 export default function MemberMe() {
@@ -82,6 +83,7 @@ export default function MemberMe() {
             </div>
             <MemberOwedNote payments={payments} />
             <MyLockerNote member={me} />
+            <MyFamilyCard member={me} />
             <MilestonesCard visits={checkIns.length} />
 
             <PtMine memberId={me.id} />

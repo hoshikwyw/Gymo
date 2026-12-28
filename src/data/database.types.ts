@@ -700,6 +700,46 @@ export type Database = {
           },
         ];
       };
+      families: {
+        Row: {
+          created_at: string;
+          gym_id: string;
+          id: string;
+          name: string;
+          payer_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          gym_id: string;
+          id?: string;
+          name: string;
+          payer_id?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          gym_id?: string;
+          id?: string;
+          name?: string;
+          payer_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "families_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "families_payer_id_fkey";
+            columns: ["payer_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       food_logs: {
         Row: {
           created_at: string;
@@ -912,6 +952,7 @@ export type Database = {
           comeback_value: number | null;
           created_at: string;
           day_pass_options: NonNullable<Json>;
+          family_pricing: NonNullable<Json>;
           hours: Json | null;
           id: string;
           join_code: string;
@@ -935,6 +976,7 @@ export type Database = {
           comeback_value?: number | null;
           created_at?: string;
           day_pass_options?: NonNullable<Json>;
+          family_pricing?: NonNullable<Json>;
           hours?: Json | null;
           id?: string;
           join_code: string;
@@ -957,6 +999,7 @@ export type Database = {
           comeback_value?: number | null;
           created_at?: string;
           day_pass_options?: NonNullable<Json>;
+          family_pricing?: NonNullable<Json>;
           hours?: Json | null;
           id?: string;
           join_code?: string;
@@ -1199,6 +1242,8 @@ export type Database = {
           branch_id: string | null;
           cash_close_id: string | null;
           comeback: boolean;
+          family_id: string | null;
+          family_size: number | null;
           gym_id: string;
           id: string;
           locker_months: number | null;
@@ -1220,6 +1265,8 @@ export type Database = {
           branch_id?: string | null;
           cash_close_id?: string | null;
           comeback?: boolean;
+          family_id?: string | null;
+          family_size?: number | null;
           gym_id: string;
           id?: string;
           locker_months?: number | null;
@@ -1240,6 +1287,8 @@ export type Database = {
           branch_id?: string | null;
           cash_close_id?: string | null;
           comeback?: boolean;
+          family_id?: string | null;
+          family_size?: number | null;
           gym_id?: string;
           id?: string;
           locker_months?: number | null;
@@ -1268,6 +1317,13 @@ export type Database = {
             columns: ["cash_close_id"];
             isOneToOne: false;
             referencedRelation: "cash_closes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payments_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
             referencedColumns: ["id"];
           },
           {
@@ -1465,6 +1521,7 @@ export type Database = {
           birth_month: number | null;
           branch_id: string | null;
           created_at: string;
+          family_id: string | null;
           goal: string | null;
           goal_weight_kg: number | null;
           gym_id: string;
@@ -1489,6 +1546,7 @@ export type Database = {
           birth_month?: number | null;
           branch_id?: string | null;
           created_at?: string;
+          family_id?: string | null;
           goal?: string | null;
           goal_weight_kg?: number | null;
           gym_id: string;
@@ -1512,6 +1570,7 @@ export type Database = {
           birth_month?: number | null;
           branch_id?: string | null;
           created_at?: string;
+          family_id?: string | null;
           goal?: string | null;
           goal_weight_kg?: number | null;
           gym_id?: string;
@@ -1535,6 +1594,13 @@ export type Database = {
             columns: ["branch_id"];
             isOneToOne: false;
             referencedRelation: "branches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "profiles_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
             referencedColumns: ["id"];
           },
           {
@@ -2507,6 +2573,7 @@ export type Database = {
           birth_month: number | null;
           branch_id: string | null;
           created_at: string;
+          family_id: string | null;
           goal: string | null;
           goal_weight_kg: number | null;
           gym_id: string;
@@ -2542,6 +2609,7 @@ export type Database = {
           comeback_value: number | null;
           created_at: string;
           day_pass_options: NonNullable<Json>;
+          family_pricing: NonNullable<Json>;
           hours: Json | null;
           id: string;
           join_code: string;
@@ -2607,6 +2675,7 @@ export type Database = {
           comeback_value: number | null;
           created_at: string;
           day_pass_options: NonNullable<Json>;
+          family_pricing: NonNullable<Json>;
           hours: Json | null;
           id: string;
           join_code: string;
@@ -2676,6 +2745,7 @@ export type Database = {
           birth_month: number | null;
           branch_id: string | null;
           created_at: string;
+          family_id: string | null;
           goal: string | null;
           goal_weight_kg: number | null;
           gym_id: string;
@@ -2862,6 +2932,7 @@ export type Database = {
           birth_month: number | null;
           branch_id: string | null;
           created_at: string;
+          family_id: string | null;
           goal: string | null;
           goal_weight_kg: number | null;
           gym_id: string;
@@ -2887,6 +2958,7 @@ export type Database = {
         };
       };
       day_pass_report: { Args: { branch?: string; month: string }; Returns: Json };
+      delete_family: { Args: { family_id: string }; Returns: string };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       delete_my_gym: { Args: { check_only?: boolean; confirm_name: string }; Returns: undefined };
       end_locker_rental: {
@@ -2919,6 +2991,7 @@ export type Database = {
           birth_month: number | null;
           branch_id: string | null;
           created_at: string;
+          family_id: string | null;
           goal: string | null;
           goal_weight_kg: number | null;
           gym_id: string;
@@ -2969,6 +3042,7 @@ export type Database = {
           birth_month: number | null;
           branch_id: string | null;
           created_at: string;
+          family_id: string | null;
           goal: string | null;
           goal_weight_kg: number | null;
           gym_id: string;
@@ -3065,6 +3139,15 @@ export type Database = {
         }[];
       };
       membership_type_report: { Args: { branch?: string; month: string }; Returns: Json };
+      my_family: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          family_name: string;
+          me: boolean;
+          name: string;
+          payer: boolean;
+        }[];
+      };
       my_referrals: { Args: Record<PropertyKey, never>; Returns: Json };
       owner_check_in: {
         Args: { at_branch?: string; happened_at?: string; member_id: string; request_id?: string };
@@ -3091,6 +3174,7 @@ export type Database = {
           birth_month: number | null;
           branch_id: string | null;
           created_at: string;
+          family_id: string | null;
           goal: string | null;
           goal_weight_kg: number | null;
           gym_id: string;
@@ -3123,6 +3207,7 @@ export type Database = {
           birth_month: number | null;
           branch_id: string | null;
           created_at: string;
+          family_id: string | null;
           goal: string | null;
           goal_weight_kg: number | null;
           gym_id: string;
@@ -3202,6 +3287,49 @@ export type Database = {
       remove_locker: { Args: { locker_id: string }; Returns: string };
       remove_membership_type: { Args: { type_id: string }; Returns: string };
       remove_staff: { Args: { staff_id: string }; Returns: string };
+      renew_family: {
+        Args: {
+          allow_repeat?: boolean;
+          amount: number;
+          at_branch?: string;
+          family_id: string;
+          happened_at?: string;
+          method: Database["public"]["Enums"]["payment_method"];
+          months: number;
+          owed?: number;
+          proof?: string;
+          request_id?: string;
+          transaction_no?: string;
+        };
+        Returns: {
+          amount: number;
+          branch_id: string | null;
+          cash_close_id: string | null;
+          comeback: boolean;
+          family_id: string | null;
+          family_size: number | null;
+          gym_id: string;
+          id: string;
+          locker_months: number | null;
+          member_id: string | null;
+          membership_type_id: string | null;
+          method: Database["public"]["Enums"]["payment_method"];
+          months: number | null;
+          owed: number;
+          paid_at: string;
+          pays_off: string | null;
+          proof_path: string | null;
+          pt_sessions: number | null;
+          request_id: string | null;
+          transaction_no: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "payments";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       renew_membership: {
         Args: {
           allow_repeat?: boolean;
@@ -3224,6 +3352,7 @@ export type Database = {
           birth_month: number | null;
           branch_id: string | null;
           created_at: string;
+          family_id: string | null;
           goal: string | null;
           goal_weight_kg: number | null;
           gym_id: string;
@@ -3373,6 +3502,7 @@ export type Database = {
           birth_month: number | null;
           branch_id: string | null;
           created_at: string;
+          family_id: string | null;
           goal: string | null;
           goal_weight_kg: number | null;
           gym_id: string;
@@ -3398,6 +3528,22 @@ export type Database = {
         };
       };
       rotate_checkin_code: { Args: { branch?: string }; Returns: string };
+      save_family: {
+        Args: { family_id: string; member_ids: string[]; name: string; payer_id: string };
+        Returns: {
+          created_at: string;
+          gym_id: string;
+          id: string;
+          name: string;
+          payer_id: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "families";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       sell: {
         Args: {
           at_branch?: string;
@@ -3502,6 +3648,7 @@ export type Database = {
           comeback_value: number | null;
           created_at: string;
           day_pass_options: NonNullable<Json>;
+          family_pricing: NonNullable<Json>;
           hours: Json | null;
           id: string;
           join_code: string;
@@ -3533,6 +3680,7 @@ export type Database = {
           comeback_value: number | null;
           created_at: string;
           day_pass_options: NonNullable<Json>;
+          family_pricing: NonNullable<Json>;
           hours: Json | null;
           id: string;
           join_code: string;
@@ -3564,6 +3712,7 @@ export type Database = {
           comeback_value: number | null;
           created_at: string;
           day_pass_options: NonNullable<Json>;
+          family_pricing: NonNullable<Json>;
           hours: Json | null;
           id: string;
           join_code: string;
@@ -3595,6 +3744,39 @@ export type Database = {
           comeback_value: number | null;
           created_at: string;
           day_pass_options: NonNullable<Json>;
+          family_pricing: NonNullable<Json>;
+          hours: Json | null;
+          id: string;
+          join_code: string;
+          locker_price: number;
+          name: string;
+          on_trial: boolean;
+          paid_until: string;
+          phone: string;
+          plan: string;
+          pricing: NonNullable<Json>;
+          referral_days: number;
+          timezone: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "gyms";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      set_family_pricing: {
+        Args: { prices: Json };
+        Returns: {
+          address: string;
+          allow_owing: boolean;
+          birthday_gift_days: number;
+          comeback_kind: string | null;
+          comeback_until: string | null;
+          comeback_value: number | null;
+          created_at: string;
+          day_pass_options: NonNullable<Json>;
+          family_pricing: NonNullable<Json>;
           hours: Json | null;
           id: string;
           join_code: string;
@@ -3626,6 +3808,7 @@ export type Database = {
           comeback_value: number | null;
           created_at: string;
           day_pass_options: NonNullable<Json>;
+          family_pricing: NonNullable<Json>;
           hours: Json | null;
           id: string;
           join_code: string;
@@ -3655,6 +3838,7 @@ export type Database = {
           birth_month: number | null;
           branch_id: string | null;
           created_at: string;
+          family_id: string | null;
           goal: string | null;
           goal_weight_kg: number | null;
           gym_id: string;
@@ -3734,6 +3918,7 @@ export type Database = {
           birth_month: number | null;
           branch_id: string | null;
           created_at: string;
+          family_id: string | null;
           goal: string | null;
           goal_weight_kg: number | null;
           gym_id: string;

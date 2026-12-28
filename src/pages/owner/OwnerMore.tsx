@@ -23,6 +23,7 @@ import { MembershipTypesCard } from '../../components/MembershipTypes';
 import { DayPassSettingCard } from '../../components/DayPasses';
 import { OwedSettingCard } from '../../components/Owed';
 import { BirthdayGiftCard } from '../../components/Celebrations';
+import { FamilyPricingCard } from '../../components/Families';
 import GymModal from '../../components/GymModal';
 import { useShareGymCode } from '../../lib/shareGymCode';
 import { useSetupStore, useSetupSteps } from '../../lib/setup';
@@ -173,6 +174,7 @@ export default function OwnerMore() {
             {isOwner && <MembershipTypesCard gymId={gym.id} />}
             {isOwner && <DayPassSettingCard />}
             {isOwner && <OwedSettingCard />}
+            {isOwner && <FamilyPricingCard />}
             {isOwner && <BirthdayGiftCard />}
             {isOwner && <GymPayToCard gymId={gym.id} />}
             {isOwner && <PtPackagesCard gymId={gym.id} />}

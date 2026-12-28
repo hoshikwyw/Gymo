@@ -1705,3 +1705,24 @@ ion-list.flush { margin: 0; }
 .my-locker ion-icon { font-size: 26px; color: var(--text-primary); flex-shrink: 0; }
 .my-locker p { margin: 0; font-weight: 600; }
 .locker-report p { margin-top: 6px; }
+
+/* ---------- Family memberships ---------- */
+.family-card > .row { gap: 12px; align-items: center; }
+.family-name { display: block; font-size: var(--fs-h3); overflow-wrap: anywhere; }
+.family-people { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
+.family-people li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.family-person { font-weight: 600; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.family-payer {
+  padding: 2px 10px; border-radius: 999px; font-size: var(--fs-micro); font-weight: 700;
+  background: color-mix(in srgb, var(--text-primary) 14%, transparent); color: var(--text-primary);
+}
+.family-row-end { gap: 4px; align-items: center; }
+.family-hint { margin: 6px 4px 0; font-size: var(--fs-caption); }
+.family-ends { margin: 0; font-weight: 700; color: var(--text-success); }
+.family-price-row { gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+.family-price-row ion-select { flex: 0 0 90px; }
+.family-price-row ion-input { flex: 1 1 100px; min-width: 0; }
+.family-price-row ion-button { margin-top: 10px; }
+.my-family .family-people { margin: 10px 0; }
+.family-report p { margin-top: 6px; }
+.family-gain { margin: -4px 0 0; font-size: var(--fs-caption); font-weight: 600; color: var(--text-warning); }

@@ -22,6 +22,7 @@ import { ReferralDesk } from '../../components/Referrals';
 import { OwedDeskCard } from '../../components/Owed';
 import { BirthdayRow } from '../../components/Celebrations';
 import { MemberLockerRow } from '../../components/Lockers';
+import { MemberFamilyCard } from '../../components/Families';
 import { TypePicker } from '../../components/MembershipTypes';
 import { latestTypeId, pricesOf, typeToOffer, useTypeName } from '../../lib/membershipTypes';
 import { useCheckIns, useGym, useGymUsers, useMember, useMemberWorkoutLogs, useMembershipTypes, usePayments, usePlans, useReminders } from '../../data/queries';
@@ -227,6 +228,7 @@ export default function MemberDetail() {
             </div>
 
             <OwedDeskCard member={member} payments={payments} />
+            <MemberFamilyCard member={member} />
             <BirthdayRow member={member} />
             <MemberLockerRow member={member} />
 

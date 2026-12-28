@@ -20,6 +20,7 @@ import { TypeReportCard } from '../../components/MembershipTypes';
 import { DayPassReportCard } from '../../components/DayPasses';
 import { OwedReportCard } from '../../components/Owed';
 import { LockerReportCard } from '../../components/Lockers';
+import { FamilyReportCard } from '../../components/Families';
 import { useBranchView } from '../../lib/branches';
 import { arrowDown, arrowUp, chevronLeft, chevronRight, people, personAdd, receipt, turnstile } from '../../lib/icons';
 
@@ -84,6 +85,7 @@ export default function Reports() {
             <ShopCard month={month} branch={branch} />
             <DayPassReportCard month={month} branch={branch} />
             <OwedReportCard month={month} branch={branch} />
+            <FamilyReportCard month={month} branch={branch} />
             <LockerReportCard month={month} branch={branch} />
             <TrainingCard month={month} />
             <ReferralReportCard month={month} />

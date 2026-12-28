@@ -71,6 +71,9 @@ export function createSeed(): Db {
         allowOwing: true,
         birthdayGiftDays: 7,
         lockerPrice: 10000,
+        familyPricing: [
+          { people: 2, months: 1, price: 90000 }, { people: 2, months: 3, price: 250000 }, { people: 3, months: 1, price: 130000 },
+        ],
         hours: [
           ...Array(5).fill({ open: '05:30', close: '21:30' }),
           { open: '06:00', close: '20:00' },
@@ -335,6 +338,10 @@ export function createSeed(): Db {
     };
   };
   db.lockerRentals = [rental('lr1', 'lk3', 'u_thiri', 'pl1', 40, 3), rental('lr2', 'lk7', 'u_htet', 'pl2', 58, 2)];
+
+  // Nay Lin pays for himself and Thura: a family of two.
+  db.families = [{ id: 'fa1', gymId: GYM, name: "Nay Lin's family", payerId: 'u_naylin', createdAt: iso(-3) }];
+  for (const u of db.users) if (u.id === 'u_naylin' || u.id === 'u_thura') u.familyId = 'fa1';
 
   db.cashCloses = [
     {
