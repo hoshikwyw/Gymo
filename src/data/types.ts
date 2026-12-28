@@ -36,6 +36,35 @@ export interface Gym {
   allowOwing?: boolean;
   /** Free days the desk may give a member on their birthday; 0/missing: no gift. */
   birthdayGiftDays?: number;
+  /** The monthly rent of a locker; 0/missing: not set. */
+  lockerPrice?: number;
+}
+
+/** A numbered locker at a branch. `active` false: taken off by the owner (kept for its history). */
+export interface Locker {
+  id: string;
+  gymId: string;
+  branchId: string | null;
+  number: string;
+  active: boolean;
+  createdAt: string;
+}
+/** A member renting a locker from `fromDate` to `until` (the last day, yyyy-mm-dd). Extending adds another. */
+export interface LockerRental {
+  id: string;
+  gymId: string;
+  lockerId: string;
+  memberId: string;
+  /** The rent: a payment with lockerMonths. */
+  paymentId: string | null;
+  fromDate: string;
+  until: string;
+  /** Taken back before its last day. */
+  endedAt: string | null;
+  rentedBy: string | null;
+  createdAt: string;
+  /** Demo only: see DeskOptions. */
+  requestId?: string;
 }
 
 /** Something to celebrate: a birthday (value: the year), visits (how many) or an anniversary (years). */
@@ -634,6 +663,8 @@ export interface Payment {
   owed?: number;
   /** A payment toward what a renewal left owed: that renewal's id. It has no months or training. */
   paysOff?: string | null;
+  /** Locker rent: for how many months. It has no membership months. */
+  lockerMonths?: number;
 }
 
 export interface Exercise {
@@ -857,6 +888,9 @@ export interface Db {
   dayPassVisits?: DayPassVisit[];
   /** Missing in demo data saved before birthdays. */
   celebrations?: CelebrationLog[];
+  /** Missing in demo data saved before lockers. */
+  lockers?: Locker[];
+  lockerRentals?: LockerRental[];
   staffShifts?: StaffShift[];
   salaryPayments?: SalaryPayment[];
   recurringExpenses?: RecurringExpense[];

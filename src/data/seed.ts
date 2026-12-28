@@ -1,4 +1,5 @@
 import { addDays, shiftMonth, todayKey } from '../lib/dates';
+import { rentalUntil } from '../lib/lockers';
 import type { Db, Exercise } from './types';
 
 const GYM = 'gym_powerhouse';
@@ -69,6 +70,7 @@ export function createSeed(): Db {
         dayPasses: [{ name: 'Day pass', visits: 1, days: 1, price: 5000 }, { name: '10 visits', visits: 10, days: 60, price: 40000 }],
         allowOwing: true,
         birthdayGiftDays: 7,
+        lockerPrice: 10000,
         hours: [
           ...Array(5).fill({ open: '05:30', close: '21:30' }),
           { open: '06:00', close: '20:00' },
@@ -135,6 +137,9 @@ export function createSeed(): Db {
       { id: 'p5', gymId: GYM, memberId: 'u_thura', amount: 30000, method: 'kbzpay', months: 1, paidAt: iso(-4), owed: 20000 },
       { id: 'p5b', gymId: GYM, memberId: 'u_thura', amount: 5000, method: 'kbzpay', paysOff: 'p5', paidAt: iso(-2), transactionNo: '01003984021955' },
       { id: 'p6', gymId: GYM, memberId: 'u_eimon', amount: 135000, method: 'wavepay', months: 3, paidAt: iso(-10) },
+      // Locker rent (see db.lockerRentals): Ma Thiri 3 months, Ko Htet 2 months ending in a few days.
+      { id: 'pl1', gymId: GYM, memberId: 'u_thiri', amount: 30000, method: 'kbzpay', lockerMonths: 3, paidAt: iso(-40), transactionNo: '01003984027311' },
+      { id: 'pl2', gymId: GYM, memberId: 'u_htet', amount: 20000, method: 'wavepay', lockerMonths: 2, paidAt: iso(-58), transactionNo: '7200418833' },
     ],
     exercises: [
       ex('ex_squat', 'Barbell Squat', 'ဘားဘဲလ် စကွပ်', 'legs'),
@@ -317,6 +322,20 @@ export function createSeed(): Db {
     d.setHours(hour, 0, 0, 0);
     return d.toISOString();
   };
+  // Lockers 1-20 at the gym's (first) branch: Ma Thiri has 3, Ko Htet has 7 (ending soon).
+  const branch = `br_${GYM}`;
+  db.lockers = Array.from({ length: 20 }, (_, i) => ({
+    id: `lk${i + 1}`, gymId: GYM, branchId: branch, number: String(i + 1), active: true, createdAt: iso(-90),
+  }));
+  const rental = (id: string, lockerId: string, memberId: string, paymentId: string, daysAgo: number, months: number) => {
+    const from = todayKey(addDays(now, -daysAgo));
+    return {
+      id, gymId: GYM, lockerId, memberId, paymentId, fromDate: from, until: rentalUntil(from, months), endedAt: null,
+      rentedBy: 'u_hnin', createdAt: iso(-daysAgo),
+    };
+  };
+  db.lockerRentals = [rental('lr1', 'lk3', 'u_thiri', 'pl1', 40, 3), rental('lr2', 'lk7', 'u_htet', 'pl2', 58, 2)];
+
   db.cashCloses = [
     {
       id: 'cc_1', gymId: GYM, branchId: `br_${GYM}`, closedBy: 'u_hnin', openedAt: evening(2, 6), closedAt: evening(2), opening: 0,

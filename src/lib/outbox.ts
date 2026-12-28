@@ -39,6 +39,11 @@ export type DeskAction =
     kind: 'payOwed'; memberId: string; paymentId: string; amount: number; method: PaymentMethod;
     transactionNo?: string; allowRepeat?: boolean; branchId?: string | null; proof?: string;
   }
+  // Renting a locker, or extending the member's own. `number` is for the list on the phone.
+  | {
+    kind: 'rentLocker'; memberId: string; lockerId: string; number: string; months: number; amount: number; method: PaymentMethod;
+    transactionNo?: string; allowRepeat?: boolean;
+  }
   | { kind: 'ptSession'; memberId: string; packId: string; coach?: string }
   | { kind: 'attendance'; memberId: string; classId: string; date: string; came: boolean | null }
   // A shop sale belongs to no member: memberId is ''. `total` and `items` are for the list on the phone.
@@ -90,6 +95,7 @@ export function actionText(item: OutboxItem) {
     case 'checkIn': return i18n.t('offline.kind.checkIn');
     case 'renew': return i18n.t('offline.kind.renew', { months: i18n.t('members.months', { count: a.months }), amount: formatMMK(a.amount) });
     case 'payOwed': return i18n.t('offline.kind.payOwed', { amount: formatMMK(a.amount) });
+    case 'rentLocker': return i18n.t('offline.kind.rentLocker', { number: a.number, months: i18n.t('members.months', { count: a.months }), amount: formatMMK(a.amount) });
     case 'ptSession': return i18n.t('offline.kind.ptSession');
     case 'attendance': return i18n.t(a.came === null ? 'offline.kind.unmark' : a.came ? 'offline.kind.came' : 'offline.kind.missed');
     case 'sale': return i18n.t('offline.kind.sale', { count: a.items, amount: formatMMK(a.total) });
@@ -119,6 +125,7 @@ function perform(item: OutboxItem): Promise<unknown> {
     case 'checkIn': return api.ownerCheckIn(a.memberId, a.branchId, desk);
     case 'renew': return api.renewMembership(a.memberId, { ...a, ...desk });
     case 'payOwed': return api.payOwed(a.paymentId, { ...a, ...desk });
+    case 'rentLocker': return api.rentLocker(a.lockerId, a.memberId, { ...a, ...desk }, useSession.getState().userId ?? '');
     case 'ptSession': return api.tickPtSession(a.packId, a.coach, desk);
     case 'attendance': return api.markAttendance(a.classId, a.date, a.memberId, a.came);
     case 'sale': {

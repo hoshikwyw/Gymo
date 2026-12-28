@@ -80,7 +80,7 @@ export default function ExportData() {
       const rows = [...chosen].sort((a, b) => a.paidAt.localeCompare(b.paidAt)).map((p) => withBranch([
         day(p.paidAt), name(p)?.name ?? t('export.removedMember'), name(p)?.phone ?? '',
         p.amount, p.owed || '', t(`pay.${p.method}`),
-        p.months ?? (p.paysOff ? t('owed.part') : t('pt.paymentWhat', { count: p.ptSessions })),
+        p.months ?? (p.paysOff ? t('owed.part') : p.lockerMonths ? t('lockers.paymentWhat', { count: p.lockerMonths }) : t('pt.paymentWhat', { count: p.ptSessions })),
         p.months == null ? '' : typeName(p.typeId) ?? t('types.standard'),
         p.method === 'cash' ? '' : t(p.proof ? 'common.yes' : 'common.no'),
         p.transactionNo ? { code: p.transactionNo } : '',

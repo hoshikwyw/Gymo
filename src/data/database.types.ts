@@ -915,6 +915,7 @@ export type Database = {
           hours: Json | null;
           id: string;
           join_code: string;
+          locker_price: number;
           name: string;
           on_trial: boolean;
           paid_until: string;
@@ -937,6 +938,7 @@ export type Database = {
           hours?: Json | null;
           id?: string;
           join_code: string;
+          locker_price?: number;
           name: string;
           on_trial?: boolean;
           paid_until?: string;
@@ -958,6 +960,7 @@ export type Database = {
           hours?: Json | null;
           id?: string;
           join_code?: string;
+          locker_price?: number;
           name?: string;
           on_trial?: boolean;
           paid_until?: string;
@@ -973,6 +976,128 @@ export type Database = {
             columns: ["plan"];
             isOneToOne: false;
             referencedRelation: "subscription_plans";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      locker_rentals: {
+        Row: {
+          created_at: string;
+          ended_at: string | null;
+          from_date: string;
+          gym_id: string;
+          id: string;
+          locker_id: string;
+          member_id: string;
+          payment_id: string | null;
+          rented_by: string | null;
+          request_id: string | null;
+          until: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          ended_at?: string | null;
+          from_date: string;
+          gym_id: string;
+          id?: string;
+          locker_id: string;
+          member_id: string;
+          payment_id?: string | null;
+          rented_by?: string | null;
+          request_id?: string | null;
+          until: string;
+        };
+        Update: {
+          created_at?: string;
+          ended_at?: string | null;
+          from_date?: string;
+          gym_id?: string;
+          id?: string;
+          locker_id?: string;
+          member_id?: string;
+          payment_id?: string | null;
+          rented_by?: string | null;
+          request_id?: string | null;
+          until?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "locker_rentals_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "locker_rentals_locker_id_fkey";
+            columns: ["locker_id"];
+            isOneToOne: false;
+            referencedRelation: "lockers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "locker_rentals_member_id_fkey";
+            columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "locker_rentals_payment_id_fkey";
+            columns: ["payment_id"];
+            isOneToOne: true;
+            referencedRelation: "payments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "locker_rentals_rented_by_fkey";
+            columns: ["rented_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      lockers: {
+        Row: {
+          active: boolean;
+          branch_id: string;
+          created_at: string;
+          gym_id: string;
+          id: string;
+          number: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          branch_id: string;
+          created_at?: string;
+          gym_id: string;
+          id?: string;
+          number: string;
+        };
+        Update: {
+          active?: boolean;
+          branch_id?: string;
+          created_at?: string;
+          gym_id?: string;
+          id?: string;
+          number?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lockers_branch_id_fkey";
+            columns: ["branch_id"];
+            isOneToOne: false;
+            referencedRelation: "branches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lockers_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
             referencedColumns: ["id"];
           },
         ];
@@ -1076,6 +1201,7 @@ export type Database = {
           comeback: boolean;
           gym_id: string;
           id: string;
+          locker_months: number | null;
           member_id: string | null;
           membership_type_id: string | null;
           method: Database["public"]["Enums"]["payment_method"];
@@ -1096,6 +1222,7 @@ export type Database = {
           comeback?: boolean;
           gym_id: string;
           id?: string;
+          locker_months?: number | null;
           member_id?: string | null;
           membership_type_id?: string | null;
           method: Database["public"]["Enums"]["payment_method"];
@@ -1115,6 +1242,7 @@ export type Database = {
           comeback?: boolean;
           gym_id?: string;
           id?: string;
+          locker_months?: number | null;
           member_id?: string | null;
           membership_type_id?: string | null;
           method?: Database["public"]["Enums"]["payment_method"];
@@ -2370,6 +2498,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      add_lockers: { Args: { at_branch?: string; numbers: string[] }; Returns: number };
       add_staff: {
         Args: { staff_name: string; staff_phone: string };
         Returns: {
@@ -2416,6 +2545,7 @@ export type Database = {
           hours: Json | null;
           id: string;
           join_code: string;
+          locker_price: number;
           name: string;
           on_trial: boolean;
           paid_until: string;
@@ -2480,6 +2610,7 @@ export type Database = {
           hours: Json | null;
           id: string;
           join_code: string;
+          locker_price: number;
           name: string;
           on_trial: boolean;
           paid_until: string;
@@ -2758,6 +2889,28 @@ export type Database = {
       day_pass_report: { Args: { branch?: string; month: string }; Returns: Json };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       delete_my_gym: { Args: { check_only?: boolean; confirm_name: string }; Returns: undefined };
+      end_locker_rental: {
+        Args: { rental_id: string };
+        Returns: {
+          created_at: string;
+          ended_at: string | null;
+          from_date: string;
+          gym_id: string;
+          id: string;
+          locker_id: string;
+          member_id: string;
+          payment_id: string | null;
+          rented_by: string | null;
+          request_id: string | null;
+          until: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "locker_rentals";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       finish_workout: {
         Args: { completed: string[]; weights?: Json };
         Returns: {
@@ -3046,6 +3199,7 @@ export type Database = {
       };
       reject_renewal: { Args: { reason: string; request_id: string }; Returns: string };
       remove_branch: { Args: { branch: string; move_to: string }; Returns: string };
+      remove_locker: { Args: { locker_id: string }; Returns: string };
       remove_membership_type: { Args: { type_id: string }; Returns: string };
       remove_staff: { Args: { staff_id: string }; Returns: string };
       renew_membership: {
@@ -3090,6 +3244,39 @@ export type Database = {
         SetofOptions: {
           from: "*";
           to: "profiles";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      rent_locker: {
+        Args: {
+          allow_repeat?: boolean;
+          amount: number;
+          happened_at?: string;
+          locker_id: string;
+          member_id: string;
+          method: Database["public"]["Enums"]["payment_method"];
+          months: number;
+          proof?: string;
+          request_id?: string;
+          transaction_no?: string;
+        };
+        Returns: {
+          created_at: string;
+          ended_at: string | null;
+          from_date: string;
+          gym_id: string;
+          id: string;
+          locker_id: string;
+          member_id: string;
+          payment_id: string | null;
+          rented_by: string | null;
+          request_id: string | null;
+          until: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "locker_rentals";
           isOneToOne: true;
           isSetofReturn: false;
         };
@@ -3318,6 +3505,7 @@ export type Database = {
           hours: Json | null;
           id: string;
           join_code: string;
+          locker_price: number;
           name: string;
           on_trial: boolean;
           paid_until: string;
@@ -3348,6 +3536,7 @@ export type Database = {
           hours: Json | null;
           id: string;
           join_code: string;
+          locker_price: number;
           name: string;
           on_trial: boolean;
           paid_until: string;
@@ -3378,6 +3567,7 @@ export type Database = {
           hours: Json | null;
           id: string;
           join_code: string;
+          locker_price: number;
           name: string;
           on_trial: boolean;
           paid_until: string;
@@ -3408,6 +3598,38 @@ export type Database = {
           hours: Json | null;
           id: string;
           join_code: string;
+          locker_price: number;
+          name: string;
+          on_trial: boolean;
+          paid_until: string;
+          phone: string;
+          plan: string;
+          pricing: NonNullable<Json>;
+          referral_days: number;
+          timezone: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "gyms";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      set_locker_price: {
+        Args: { price: number };
+        Returns: {
+          address: string;
+          allow_owing: boolean;
+          birthday_gift_days: number;
+          comeback_kind: string | null;
+          comeback_until: string | null;
+          comeback_value: number | null;
+          created_at: string;
+          day_pass_options: NonNullable<Json>;
+          hours: Json | null;
+          id: string;
+          join_code: string;
+          locker_price: number;
           name: string;
           on_trial: boolean;
           paid_until: string;

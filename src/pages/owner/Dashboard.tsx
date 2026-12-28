@@ -20,14 +20,15 @@ import { ErrorState, LoadingState } from '../../components/Mascot';
 import ReminderModal from '../../components/ReminderModal';
 import StatusBadge from '../../components/StatusBadge';
 import { IconTile, Money, StatTile, type Tone } from '../../components/Tiles';
-import { useCelebrations, useCheckIns, useGym, useGymUsers, useMe, useMembers, usePayments, useReminders } from '../../data/queries';
+import { useCelebrations, useCheckIns, useGym, useGymUsers, useLockerRentals, useLockers, useMe, useMembers, usePayments, useReminders } from '../../data/queries';
+import { lockerViews } from '../../lib/lockers';
 import type { User } from '../../data/types';
 import { lastReminder, reminderLine } from '../../lib/reminder';
 import { daysLeft, formatMMK, formatWeekdayDate, isPaused, membershipStatus, membershipText, todayKey } from '../../lib/dates';
 import { owingMembers } from '../../lib/owed';
 import { useIsOwner } from '../../store/session';
 import UserAvatar from '../../components/UserAvatar';
-import { gift, ticket, bag, banknote, bell, megaphone, chart, clock, coin, hourglass, memberCard, pauseCircle, receipt, turnstile } from '../../lib/icons';
+import { gift, locker, ticket, bag, banknote, bell, megaphone, chart, clock, coin, hourglass, memberCard, pauseCircle, receipt, turnstile } from '../../lib/icons';
 
 /** How far back an expired member still shows in "Renew soon", so owners can chase them. */
 const RECENTLY_EXPIRED_DAYS = 14;
@@ -67,6 +68,10 @@ export default function Dashboard() {
   // Birthdays and milestones today not greeted yet, for members in view.
   const { data: celebrations = [] } = useCelebrations();
   const toCelebrate = celebrations.filter((c) => !c.greetedAt && c.onDate <= todayKey() && members.some((m) => m.id === c.memberId)).length;
+  // Lockers in view: how many are free, for the Lockers row.
+  const { data: lockers = [] } = useLockers();
+  const { data: lockerRentals = [] } = useLockerRentals();
+  const lockersHere = lockerViews(lockers, lockerRentals).filter((v) => view.inView(v.locker));
   // Members in view who still owe for a membership they paid part of.
   const owing = owingMembers(paymentsQuery.data ?? []).filter((o) => members.some((m) => m.id === o.memberId));
   const lapsedCount = members.filter((m) => !isPaused(m.pausedUntil) && daysLeft(m.membershipEnd) <= -1 && daysLeft(m.membershipEnd) >= -90 && !!m.membershipEnd).length;
@@ -146,6 +151,17 @@ export default function Dashboard() {
               <p>{t('dayPass.linkHint')}</p>
             </IonLabel>
           </IonItem>
+          {(isOwner || lockersHere.length > 0) && (
+            <IonItem routerLink="/owner/dashboard/lockers" detail>
+              <IconTile slot="start" icon={locker} tone="blue" />
+              <IonLabel>
+                <h3>{t('lockers.title')}</h3>
+                <p>{lockersHere.length > 0
+                  ? t('lockers.linkFree', { free: lockersHere.filter((v) => v.state === 'free').length, total: lockersHere.length })
+                  : t('lockers.linkHint')}</p>
+              </IonLabel>
+            </IonItem>
+          )}
           <IonItem routerLink="/owner/dashboard/cash" detail>
             <IconTile slot="start" icon={banknote} tone="green" />
             <IonLabel>

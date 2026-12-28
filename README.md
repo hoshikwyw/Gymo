@@ -129,6 +129,14 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
   once (`celebrate`: SMS or Viber from the phone, or in the app only), the member gets a push, and on a birthday the desk
   can add the owner's gift of free days (`gyms.birthday_gift_days`, `set_birthday_gift`). The member sees a birthday
   card on Today and their milestones on Me.
+- Locker rental: the owner adds numbered lockers at a branch, by range like 1-20 or A1-A10 (`lockers`, `add_lockers`;
+  `remove_locker` deletes one never rented and takes off one that was, never while rented) and sets one monthly rent
+  (`gyms.locker_price`, `set_locker_price`). The desk's Lockers page is a grid of free, taken and ending-soon lockers:
+  it rents a free one to a member for 1, 3, 6 or 12 months (`rent_locker`, also offline), extends a member's own from
+  the day after it ends and takes one back early (`end_locker_rental`, no money back). Each rental keeps its first and
+  last day (`locker_rentals`); the rent is a payment with `payments.locker_months` and no membership months, so it
+  counts in income, the cash drawer and profit and adds no membership time. The member's page and Me show their
+  locker, Home shows how many are free and the report the month's rent (`src/lib/lockers.ts`).
 - Staff attendance and salary: front-desk staff clock in on Home by scanning their branch's check-in QR
   (`clock_in`, one open shift at a time; a shift left open from an earlier day is closed as forgotten and counts
   no hours) and clock out (`clock_out`). The owner sets each person's monthly salary and shift start

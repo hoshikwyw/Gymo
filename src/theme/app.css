@@ -1670,3 +1670,38 @@ html.lang-my .auth-form .form-group ion-input, html.lang-my ion-input.input-fill
   display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-weight: 700;
   font-size: var(--fs-caption); background: color-mix(in srgb, var(--text-primary) 14%, transparent); color: var(--text-primary);
 }
+
+/* ---------- Lockers ---------- */
+ion-list.flush { margin: 0; }
+.locker-summary { padding-bottom: 0; }
+.locker-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: var(--fs-caption); color: var(--ios-label-2); }
+.locker-legend .dot { width: 12px; height: 12px; border-radius: 4px; margin-inline-end: -8px; border: 1.5px solid var(--line-strong); background: var(--ios-card); }
+.locker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(84px * var(--text-scale)), 1fr)); gap: 10px; }
+.locker-tile {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 76px; padding: 10px 12px; text-align: start;
+  border-radius: var(--r-small); border: 1.5px solid var(--line); background: var(--ios-card); color: var(--ios-label);
+  font: inherit; cursor: pointer; transition: transform 0.12s ease;
+}
+.locker-tile:active { transform: scale(0.96); }
+.locker-tile:focus-visible { outline: none; box-shadow: var(--focus-glow); }
+.locker-number { font-size: var(--fs-h2); font-weight: 800; line-height: 1.1; }
+.locker-who, .locker-until { font-size: var(--fs-micro); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.locker-who { font-weight: 600; }
+.locker-until { color: var(--ios-label-2); }
+.locker-legend .dot.free, .locker-tile.free { border-color: color-mix(in srgb, var(--text-success) 55%, transparent); }
+.locker-tile.free { background: color-mix(in srgb, var(--text-success) 9%, var(--ios-card)); }
+.locker-tile.free .locker-who { color: var(--text-success); }
+.locker-legend .dot.free { background: color-mix(in srgb, var(--text-success) 25%, var(--ios-card)); }
+.locker-legend .dot.ending, .locker-tile.ending { border-color: color-mix(in srgb, var(--text-warning) 65%, transparent); }
+.locker-legend .dot.ending { background: color-mix(in srgb, var(--text-warning) 25%, var(--ios-card)); }
+.locker-tile.ending { background: color-mix(in srgb, var(--text-warning) 10%, var(--ios-card)); }
+.locker-tile.ending .locker-until { color: var(--text-warning); font-weight: 700; }
+.locker-state { margin: 0; font-weight: 700; }
+.locker-state.free { color: var(--text-success); }
+.locker-state.ending { color: var(--text-warning); }
+.locker-dates { margin: 8px 0 0; }
+.locker-warning { margin: 0; font-weight: 700; color: var(--text-danger); }
+.my-locker { display: flex; gap: 12px; align-items: center; }
+.my-locker ion-icon { font-size: 26px; color: var(--text-primary); flex-shrink: 0; }
+.my-locker p { margin: 0; font-weight: 600; }
+.locker-report p { margin-top: 6px; }

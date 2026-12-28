@@ -139,3 +139,5 @@ export const minus = icon(line('M5 12h14'));
 export const bag = icon(line('M5.5 8h13l-1 11.5a1.5 1.5 0 0 1-1.5 1.4H8a1.5 1.5 0 0 1-1.5-1.4zM9 10V6.5a3 3 0 0 1 6 0V10'));
 export const gift = icon(box(3.5, 8, 17, 4, 1) + line('M5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12M12 8v13') +
   line('M12 8C10.5 5 8 3.8 6.8 5c-1.2 1.3.3 3 5.2 3zM12 8c1.5-3 4-4.2 5.2-3 1.2 1.3-.3 3-5.2 3z'));
+/** A locker door: vents at the top and a handle. */
+export const locker = icon(box(6, 2.5, 12, 19, 2) + line('M9 6h6M9 8.5h6M15 13v2.5'));

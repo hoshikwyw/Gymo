@@ -153,6 +153,18 @@ export const useCelebrations = () => {
   return useQuery({ queryKey: ['celebrations', gymId], queryFn: () => api.listCelebrations(gymId!), enabled: !!gymId });
 };
 
+/** The gym's lockers (members see them too: numbers only). */
+export const useLockers = () => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['lockers', gymId], queryFn: () => api.listLockers(gymId!), enabled: !!gymId });
+};
+
+/** Locker rentals still running or to come: the gym's for the desk; a member sees only their own. */
+export const useLockerRentals = (memberId?: string) => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['lockerRentals', gymId, memberId], queryFn: () => api.listLockerRentals(gymId!, memberId), enabled: !!gymId });
+};
+
 /** The owner's month (yyyy-mm) of day passes. */
 export const useDayPassReport = (month: string, branch: string | null) => {
   const gymId = useSession((s) => s.gymId);

@@ -10,10 +10,11 @@ import { isMyanmarMobile, phoneKey } from '../lib/phone';
 import { cleanTransactionNo, isTransactionNo } from '../lib/transactionNo';
 import { MONTH_OPTIONS } from '../lib/subscription';
 import { daysInMonth, findOccasions } from '../lib/celebrations';
+import { LOCKER_MONTHS, liveRentals, nextDay, rentalUntil } from '../lib/lockers';
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  Announcement, BodyLog, Branch, BranchInput, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, BranchInput, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -1334,6 +1335,102 @@ export const mockApi = {
         branchId: branchFor(db, r.gymId, input.branchId, member.branchId), requestId: input.requestId,
       });
       return left - input.amount;
+    }),
+
+  // ---------- Lockers ----------
+  /** The owner sets the monthly rent of a locker (0: not set). */
+  setLockerPrice: (gymId: string, price: number) =>
+    write((db): Gym => {
+      if (!Number.isInteger(price) || price < 0 || price > 10_000_000) throw new AppError('errors.invalidInput');
+      const gym = must(db.gyms.find((g) => g.id === gymId));
+      gym.lockerPrice = price;
+      return gym;
+    }),
+
+  /** The gym's lockers (taken off ones too: they keep their history). */
+  listLockers: (gymId: string) => read((db): Locker[] => (db.lockers ?? []).filter((l) => l.gymId === gymId)),
+
+  /** Rentals still running or still to come; with `memberId`, only that member's. */
+  listLockerRentals: (gymId: string, memberId?: string) =>
+    read((db): LockerRental[] => liveRentals((db.lockerRentals ?? []).filter((r) => r.gymId === gymId && (!memberId || r.memberId === memberId)))),
+
+  /** The owner adds lockers by number at a branch (default: the first). Returns how many. */
+  addLockers: (gymId: string, numbers: string[], branchId?: string | null) =>
+    write((db): number => {
+      if (numbers.length < 1 || numbers.length > 200) throw new AppError('errors.invalidInput');
+      const branch = branchFor(db, gymId, branchId);
+      const at = new Date().toISOString();
+      const added: Locker[] = [];
+      for (const raw of numbers) {
+        const number = raw.trim();
+        if (number.length < 1 || number.length > 10) throw new AppError('errors.invalidInput');
+        if ([...(db.lockers ?? []), ...added].some((l) => l.active && l.branchId === branch && l.number.toLowerCase() === number.toLowerCase())) {
+          throw new AppError('errors.lockerExists');
+        }
+        added.push({ id: id('lk'), gymId, branchId: branch, number, active: true, createdAt: at });
+      }
+      db.lockers = [...(db.lockers ?? []), ...added];
+      return added.length;
+    }),
+
+  /** The owner takes a locker away: deleted if never rented, else kept but taken off. Not while rented. */
+  removeLocker: (lockerId: string) =>
+    write((db): string => {
+      const locker = must(db.lockers?.find((l) => l.id === lockerId));
+      const rentals = (db.lockerRentals ?? []).filter((r) => r.lockerId === lockerId);
+      if (liveRentals(rentals).length > 0) throw new AppError('errors.lockerTaken');
+      if (rentals.length > 0) locker.active = false;
+      else db.lockers = db.lockers?.filter((l) => l.id !== lockerId);
+      return lockerId;
+    }),
+
+  /**
+   * The desk (`userId`) rents a locker to a member for some months, paid `amount`. A free locker starts
+   * today; the member's own locker is extended from the day after it ends.
+   */
+  rentLocker: (lockerId: string, memberId: string, input: {
+    months: number; amount: number; method: PaymentMethod; transactionNo?: string; allowRepeat?: boolean;
+  } & DeskOptions, userId: string) =>
+    write((db): LockerRental => {
+      const done = input.requestId && db.lockerRentals?.find((r) => r.requestId === input.requestId);
+      if (done) return done;
+      const member = must(db.users.find((u) => u.id === memberId && u.role === 'member'));
+      must(db.users.find((u) => u.id === userId && u.gymId === member.gymId && u.role !== 'member'), 'errors.notAllowed');
+      const locker = must(db.lockers?.find((l) => l.id === lockerId && l.gymId === member.gymId), 'errors.notAllowed');
+      if (!locker.active) throw new AppError('errors.lockerGone');
+      if (!Number.isInteger(input.months) || input.months < 1 || input.months > Math.max(...LOCKER_MONTHS)
+        || !Number.isInteger(input.amount) || input.amount < 0) throw new AppError('errors.invalidInput');
+      const when = deskTime(input.at);
+      const today = todayKey(when);
+      const live = liveRentals((db.lockerRentals ?? []).filter((r) => r.lockerId === lockerId), today);
+      if (live.some((r) => r.fromDate <= today && r.memberId !== memberId)) throw new AppError('errors.lockerTaken');
+      const mine = live.filter((r) => r.memberId === memberId).map((r) => r.until).sort().at(-1);
+      const from = mine ? nextDay(mine) : today;
+      const transactionNo = input.method === 'cash' ? undefined
+        : checkTransactionNo(db, member.gymId, input.method, input.transactionNo, input.allowRepeat);
+      const payment = {
+        id: id('p'), gymId: member.gymId, memberId, amount: input.amount, method: input.method, lockerMonths: input.months,
+        paidAt: when.toISOString(), transactionNo, branchId: locker.branchId,
+      };
+      db.payments.push(payment);
+      const rental: LockerRental = {
+        id: id('lr'), gymId: member.gymId, lockerId, memberId, paymentId: payment.id, fromDate: from, until: rentalUntil(from, input.months),
+        endedAt: null, rentedBy: userId, createdAt: when.toISOString(), requestId: input.requestId,
+      };
+      db.lockerRentals = [...(db.lockerRentals ?? []), rental];
+      return rental;
+    }),
+
+  /** The desk takes a locker back before its last day (with any extension after it). No money back. */
+  endLockerRental: (rentalId: string) =>
+    write((db): LockerRental => {
+      const rental = must(db.lockerRentals?.find((r) => r.id === rentalId));
+      if (rental.endedAt) return rental;
+      const at = new Date().toISOString();
+      for (const r of db.lockerRentals ?? []) {
+        if (r.lockerId === rental.lockerId && r.memberId === rental.memberId && !r.endedAt && r.until >= rental.fromDate) r.endedAt = at;
+      }
+      return rental;
     }),
 
   // ---------- Win back ----------

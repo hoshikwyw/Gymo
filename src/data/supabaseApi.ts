@@ -12,7 +12,7 @@ import { addDays, todayKey } from '../lib/dates';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  Announcement, BodyLog, Branch, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
   PayTo, PlanId, Reminder, RenewalRequest, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -117,6 +117,14 @@ export const toGym = (r: Row<'gyms'>): Gym => ({
   dayPasses: r.day_pass_options as unknown as DayPassOption[],
   allowOwing: r.allow_owing,
   birthdayGiftDays: r.birthday_gift_days,
+  lockerPrice: r.locker_price,
+});
+const toLocker = (r: Row<'lockers'>): Locker => ({
+  id: r.id, gymId: r.gym_id, branchId: r.branch_id, number: r.number, active: r.active, createdAt: r.created_at,
+});
+const toLockerRental = (r: Row<'locker_rentals'>): LockerRental => ({
+  id: r.id, gymId: r.gym_id, lockerId: r.locker_id, memberId: r.member_id, paymentId: r.payment_id, fromDate: r.from_date,
+  until: r.until, endedAt: r.ended_at, rentedBy: r.rented_by, createdAt: r.created_at,
 });
 const toDayPass = (r: Row<'day_passes'> & { day_pass_visits?: { at: string }[] }): DayPass => ({
   id: r.id, gymId: r.gym_id, branchId: r.branch_id, saleId: r.sale_id, soldBy: r.sold_by, pass: r.pass, visits: r.visits, price: r.price,
@@ -210,7 +218,7 @@ const toPlan = (r: Row<'plans'>): WorkoutPlan => ({
 const toPayment = (r: Row<'payments'>): Payment => ({
   id: r.id, gymId: r.gym_id, memberId: r.member_id, amount: r.amount, method: r.method, months: r.months ?? undefined, ptSessions: r.pt_sessions ?? undefined, paidAt: r.paid_at,
   proof: r.proof_path ?? undefined, transactionNo: r.transaction_no ?? undefined, branchId: r.branch_id, typeId: r.membership_type_id,
-  comeback: r.comeback, owed: r.owed, paysOff: r.pays_off,
+  comeback: r.comeback, owed: r.owed, paysOff: r.pays_off, lockerMonths: r.locker_months ?? undefined,
 });
 
 const toWorkoutLog = (r: Row<'workout_logs'>): WorkoutLog => ({
@@ -817,6 +825,30 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
         throw e;
       }
     },
+
+    // ---------- Lockers ----------
+    setLockerPrice: async (_gymId, price) => toGym(await q(sb.rpc('set_locker_price', { price }).single())),
+
+    listLockers: async (gymId) => (await q(sb.from('lockers').select('*').eq('gym_id', gymId))).map(toLocker),
+
+    listLockerRentals: async (gymId, memberId) => {
+      let query = sb.from('locker_rentals').select('*').eq('gym_id', gymId).is('ended_at', null).gte('until', todayKey());
+      if (memberId) query = query.eq('member_id', memberId);
+      return (await q(query.order('until'))).map(toLockerRental);
+    },
+
+    addLockers: async (_gymId, numbers, branchId) => q(sb.rpc('add_lockers', { numbers, at_branch: branchId ?? undefined })),
+
+    removeLocker: async (lockerId) => q(sb.rpc('remove_locker', { locker_id: lockerId })),
+
+    rentLocker: async (lockerId, memberId, input) =>
+      toLockerRental((await q(sb.rpc('rent_locker', {
+        locker_id: lockerId, member_id: memberId, months: input.months, amount: input.amount, method: input.method,
+        transaction_no: input.transactionNo, allow_repeat: input.allowRepeat, request_id: input.requestId, happened_at: input.at,
+      }).single())) as Row<'locker_rentals'>),
+
+    endLockerRental: async (rentalId) =>
+      toLockerRental((await q(sb.rpc('end_locker_rental', { rental_id: rentalId }).single())) as Row<'locker_rentals'>),
 
     // ---------- Win back ----------
     setComebackOffer: async (_gymId, offer) =>

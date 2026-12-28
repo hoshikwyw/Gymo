@@ -21,6 +21,7 @@ import { PtFrontDesk } from '../../components/PersonalTraining';
 import { ReferralDesk } from '../../components/Referrals';
 import { OwedDeskCard } from '../../components/Owed';
 import { BirthdayRow } from '../../components/Celebrations';
+import { MemberLockerRow } from '../../components/Lockers';
 import { TypePicker } from '../../components/MembershipTypes';
 import { latestTypeId, pricesOf, typeToOffer, useTypeName } from '../../lib/membershipTypes';
 import { useCheckIns, useGym, useGymUsers, useMember, useMemberWorkoutLogs, useMembershipTypes, usePayments, usePlans, useReminders } from '../../data/queries';
@@ -227,6 +228,7 @@ export default function MemberDetail() {
 
             <OwedDeskCard member={member} payments={payments} />
             <BirthdayRow member={member} />
+            <MemberLockerRow member={member} />
 
             {view.multi && (
               <IonList inset>
