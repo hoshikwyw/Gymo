@@ -28,6 +28,7 @@ export default function Members() {
   const { data: allMembers = [], isPending, isError, refetch } = useMembers();
   const [query, setQuery] = useState('');
   const view = useBranchView();
+  const bigText = (useSession((s) => s.textSize) ?? 'normal') !== 'normal';
   // The branch in view, but a search finds members of every branch: a membership works at all of them.
   const searching = query.trim() !== '';
   const members = searching ? allMembers : allMembers.filter(view.inView);
@@ -110,14 +111,23 @@ export default function Members() {
             {shown.map((m) => (
               <IonItem key={m.id} routerLink={`/owner/members/${m.id}`}>
                 <UserAvatar slot="start" id={m.id} />
-                <IonLabel>
+                <IonLabel className={bigText ? 'ion-text-wrap' : undefined}>
                   <h3>{m.name}</h3>
-                  <p>{m.phone}{view.multi && m.branchId ? ` · ${view.nameOf(m.branchId)}` : ''}</p>
+                  <p className="member-phone">{m.phone}{view.multi && m.branchId ? ` · ${view.nameOf(m.branchId)}` : ''}</p>
+                  {/* With large text there is no room beside the name: the status goes under it. */}
+                  {bigText && (
+                    <p className="member-status-line">
+                      <StatusBadge end={m.membershipEnd} pausedUntil={m.pausedUntil} />
+                      {m.membershipEnd && <span>{membershipText(t, m.membershipEnd)}</span>}
+                    </p>
+                  )}
                 </IonLabel>
-                <div slot="end" className="member-end">
-                  <StatusBadge end={m.membershipEnd} pausedUntil={m.pausedUntil} />
-                  {m.membershipEnd && <span>{membershipText(t, m.membershipEnd)}</span>}
-                </div>
+                {!bigText && (
+                  <div slot="end" className="member-end">
+                    <StatusBadge end={m.membershipEnd} pausedUntil={m.pausedUntil} />
+                    {m.membershipEnd && <span>{membershipText(t, m.membershipEnd)}</span>}
+                  </div>
+                )}
               </IonItem>
             ))}
           </IonList>

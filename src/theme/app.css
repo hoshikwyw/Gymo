@@ -389,12 +389,13 @@ ion-back-button {
   min-height: 44px;
 }
 
-/* Tab labels: Ionic's 10px is too small, especially for Burmese script. */
+/* Tab labels: Ionic's 10px is too small, especially for Burmese script. They grow with the text size
+   setting, but only so far: five labels must still fit across a phone. */
 ion-tab-button ion-label {
-  font-size: var(--fs-caption);
+  font-size: min(var(--fs-caption), 14px);
 }
 html.lang-my ion-tab-button ion-label {
-  font-size: var(--fs-caption);
+  font-size: min(var(--fs-caption), 13px);
 }
 
 /* Headlines wrap into even lines instead of leaving one word (or one Burmese syllable) alone. */
@@ -949,7 +950,7 @@ ion-chip ion-icon {
 .settings-list h3 { margin: 0; font-size: var(--fs-h3); font-weight: 500; letter-spacing: -0.015em; color: var(--ion-text-color); }
 .settings-list p { margin: 2px 0 0; font-size: var(--fs-caption); color: var(--ios-label-2); white-space: normal; }
 .settings-list ion-segment { width: auto; flex-shrink: 0; margin: 0; }
-.settings-list ion-segment:not(.segment-scrollable) ion-segment-button { min-width: 44px; min-height: 40px; --padding-start: 9px; --padding-end: 9px; }
+.settings-list ion-segment:not(.segment-scrollable) ion-segment-button { min-width: 44px; min-height: 44px; --padding-start: 9px; --padding-end: 9px; }
 .settings-list ion-segment-button ion-icon { font-size: 20px; margin: 0; }
 .settings-list .sound-toggle { width: 100%; min-height: 44px; }
 .settings-list.log-out h3 { color: var(--text-danger); font-weight: 600; }
@@ -1018,11 +1019,14 @@ ion-chip ion-icon {
 }
 .welcome-hero .welcome-inner { height: 236px; }
 .welcome-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.welcome-text-size { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-weight: 600; }
+.welcome-text-size ion-segment { width: auto; margin: 0; flex-shrink: 0; }
+.welcome-text-size ion-segment-button { min-width: 52px; min-height: 44px; }
 .welcome-bar h1 { margin: 0; line-height: 1; }
 .welcome-bar .logo { color: #fff; }
 .welcome-bar ion-segment { width: auto; margin: 0; --background: rgba(0, 0, 0, 0.22); border-color: rgba(255, 255, 255, 0.28); }
 .welcome-bar ion-segment:not(.segment-scrollable) ion-segment-button {
-  min-width: 44px; min-height: 40px; --padding-start: 10px; --padding-end: 10px;
+  min-width: 44px; min-height: 44px; --padding-start: 10px; --padding-end: 10px;
   --color: #fff; --color-checked: #1c1c1e; --indicator-color: #fff;
 }
 .welcome-slogan {
@@ -1241,7 +1245,7 @@ html.lang-my .auth-form .form-group ion-input, html.lang-my ion-input.input-fill
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   width: 26px; height: 26px; margin-inline-end: 12px; border-radius: 50%;
   border: 1.5px solid var(--ios-label-3); color: var(--ios-label-2);
-  font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
+  font-size: var(--fs-caption); font-weight: 700; font-variant-numeric: tabular-nums;
 }
 .setup-step.next { --background: var(--ios-fill); }
 .setup-step.next .setup-mark { border-color: var(--ion-color-primary-shade); background: var(--ion-color-primary-shade); color: #fff; }
@@ -1607,3 +1611,18 @@ html.lang-my .auth-form .form-group ion-input, html.lang-my ion-input.input-fill
   background: color-mix(in srgb, var(--ion-color-success) 16%, transparent); color: var(--ion-color-success-shade);
 }
 .salary-paid { color: var(--ion-color-success-shade) !important; font-weight: 600; margin-top: 8px !important; }
+
+/* ---------- Text size setting ---------- */
+/* The three letters keep their own sizes, so the choice looks the same at every text size. */
+.text-size-a { font-weight: 700; line-height: 1; }
+.text-size-a.normal { font-size: 14px; }
+.text-size-a.large { font-size: 18px; }
+.text-size-a.larger { font-size: 22px; }
+/* Members list with large text: a phone number stays on one line, and the status sits under it. */
+.member-phone { white-space: nowrap; }
+.member-status-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 6px !important; }
+.setting-stacked .setting-control { margin: 10px 0 4px; }
+.setting-stacked .setting-control ion-segment { width: auto; display: inline-flex; }
+/* Side-by-side buttons go one under the other when large text no longer fits them on one line. */
+.row:has(> ion-button[expand='block']) { flex-wrap: wrap; }
+.row:has(> ion-button[expand='block']) > ion-button { flex: 1 1 calc(130px * var(--text-scale)) !important; min-width: 0; }

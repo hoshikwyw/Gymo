@@ -1,6 +1,7 @@
 const en = {
   app: { slogan: 'Train together. Grow together.' },
   theme: { title: 'Appearance', auto: 'Automatic', light: 'Light', dark: 'Dark' },
+  textSize: { title: 'Text size', normal: 'Standard', large: 'Large', larger: 'Largest', changed: 'Text size changed' },
   sound: { title: 'Sound', hint: 'A soft tone with each message', on: 'Sound on', off: 'Sound off' },
   push: {
     title: 'Notifications', hint: 'Renewals, announcements and comments',

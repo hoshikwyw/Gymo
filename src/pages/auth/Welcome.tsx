@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Logo } from '../../components/Brand';
 import LanguageToggle from '../../components/LanguageToggle';
+import TextSizeToggle from '../../components/TextSizeToggle';
 import { Mascot } from '../../components/Mascot';
 import { api, backend } from '../../data/api';
 import { useDemoUsers } from '../../data/queries';
@@ -116,8 +117,13 @@ export default function Welcome() {
 
         <div className="welcome-sheet">
         <div className="welcome-inner">
+        {/* Text size first, so anyone can read the rest of the screen. */}
+        <div className="pad welcome-text-size">
+          <span>{t('textSize.title')}</span>
+          <TextSizeToggle />
+        </div>
         <div className="pad">
-          <IonSegment value={mode} onIonChange={(e) => setMode(e.detail.value as Mode)}>
+          <IonSegment className="welcome-mode" value={mode} onIonChange={(e) => setMode(e.detail.value as Mode)}>
             <IonSegmentButton value="login"><IonLabel>{t('auth.tabLogin')}</IonLabel></IonSegmentButton>
             <IonSegmentButton value="join"><IonLabel>{t('auth.tabJoin')}</IonLabel></IonSegmentButton>
             <IonSegmentButton value="create"><IonLabel>{t('auth.tabCreate')}</IonLabel></IonSegmentButton>

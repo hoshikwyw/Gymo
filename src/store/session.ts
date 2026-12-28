@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import i18n, { type Lang } from '../i18n';
 import type { Role } from '../data/types';
-import type { ThemePreference } from '../lib/theme';
+import type { TextSize, ThemePreference } from '../lib/theme';
 
 interface SessionState {
   userId: string | null;
@@ -10,6 +10,8 @@ interface SessionState {
   role: Role | null;
   lang: Lang;
   theme: ThemePreference;
+  /** How big the text is: standard, large or largest (for anyone who finds small text hard to read). */
+  textSize: TextSize;
   /** Play a soft tone with each toast. */
   sound: boolean;
   /** Push notifications on this phone: null until the person has been asked (phone apps only). */
@@ -20,6 +22,7 @@ interface SessionState {
   logout: () => void;
   setLang: (lang: Lang) => void;
   setTheme: (theme: ThemePreference) => void;
+  setTextSize: (textSize: TextSize) => void;
   setSound: (sound: boolean) => void;
   setPush: (push: boolean) => void;
   setBranchView: (branch: string | null) => void;
@@ -33,6 +36,7 @@ export const useSession = create<SessionState>()(
       role: null,
       lang: (i18n.language as Lang) ?? 'en',
       theme: 'dark',
+      textSize: 'normal',
       sound: true,
       push: null,
       branchView: null,
@@ -43,6 +47,7 @@ export const useSession = create<SessionState>()(
         set({ lang });
       },
       setTheme: (theme) => set({ theme }),
+      setTextSize: (textSize) => set({ textSize }),
       setSound: (sound) => set({ sound }),
       setPush: (push) => set({ push }),
       setBranchView: (branchView) => set({ branchView }),

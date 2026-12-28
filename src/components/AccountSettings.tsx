@@ -4,21 +4,42 @@ import LanguageToggle from './LanguageToggle';
 import SoundToggle from './SoundToggle';
 import { PushToggle } from './Push';
 import ThemeToggle from './ThemeToggle';
+import TextSizeToggle from './TextSizeToggle';
 import { ChangePasswordItem } from './PasswordForm';
 import { DeleteAccountItem } from './DeleteAccount';
-import { IconTile, SectionHead } from './Tiles';
+import { IconTile, SectionHead, type Tone } from './Tiles';
+import type { ReactNode } from 'react';
 import { backend } from '../data/api';
-import { contrast, feed, globe, info, signOut, speaker } from '../lib/icons';
+import { contrast, feed, globe, info, signOut, speaker, textSize as textSizeIcon } from '../lib/icons';
 import { appEnv, appVersion } from '../lib/monitoring';
 import { useLogout } from '../lib/logout';
 import { useMyOutbox } from '../lib/outbox';
 import { useSession } from '../store/session';
+
+/**
+ * A setting with its switch beside it; with large text there is no room, so the switch goes under the name.
+ */
+function SettingRow({ icon, tone, title, hint, control }: { icon: string; tone: Tone; title: string; hint?: string; control: ReactNode }) {
+  const big = (useSession((s) => s.textSize) ?? 'normal') !== 'normal';
+  return (
+    <IonItem className={big ? 'setting-stacked' : undefined}>
+      <IconTile slot="start" icon={icon} tone={tone} />
+      <IonLabel className={big ? 'ion-text-wrap' : undefined}>
+        <h3>{title}</h3>
+        {hint && <p>{hint}</p>}
+        {big && <div className="setting-control">{control}</div>}
+      </IonLabel>
+      {!big && <div slot="end">{control}</div>}
+    </IonItem>
+  );
+}
 
 /** Language, appearance and sound switches, password and log out, shared by the owner "More" tab and the member "Me" tab. */
 export default function AccountSettings() {
   const { t } = useTranslation();
   const logout = useLogout();
   const theme = useSession((s) => s.theme);
+  const textSize = useSession((s) => s.textSize) ?? 'normal';
   const [presentAlert] = useIonAlert();
   const waiting = useMyOutbox().filter((i) => !i.failed).length;
 
@@ -33,19 +54,9 @@ export default function AccountSettings() {
     <>
       <SectionHead title={t('common.settings')} />
       <IonList inset className="settings-list">
-        <IonItem>
-          <IconTile slot="start" icon={globe} tone="blue" />
-          <IonLabel><h3>{t('common.language')}</h3></IonLabel>
-          <div slot="end"><LanguageToggle /></div>
-        </IonItem>
-        <IonItem>
-          <IconTile slot="start" icon={contrast} tone="purple" />
-          <IonLabel>
-            <h3>{t('theme.title')}</h3>
-            <p>{t(`theme.${theme}`)}</p>
-          </IonLabel>
-          <div slot="end"><ThemeToggle /></div>
-        </IonItem>
+        <SettingRow icon={globe} tone="blue" title={t('common.language')} control={<LanguageToggle />} />
+        <SettingRow icon={textSizeIcon} tone="orange" title={t('textSize.title')} hint={t(`textSize.${textSize}`)} control={<TextSizeToggle />} />
+        <SettingRow icon={contrast} tone="purple" title={t('theme.title')} hint={t(`theme.${theme}`)} control={<ThemeToggle />} />
         <IonItem>
           <IconTile slot="start" icon={speaker} tone="green" />
           <SoundToggle />

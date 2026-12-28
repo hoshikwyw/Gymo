@@ -148,7 +148,7 @@ ion-toolbar ion-back-button { --icon-margin-start: 0; --icon-margin-end: 0; --ic
 ion-toolbar ion-back-button::part(native) { width: 44px; padding: 0; justify-content: center; }
 ion-toolbar ion-back-button::part(text) { display: none; }
 ion-toolbar ion-back-button::part(icon) { margin: 0 2px 0 0; }
-ion-toolbar ion-buttons ion-button { --padding-start: 16px; --padding-end: 16px; margin-inline: 4px; height: auto; font-size: 17px; }
+ion-toolbar ion-buttons ion-button { --padding-start: 16px; --padding-end: 16px; margin-inline: 4px; height: auto; font-size: var(--fs-h3); }
 ion-toolbar ion-buttons ion-button:not(.button-has-icon-only)::part(native) { padding-inline: 16px; }
 ion-toolbar ion-buttons ion-button.button-has-icon-only { --padding-start: 0; --padding-end: 0; }
 ion-toolbar ion-buttons ion-button.button-has-icon-only::part(native) { width: 44px; }
@@ -180,6 +180,8 @@ ion-button.button-small {
   --padding-end: 14px;
   font-size: var(--fs-body);
 }
+/* Small solid buttons: their text is too small for white on the bright orange, so it is the deeper one. */
+ion-button.button-small.button-solid.ion-color-primary { --background: var(--gymo-orange-deep); --background-activated: var(--gymo-orange-deeper); }
 /* Primary: flat orange. Pressed or focused from the keyboard: a light border and an orange glow. */
 ion-button.button-solid::part(native) { border: 1px solid transparent; }
 ion-button.button-solid { --background-activated: var(--ion-color-primary); --background-focused: var(--ion-color-primary); }
@@ -323,12 +325,14 @@ ion-searchbar.searchbar-has-focus .searchbar-input.searchbar-input.searchbar-inp
 
 /* Checkbox: a circle, as in iOS Reminders, in brand orange when on. */
 ion-checkbox {
-  --size: 24px;
+  --size: 28px;
   --border-radius: 50%;
   --border-width: 1px;
   --border-color: var(--ios-label-2);
   --checkbox-background: var(--field);
 }
+/* A 44px target around the circle, so it is easy to tap with any finger. */
+ion-item > ion-checkbox[slot='start'] { padding: 8px; margin-inline-start: -8px; margin-inline-end: 8px; }
 ion-toggle { --track-background: var(--ios-fill-strong); --track-background-checked: var(--ion-color-primary); }
 
 /* ---------- Badges and chips: pills with a tint, a border and text of one color ---------- */
@@ -366,7 +370,8 @@ ion-badge.ion-color-medium.ion-color-medium, ion-badge.ion-color-secondary.ion-c
 .hero ion-badge.ion-color-tertiary { --on-hero: #c3baff; }
 /* Filter chips: outlined pills, solid orange when chosen. */
 ion-chip { border: 1px solid var(--line-strong); --background: var(--ios-fill); --color: var(--ios-label-3); border-radius: 999px; font-weight: 500; }
-ion-chip.ion-color-primary:not(.chip-outline) { border-color: transparent; background: var(--ion-color-primary); color: #fff; font-weight: 600; }
+/* Selected chips have small text, so they use the deeper orange: white on it is 4.5:1. */
+ion-chip.ion-color-primary:not(.chip-outline) { border-color: transparent; background: var(--gymo-orange-deep); color: #fff; font-weight: 600; }
 ion-chip.chip-outline { border-color: var(--line-strong); background: var(--ios-fill); }
 
 /* ---------- Sheets: one level up, with an orange edge and a warm glow inside the top ---------- */
@@ -564,8 +569,9 @@ html.lang-my .stat-tile .stat-label { line-height: 1.6; }
 .stat-tile .icon-tile { width: 28px; height: 28px; font-size: 17px; }
 .money { white-space: nowrap; }
 /* Millions still fit half of a 375px screen. */
-.stat-tile .money { font-size: 0.7em; }
-.stat-tile .money.long { font-size: 0.58em; }
+/* Capped so the amount still fits its tile with the larger text sizes. */
+.stat-tile .money { font-size: min(0.7em, 26px); }
+.stat-tile .money.long { font-size: min(0.58em, 21px); }
 .money small { font-size: 0.55em; font-weight: 700; letter-spacing: 0; color: var(--ios-label-2); }
 
 /* Section title and its button share one line. */
@@ -581,7 +587,7 @@ html.lang-my .stat-tile .stat-label { line-height: 1.6; }
 .empty-state.empty p { margin: 0 auto; }
 
 /* Members list: badge with the days left under it. */
-.member-end { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: 13px; color: var(--ios-label-2); white-space: nowrap; margin-inline-start: 8px; }
+.member-end { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: var(--fs-caption); color: var(--ios-label-2); white-space: nowrap; margin-inline-start: 8px; }
 
 /* Renew soon rows: avatar level with the name, buttons with room above them. */
 .renew-row .contact-buttons { margin-top: 14px; }

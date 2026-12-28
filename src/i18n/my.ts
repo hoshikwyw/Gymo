@@ -4,6 +4,7 @@ import type { Translation } from './en';
 const my: Translation = {
   app: { slogan: 'အတူကျင့်၊ အတူတိုးတက်' },
   theme: { title: 'အသွင်အပြင်', auto: 'အော်တို', light: 'အလင်း', dark: 'အမှောင်' },
+  textSize: { title: 'စာလုံးအရွယ်', normal: 'ပုံမှန်', large: 'ကြီး', larger: 'အကြီးဆုံး', changed: 'စာလုံးအရွယ် ပြောင်းပြီး' },
   sound: { title: 'အသံ', hint: 'မက်ဆေ့ချ်တိုင်း အသံတိုး မြည်မည်', on: 'အသံ ဖွင့်ထားသည်', off: 'အသံ ပိတ်ထားသည်' },
   push: {
     title: 'အသိပေးချက်များ', hint: 'သက်တမ်းတိုးခြင်း၊ ကြေညာချက်နှင့် မှတ်ချက်များ',

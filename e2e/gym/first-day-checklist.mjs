@@ -30,7 +30,7 @@ console.log('after Done:', await cardText());
 // A brand-new gym.
 await p.evaluate(() => localStorage.removeItem('gymo-session')); await p.goto(`${BASE}/welcome`); await p.waitForTimeout(1500);
 console.log('at:', new URL(p.url()).pathname, await p.locator('ion-segment-button').count());
-await p.locator('.welcome-sheet ion-segment-button').nth(2).click(); await p.waitForTimeout(500);
+await p.locator('.welcome-mode ion-segment-button').nth(2).click(); await p.waitForTimeout(500);
 const inputs = p.locator('form input');
 await inputs.nth(0).fill('Iron Lotus Gym'); await inputs.nth(1).fill('Ko Min');
 await p.locator('form input[type=tel]').fill('09 777 888 999'); await p.locator('form input[type=password]').fill('gymo1234');

@@ -8,6 +8,9 @@ import { isNative } from '../native';
 import { useSession } from '../store/session';
 
 export type ThemePreference = 'auto' | 'light' | 'dark';
+/** Text size for the whole app: the type scale and Ionic's own text grow together (theme/variables.css). */
+export type TextSize = 'normal' | 'large' | 'larger';
+export const TEXT_SIZES: TextSize[] = ['normal', 'large', 'larger'];
 
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 
@@ -32,6 +35,9 @@ function apply() {
   const dark = isDark();
   const background = dark ? '#1f262d' : '#f7f8f9';
   document.documentElement.classList.toggle('dark', dark);
+  const { textSize } = useSession.getState();
+  document.documentElement.classList.toggle('text-large', textSize === 'large');
+  document.documentElement.classList.toggle('text-larger', textSize === 'larger');
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background);
   if (isNative) {
     // Style.Dark means light text for a dark background, and the other way round.
