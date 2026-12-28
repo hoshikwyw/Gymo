@@ -34,6 +34,36 @@ export interface Gym {
   dayPasses?: DayPassOption[];
   /** The front desk may renew with part of the price paid now and the rest owed. */
   allowOwing?: boolean;
+  /** Free days the desk may give a member on their birthday; 0/missing: no gift. */
+  birthdayGiftDays?: number;
+}
+
+/** Something to celebrate: a birthday (value: the year), visits (how many) or an anniversary (years). */
+export type OccasionKind = 'birthday' | 'visits' | 'anniversary';
+/** An occasion around today and, once the desk greeted the member, how and by whom. */
+export interface Celebration {
+  memberId: string;
+  kind: OccasionKind;
+  value: number;
+  /** The day of the occasion (YYYY-MM-DD). */
+  onDate: string;
+  greetedAt?: string | null;
+  greetedBy?: string | null;
+  channel?: 'sms' | 'viber' | 'app' | null;
+  giftDays?: number | null;
+}
+/** Demo only: a greeting sent. */
+export interface CelebrationLog {
+  id: string;
+  gymId: string;
+  memberId: string;
+  kind: OccasionKind;
+  value: number;
+  onDate: string;
+  channel: 'sms' | 'viber' | 'app';
+  giftDays: number;
+  sentBy: string;
+  createdAt: string;
 }
 
 /** A pass for visitors who are not members: "Day pass", 1 visit in 1 day, 5,000 Ks. One visit a day. */
@@ -569,6 +599,9 @@ export interface User {
   referralCode?: string | null;
   /** Members: the member who brought them. */
   referredBy?: string | null;
+  /** Members: their birthday, month (1-12) and day, no year. Both or neither. */
+  birthMonth?: number | null;
+  birthDay?: number | null;
 }
 
 export interface Payment {
@@ -822,6 +855,8 @@ export interface Db {
   staffPay?: StaffPay[];
   dayPasses?: DayPass[];
   dayPassVisits?: DayPassVisit[];
+  /** Missing in demo data saved before birthdays. */
+  celebrations?: CelebrationLog[];
   staffShifts?: StaffShift[];
   salaryPayments?: SalaryPayment[];
   recurringExpenses?: RecurringExpense[];

@@ -122,6 +122,13 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
   renewal (`payments.pays_off`, no months), so they count in income, the cash drawer and profit. Home and Money owed
   list who owes, the member's page takes a payment and has a payment reminder (`log_reminder(kind => 'owed')`), the
   member sees what they owe on Me and in a push, and the report shows what is owed (`src/lib/owed.ts`).
+- Birthdays and milestones: a member's birthday, day and month only (`profiles.birth_month`, `birth_day`), set by the
+  member in Edit profile or by the desk on their page. The desk's Celebrate page lists birthdays and anniversaries of the
+  first membership payment from 2 days ago to 7 days ahead and visit milestones (50, 100, 250, 500, 1000) reached this
+  week (`list_celebrations`, `private.occasions`; the demo mirrors it in `src/lib/celebrations.ts`). Each is greeted
+  once (`celebrate`: SMS or Viber from the phone, or in the app only), the member gets a push, and on a birthday the desk
+  can add the owner's gift of free days (`gyms.birthday_gift_days`, `set_birthday_gift`). The member sees a birthday
+  card on Today and their milestones on Me.
 - Staff attendance and salary: front-desk staff clock in on Home by scanning their branch's check-in QR
   (`clock_in`, one open shift at a time; a shift left open from an earlier day is closed as forgotten and counts
   no hours) and clock out (`clock_out`). The owner sets each person's monthly salary and shift start

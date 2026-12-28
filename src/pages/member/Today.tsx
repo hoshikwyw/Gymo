@@ -13,6 +13,7 @@ import RenewInApp from '../../components/RenewInApp';
 import { EmptyState, ErrorState, LoadingState, Mascot } from '../../components/Mascot';
 import StatusBadge from '../../components/StatusBadge';
 import { TodayAtGym } from '../../components/Timetable';
+import { BirthdayCard } from '../../components/Celebrations';
 import { api } from '../../data/api';
 import {
   useAnnouncements, useExercises, useGym, useGymPayTo, useMe, useMyCheckIns, usePlan, useWorkoutLogs,
@@ -80,6 +81,7 @@ export default function Today() {
           <ErrorState onRetry={retry} />
         ) : me && (
           <>
+          <BirthdayCard me={me} gym={gym} />
           <div className={`hero${canTrain ? '' : paused ? ' hero-paused' : ' hero-expired'}`}>
             <div className="hero-top">
               <div className="hero-greeting">{t('today.hello', { name: me.name })}</div>

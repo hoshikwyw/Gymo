@@ -64,6 +64,14 @@ test('a renewal with part left says what is owed; a payment toward it says what 
     '15,000 ကျပ် လက်ခံရရှိပါပြီ။ ပေးရန် ကျန်ငွေ မရှိတော့ပါ။ ကျေးဇူးတင်ပါသည်။');
 });
 
+test('a celebration greets the birthday (with the gift), the visits or the years', () => {
+  const msg = (data: Record<string, unknown>) => buildMessage({ kind: 'celebration', data: { gym: 'Stronger', path: '/member/today', ...data }, lang: 'en' })!;
+  assert.equal(msg({ kind: 'birthday', value: 2026, days: 7 }).body, 'Everyone at Stronger wishes you a happy birthday. 7 free days were added to your membership as a gift.');
+  assert.equal(msg({ kind: 'birthday', value: 2026, days: 0 }).body, 'Everyone at Stronger wishes you a happy birthday.');
+  assert.equal(msg({ kind: 'visits', value: 100 }).title, '100 visits!');
+  assert.equal(msg({ kind: 'anniversary', value: 1 }).title, '1 year with us');
+});
+
 test('a referral reward says who joined and how many days', () => {
   assert.equal(buildMessage({ kind: 'referralReward', data: { name: 'Ma Su', days: 7, path: '/member/me' }, lang: 'en' })!.body,
     'Ma Su joined the gym with your invite. 7 free days were added to your membership.');

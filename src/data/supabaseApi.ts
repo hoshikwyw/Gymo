@@ -12,7 +12,7 @@ import { addDays, todayKey } from '../lib/dates';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  Announcement, BodyLog, Branch, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
   PayTo, PlanId, Reminder, RenewalRequest, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -90,6 +90,8 @@ const toUser = (r: Row<'profiles'>): User => ({
   appLinked: r.auth_user_id !== null,
   mustChangePassword: r.must_change_password,
   membershipEnd: r.membership_end,
+  birthMonth: r.birth_month,
+  birthDay: r.birth_day,
   pausedUntil: r.paused_until,
   planId: r.plan_id,
   planDay: r.plan_day,
@@ -114,6 +116,7 @@ export const toGym = (r: Row<'gyms'>): Gym => ({
     ? { kind: r.comeback_kind as ComebackOffer['kind'], value: r.comeback_value, until: r.comeback_until } : null,
   dayPasses: r.day_pass_options as unknown as DayPassOption[],
   allowOwing: r.allow_owing,
+  birthdayGiftDays: r.birthday_gift_days,
 });
 const toDayPass = (r: Row<'day_passes'> & { day_pass_visits?: { at: string }[] }): DayPass => ({
   id: r.id, gymId: r.gym_id, branchId: r.branch_id, saleId: r.sale_id, soldBy: r.sold_by, pass: r.pass, visits: r.visits, price: r.price,
@@ -780,6 +783,25 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
       return { sold: r.sold, income: r.income, visits: r.visits, visitors: r.visitors, joined: r.joined, byPass: r.by_pass };
     },
 
+    // ---------- Birthdays and milestones ----------
+    setBirthdayGift: async (_gymId, days) => toGym(await q(sb.rpc('set_birthday_gift', { days }).single())),
+
+    listCelebrations: async () =>
+      (await q(sb.rpc('list_celebrations'))).map((r) => ({
+        memberId: r.member_id, kind: r.kind as OccasionKind, value: r.value, onDate: r.on_date, greetedAt: r.greeted_at,
+        greetedBy: r.greeted_by, channel: r.channel as Celebration['channel'], giftDays: r.gift_days,
+      })),
+
+    celebrate: async (memberId, input) => {
+      const r = (await q(sb.rpc('celebrate', {
+        member_id: memberId, kind: input.kind, value: input.value, channel: input.channel, gift: !!input.gift,
+      }).single())) as Row<'celebrations'>;
+      return {
+        id: r.id, gymId: r.gym_id, memberId: r.member_id, kind: r.kind as OccasionKind, value: r.value, onDate: r.on_date,
+        channel: r.channel as CelebrationLog['channel'], giftDays: r.gift_days, sentBy: r.sent_by ?? '', createdAt: r.created_at,
+      };
+    },
+
     // ---------- Paying in parts ----------
     setAllowOwing: async (_gymId, allow) => toGym(await q(sb.rpc('set_allow_owing', { allow }).single())),
 
@@ -859,6 +881,7 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
         ...('goal' in patch ? { goal: patch.goal || null } : {}),
         ...('goalWeightKg' in patch ? { goal_weight_kg: patch.goalWeightKg ?? null } : {}),
         ...('heightCm' in patch ? { height_cm: patch.heightCm ?? null } : {}),
+        ...('birthMonth' in patch ? { birth_month: patch.birthMonth ?? null, birth_day: patch.birthDay ?? null } : {}),
       }).eq('id', memberId).select().single())),
 
     unlinkApp: async (memberId) =>

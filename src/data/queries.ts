@@ -147,6 +147,12 @@ export const useDayPasses = () => {
   return useQuery({ queryKey: ['dayPasses', gymId], queryFn: () => api.listDayPasses(gymId!), enabled: !!gymId });
 };
 
+/** Birthdays and milestones around today, for the owner and front desk. */
+export const useCelebrations = () => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['celebrations', gymId], queryFn: () => api.listCelebrations(gymId!), enabled: !!gymId });
+};
+
 /** The owner's month (yyyy-mm) of day passes. */
 export const useDayPassReport = (month: string, branch: string | null) => {
   const gymId = useSession((s) => s.gymId);

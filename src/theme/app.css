@@ -1652,3 +1652,21 @@ html.lang-my .auth-form .form-group ion-input, html.lang-my ion-input.input-fill
 .owed-note p { margin: 0; font-weight: 600; }
 .owed-report p { margin-top: 6px; }
 .owed-row ion-button { margin-inline-start: 8px; }
+
+/* ---------- Birthdays and milestones ---------- */
+.birthday-picker { gap: 12px; align-items: flex-start; }
+.birthday-picker ion-select { flex: 1; min-width: 0; }
+.celebrate-row.today h3 { font-weight: 800; }
+.celebrate-what { font-weight: 600; }
+.celebrate-done { display: flex; align-items: center; gap: 6px; color: var(--text-success) !important; margin-top: 4px !important; }
+.celebrate-row ion-button { margin-inline-start: 8px; }
+.greet-gift { font-weight: 600; }
+.birthday-card { display: flex; gap: 14px; align-items: center; }
+.birthday-card ion-icon { font-size: 34px; color: var(--text-primary); flex-shrink: 0; }
+.birthday-card h3 { margin: 0 0 4px; font-size: var(--fs-h3); }
+.birthday-card p { margin: 0; color: var(--ion-color-medium); }
+.milestone-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.milestone-badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-weight: 700;
+  font-size: var(--fs-caption); background: color-mix(in srgb, var(--text-primary) 14%, transparent); color: var(--text-primary);
+}

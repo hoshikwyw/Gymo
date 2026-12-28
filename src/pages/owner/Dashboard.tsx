@@ -20,14 +20,14 @@ import { ErrorState, LoadingState } from '../../components/Mascot';
 import ReminderModal from '../../components/ReminderModal';
 import StatusBadge from '../../components/StatusBadge';
 import { IconTile, Money, StatTile, type Tone } from '../../components/Tiles';
-import { useCheckIns, useGym, useGymUsers, useMe, useMembers, usePayments, useReminders } from '../../data/queries';
+import { useCelebrations, useCheckIns, useGym, useGymUsers, useMe, useMembers, usePayments, useReminders } from '../../data/queries';
 import type { User } from '../../data/types';
 import { lastReminder, reminderLine } from '../../lib/reminder';
 import { daysLeft, formatMMK, formatWeekdayDate, isPaused, membershipStatus, membershipText, todayKey } from '../../lib/dates';
 import { owingMembers } from '../../lib/owed';
 import { useIsOwner } from '../../store/session';
 import UserAvatar from '../../components/UserAvatar';
-import { ticket, bag, banknote, bell, megaphone, chart, clock, coin, hourglass, memberCard, pauseCircle, receipt, turnstile } from '../../lib/icons';
+import { gift, ticket, bag, banknote, bell, megaphone, chart, clock, coin, hourglass, memberCard, pauseCircle, receipt, turnstile } from '../../lib/icons';
 
 /** How far back an expired member still shows in "Renew soon", so owners can chase them. */
 const RECENTLY_EXPIRED_DAYS = 14;
@@ -64,6 +64,9 @@ export default function Dashboard() {
   const active = members.filter((m) => ['active', 'expiring'].includes(membershipStatus(m.membershipEnd, m.pausedUntil)));
   const expiring = members.filter((m) => membershipStatus(m.membershipEnd, m.pausedUntil) === 'expiring');
   // Ended in the last 90 days and not renewed: the win-back list.
+  // Birthdays and milestones today not greeted yet, for members in view.
+  const { data: celebrations = [] } = useCelebrations();
+  const toCelebrate = celebrations.filter((c) => !c.greetedAt && c.onDate <= todayKey() && members.some((m) => m.id === c.memberId)).length;
   // Members in view who still owe for a membership they paid part of.
   const owing = owingMembers(paymentsQuery.data ?? []).filter((o) => members.some((m) => m.id === o.memberId));
   const lapsedCount = members.filter((m) => !isPaused(m.pausedUntil) && daysLeft(m.membershipEnd) <= -1 && daysLeft(m.membershipEnd) >= -90 && !!m.membershipEnd).length;
@@ -161,6 +164,13 @@ export default function Dashboard() {
               </IonLabel>
             </IonItem>
           )}
+          <IonItem routerLink="/owner/dashboard/celebrate" detail>
+            <IconTile slot="start" icon={gift} tone="purple" />
+            <IonLabel>
+              <h3>{t('celebrate.title')}</h3>
+              <p>{toCelebrate > 0 ? t('celebrate.linkToday', { count: toCelebrate }) : t('celebrate.linkHint')}</p>
+            </IonLabel>
+          </IonItem>
           <IonItem routerLink="/owner/dashboard/winback" detail>
             <IconTile slot="start" icon={megaphone} tone="red" />
             <IonLabel>

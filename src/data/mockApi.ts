@@ -9,10 +9,11 @@ import type { ImportMember } from '../lib/memberImport';
 import { isMyanmarMobile, phoneKey } from '../lib/phone';
 import { cleanTransactionNo, isTransactionNo } from '../lib/transactionNo';
 import { MONTH_OPTIONS } from '../lib/subscription';
+import { daysInMonth, findOccasions } from '../lib/celebrations';
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  Announcement, BodyLog, Branch, BranchInput, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, BranchInput, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -1258,6 +1259,51 @@ export const mockApi = {
       };
     }),
 
+  // ---------- Birthdays and milestones ----------
+  /** The owner sets the free days the desk may give on a birthday (0: no gift). */
+  setBirthdayGift: (gymId: string, days: number) =>
+    write((db): Gym => {
+      if (!Number.isInteger(days) || days < 0 || days > 30) throw new AppError('errors.invalidInput');
+      const gym = must(db.gyms.find((g) => g.id === gymId));
+      gym.birthdayGiftDays = days;
+      return gym;
+    }),
+
+  /** The gym's occasions around today, and who greeted each one already. */
+  listCelebrations: (gymId: string) =>
+    read((db): Celebration[] => findOccasions(
+      db.users.filter((u) => u.gymId === gymId), db.checkIns.filter((c) => c.gymId === gymId), db.payments.filter((p) => p.gymId === gymId),
+    ).map((o) => {
+      const done = db.celebrations?.find((c) => c.memberId === o.memberId && c.kind === o.kind && c.value === o.value);
+      return done ? { ...o, greetedAt: done.createdAt, greetedBy: done.sentBy, channel: done.channel, giftDays: done.giftDays } : o;
+    })),
+
+  /** The desk (`userId`) greets a member for an occasion, once; on a birthday `gift` adds the owner's free days. */
+  celebrate: (memberId: string, input: { kind: OccasionKind; value: number; channel: 'sms' | 'viber' | 'app'; gift?: boolean }, userId: string) =>
+    write((db): CelebrationLog => {
+      const member = must(db.users.find((u) => u.id === memberId && u.role === 'member'));
+      must(db.users.find((u) => u.id === userId && u.gymId === member.gymId && u.role !== 'member'), 'errors.notAllowed');
+      const gym = must(db.gyms.find((g) => g.id === member.gymId));
+      const o = findOccasions([member], db.checkIns, db.payments).find((x) => x.kind === input.kind && x.value === input.value);
+      if (!o) throw new AppError('errors.notOccasion');
+      if (db.celebrations?.some((c) => c.memberId === memberId && c.kind === input.kind && c.value === input.value)) {
+        throw new AppError('errors.alreadyGreeted');
+      }
+      let giftDays = 0;
+      if (input.gift) {
+        if (input.kind !== 'birthday' || !gym.birthdayGiftDays) throw new AppError('errors.invalidInput');
+        giftDays = gym.birthdayGiftDays;
+        const end = member.membershipEnd ? new Date(member.membershipEnd) : new Date();
+        member.membershipEnd = addDays(end > new Date() ? end : new Date(), giftDays).toISOString();
+      }
+      const log: CelebrationLog = {
+        id: id('cb'), gymId: gym.id, memberId, kind: input.kind, value: input.value, onDate: o.onDate, channel: input.channel,
+        giftDays, sentBy: userId, createdAt: new Date().toISOString(),
+      };
+      db.celebrations = [...(db.celebrations ?? []), log];
+      return log;
+    }),
+
   // ---------- Paying in parts ----------
   /** The owner lets the front desk take part payments, or stops it (what is owed can still be paid). */
   setAllowOwing: (gymId: string, allow: boolean) =>
@@ -1449,9 +1495,16 @@ export const mockApi = {
       return fresh.length;
     }),
 
-  updateMember: (memberId: string, patch: Partial<Pick<User, 'name' | 'phone' | 'goal' | 'goalWeightKg' | 'heightCm'>>) =>
+  updateMember: (memberId: string, patch: Partial<Pick<User, 'name' | 'phone' | 'goal' | 'goalWeightKg' | 'heightCm' | 'birthMonth' | 'birthDay'>>) =>
     write((db) => {
       const user = must(db.users.find((u) => u.id === memberId));
+      if ('birthMonth' in patch || 'birthDay' in patch) {
+        const m = patch.birthMonth ?? null;
+        const d = patch.birthDay ?? null;
+        if ((m === null) !== (d === null) || (m !== null && (m < 1 || m > 12 || d! < 1 || d! > daysInMonth(m)))) {
+          throw new AppError('errors.invalidInput');
+        }
+      }
       if (patch.phone && db.users.some((u) => u.id !== memberId && u.gymId === user.gymId && samePhone(u.phone, patch.phone!))) {
         throw new AppError('errors.phoneTaken');
       }

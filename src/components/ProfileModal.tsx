@@ -5,17 +5,21 @@ import { api } from '../data/api';
 import type { User } from '../data/types';
 import { toast, useAction } from '../lib/notify';
 import { isMyanmarMobile, phoneKey } from '../lib/phone';
+import { BirthdayPicker } from './Celebrations';
 
-/** Edits your own name and phone, and for members their height. The phone is also the login. */
+/** Edits your own name and phone, and for members their height and birthday. The phone is also the login. */
 export default function ProfileModal({ me, isOpen, onClose }: { me: User; isOpen: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   const { run, busy } = useAction();
   const [presentAlert] = useIonAlert();
   const isMember = me.role === 'member';
-  const [form, setForm] = useState({ name: '', phone: '', height: '' });
+  const [form, setForm] = useState<{ name: string; phone: string; height: string; month: number | null; day: number | null }>(
+    { name: '', phone: '', height: '', month: null, day: null });
 
   useEffect(() => {
-    if (isOpen) setForm({ name: me.name, phone: me.phone, height: me.heightCm ? String(me.heightCm) : '' });
+    if (isOpen) {
+      setForm({ name: me.name, phone: me.phone, height: me.heightCm ? String(me.heightCm) : '', month: me.birthMonth ?? null, day: me.birthDay ?? null });
+    }
   }, [isOpen, me]);
 
   const submit = () => {
@@ -23,6 +27,7 @@ export default function ProfileModal({ me, isOpen, onClose }: { me: User; isOpen
       toast.warning(t('errors.required'));
       return;
     }
+    if ((form.month === null) !== (form.day === null)) return void toast.warning(t('celebrate.needBoth'));
     if (phoneKey(form.phone) === phoneKey(me.phone)) return void save();
     if (!isMyanmarMobile(form.phone)) {
       toast.warning(t('errors.phoneInvalid'));
@@ -45,7 +50,7 @@ export default function ProfileModal({ me, isOpen, onClose }: { me: User; isOpen
         api.updateMember(me.id, {
           name: form.name.trim(),
           phone: form.phone.trim(),
-          ...(isMember ? { heightCm: Number(form.height) > 0 ? Number(form.height) : undefined } : {}),
+          ...(isMember ? { heightCm: Number(form.height) > 0 ? Number(form.height) : undefined, birthMonth: form.month, birthDay: form.day } : {}),
         }),
       { loading: 'toast.saving', success: 'toast.profileSaved' },
     );
@@ -75,6 +80,13 @@ export default function ProfileModal({ me, isOpen, onClose }: { me: User; isOpen
           {isMember && (
             <IonInput label={t('progress.height')} labelPlacement="stacked" fill="outline" type="number" inputmode="numeric"
               value={form.height} onIonInput={(e) => setForm({ ...form, height: String(e.detail.value ?? '') })} />
+          )}
+          {isMember && (
+            <div>
+              <p className="card-title" style={{ marginBottom: 6 }}>{t('celebrate.birthdayLabel')}</p>
+              <BirthdayPicker month={form.month} day={form.day} onChange={(month, day) => setForm({ ...form, month, day })} />
+              <p className="muted" style={{ margin: '6px 0 0', fontSize: 'var(--fs-caption)' }}>{t('celebrate.birthdayHint')}</p>
+            </div>
           )}
         </div>
       </IonContent>

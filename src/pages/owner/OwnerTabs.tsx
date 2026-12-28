@@ -21,6 +21,7 @@ import WinBack from './WinBack';
 import StaffHours from './StaffHours';
 import DayPasses from './DayPasses';
 import MoneyOwed from './MoneyOwed';
+import Celebrations from './Celebrations';
 import Subscription from './Subscription';
 import Branches from './Branches';
 import { useIsOwner } from '../../store/session';
@@ -48,6 +49,7 @@ export default function OwnerTabs() {
         <Route path="/owner/dashboard/winback" element={<WinBack />} />
         <Route path="/owner/dashboard/passes" element={<DayPasses />} />
         <Route path="/owner/dashboard/owed" element={<MoneyOwed />} />
+        <Route path="/owner/dashboard/celebrate" element={<Celebrations />} />
         <Route path="/owner/dashboard/staff" element={<OwnerOnly><StaffHours /></OwnerOnly>} />
         <Route path="/owner/members" element={<Members />} />
         <Route path="/owner/members/:id" element={<MemberDetail />} />

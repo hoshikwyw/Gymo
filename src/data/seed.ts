@@ -68,6 +68,7 @@ export function createSeed(): Db {
         comeback: { kind: 'days', value: 7, until: todayKey(addDays(now, 20)) },
         dayPasses: [{ name: 'Day pass', visits: 1, days: 1, price: 5000 }, { name: '10 visits', visits: 10, days: 60, price: 40000 }],
         allowOwing: true,
+        birthdayGiftDays: 7,
         hours: [
           ...Array(5).fill({ open: '05:30', close: '21:30' }),
           { open: '06:00', close: '20:00' },
@@ -104,6 +105,8 @@ export function createSeed(): Db {
       {
         id: 'u_sumyat', gymId: GYM, role: 'member', name: 'Su Myat', phone: '09 960 777 888', createdAt: iso(-20),
         membershipEnd: iso(6), planId: null, planDay: 0, heightCm: 160,
+        // Her birthday is today: the desk sees it under Birthdays and milestones.
+        birthMonth: now.getMonth() + 1, birthDay: now.getDate(),
       },
       {
         id: 'u_naylin', gymId: GYM, role: 'member', name: 'Nay Lin', phone: '09 455 999 000', createdAt: iso(-10),
@@ -114,6 +117,7 @@ export function createSeed(): Db {
       {
         id: 'u_thura', gymId: GYM, role: 'member', name: 'Thura', phone: '09 430 222 111', createdAt: iso(-4),
         membershipEnd: iso(26), planId: 'plan_fullbody', planDay: 0, heightCm: 170,
+        birthMonth: addDays(now, 2).getMonth() + 1, birthDay: addDays(now, 2).getDate(),
       },
       {
         id: 'u_eimon', gymId: GYM, role: 'member', name: 'Ei Mon', phone: '09 795 444 333', createdAt: iso(-10),
@@ -249,6 +253,10 @@ export function createSeed(): Db {
       // Earlier visits (never today), for streaks and the monthly leaderboard.
       ...Object.entries(PAST_VISITS).flatMap(([memberId, days], k) =>
         days.map((d) => ({ id: `ci_${memberId}_${d}`, gymId: GYM, memberId, at: visitAt(d, k) }))),
+      // Ko Htet's visits from before: with them his latest visit (2 days ago) was his 50th.
+      ...Array.from({ length: 50 - PAST_VISITS.u_htet.length }, (_, i) => ({
+        id: `ci_htet_old_${i}`, gymId: GYM, memberId: 'u_htet', at: visitAt(120 + i * 3, 1),
+      })),
     ],
   };
   // Demo only: a small gym's costs, this month and last. Rent comes every month on the 1st.

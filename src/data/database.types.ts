@@ -201,6 +201,68 @@ export type Database = {
           },
         ];
       };
+      celebrations: {
+        Row: {
+          channel: string;
+          created_at: string;
+          gift_days: number;
+          gym_id: string;
+          id: string;
+          kind: string;
+          member_id: string;
+          on_date: string;
+          sent_by: string | null;
+          value: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          channel: string;
+          created_at?: string;
+          gift_days?: number;
+          gym_id: string;
+          id?: string;
+          kind: string;
+          member_id: string;
+          on_date: string;
+          sent_by?: string | null;
+          value: number;
+        };
+        Update: {
+          channel?: string;
+          created_at?: string;
+          gift_days?: number;
+          gym_id?: string;
+          id?: string;
+          kind?: string;
+          member_id?: string;
+          on_date?: string;
+          sent_by?: string | null;
+          value?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "celebrations_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "celebrations_member_id_fkey";
+            columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "celebrations_sent_by_fkey";
+            columns: ["sent_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       check_ins: {
         Row: {
           at: string;
@@ -844,6 +906,7 @@ export type Database = {
         Row: {
           address: string;
           allow_owing: boolean;
+          birthday_gift_days: number;
           comeback_kind: string | null;
           comeback_until: string | null;
           comeback_value: number | null;
@@ -865,6 +928,7 @@ export type Database = {
         Insert: {
           address?: string;
           allow_owing?: boolean;
+          birthday_gift_days?: number;
           comeback_kind?: string | null;
           comeback_until?: string | null;
           comeback_value?: number | null;
@@ -885,6 +949,7 @@ export type Database = {
         Update: {
           address?: string;
           allow_owing?: boolean;
+          birthday_gift_days?: number;
           comeback_kind?: string | null;
           comeback_until?: string | null;
           comeback_value?: number | null;
@@ -1268,6 +1333,8 @@ export type Database = {
       profiles: {
         Row: {
           auth_user_id: string | null;
+          birth_day: number | null;
+          birth_month: number | null;
           branch_id: string | null;
           created_at: string;
           goal: string | null;
@@ -1290,6 +1357,8 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           auth_user_id?: string | null;
+          birth_day?: number | null;
+          birth_month?: number | null;
           branch_id?: string | null;
           created_at?: string;
           goal?: string | null;
@@ -1311,6 +1380,8 @@ export type Database = {
         };
         Update: {
           auth_user_id?: string | null;
+          birth_day?: number | null;
+          birth_month?: number | null;
           branch_id?: string | null;
           created_at?: string;
           goal?: string | null;
@@ -2303,6 +2374,8 @@ export type Database = {
         Args: { staff_name: string; staff_phone: string };
         Returns: {
           auth_user_id: string | null;
+          birth_day: number | null;
+          birth_month: number | null;
           branch_id: string | null;
           created_at: string;
           goal: string | null;
@@ -2334,6 +2407,7 @@ export type Database = {
         Returns: {
           address: string;
           allow_owing: boolean;
+          birthday_gift_days: number;
           comeback_kind: string | null;
           comeback_until: string | null;
           comeback_value: number | null;
@@ -2397,6 +2471,7 @@ export type Database = {
         Returns: {
           address: string;
           allow_owing: boolean;
+          birthday_gift_days: number;
           comeback_kind: string | null;
           comeback_until: string | null;
           comeback_value: number | null;
@@ -2466,6 +2541,8 @@ export type Database = {
         Args: { at_branch?: string; request_id: string };
         Returns: {
           auth_user_id: string | null;
+          birth_day: number | null;
+          birth_month: number | null;
           branch_id: string | null;
           created_at: string;
           goal: string | null;
@@ -2522,6 +2599,27 @@ export type Database = {
       cancel_renewal: { Args: { request_id: string }; Returns: string };
       cancel_subscription_payment: { Args: { payment_id: string }; Returns: string };
       cash_drawer: { Args: { at_branch?: string }; Returns: Json };
+      celebrate: {
+        Args: { channel: string; gift?: boolean; kind: string; member_id: string; value: number };
+        Returns: {
+          channel: string;
+          created_at: string;
+          gift_days: number;
+          gym_id: string;
+          id: string;
+          kind: string;
+          member_id: string;
+          on_date: string;
+          sent_by: string | null;
+          value: number;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "celebrations";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       check_in: {
         Args: { code: string };
         Returns: {
@@ -2629,6 +2727,8 @@ export type Database = {
         Args: { gym_name: string; owner_name: string; owner_phone: string };
         Returns: {
           auth_user_id: string | null;
+          birth_day: number | null;
+          birth_month: number | null;
           branch_id: string | null;
           created_at: string;
           goal: string | null;
@@ -2662,6 +2762,8 @@ export type Database = {
         Args: { completed: string[]; weights?: Json };
         Returns: {
           auth_user_id: string | null;
+          birth_day: number | null;
+          birth_month: number | null;
           branch_id: string | null;
           created_at: string;
           goal: string | null;
@@ -2710,6 +2812,8 @@ export type Database = {
         Args: { code: string; member_name: string; member_phone: string; ref?: string };
         Returns: {
           auth_user_id: string | null;
+          birth_day: number | null;
+          birth_month: number | null;
           branch_id: string | null;
           created_at: string;
           goal: string | null;
@@ -2735,6 +2839,19 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      list_celebrations: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          channel: string;
+          gift_days: number;
+          greeted_at: string;
+          greeted_by: string;
+          kind: string;
+          member_id: string;
+          on_date: string;
+          value: number;
+        }[];
       };
       list_gym_people: {
         Args: Record<PropertyKey, never>;
@@ -2817,6 +2934,8 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: {
           auth_user_id: string | null;
+          birth_day: number | null;
+          birth_month: number | null;
           branch_id: string | null;
           created_at: string;
           goal: string | null;
@@ -2847,6 +2966,8 @@ export type Database = {
         Args: { days: number; member_id: string; reason?: string };
         Returns: {
           auth_user_id: string | null;
+          birth_day: number | null;
+          birth_month: number | null;
           branch_id: string | null;
           created_at: string;
           goal: string | null;
@@ -2945,6 +3066,8 @@ export type Database = {
         };
         Returns: {
           auth_user_id: string | null;
+          birth_day: number | null;
+          birth_month: number | null;
           branch_id: string | null;
           created_at: string;
           goal: string | null;
@@ -3059,6 +3182,8 @@ export type Database = {
         Args: { member_id: string };
         Returns: {
           auth_user_id: string | null;
+          birth_day: number | null;
+          birth_month: number | null;
           branch_id: string | null;
           created_at: string;
           goal: string | null;
@@ -3184,6 +3309,37 @@ export type Database = {
         Returns: {
           address: string;
           allow_owing: boolean;
+          birthday_gift_days: number;
+          comeback_kind: string | null;
+          comeback_until: string | null;
+          comeback_value: number | null;
+          created_at: string;
+          day_pass_options: NonNullable<Json>;
+          hours: Json | null;
+          id: string;
+          join_code: string;
+          name: string;
+          on_trial: boolean;
+          paid_until: string;
+          phone: string;
+          plan: string;
+          pricing: NonNullable<Json>;
+          referral_days: number;
+          timezone: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "gyms";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      set_birthday_gift: {
+        Args: { days: number };
+        Returns: {
+          address: string;
+          allow_owing: boolean;
+          birthday_gift_days: number;
           comeback_kind: string | null;
           comeback_until: string | null;
           comeback_value: number | null;
@@ -3213,6 +3369,7 @@ export type Database = {
         Returns: {
           address: string;
           allow_owing: boolean;
+          birthday_gift_days: number;
           comeback_kind: string | null;
           comeback_until: string | null;
           comeback_value: number | null;
@@ -3242,6 +3399,7 @@ export type Database = {
         Returns: {
           address: string;
           allow_owing: boolean;
+          birthday_gift_days: number;
           comeback_kind: string | null;
           comeback_until: string | null;
           comeback_value: number | null;
@@ -3271,6 +3429,8 @@ export type Database = {
         Args: { member: string; referrer: string };
         Returns: {
           auth_user_id: string | null;
+          birth_day: number | null;
+          birth_month: number | null;
           branch_id: string | null;
           created_at: string;
           goal: string | null;
@@ -3348,6 +3508,8 @@ export type Database = {
         Args: { member_id: string };
         Returns: {
           auth_user_id: string | null;
+          birth_day: number | null;
+          birth_month: number | null;
           branch_id: string | null;
           created_at: string;
           goal: string | null;

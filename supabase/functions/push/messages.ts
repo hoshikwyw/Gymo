@@ -57,6 +57,15 @@ const en: Record<string, Words> = {
     title: 'Membership renewed',
     body: `Your membership now runs until ${formatDay(d.date, l)}.${count(d.owed) > 0 ? ` You still owe ${ks(d.owed, l)}.` : ''}`,
   }),
+  celebration: (d) => {
+    const days = count(d.days);
+    const gift = days > 0 ? ` ${days === 1 ? '1 free day was' : `${days} free days were`} added to your membership as a gift.` : '';
+    if (d.kind === 'visits') return { title: `${count(d.value)} visits!`, body: `You have come to ${text(d.gym, 80)} ${count(d.value)} times. Well done, keep it up!` };
+    if (d.kind === 'anniversary') {
+      return { title: count(d.value) === 1 ? '1 year with us' : `${count(d.value)} years with us`, body: `Thank you for training at ${text(d.gym, 80)}!` };
+    }
+    return { title: 'Happy birthday!', body: `Everyone at ${text(d.gym, 80)} wishes you a happy birthday.${gift}` };
+  },
   owedPaid: (d, l) => ({
     title: 'Payment received',
     body: count(d.left) > 0 ? `${ks(d.amount, l)} received. You still owe ${ks(d.left, l)}.` : `${ks(d.amount, l)} received. You owe nothing now. Thank you!`,
@@ -131,6 +140,12 @@ const my: Record<string, Words> = {
     title: 'သက်တမ်းတိုးပြီးပါပြီ',
     body: `သင့်အသင်းဝင်ခြင်း ${formatDay(d.date, l)} အထိ ရှိပါသည်။${count(d.owed) > 0 ? ` ${ks(d.owed, l)} ပေးရန် ကျန်ပါသေးသည်။` : ''}`,
   }),
+  celebration: (d) => {
+    const gift = count(d.days) > 0 ? ` လက်ဆောင်အဖြစ် သင့်အသင်းဝင်ခြင်းတွင် အခမဲ့ ${count(d.days)} ရက် ထည့်ပေးပြီးပါပြီ။` : '';
+    if (d.kind === 'visits') return { title: `${count(d.value)} ကြိမ် ပြည့်ပါပြီ!`, body: `${text(d.gym, 80)} သို့ ${count(d.value)} ကြိမ် လာရောက်ခဲ့ပြီ။ ဆက်ကြိုးစားပါ။` };
+    if (d.kind === 'anniversary') return { title: `${count(d.value)} နှစ် ပြည့်ပါပြီ`, body: `${text(d.gym, 80)} တွင် လေ့ကျင့်သည့်အတွက် ကျေးဇူးတင်ပါသည်။` };
+    return { title: 'မွေးနေ့ မင်္ဂလာပါ!', body: `${text(d.gym, 80)} မှ အားလုံး မွေးနေ့ ဆုတောင်းပါသည်။${gift}` };
+  },
   owedPaid: (d, l) => ({
     title: 'ငွေ လက်ခံရရှိပါပြီ',
     body: count(d.left) > 0 ? `${ks(d.amount, l)} လက်ခံရရှိပါပြီ။ ${ks(d.left, l)} ပေးရန် ကျန်ပါသေးသည်။` : `${ks(d.amount, l)} လက်ခံရရှိပါပြီ။ ပေးရန် ကျန်ငွေ မရှိတော့ပါ။ ကျေးဇူးတင်ပါသည်။`,
