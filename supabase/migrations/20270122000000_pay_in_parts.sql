@@ -162,7 +162,7 @@ end $$;
 
 -- ---------------------------------------------------------------- the member hears about it
 -- A renewal: the membership's new last day, and what is still owed if part was left. A payment toward
--- what is owed: how much came in and what is left. A training pack (no membership change) as before.
+-- what is owed: how much came in and what is left. A training pack sends nothing, as before.
 create or replace function private.push_payment() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -173,6 +173,7 @@ begin
       jsonb_build_object('amount', new.amount, 'left', private.owed_left(new.pays_off), 'path', '/member/me'));
     return null;
   end if;
+  if new.months is null then return null; end if;
   select (p.membership_end at time zone g.timezone)::date into last_day
   from public.profiles p join public.gyms g on g.id = p.gym_id
   where p.id = new.member_id and p.membership_end is not null;

@@ -1015,10 +1015,10 @@ export type Database = {
           membership_type_id: string | null;
           method: Database["public"]["Enums"]["payment_method"];
           months: number | null;
-          paid_at: string;
-          proof_path: string | null;
           owed: number;
+          paid_at: string;
           pays_off: string | null;
+          proof_path: string | null;
           pt_sessions: number | null;
           request_id: string | null;
           transaction_no: string | null;
@@ -1035,10 +1035,10 @@ export type Database = {
           membership_type_id?: string | null;
           method: Database["public"]["Enums"]["payment_method"];
           months?: number | null;
-          paid_at?: string;
-          proof_path?: string | null;
           owed?: number;
+          paid_at?: string;
           pays_off?: string | null;
+          proof_path?: string | null;
           pt_sessions?: number | null;
           request_id?: string | null;
           transaction_no?: string | null;
@@ -1054,10 +1054,10 @@ export type Database = {
           membership_type_id?: string | null;
           method?: Database["public"]["Enums"]["payment_method"];
           months?: number | null;
-          paid_at?: string;
-          proof_path?: string | null;
           owed?: number;
+          paid_at?: string;
           pays_off?: string | null;
+          proof_path?: string | null;
           pt_sessions?: number | null;
           request_id?: string | null;
           transaction_no?: string | null;
@@ -1096,6 +1096,13 @@ export type Database = {
             columns: ["membership_type_id"];
             isOneToOne: false;
             referencedRelation: "membership_types";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payments_pays_off_fkey";
+            columns: ["pays_off"];
+            isOneToOne: false;
+            referencedRelation: "payments";
             referencedColumns: ["id"];
           },
         ];

@@ -12,6 +12,8 @@ select plan(24);
 create function pg_temp.as_user(n text) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', '30000000-0000-4000-8000-0000000000' || n, 'role', 'authenticated')::text, true)
 $$;
+-- Ma Thiri's phone, so her notifications are queued.
+insert into public.push_devices (token, profile_id, platform) values (repeat('f', 40), '20000000-0000-4000-8000-000000000002', 'android');
 create temp table seen (what text primary key, value integer);
 create temp table sold (id uuid);
 grant all on seen, sold to public;
