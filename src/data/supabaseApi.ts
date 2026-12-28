@@ -12,7 +12,7 @@ import { addDays, todayKey } from '../lib/dates';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  Announcement, BodyLog, Branch, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
   PayTo, PlanId, Reminder, RenewalRequest, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -112,6 +112,12 @@ export const toGym = (r: Row<'gyms'>): Gym => ({
   plan: r.plan as PlanId, onTrial: r.on_trial, paidUntil: r.paid_until, referralDays: r.referral_days,
   comeback: r.comeback_kind && r.comeback_value != null && r.comeback_until
     ? { kind: r.comeback_kind as ComebackOffer['kind'], value: r.comeback_value, until: r.comeback_until } : null,
+  dayPasses: r.day_pass_options as unknown as DayPassOption[],
+});
+const toDayPass = (r: Row<'day_passes'> & { day_pass_visits?: { at: string }[] }): DayPass => ({
+  id: r.id, gymId: r.gym_id, branchId: r.branch_id, saleId: r.sale_id, soldBy: r.sold_by, pass: r.pass, visits: r.visits, price: r.price,
+  name: r.name, phone: r.phone, lastDay: r.last_day, used: r.used, createdAt: r.created_at,
+  lastVisitAt: (r.day_pass_visits ?? []).map((v) => v.at).sort().at(-1) ?? null,
 });
 
 export const toSubscriptionPayment = (r: Row<'subscription_payments'>): SubscriptionPayment => ({
@@ -740,6 +746,38 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
 
     paySalary: async (staffId, month, amount) =>
       toSalaryPayment(await q(sb.rpc('pay_salary', { staff: staffId, month: `${month}-01`, amount }).single())),
+
+    // ---------- Day passes ----------
+    setDayPassOptions: async (_gymId, options) =>
+      toGym(await q(sb.rpc('set_day_pass_options', { options: options as unknown as Json }).single())),
+
+    listDayPasses: async (gymId) => {
+      const since = todayKey(addDays(new Date(), -30));
+      return (await q(sb.from('day_passes').select('*, day_pass_visits(at)').eq('gym_id', gymId).gte('last_day', since)
+        .order('created_at', { ascending: false }))).map(toDayPass);
+    },
+
+    sellDayPass: async (_gymId, _userId, input, desk = {}) => {
+      const r = (await q(sb.rpc('sell_day_pass', {
+        pass: input.pass, name: input.name, phone: input.phone, method: input.method,
+        at_branch: input.branchId ?? undefined, request_id: desk.requestId, happened_at: desk.at,
+      }))) as unknown as Row<'day_passes'>;
+      return toDayPass({ ...r, day_pass_visits: [{ at: r.created_at }] });
+    },
+
+    useDayPass: async (passId, _userId, branchId, desk = {}) => {
+      const r = (await q(sb.rpc('use_day_pass', {
+        pass_id: passId, at_branch: branchId ?? undefined, request_id: desk.requestId, happened_at: desk.at,
+      }))) as unknown as Row<'day_passes'>;
+      return toDayPass(r);
+    },
+
+    dayPassReport: async (_gymId, month, branchId) => {
+      const r = (await q(sb.rpc('day_pass_report', { month: `${month}-01`, branch: branchId ?? undefined }))) as unknown as {
+        sold: number; income: number; visits: number; visitors: number; joined: number; by_pass: { pass: string; sold: number; amount: number }[];
+      };
+      return { sold: r.sold, income: r.income, visits: r.visits, visitors: r.visitors, joined: r.joined, byPass: r.by_pass };
+    },
 
     // ---------- Win back ----------
     setComebackOffer: async (_gymId, offer) =>

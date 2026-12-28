@@ -141,6 +141,18 @@ export const useWinbackReport = (month: string, enabled = true) => {
   return useQuery({ queryKey: ['winbackReport', gymId, month], queryFn: () => api.winbackReport(gymId!, month), enabled: !!gymId && enabled });
 };
 
+/** Day passes that can still be used, and those that ended in the last 30 days. */
+export const useDayPasses = () => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['dayPasses', gymId], queryFn: () => api.listDayPasses(gymId!), enabled: !!gymId });
+};
+
+/** The owner's month (yyyy-mm) of day passes. */
+export const useDayPassReport = (month: string, branch: string | null) => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['dayPassReport', gymId, month, branch], queryFn: () => api.dayPassReport(gymId!, month, branch), enabled: !!gymId });
+};
+
 /** A staff member's shifts that started in a month (yyyy-mm), and the open one, newest first. */
 export const useStaffShifts = (staffId: string | null | undefined, month: string) =>
   useQuery({ queryKey: ['staffShifts', staffId, month], queryFn: () => api.listStaffShifts(staffId!, month), enabled: !!staffId });

@@ -110,6 +110,12 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
   or free days, until a date) that goes in the message and that the desk applies when such a member renews
   (`renew_membership(comeback)`: free days are added there, the payment is marked `comeback`). The owner sees how
   many messaged members renewed within 30 days and what they paid (`winback_report`).
+- Day passes for walk-ins: the owner sets up to four passes (`gyms.day_pass_options`, `set_day_pass_options`: a name,
+  visits, days and price; one visit a day). The front desk sells one to a visitor with their name and, if given, phone
+  (`sell_day_pass`: a shop sale with one line and no product, so it is in the cash drawer, profit and Sold today, and
+  taking the sale back takes the pass back; the sale is the first visit) and ticks off later visits (`use_day_pass`).
+  Both work offline. The owner's report shows passes sold, income, visits and visitors who later became members by
+  phone (`day_pass_report`).
 - Staff attendance and salary: front-desk staff clock in on Home by scanning their branch's check-in QR
   (`clock_in`, one open shift at a time; a shift left open from an earlier day is closed as forgotten and counts
   no hours) and clock out (`clock_out`). The owner sets each person's monthly salary and shift start

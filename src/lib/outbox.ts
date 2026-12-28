@@ -35,7 +35,10 @@ export type DeskAction =
   | { kind: 'ptSession'; memberId: string; packId: string; coach?: string }
   | { kind: 'attendance'; memberId: string; classId: string; date: string; came: boolean | null }
   // A shop sale belongs to no member: memberId is ''. `total` and `items` are for the list on the phone.
-  | { kind: 'sale'; memberId: ''; lines: SaleLine[]; method: PaymentMethod; branchId?: string | null; total: number; items: number };
+  | { kind: 'sale'; memberId: ''; lines: SaleLine[]; method: PaymentMethod; branchId?: string | null; total: number; items: number }
+  // Day passes are for visitors, not members: memberId is ''. `price` is for the list on the phone.
+  | { kind: 'sellPass'; memberId: ''; pass: string; name: string; phone: string; method: PaymentMethod; branchId?: string | null; price: number }
+  | { kind: 'usePass'; memberId: ''; passId: string; name: string; branchId?: string | null };
 
 export interface OutboxItem {
   /** Also the request id the server sees. */
@@ -82,6 +85,8 @@ export function actionText(item: OutboxItem) {
     case 'ptSession': return i18n.t('offline.kind.ptSession');
     case 'attendance': return i18n.t(a.came === null ? 'offline.kind.unmark' : a.came ? 'offline.kind.came' : 'offline.kind.missed');
     case 'sale': return i18n.t('offline.kind.sale', { count: a.items, amount: formatMMK(a.total) });
+    case 'sellPass': return i18n.t('offline.kind.sellPass', { pass: a.pass, name: a.name, amount: formatMMK(a.price) });
+    case 'usePass': return i18n.t('offline.kind.usePass', { name: a.name });
   }
 }
 
@@ -111,6 +116,11 @@ function perform(item: OutboxItem): Promise<unknown> {
       const { gymId, userId } = useSession.getState();
       return api.sell(gymId ?? '', userId ?? '', a.lines, a.method, a.branchId, desk);
     }
+    case 'sellPass': {
+      const { gymId, userId } = useSession.getState();
+      return api.sellDayPass(gymId ?? '', userId ?? '', a, desk);
+    }
+    case 'usePass': return api.useDayPass(a.passId, useSession.getState().userId ?? '', a.branchId, desk);
   }
 }
 

@@ -66,6 +66,7 @@ export function createSeed(): Db {
         address: 'Bahan, Yangon',
         plan: 'starter', onTrial: true, paidUntil: iso(23), referralDays: 7,
         comeback: { kind: 'days', value: 7, until: todayKey(addDays(now, 20)) },
+        dayPasses: [{ name: 'Day pass', visits: 1, days: 1, price: 5000 }, { name: '10 visits', visits: 10, days: 60, price: 40000 }],
         hours: [
           ...Array(5).fill({ open: '05:30', close: '21:30' }),
           { open: '06:00', close: '20:00' },
@@ -340,6 +341,31 @@ export function createSeed(): Db {
     id: pid, gymId: GYM, name, price, stock, lowAt, active: true, createdAt: iso(-60 + i),
   }));
   db.sales = [];
+  // Demo only: day passes for walk-ins, paid by wallet (so the cash drawer stays as it is). Nay Lin came on a
+  // day pass before he joined; Min Thu is on a 10-visit pass and came three times.
+  db.dayPasses = [];
+  db.dayPassVisits = [];
+  const passAt = (daysAgo: number) => {
+    const d = addDays(now, -daysAgo);
+    d.setHours(17, 30, 0, 0);
+    return d.toISOString();
+  };
+  ([
+    ['dp_naylin', 'Day pass', 1, 1, 5000, 'Nay Lin', '09 455 999 000', 14, [14], 'kbzpay'],
+    ['dp_minthu', '10 visits', 10, 60, 40000, 'Min Thu', '09 788 123 456', 6, [6, 4, 2], 'wavepay'],
+    ['dp_aung', 'Day pass', 1, 1, 5000, 'Aung Aung', '', 1, [1], 'kbzpay'],
+  ] as const).forEach(([pid, pass, visits, days, price, name, phone, ago, came, method]) => {
+    const saleId = `sa_${pid}`;
+    db.sales!.push({
+      id: saleId, gymId: GYM, branchId: `br_${GYM}`, soldBy: 'u_hnin', method, total: price, soldAt: passAt(ago),
+      items: [{ productId: null, name: pass, price, qty: 1 }],
+    });
+    db.dayPasses!.push({
+      id: pid, gymId: GYM, branchId: `br_${GYM}`, saleId, soldBy: 'u_hnin', pass, visits, price, name, phone,
+      lastDay: todayKey(addDays(now, -ago + days - 1)), used: came.length, createdAt: passAt(ago), lastVisitAt: passAt(came.at(-1)!),
+    });
+    came.forEach((d) => db.dayPassVisits!.push({ id: `dv_${pid}_${d}`, passId: pid, gymId: GYM, branchId: `br_${GYM}`, at: passAt(d), byId: 'u_hnin' }));
+  });
   db.classBookings = [];
   for (let daysAgo = 1; daysAgo <= 21; daysAgo++) {
     const date = todayKey(addDays(now, -daysAgo));

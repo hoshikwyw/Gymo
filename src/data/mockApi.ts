@@ -6,13 +6,13 @@
 import { addDays, addMonths, daysLeft, isPaused, todayKey } from '../lib/dates';
 import { parseCheckInCode } from '../lib/checkInCode';
 import type { ImportMember } from '../lib/memberImport';
-import { phoneKey } from '../lib/phone';
+import { isMyanmarMobile, phoneKey } from '../lib/phone';
 import { cleanTransactionNo, isTransactionNo } from '../lib/transactionNo';
 import { MONTH_OPTIONS } from '../lib/subscription';
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  Announcement, BodyLog, Branch, BranchInput, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, BranchInput, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -902,6 +902,10 @@ export const mockApi = {
         if (x && x.stock !== null) x.stock += i.qty;
       }
       db.sales = db.sales!.filter((x) => x.id !== saleId);
+      // A day pass is a sale: taking the sale back takes the pass and its visits back.
+      const passIds = new Set((db.dayPasses ?? []).filter((d) => d.saleId === saleId).map((d) => d.id));
+      db.dayPasses = db.dayPasses?.filter((d) => !passIds.has(d.id));
+      db.dayPassVisits = db.dayPassVisits?.filter((v) => !passIds.has(v.passId));
       return saleId;
     }),
 
@@ -1148,6 +1152,103 @@ export const mockApi = {
       const pay: SalaryPayment = { id: id('sp'), gymId: s.gymId, staffId, month, amount, expenseId: e.id, createdAt: now };
       db.salaryPayments = [...(db.salaryPayments ?? []), pay];
       return pay;
+    }),
+
+  // ---------- Day passes ----------
+  /** The owner sets the passes the front desk sells ([] for none). Like set_day_pass_options(). */
+  setDayPassOptions: (gymId: string, options: DayPassOption[]) =>
+    write((db): Gym => {
+      const gym = must(db.gyms.find((g) => g.id === gymId));
+      const ok = (n: number, lo: number, hi: number) => Number.isInteger(n) && n >= lo && n <= hi;
+      const clean = options.map((o) => ({ ...o, name: o.name.trim() }));
+      if (clean.length > 4 || clean.some((o) => !o.name || o.name.length > 40 || !ok(o.visits, 1, 100) || !ok(o.days, 1, 365)
+        || !ok(o.price, 1, 100_000_000) || o.visits > o.days)
+        || new Set(clean.map((o) => o.name.toLowerCase())).size !== clean.length) {
+        throw new AppError('errors.invalidInput');
+      }
+      gym.dayPasses = clean.map(({ name, visits, days, price }) => ({ name, visits, days, price }));
+      return gym;
+    }),
+
+  /** Passes that can still be used, and those that ended in the last 30 days, newest first. */
+  listDayPasses: (gymId: string) =>
+    read((db): DayPass[] => {
+      const since = todayKey(addDays(new Date(), -30));
+      return (db.dayPasses ?? []).filter((d) => d.gymId === gymId && d.lastDay >= since).map((d) => ({
+        ...d,
+        lastVisitAt: (db.dayPassVisits ?? []).filter((v) => v.passId === d.id).map((v) => v.at).sort().at(-1) ?? null,
+      })).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    }),
+
+  /** The front desk sells a pass to a visitor; the sale is the first visit. Like sell_day_pass(). */
+  sellDayPass: (gymId: string, userId: string, input: { pass: string; name: string; phone: string; method: PaymentMethod; branchId?: string | null }, desk: DeskOptions = {}) =>
+    write((db): DayPass => {
+      const me = must(db.users.find((u) => u.id === userId && u.gymId === gymId && u.role !== 'member'), 'errors.notAllowed');
+      const done = desk.requestId && db.dayPasses?.find((x) => x.requestId === desk.requestId);
+      if (done) return done;
+      const opt = db.gyms.find((g) => g.id === gymId)?.dayPasses?.find((o) => o.name === input.pass);
+      if (!opt) throw new AppError('errors.passNotSold');
+      const name = input.name.trim();
+      if (!name || name.length > 60) throw new AppError('errors.invalidInput');
+      const phone = input.phone.trim();
+      if (phone && !isMyanmarMobile(phone)) throw new AppError('errors.invalidPhone');
+      const when = deskTime(desk.at);
+      const branchId = branchFor(db, gymId, input.branchId, me.branchId);
+      const sale: Sale = {
+        id: id('sa'), gymId, branchId, soldBy: me.id, method: input.method, total: opt.price, soldAt: when.toISOString(),
+        items: [{ productId: null, name: opt.name, price: opt.price, qty: 1 }],
+      };
+      db.sales = [...(db.sales ?? []), sale];
+      const pass: DayPass = {
+        id: id('dp'), gymId, branchId, saleId: sale.id, soldBy: me.id, pass: opt.name, visits: opt.visits, price: opt.price, name, phone,
+        lastDay: todayKey(addDays(when, opt.days - 1)), used: 1, createdAt: when.toISOString(), lastVisitAt: when.toISOString(),
+        requestId: desk.requestId,
+      };
+      db.dayPasses = [...(db.dayPasses ?? []), pass];
+      db.dayPassVisits = [...(db.dayPassVisits ?? []), { id: id('dv'), passId: pass.id, gymId, branchId, at: pass.createdAt, byId: me.id }];
+      return pass;
+    }),
+
+  /** A visitor comes back on a pass of several visits: once a day, until it is used up or ends. */
+  useDayPass: (passId: string, userId: string, branchId?: string | null, desk: DeskOptions = {}) =>
+    write((db): DayPass => {
+      const pass = must(db.dayPasses?.find((d) => d.id === passId));
+      const me = must(db.users.find((u) => u.id === userId && u.gymId === pass.gymId && u.role !== 'member'), 'errors.notFound');
+      if (desk.requestId && db.dayPassVisits?.some((v) => v.requestId === desk.requestId)) return pass;
+      const when = deskTime(desk.at);
+      const day = todayKey(when);
+      if (day > pass.lastDay) throw new AppError('errors.passEnded');
+      if (pass.used >= pass.visits) throw new AppError('errors.passUsedUp');
+      if (db.dayPassVisits?.some((v) => v.passId === pass.id && todayKey(new Date(v.at)) === day)) throw new AppError('errors.alreadyCheckedIn');
+      db.dayPassVisits = [...(db.dayPassVisits ?? []), {
+        id: id('dv'), passId: pass.id, gymId: pass.gymId, branchId: branchFor(db, pass.gymId, branchId, me.branchId ?? pass.branchId),
+        at: when.toISOString(), byId: me.id, requestId: desk.requestId,
+      }];
+      pass.used += 1;
+      pass.lastVisitAt = when.toISOString();
+      return pass;
+    }),
+
+  /** The owner's month (yyyy-mm) of day passes. */
+  dayPassReport: (gymId: string, month: string, branchId?: string | null) =>
+    read((db): DayPassReport => {
+      const inBranch = (b: string | null) => !branchId || b === branchId;
+      const sold = (db.dayPasses ?? []).filter((d) => d.gymId === gymId && inBranch(d.branchId) && todayKey(new Date(d.createdAt)).startsWith(month));
+      const byPass = new Map<string, { pass: string; sold: number; amount: number }>();
+      for (const d of sold) {
+        const row = byPass.get(d.pass) ?? { pass: d.pass, sold: 0, amount: 0 };
+        row.sold += 1; row.amount += d.price;
+        byPass.set(d.pass, row);
+      }
+      const joined = new Set(sold.filter((d) => d.phone && db.users.some((u) => u.gymId === gymId && u.role === 'member'
+        && phoneKey(u.phone) === phoneKey(d.phone) && u.createdAt > d.createdAt)).map((d) => phoneKey(d.phone)));
+      return {
+        sold: sold.length, income: sold.reduce((t, d) => t + d.price, 0),
+        visits: (db.dayPassVisits ?? []).filter((v) => v.gymId === gymId && inBranch(v.branchId) && todayKey(new Date(v.at)).startsWith(month)).length,
+        visitors: new Set(sold.map((d) => (d.phone ? phoneKey(d.phone) : d.id))).size,
+        joined: joined.size,
+        byPass: [...byPass.values()].sort((a, b) => b.amount - a.amount || a.pass.localeCompare(b.pass)),
+      };
     }),
 
   // ---------- Win back ----------

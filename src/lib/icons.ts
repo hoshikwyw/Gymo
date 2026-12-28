@@ -40,6 +40,8 @@ export const memberCard = icon(box(2.5, 5, 19, 14, 2) + circle(8, 10.3, 1.9) + l
 /** Money, as a coin with K for Kyat. */
 export const coin = icon(RING + line('M9.6 8v8M15 8l-5.4 4.7M11.4 11.2l3.9 4.8'));
 export const star = icon(line('M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z'));
+/** A ticket with a notch: a day pass. */
+export const ticket = icon(line('M3.5 7.5A1.5 1.5 0 0 1 5 6h14a1.5 1.5 0 0 1 1.5 1.5V10a2 2 0 0 0 0 4v2.5A1.5 1.5 0 0 1 19 18H5a1.5 1.5 0 0 1-1.5-1.5V14a2 2 0 0 0 0-4zM14.5 6v2M14.5 11v2M14.5 16v2'));
 export const receipt = icon(line('M6.5 17V5a2 2 0 0 1 2-2H19a2 2 0 0 0-2 2v13.5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 3 18.5V17h9v1.5a2.5 2.5 0 0 0 2.5 2.5M19 3a2 2 0 0 1 2 2v2h-4M9.5 7.5H14M9.5 10.5H14M9.5 13.5H12'));
 export const lock = icon(box(5, 10.5, 14, 10.5, 2) + line('M8 10.5v-3a4 4 0 0 1 8 0v3M12 15.5v2') + dot(12, 14.8, 1.2));
 export const hourglass = icon(line('M6 3h12M6 21h12M7.5 3v3.5c0 2.7 3 3.7 3 5.5s-3 2.8-3 5.5V21M16.5 3v3.5c0 2.7-3 3.7-3 5.5s3 2.8 3 5.5V21'));

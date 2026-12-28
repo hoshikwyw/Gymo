@@ -373,6 +373,150 @@ export type Database = {
           },
         ];
       };
+      day_pass_visits: {
+        Row: {
+          at: string;
+          branch_id: string | null;
+          by_id: string | null;
+          gym_id: string;
+          id: string;
+          pass_id: string;
+          request_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          at?: string;
+          branch_id?: string | null;
+          by_id?: string | null;
+          gym_id: string;
+          id?: string;
+          pass_id: string;
+          request_id?: string | null;
+        };
+        Update: {
+          at?: string;
+          branch_id?: string | null;
+          by_id?: string | null;
+          gym_id?: string;
+          id?: string;
+          pass_id?: string;
+          request_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "day_pass_visits_branch_id_fkey";
+            columns: ["branch_id"];
+            isOneToOne: false;
+            referencedRelation: "branches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "day_pass_visits_by_id_fkey";
+            columns: ["by_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "day_pass_visits_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "day_pass_visits_pass_id_fkey";
+            columns: ["pass_id"];
+            isOneToOne: false;
+            referencedRelation: "day_passes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      day_passes: {
+        Row: {
+          branch_id: string | null;
+          created_at: string;
+          gym_id: string;
+          id: string;
+          last_day: string;
+          name: string;
+          pass: string;
+          phone: string;
+          phone_key: string | null;
+          price: number;
+          request_id: string | null;
+          sale_id: string;
+          sold_by: string | null;
+          used: number;
+          visits: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          branch_id?: string | null;
+          created_at?: string;
+          gym_id: string;
+          id?: string;
+          last_day: string;
+          name: string;
+          pass: string;
+          phone?: string;
+          phone_key?: never;
+          price: number;
+          request_id?: string | null;
+          sale_id: string;
+          sold_by?: string | null;
+          used?: number;
+          visits: number;
+        };
+        Update: {
+          branch_id?: string | null;
+          created_at?: string;
+          gym_id?: string;
+          id?: string;
+          last_day?: string;
+          name?: string;
+          pass?: string;
+          phone?: string;
+          phone_key?: never;
+          price?: number;
+          request_id?: string | null;
+          sale_id?: string;
+          sold_by?: string | null;
+          used?: number;
+          visits?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "day_passes_branch_id_fkey";
+            columns: ["branch_id"];
+            isOneToOne: false;
+            referencedRelation: "branches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "day_passes_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "day_passes_sale_id_fkey";
+            columns: ["sale_id"];
+            isOneToOne: true;
+            referencedRelation: "sales";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "day_passes_sold_by_fkey";
+            columns: ["sold_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       exercises: {
         Row: {
           created_at: string;
@@ -703,6 +847,7 @@ export type Database = {
           comeback_until: string | null;
           comeback_value: number | null;
           created_at: string;
+          day_pass_options: NonNullable<Json>;
           hours: Json | null;
           id: string;
           join_code: string;
@@ -722,6 +867,7 @@ export type Database = {
           comeback_until?: string | null;
           comeback_value?: number | null;
           created_at?: string;
+          day_pass_options?: NonNullable<Json>;
           hours?: Json | null;
           id?: string;
           join_code: string;
@@ -740,6 +886,7 @@ export type Database = {
           comeback_until?: string | null;
           comeback_value?: number | null;
           created_at?: string;
+          day_pass_options?: NonNullable<Json>;
           hours?: Json | null;
           id?: string;
           join_code?: string;
@@ -2174,6 +2321,7 @@ export type Database = {
           comeback_until: string | null;
           comeback_value: number | null;
           created_at: string;
+          day_pass_options: NonNullable<Json>;
           hours: Json | null;
           id: string;
           join_code: string;
@@ -2235,6 +2383,7 @@ export type Database = {
           comeback_until: string | null;
           comeback_value: number | null;
           created_at: string;
+          day_pass_options: NonNullable<Json>;
           hours: Json | null;
           id: string;
           join_code: string;
@@ -2488,6 +2637,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      day_pass_report: { Args: { branch?: string; month: string }; Returns: Json };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       delete_my_gym: { Args: { check_only?: boolean; confirm_name: string }; Returns: undefined };
       finish_workout: {
@@ -2929,6 +3079,40 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      sell_day_pass: {
+        Args: {
+          at_branch?: string;
+          happened_at?: string;
+          method: Database["public"]["Enums"]["payment_method"];
+          name: string;
+          pass: string;
+          phone: string;
+          request_id?: string;
+        };
+        Returns: {
+          branch_id: string | null;
+          created_at: string;
+          gym_id: string;
+          id: string;
+          last_day: string;
+          name: string;
+          pass: string;
+          phone: string;
+          phone_key: string | null;
+          price: number;
+          request_id: string | null;
+          sale_id: string;
+          sold_by: string | null;
+          used: number;
+          visits: number;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "day_passes";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       sell_pt_pack: {
         Args: {
           allow_repeat?: boolean;
@@ -2970,6 +3154,35 @@ export type Database = {
           comeback_until: string | null;
           comeback_value: number | null;
           created_at: string;
+          day_pass_options: NonNullable<Json>;
+          hours: Json | null;
+          id: string;
+          join_code: string;
+          name: string;
+          on_trial: boolean;
+          paid_until: string;
+          phone: string;
+          plan: string;
+          pricing: NonNullable<Json>;
+          referral_days: number;
+          timezone: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "gyms";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      set_day_pass_options: {
+        Args: { options: Json };
+        Returns: {
+          address: string;
+          comeback_kind: string | null;
+          comeback_until: string | null;
+          comeback_value: number | null;
+          created_at: string;
+          day_pass_options: NonNullable<Json>;
           hours: Json | null;
           id: string;
           join_code: string;
@@ -3111,6 +3324,32 @@ export type Database = {
         SetofOptions: {
           from: "*";
           to: "branches";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      use_day_pass: {
+        Args: { at_branch?: string; happened_at?: string; pass_id: string; request_id?: string };
+        Returns: {
+          branch_id: string | null;
+          created_at: string;
+          gym_id: string;
+          id: string;
+          last_day: string;
+          name: string;
+          pass: string;
+          phone: string;
+          phone_key: string | null;
+          price: number;
+          request_id: string | null;
+          sale_id: string;
+          sold_by: string | null;
+          used: number;
+          visits: number;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "day_passes";
           isOneToOne: true;
           isSetofReturn: false;
         };

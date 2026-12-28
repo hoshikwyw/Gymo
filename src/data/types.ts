@@ -30,6 +30,57 @@ export interface Gym {
   referralDays?: number;
   /** The comeback offer for members whose membership ended; null/missing: none. */
   comeback?: ComebackOffer | null;
+  /** The passes the front desk sells to walk-in visitors (up to 4); empty/missing: none. */
+  dayPasses?: DayPassOption[];
+}
+
+/** A pass for visitors who are not members: "Day pass", 1 visit in 1 day, 5,000 Ks. One visit a day. */
+export interface DayPassOption {
+  name: string;
+  visits: number;
+  days: number;
+  price: number;
+}
+/** A pass sold to a visitor. It is also a shop sale (saleId): taking the sale back takes the pass back. */
+export interface DayPass {
+  id: string;
+  gymId: string;
+  branchId: string | null;
+  saleId: string;
+  soldBy: string | null;
+  /** The pass's name, visits and price as sold. */
+  pass: string;
+  visits: number;
+  price: number;
+  name: string;
+  /** '' when the visitor did not give one. */
+  phone: string;
+  /** The last day it can be used (yyyy-mm-dd). */
+  lastDay: string;
+  used: number;
+  createdAt: string;
+  /** When they last came (the sale is the first visit). */
+  lastVisitAt: string | null;
+  /** Demo only: see DeskOptions. */
+  requestId?: string;
+}
+export interface DayPassVisit {
+  id: string;
+  passId: string;
+  gymId: string;
+  branchId: string | null;
+  at: string;
+  byId: string | null;
+  requestId?: string;
+}
+/** The owner's month of day passes. `joined`: visitors who later became members (same phone). */
+export interface DayPassReport {
+  sold: number;
+  income: number;
+  visits: number;
+  visitors: number;
+  joined: number;
+  byPass: { pass: string; sold: number; amount: number }[];
 }
 
 /** A percent off, an amount off (Ks) or free days, for a lapsed member who renews by `until` (yyyy-mm-dd). */
@@ -763,6 +814,8 @@ export interface Db {
   referralRewards?: ReferralReward[];
   membershipTypes?: MembershipType[];
   staffPay?: StaffPay[];
+  dayPasses?: DayPass[];
+  dayPassVisits?: DayPassVisit[];
   staffShifts?: StaffShift[];
   salaryPayments?: SalaryPayment[];
   recurringExpenses?: RecurringExpense[];
