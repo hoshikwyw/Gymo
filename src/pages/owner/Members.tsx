@@ -145,14 +145,16 @@ export default function Members() {
   );
 }
 
-function AddMemberModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+/** Adds a member; `initial` fills in the name and phone (from an enquiry). */
+export function AddMemberModal({ isOpen, onClose, initial }: { isOpen: boolean; onClose: () => void; initial?: { name: string; phone: string } }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const gymId = useSession((s) => s.gymId)!;
   const { run, busy } = useAction();
   // New members get the branch in view (or the staff member's own) as their home branch.
   const { at } = useBranchView();
-  const [form, setForm] = useState({ name: '', phone: '' });
+  const blank = { name: initial?.name ?? '', phone: initial?.phone ?? '' };
+  const [form, setForm] = useState(blank);
   const [referredBy, setReferredBy] = useState<string | null>(null);
   const { data: gym } = useGym();
   // Errors show under their field, and only after the first Save, not while the owner is still typing.
@@ -166,7 +168,7 @@ function AddMemberModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => v
     : !isMyanmarMobile(form.phone) ? t('errors.phoneInvalid') : undefined;
 
   const close = () => {
-    setForm({ name: '', phone: '' });
+    setForm(blank);
     setReferredBy(null);
     setTried(false);
     onClose();

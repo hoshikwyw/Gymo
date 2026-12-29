@@ -164,6 +164,14 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
   `profiles.avatar` holds `face:<pack>/<character>:#RRGGBB` or `photo:<path in the photos bucket>`; everyone in the gym
   gets it from `list_gym_people()`, so `UserAvatar` shows it on every screen (`src/lib/avatars.ts`). Styles other than
   the default load only when used.
+- Leads and enquiries: the owner and front desk write down people who asked about the gym (walked in, phone call,
+  Facebook, Viber, a friend) with a day to call again, on Home > Enquiries (`leads`, `save_lead`; a member's phone is
+  refused). Call or Viber from the enquiry, then mark it called with the next day, not interested, or open again
+  (`set_lead_status`), or "Add as member", which fills in the new member form. A new member with an enquiry's phone,
+  however they joined, marks it joined (a trigger on `profiles`). The page shows who to call today, who is waiting,
+  and this month's numbers: how many asked, how many joined and from where (`src/lib/leads.ts`). Each morning at 9 the
+  owner and desk get a "Follow up today" notification with the count (`private.queue_lead_followups`, the
+  `gymo-lead-followups` cron). Members never see enquiries.
 - Gym closed days: the owner marks days the gym is closed (a holiday such as Thingyan, a power cut, repairs; up to 31
   days, not overlapping another closure) on Home > Closed days (`gym_closures`, `add_closure`). Members and the front
   desk are told at once. With "Add these days to memberships" (the default), on the first closed day (or at once for

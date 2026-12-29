@@ -152,6 +152,10 @@ const en: Record<string, Words> = {
     title: 'Days added',
     body: `The gym was closed, so ${count(d.days) === 1 ? '1 day was' : `${count(d.days)} days were`} added. Your membership now runs until ${formatDay(d.date, l)}.`,
   }),
+  leadsDue: (d) => ({
+    title: 'Follow up today',
+    body: count(d.count) === 1 ? '1 person who asked about the gym is waiting for your call.' : `${count(d.count)} people who asked about the gym are waiting for your call.`,
+  }),
 };
 
 const my: Record<string, Words> = {
@@ -236,6 +240,10 @@ const my: Record<string, Words> = {
   closureDays: (d, l) => ({
     title: 'ရက်များ ထည့်ပေးပြီး',
     body: `ဂျင်ပိတ်ခဲ့သဖြင့် ${count(d.days)} ရက် ထည့်ပေးပြီးပါပြီ။ သင့်အသင်းဝင်ခြင်း ${formatDay(d.date, l)} အထိ ဖြစ်ပါသည်။`,
+  }),
+  leadsDue: (d) => ({
+    title: 'ယနေ့ ဆက်သွယ်ရန်',
+    body: `ဂျင်အကြောင်း မေးမြန်းခဲ့သူ ${count(d.count)} ဦး သင့်ဖုန်းကို စောင့်နေပါသည်။`,
   }),
 };
 

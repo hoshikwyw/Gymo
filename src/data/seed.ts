@@ -1,6 +1,6 @@
 import { addDays, shiftMonth, todayKey } from '../lib/dates';
 import { rentalUntil } from '../lib/lockers';
-import type { Db, Exercise } from './types';
+import type { Db, Exercise, Lead, LeadSource, LeadStatus } from './types';
 
 const GYM = 'gym_powerhouse';
 const now = new Date();
@@ -270,6 +270,20 @@ export function createSeed(): Db {
       reason: 'Visiting family in Mandalay', resumedOn: null, createdAt: iso(-3),
     }],
     // A power cut that is over (its day already added) and Thingyan, the next water festival.
+    // People who asked about the gym: one to call today, one late, one later, one who said no, and Thura, who joined.
+    leads: (() => {
+      const lead = (id: string, name: string, phone: string, source: LeadSource, note: string, status: LeadStatus, follow: number | null, made: number, extra: Partial<Lead> = {}): Lead => ({
+        id, gymId: GYM, branchId: `br_${GYM}`, name, phone, source, note, status, followUp: follow === null ? null : todayKey(addDays(now, follow)),
+        memberId: null, contactedAt: null, closedAt: null, createdBy: 'u_hnin', createdAt: iso(-made), ...extra,
+      });
+      return [
+        lead('ld_min', 'Ko Min Khant', '09 777 100 200', 'facebook', 'Asked about the student price', 'new', 0, 1),
+        lead('ld_ei', 'Ma Ei Phyu', '09 777 300 400', 'walkin', 'Evenings only, wants a trainer', 'contacted', -1, 4, { contactedAt: iso(-3) }),
+        lead('ld_zaw', 'Zaw Lin', '09 777 500 600', 'friend', 'Friend of Ko Htet', 'new', 3, 0.2),
+        lead('ld_hla', 'Hla Hla', '09 777 700 800', 'phone', 'Too far from home', 'lost', null, 10, { closedAt: iso(-5) }),
+        lead('ld_thura', 'Thura', '09 430 222 111', 'viber', '', 'joined', null, 6, { memberId: 'u_thura', closedAt: iso(-4) }),
+      ];
+    })(),
     closures: [
       {
         id: 'cl_power', gymId: GYM, starts: todayKey(addDays(now, -12)), ends: todayKey(addDays(now, -12)), kind: 'power' as const,

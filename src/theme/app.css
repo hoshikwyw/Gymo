@@ -1748,6 +1748,16 @@ ion-list.flush { margin: 0; }
 .closure-form ion-list.closure-extend { margin: 0; }
 .closure-preview { margin: 0; }
 .closure-row ion-button[slot='end'] { min-width: 44px; min-height: 44px; }
+/* Leads and enquiries */
+.lead-month h3 { margin: 0 0 4px; font-size: var(--fs-h3); }
+.lead-month-line { margin: 0 0 8px; font-weight: 700; font-size: 1.1em; }
+.lead-source { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--ion-color-step-150, rgba(127, 127, 127, 0.2)); }
+.lead-day { margin-top: 10px; }
+.lead-status { padding: 12px 14px; border-radius: var(--r-small); background: rgba(var(--ion-color-primary-rgb), var(--tint)); }
+.lead-status p { margin: 6px 0 0; }
+.lead-status.joined { background: rgba(var(--ion-color-success-rgb), var(--tint)); }
+.lead-status.lost { background: color-mix(in srgb, var(--ion-color-medium) 14%, transparent); }
+.lead-called { padding: 12px 0; }
 .equipment-row.broken h3 { font-weight: 800; }
 .equipment-status { padding: 12px 14px; border-radius: var(--r-small); }
 .equipment-status p { margin: 6px 0 0; }

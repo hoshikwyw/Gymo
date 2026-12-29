@@ -1258,6 +1258,90 @@ export type Database = {
           },
         ];
       };
+      leads: {
+        Row: {
+          branch_id: string | null;
+          closed_at: string | null;
+          contacted_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          follow_up: string | null;
+          gym_id: string;
+          id: string;
+          member_id: string | null;
+          name: string;
+          note: string;
+          phone: string;
+          phone_key: string | null;
+          source: string;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          branch_id?: string | null;
+          closed_at?: string | null;
+          contacted_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          follow_up?: string | null;
+          gym_id?: string;
+          id?: string;
+          member_id?: string | null;
+          name: string;
+          note?: string;
+          phone?: string;
+          phone_key?: never;
+          source?: string;
+          status?: string;
+        };
+        Update: {
+          branch_id?: string | null;
+          closed_at?: string | null;
+          contacted_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          follow_up?: string | null;
+          gym_id?: string;
+          id?: string;
+          member_id?: string | null;
+          name?: string;
+          note?: string;
+          phone?: string;
+          phone_key?: never;
+          source?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "leads_branch_id_fkey";
+            columns: ["branch_id"];
+            isOneToOne: false;
+            referencedRelation: "branches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "leads_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "leads_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "leads_member_id_fkey";
+            columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       locker_rentals: {
         Row: {
           created_at: string;
@@ -3686,6 +3770,7 @@ export type Database = {
       remove_branch: { Args: { branch: string; move_to: string }; Returns: string };
       remove_closure: { Args: { closure_id: string }; Returns: string };
       remove_equipment: { Args: { equipment_id: string }; Returns: string };
+      remove_lead: { Args: { lead_id: string }; Returns: string };
       remove_locker: { Args: { locker_id: string }; Returns: string };
       remove_membership_type: { Args: { type_id: string }; Returns: string };
       remove_staff: { Args: { staff_id: string }; Returns: string };
@@ -4004,6 +4089,40 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      save_lead: {
+        Args: {
+          at_branch?: string;
+          follow_up?: string;
+          lead_id: string;
+          name: string;
+          note?: string;
+          phone?: string;
+          source?: string;
+        };
+        Returns: {
+          branch_id: string | null;
+          closed_at: string | null;
+          contacted_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          follow_up: string | null;
+          gym_id: string;
+          id: string;
+          member_id: string | null;
+          name: string;
+          note: string;
+          phone: string;
+          phone_key: string | null;
+          source: string;
+          status: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "leads";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       sell: {
         Args: {
           at_branch?: string;
@@ -4253,6 +4372,32 @@ export type Database = {
         SetofOptions: {
           from: "*";
           to: "gyms";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      set_lead_status: {
+        Args: { follow_up?: string; lead_id: string; status: string };
+        Returns: {
+          branch_id: string | null;
+          closed_at: string | null;
+          contacted_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          follow_up: string | null;
+          gym_id: string;
+          id: string;
+          member_id: string | null;
+          name: string;
+          note: string;
+          phone: string;
+          phone_key: string | null;
+          source: string;
+          status: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "leads";
           isOneToOne: true;
           isSetofReturn: false;
         };

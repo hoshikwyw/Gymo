@@ -923,6 +923,42 @@ export interface MembershipPause {
   createdAt: string;
 }
 
+/** Where someone who asked about the gym heard of it, or how they asked. */
+export type LeadSource = 'walkin' | 'phone' | 'facebook' | 'viber' | 'friend' | 'other';
+/** New, called (contacted), became a member (joined) or not interested (lost). */
+export type LeadStatus = 'new' | 'contacted' | 'joined' | 'lost';
+
+/** Someone who asked about the gym, for the front desk to follow up. */
+export interface Lead {
+  id: string;
+  gymId: string;
+  branchId: string | null;
+  name: string;
+  phone: string;
+  source: LeadSource;
+  note: string;
+  /** The day to call them next. */
+  followUp: string | null;
+  status: LeadStatus;
+  /** The member they became. */
+  memberId: string | null;
+  contactedAt: string | null;
+  /** When they joined or said no. */
+  closedAt: string | null;
+  createdBy: string | null;
+  createdAt: string;
+}
+
+export interface LeadInput {
+  id?: string;
+  name: string;
+  phone: string;
+  source: LeadSource;
+  note: string;
+  followUp: string | null;
+  branchId?: string | null;
+}
+
 /** Why the gym is closed: a holiday (Thingyan), a power cut, repairs or something else. */
 export type ClosureKind = 'holiday' | 'power' | 'repairs' | 'other';
 
@@ -1028,6 +1064,7 @@ export interface Db {
   equipment?: Equipment[];
   equipmentRepairs?: EquipmentRepair[];
   closures?: GymClosure[];
+  leads?: Lead[];
   notifications?: AppNotification[];
   platformMessages?: PlatformMessage[];
   staffShifts?: StaffShift[];

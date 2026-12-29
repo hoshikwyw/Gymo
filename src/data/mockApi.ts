@@ -17,7 +17,7 @@ import { colorsFor, faceValue, isLibraryFace, type AvatarChoice } from '../lib/a
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  GymPerson, AnnouncementAudience, AppNotification, Role, Announcement, BodyLog, Branch, BranchInput, ClosureKind, Equipment, EquipmentRepair, GymClosure, Family, FamilyPrice, MyFamilyRow, Payment, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  GymPerson, AnnouncementAudience, AppNotification, Role, Announcement, BodyLog, Branch, BranchInput, ClosureKind, Equipment, Lead, LeadInput, LeadSource, LeadStatus, EquipmentRepair, GymClosure, Family, FamilyPrice, MyFamilyRow, Payment, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -44,6 +44,20 @@ function notify(db: Db, people: (string | null | undefined)[], kind: string, dat
     ...users.map((u): AppNotification => ({ id: id('nt'), profileId: u.id, kind, data, sender: senderOf(kind), createdAt })),
   ];
 }
+
+/** Like the database trigger: leads with a new member's phone joined. */
+function leadsJoined(db: Db, members: User[]) {
+  for (const m of members) {
+    if (m.role !== 'member' || !phoneKey(m.phone)) continue;
+    for (const l of db.leads ?? []) {
+      if (l.gymId === m.gymId && l.status !== 'joined' && samePhone(l.phone, m.phone)) {
+        Object.assign(l, { status: 'joined', memberId: m.id, followUp: null, closedAt: new Date().toISOString() });
+      }
+    }
+  }
+}
+
+const LEAD_SOURCES: LeadSource[] = ['walkin', 'phone', 'facebook', 'viber', 'friend', 'other'];
 
 /** Each day from one date key to another, both included. */
 function eachDay(starts: string, ends: string) {
@@ -431,6 +445,7 @@ export const mockApi = {
       };
       referralCodeOf(db, user);
       db.users.push(user);
+      leadsJoined(db, [user]);
       return user;
     }),
 
@@ -1829,6 +1844,7 @@ export const mockApi = {
       };
       referralCodeOf(db, user);
       db.users.push(user);
+      leadsJoined(db, [user]);
       return user;
     }),
 
@@ -1839,11 +1855,13 @@ export const mockApi = {
       const now = new Date().toISOString();
       const noon = (day: string) => new Date(`${day}T12:00:00`).toISOString();
       const fresh = members.filter((m) => !known.has(phoneKey(m.phone)));
-      db.users.push(...fresh.map((m): User => ({
+      const added = fresh.map((m): User => ({
         id: id('u'), gymId, role: 'member', name: m.name, phone: m.phone,
         createdAt: m.joined && noon(m.joined) < now ? noon(m.joined) : now,
         membershipEnd: m.ends && noon(m.ends), planId: null, planDay: 0,
-      })));
+      }));
+      db.users.push(...added);
+      leadsJoined(db, added);
       return fresh.length;
     }),
 
@@ -1899,6 +1917,60 @@ export const mockApi = {
 
   listPauses: (memberId: string) =>
     read((db) => (db.pauses ?? []).filter((p) => p.memberId === memberId).sort((a, b) => b.starts.localeCompare(a.starts))),
+
+  // ---------- Leads and enquiries ----------
+  /** People who asked about the gym: the owner's and front desk's only. */
+  listLeads: (gymId: string) =>
+    read((db): Lead[] => (db.leads ?? []).filter((l) => l.gymId === gymId).sort((a, b) => b.createdAt.localeCompare(a.createdAt))),
+
+  /** The owner or desk adds a lead (no id) or changes one. A member's phone is refused. */
+  saveLead: (gymId: string, input: LeadInput, userId: string) =>
+    write((db): Lead => {
+      const me = must(db.users.find((u) => u.id === userId && u.gymId === gymId && u.role !== 'member'), 'errors.notAllowed');
+      const name = input.name.trim();
+      const phone = input.phone.trim();
+      const note = input.note.trim();
+      if (!name || name.length > 80 || phone.length > 30 || note.length > 200 || !LEAD_SOURCES.includes(input.source)
+        || (input.followUp && (input.followUp < todayKey(addDays(new Date(), -365)) || input.followUp > todayKey(addDays(new Date(), 365))))) {
+        throw new AppError('errors.invalidInput');
+      }
+      if (phoneKey(phone) && db.users.some((u) => u.gymId === gymId && u.role === 'member' && samePhone(u.phone, phone))) {
+        throw new AppError('errors.leadIsMember');
+      }
+      const fields = { name, phone, source: input.source, note, followUp: input.followUp || null };
+      if (input.id) {
+        const l = must(db.leads?.find((x) => x.id === input.id && x.gymId === gymId), 'errors.notAllowed');
+        return Object.assign(l, fields, { branchId: branchFor(db, gymId, input.branchId, l.branchId) });
+      }
+      const l: Lead = {
+        id: id('ld'), gymId, branchId: branchFor(db, gymId, input.branchId, me.role === 'staff' ? me.branchId : null), ...fields,
+        status: 'new', memberId: null, contactedAt: null, closedAt: null, createdBy: userId, createdAt: new Date().toISOString(),
+      };
+      db.leads = [...(db.leads ?? []), l];
+      return l;
+    }),
+
+  /** Contacted (with the next day to follow up), not interested, or back to new. */
+  setLeadStatus: (leadId: string, status: Exclude<LeadStatus, 'joined'>, followUp: string | null, userId: string) =>
+    write((db): Lead => {
+      const l = must(db.leads?.find((x) => x.id === leadId), 'errors.notAllowed');
+      must(db.users.find((u) => u.id === userId && u.gymId === l.gymId && u.role !== 'member'), 'errors.notAllowed');
+      if (!['new', 'contacted', 'lost'].includes(status) || l.status === 'joined') throw new AppError('errors.invalidInput');
+      return Object.assign(l, {
+        status,
+        followUp: status === 'lost' ? null : followUp,
+        contactedAt: status === 'contacted' ? new Date().toISOString() : l.contactedAt,
+        closedAt: status === 'lost' ? new Date().toISOString() : null,
+      });
+    }),
+
+  removeLead: (leadId: string, userId: string) =>
+    write((db) => {
+      const l = must(db.leads?.find((x) => x.id === leadId), 'errors.notAllowed');
+      must(db.users.find((u) => u.id === userId && u.gymId === l.gymId && u.role !== 'member'), 'errors.notAllowed');
+      db.leads = db.leads!.filter((x) => x.id !== leadId);
+      return leadId;
+    }),
 
   // ---------- Closed days ----------
   /**
