@@ -105,11 +105,11 @@ export default function CashDrawer() {
         )}
 
         <div className="month-switch pad">
-          <IonButton fill="outline" aria-label={t('report.prevMonth')} onClick={() => setMonth(shiftMonth(month, -1))}>
+          <IonButton fill="clear" aria-label={t('report.prevMonth')} onClick={() => setMonth(shiftMonth(month, -1))}>
             <IonIcon slot="icon-only" icon={chevronLeft} />
           </IonButton>
           <strong aria-live="polite">{formatMonth(new Date(y, m - 1, 1), lang)}</strong>
-          <IonButton fill="outline" aria-label={t('report.nextMonth')} disabled={month >= thisMonth} onClick={() => setMonth(shiftMonth(month, 1))}>
+          <IonButton fill="clear" aria-label={t('report.nextMonth')} disabled={month >= thisMonth} onClick={() => setMonth(shiftMonth(month, 1))}>
             <IonIcon slot="icon-only" icon={chevronRight} />
           </IonButton>
         </div>

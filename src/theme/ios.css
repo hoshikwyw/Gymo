@@ -615,10 +615,22 @@ html.lang-my .big-number.member-days { font-size: var(--fs-display); }
 .price-row strong { font-variant-numeric: tabular-nums; }
 
 /* Report */
-.month-switch { padding: 0 12px; }
-.month-switch ion-button { width: 44px; margin: 0; --padding-start: 0; --padding-end: 0; }
-/* Ionic draws a white ring on buttons inside a toolbar. */
-.month-switch ion-button::part(native) { border-color: var(--line-strong); background: var(--button-2); }
+/* Month switcher: one rounded pill with the month in the middle and small arrows inside it, so it
+   never looks like the round back button above it. */
+.month-switch {
+  margin: 4px 16px 10px; padding: 4px; min-height: 52px;
+  border-radius: 999px; background: var(--ios-fill); border: 1px solid var(--line-strong);
+}
+.month-switch.pad { margin-inline: 16px; padding: 4px; }
+.month-switch ion-button {
+  width: 44px; height: 44px; margin: 0; --padding-start: 0; --padding-end: 0; --border-radius: 50%;
+  --color: var(--ion-color-primary); font-size: 18px;
+}
+.month-switch ion-button::part(native) { border: 0; background: transparent; box-shadow: none; }
+.month-switch ion-button:not(.button-disabled):active::part(native) { background: var(--button-2); }
+.month-switch ion-button.button-disabled { --color: var(--ios-label-3); opacity: 0.45; }
+.month-switch strong { flex: 1; text-align: center; }
+.month-switch ion-button:not(.button-disabled) ion-icon { color: var(--ion-color-primary); }
 .method-track { height: 10px; border-radius: 999px; background: var(--ios-fill); overflow: hidden; }
 .method-fill { border-radius: 999px; }
 

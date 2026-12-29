@@ -59,11 +59,11 @@ export default function Reports() {
         </IonToolbar>
         <IonToolbar>
           <div className="month-switch">
-            <IonButton fill="outline" aria-label={t('report.prevMonth')} onClick={() => setMonth(shiftMonth(month, -1))}>
+            <IonButton fill="clear" aria-label={t('report.prevMonth')} onClick={() => setMonth(shiftMonth(month, -1))}>
               <IonIcon slot="icon-only" icon={chevronLeft} />
             </IonButton>
             <strong aria-live="polite">{monthName}</strong>
-            <IonButton fill="outline" aria-label={t('report.nextMonth')} disabled={month >= thisMonth} onClick={() => setMonth(shiftMonth(month, 1))}>
+            <IonButton fill="clear" aria-label={t('report.nextMonth')} disabled={month >= thisMonth} onClick={() => setMonth(shiftMonth(month, 1))}>
               <IonIcon slot="icon-only" icon={chevronRight} />
             </IonButton>
           </div>
