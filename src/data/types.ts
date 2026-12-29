@@ -923,6 +923,25 @@ export interface MembershipPause {
   createdAt: string;
 }
 
+/** Why the gym is closed: a holiday (Thingyan), a power cut, repairs or something else. */
+export type ClosureKind = 'holiday' | 'power' | 'repairs' | 'other';
+
+/** Days the gym is closed. With extend, running memberships get those days added. */
+export interface GymClosure {
+  id: string;
+  gymId: string;
+  starts: string;
+  ends: string;
+  kind: ClosureKind;
+  reason: string;
+  extend: boolean;
+  /** When the days were added to memberships (on the first closed day, or at once for past days). */
+  appliedAt: string | null;
+  createdAt: string;
+  /** The days each member got. A member only sees their own. */
+  extensions: { memberId: string; days: number }[];
+}
+
 /** For the owner's export: when each member last came, and how often lately. */
 export interface MemberActivity {
   memberId: string;
@@ -1008,6 +1027,7 @@ export interface Db {
   families?: Family[];
   equipment?: Equipment[];
   equipmentRepairs?: EquipmentRepair[];
+  closures?: GymClosure[];
   notifications?: AppNotification[];
   platformMessages?: PlatformMessage[];
   staffShifts?: StaffShift[];

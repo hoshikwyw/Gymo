@@ -1733,6 +1733,21 @@ ion-list.flush { margin: 0; }
 .out-of-order h3 { margin: 0 0 4px; font-size: var(--fs-h3); }
 .out-of-order p { margin: 0 0 4px; }
 .out-of-order p:not(.muted) { font-weight: 600; }
+/* Gym closed days */
+.closure-card { display: flex; gap: 14px; align-items: flex-start; border: 1px solid color-mix(in srgb, var(--ion-color-primary) 40%, transparent); }
+.closure-card.now { border-color: color-mix(in srgb, var(--text-danger) 40%, transparent); }
+.closure-card ion-icon { font-size: 28px; color: var(--ion-color-primary); flex-shrink: 0; }
+.closure-card.now ion-icon { color: var(--text-danger); }
+.closure-card h3 { margin: 0 0 4px; font-size: var(--fs-h3); }
+.closure-card p { margin: 0 0 4px; }
+.closure-card .closure-days { font-weight: 600; color: var(--text-success); }
+.closure-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.closure-span { margin: 0; font-weight: 600; }
+.closure-span.bad { color: var(--text-danger); }
+.closure-hint { display: block; margin-top: 4px; font-size: var(--fs-small, 14px); }
+.closure-form ion-list.closure-extend { margin: 0; }
+.closure-preview { margin: 0; }
+.closure-row ion-button[slot='end'] { min-width: 44px; min-height: 44px; }
 .equipment-row.broken h3 { font-weight: 800; }
 .equipment-status { padding: 12px 14px; border-radius: var(--r-small); }
 .equipment-status p { margin: 6px 0 0; }

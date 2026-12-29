@@ -17,7 +17,7 @@ import { colorsFor, faceValue, isLibraryFace, type AvatarChoice } from '../lib/a
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  GymPerson, AnnouncementAudience, AppNotification, Role, Announcement, BodyLog, Branch, BranchInput, Equipment, EquipmentRepair, Family, FamilyPrice, MyFamilyRow, Payment, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  GymPerson, AnnouncementAudience, AppNotification, Role, Announcement, BodyLog, Branch, BranchInput, ClosureKind, Equipment, EquipmentRepair, GymClosure, Family, FamilyPrice, MyFamilyRow, Payment, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -43,6 +43,35 @@ function notify(db: Db, people: (string | null | undefined)[], kind: string, dat
     ...(db.notifications ?? []),
     ...users.map((u): AppNotification => ({ id: id('nt'), profileId: u.id, kind, data, sender: senderOf(kind), createdAt })),
   ];
+}
+
+/** Each day from one date key to another, both included. */
+function eachDay(starts: string, ends: string) {
+  const days: string[] = [];
+  for (let d = starts; d <= ends; d = todayKey(addDays(new Date(`${d}T12:00:00`), 1))) days.push(d);
+  return days;
+}
+
+/**
+ * Like private.apply_closure: every member whose membership runs into the closure gets the closed
+ * days up to their end date that were not inside one of their pauses.
+ */
+function applyClosure(db: Db, c: GymClosure) {
+  if (!c.extend || c.appliedAt) return;
+  const days = eachDay(c.starts, c.ends);
+  for (const m of db.users) {
+    if (m.gymId !== c.gymId || m.role !== 'member' || !m.membershipEnd) continue;
+    const endKey = todayKey(new Date(m.membershipEnd));
+    if (endKey < c.starts) continue;
+    const pauses = (db.pauses ?? []).filter((p) => p.memberId === m.id);
+    const count = days.filter((d) => d <= endKey && !pauses.some((p) =>
+      p.starts <= d && d <= (p.resumedOn ? todayKey(addDays(new Date(`${p.resumedOn}T12:00:00`), -1)) : p.ends))).length;
+    if (count === 0) continue;
+    c.extensions.push({ memberId: m.id, days: count });
+    m.membershipEnd = addDays(new Date(m.membershipEnd), count).toISOString();
+    notify(db, [m.id], 'closureDays', { days: count, date: todayKey(new Date(m.membershipEnd)), path: '/member/me' });
+  }
+  c.appliedAt = new Date().toISOString();
 }
 
 /** Whether a person with this role sees an announcement for this audience (the owner sees all). */
@@ -1870,6 +1899,62 @@ export const mockApi = {
 
   listPauses: (memberId: string) =>
     read((db) => (db.pauses ?? []).filter((p) => p.memberId === memberId).sort((a, b) => b.starts.localeCompare(a.starts))),
+
+  // ---------- Closed days ----------
+  /**
+   * The gym's closed days, newest first. Closures whose first day has come get their days added here
+   * (the database does it every hour). A member sees only the days they got.
+   */
+  listClosures: (gymId: string, userId?: string | null) =>
+    write((db): GymClosure[] => {
+      const today = todayKey();
+      for (const c of db.closures ?? []) if (c.gymId === gymId && c.starts <= today) applyClosure(db, c);
+      const me = db.users.find((u) => u.id === userId);
+      return (db.closures ?? []).filter((c) => c.gymId === gymId)
+        .map((c) => (me?.role === 'member' ? { ...c, extensions: c.extensions.filter((e) => e.memberId === me.id) } : c))
+        .sort((a, b) => b.starts.localeCompare(a.starts));
+    }),
+
+  /** The owner marks days the gym is closed and tells everyone. */
+  addClosure: (gymId: string, input: { starts: string; ends: string; kind: ClosureKind; reason: string; extend: boolean }, userId: string) =>
+    write((db): GymClosure => {
+      must(db.users.find((u) => u.id === userId && u.gymId === gymId && u.role === 'owner'), 'errors.notAllowed');
+      const today = todayKey();
+      const reason = input.reason.trim();
+      const span = eachDay(input.starts, input.ends).length;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(input.starts) || !/^\d{4}-\d{2}-\d{2}$/.test(input.ends) || input.ends < input.starts
+        || span > 31 || input.starts < todayKey(addDays(new Date(), -60)) || input.starts > todayKey(addDays(new Date(), 365))
+        || !['holiday', 'power', 'repairs', 'other'].includes(input.kind) || reason.length > 100) {
+        throw new AppError('errors.invalidInput');
+      }
+      if ((db.closures ?? []).some((c) => c.gymId === gymId && c.starts <= input.ends && c.ends >= input.starts)) {
+        throw new AppError('errors.closureOverlap');
+      }
+      const c: GymClosure = {
+        id: id('cl'), gymId, starts: input.starts, ends: input.ends, kind: input.kind, reason, extend: input.extend,
+        appliedAt: null, createdAt: new Date().toISOString(), extensions: [],
+      };
+      db.closures = [...(db.closures ?? []), c];
+      const data = { starts: c.starts, ends: c.ends, kind: c.kind, reason, extend: c.extend };
+      const inGym = db.users.filter((u) => u.gymId === gymId);
+      notify(db, inGym.filter((u) => u.role === 'member').map((u) => u.id), 'gymClosed', { ...data, path: '/member/today' });
+      notify(db, inGym.filter((u) => u.role === 'staff').map((u) => u.id), 'gymClosed', { ...data, path: '/owner/dashboard/closures' });
+      if (c.starts <= today) applyClosure(db, c);
+      return c;
+    }),
+
+  /** The owner removes closed days: the days they gave are taken back. */
+  removeClosure: (closureId: string, userId: string) =>
+    write((db) => {
+      const c = must(db.closures?.find((x) => x.id === closureId), 'errors.notAllowed');
+      must(db.users.find((u) => u.id === userId && u.gymId === c.gymId && u.role === 'owner'), 'errors.notAllowed');
+      for (const e of c.extensions) {
+        const m = db.users.find((u) => u.id === e.memberId);
+        if (m?.membershipEnd) m.membershipEnd = addDays(new Date(m.membershipEnd), -e.days).toISOString();
+      }
+      db.closures = db.closures!.filter((x) => x.id !== closureId);
+      return closureId;
+    }),
 
   /** Gives a member who uses the app a one-time 8-digit code to log in with; they must then choose a new password. */
   /** The owner resets a front-desk staff member's password to a one-time code. */

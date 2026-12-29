@@ -398,6 +398,40 @@ export type Database = {
           },
         ];
       };
+      closure_extensions: {
+        Row: {
+          closure_id: string;
+          days: number;
+          member_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          closure_id: string;
+          days: number;
+          member_id: string;
+        };
+        Update: {
+          closure_id?: string;
+          days?: number;
+          member_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "closure_extensions_closure_id_fkey";
+            columns: ["closure_id"];
+            isOneToOne: false;
+            referencedRelation: "gym_closures";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "closure_extensions_member_id_fkey";
+            columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       comments: {
         Row: {
           author_id: string;
@@ -1013,6 +1047,61 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "gym_classes_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      gym_closures: {
+        Row: {
+          applied_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          ends: string;
+          extend: boolean;
+          gym_id: string;
+          id: string;
+          kind: string;
+          reason: string;
+          starts: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          applied_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          ends: string;
+          extend?: boolean;
+          gym_id?: string;
+          id?: string;
+          kind?: string;
+          reason?: string;
+          starts: string;
+        };
+        Update: {
+          applied_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          ends?: string;
+          extend?: boolean;
+          gym_id?: string;
+          id?: string;
+          kind?: string;
+          reason?: string;
+          starts?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "gym_closures_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "gym_closures_gym_id_fkey";
             columns: ["gym_id"];
             isOneToOne: false;
             referencedRelation: "gyms";
@@ -2797,6 +2886,27 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      add_closure: {
+        Args: { ends: string; extend?: boolean; kind?: string; reason?: string; starts: string };
+        Returns: {
+          applied_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          ends: string;
+          extend: boolean;
+          gym_id: string;
+          id: string;
+          kind: string;
+          reason: string;
+          starts: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "gym_closures";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       add_lockers: { Args: { at_branch?: string; numbers: string[] }; Returns: number };
       add_staff: {
         Args: { staff_name: string; staff_phone: string };
@@ -3574,6 +3684,7 @@ export type Database = {
       };
       reject_renewal: { Args: { reason: string; request_id: string }; Returns: string };
       remove_branch: { Args: { branch: string; move_to: string }; Returns: string };
+      remove_closure: { Args: { closure_id: string }; Returns: string };
       remove_equipment: { Args: { equipment_id: string }; Returns: string };
       remove_locker: { Args: { locker_id: string }; Returns: string };
       remove_membership_type: { Args: { type_id: string }; Returns: string };

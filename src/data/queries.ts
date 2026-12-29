@@ -263,6 +263,13 @@ export const useClassReport = (month: string) => {
 export const usePauses = (memberId?: string) =>
   useQuery({ queryKey: ['pauses', memberId], queryFn: () => api.listPauses(memberId!), enabled: !!memberId });
 
+/** The gym's closed days, newest first. */
+export const useClosures = () => {
+  const gymId = useSession((s) => s.gymId);
+  const userId = useSession((s) => s.userId);
+  return useQuery({ queryKey: ['closures', gymId], queryFn: () => api.listClosures(gymId!, userId), enabled: !!gymId });
+};
+
 /** Members by days at the gym this week, month (default) or year. */
 export const useLeaderboard = (period: LeaderboardPeriod = 'month') => {
   const gymId = useSession((s) => s.gymId);

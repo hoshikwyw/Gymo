@@ -49,6 +49,9 @@ const PAST_WORKOUTS: [string, string, number, number, Record<string, number>][] 
 
 /** Hours of a typical gym day: early morning, lunch, after work. Same pattern as supabase/seed.sql. */
 const VISIT_HOURS = [6, 6, 7, 7, 8, 12, 17, 17, 18, 18, 18, 19, 19, 20];
+/** A day of the next Thingyan (13 to 16 April). */
+const thingyan = (day: number) => `${now.getMonth() < 3 || (now.getMonth() === 3 && now.getDate() < 13) ? now.getFullYear() : now.getFullYear() + 1}-04-${day}`;
+
 const visitAt = (daysAgo: number, k: number) => {
   const d = addDays(now, -daysAgo);
   d.setHours(VISIT_HOURS[(daysAgo * 3 + k) % VISIT_HOURS.length], (daysAgo * 7) % 50, 0, 0);
@@ -266,6 +269,18 @@ export function createSeed(): Db {
       id: 'pz1', memberId: 'u_eimon', starts: todayKey(addDays(now, -3)), ends: todayKey(addDays(now, 10)), days: 14,
       reason: 'Visiting family in Mandalay', resumedOn: null, createdAt: iso(-3),
     }],
+    // A power cut that is over (its day already added) and Thingyan, the next water festival.
+    closures: [
+      {
+        id: 'cl_power', gymId: GYM, starts: todayKey(addDays(now, -12)), ends: todayKey(addDays(now, -12)), kind: 'power' as const,
+        reason: '', extend: true, appliedAt: iso(-12), createdAt: iso(-13),
+        extensions: [{ memberId: 'u_thiri', days: 1 }, { memberId: 'u_htet', days: 1 }],
+      },
+      {
+        id: 'cl_thingyan', gymId: GYM, starts: thingyan(13), ends: thingyan(16), kind: 'holiday' as const,
+        reason: 'Thingyan water festival', extend: true, appliedAt: null, createdAt: iso(-2), extensions: [],
+      },
+    ],
     // Same as supabase/seed.sql.
     reminders: [{ id: 'rm1', memberId: 'u_paing', sentBy: 'u_hnin', channel: 'viber', createdAt: iso(-1) }],
     // Same timetable as supabase/seed.sql.

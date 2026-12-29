@@ -20,16 +20,18 @@ import { ErrorState, LoadingState } from '../../components/Mascot';
 import ReminderModal from '../../components/ReminderModal';
 import StatusBadge from '../../components/StatusBadge';
 import { IconTile, Money, StatTile, type Tone } from '../../components/Tiles';
-import { useCelebrations, useCheckIns, useEquipment, useGym, useGymUsers, useLockerRentals, useLockers, useMe, useMembers, usePayments, useReminders } from '../../data/queries';
+import { useCelebrations, useCheckIns, useClosures, useEquipment, useGym, useGymUsers, useLockerRentals, useLockers, useMe, useMembers, usePayments, useReminders } from '../../data/queries';
 import { lockerViews } from '../../lib/lockers';
 import { activeEquipment, serviceDue } from '../../lib/equipment';
+import { ClosureCard } from '../../components/Closures';
+import { formatRange, isOngoing, nextClosure } from '../../lib/closures';
 import type { User } from '../../data/types';
 import { lastReminder, reminderLine } from '../../lib/reminder';
 import { daysLeft, formatMMK, formatWeekdayDate, isPaused, membershipStatus, membershipText, todayKey } from '../../lib/dates';
 import { owingMembers } from '../../lib/owed';
 import { useIsOwner } from '../../store/session';
 import UserAvatar from '../../components/UserAvatar';
-import { gift, locker, wrench, ticket, bag, banknote, bell, megaphone, chart, clock, coin, hourglass, memberCard, pauseCircle, receipt, turnstile } from '../../lib/icons';
+import { calendarClosed, gift, locker, wrench, ticket, bag, banknote, bell, megaphone, chart, clock, coin, hourglass, memberCard, pauseCircle, receipt, turnstile } from '../../lib/icons';
 
 /** How far back an expired member still shows in "Renew soon", so owners can chase them. */
 const RECENTLY_EXPIRED_DAYS = 14;
@@ -75,6 +77,9 @@ export default function Dashboard() {
   const lockersHere = lockerViews(lockers, lockerRentals).filter((v) => view.inView(v.locker));
   // Machines in view out of order or due a service, for the Equipment row.
   const { data: equipment = [] } = useEquipment();
+  // Closed today or within two weeks, for the Closed days row.
+  const { data: closures = [] } = useClosures();
+  const closure = nextClosure(closures);
   const machines = activeEquipment(equipment).filter(view.inView);
   const brokenCount = machines.filter((e) => e.brokenAt).length;
   const dueCount = machines.filter((e) => !e.brokenAt && serviceDue(e)).length;
@@ -129,6 +134,7 @@ export default function Dashboard() {
         <PushPrompt who="desk" />
         {!isOwner && <StaffClock />}
         {isOwner && <SetupChecklist />}
+        <ClosureCard />
 
         {loading ? (
           <LoadingState />
@@ -176,6 +182,14 @@ export default function Dashboard() {
                 ? [brokenCount > 0 && t('equipment.linkBroken', { count: brokenCount }), dueCount > 0 && t('equipment.linkDue', { count: dueCount })]
                   .filter(Boolean).join(' · ')
                 : t('equipment.linkHint')}</p>
+            </IonLabel>
+          </IonItem>
+          <IonItem routerLink="/owner/dashboard/closures" detail>
+            <IconTile slot="start" icon={calendarClosed} tone={closure ? 'red' : 'orange'} />
+            <IonLabel>
+              <h3>{t('closures.title')}</h3>
+              <p>{closure ? (isOngoing(closure) ? t('closures.linkNow') : t('closures.linkNext', { when: formatRange(closure, i18n.language) }))
+                : t('closures.linkHint')}</p>
             </IonLabel>
           </IonItem>
           <IonItem routerLink="/owner/dashboard/cash" detail>

@@ -13,7 +13,7 @@ import { faceValue } from '../lib/avatars';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  GymPerson, AnnouncementAudience, AppNotification, Announcement, BodyLog, Branch, Equipment, EquipmentRepair, FamilyPrice, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  GymPerson, AnnouncementAudience, AppNotification, Announcement, BodyLog, Branch, ClosureKind, Equipment, EquipmentRepair, GymClosure, FamilyPrice, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
   PayTo, PlanId, Reminder, RenewalRequest, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -124,6 +124,12 @@ export const toGym = (r: Row<'gyms'>): Gym => ({
   lockerPrice: r.locker_price,
   familyPricing: r.family_pricing as unknown as FamilyPrice[],
 });
+const toClosure = (r: Row<'gym_closures'> & { closure_extensions: { member_id: string; days: number }[] }): GymClosure => ({
+  id: r.id, gymId: r.gym_id, starts: r.starts, ends: r.ends, kind: r.kind as ClosureKind, reason: r.reason, extend: r.extend,
+  appliedAt: r.applied_at, createdAt: r.created_at,
+  extensions: r.closure_extensions.map((e) => ({ memberId: e.member_id, days: e.days })),
+});
+
 const toEquipment = (r: Row<'equipment'>): Equipment => ({
   id: r.id, gymId: r.gym_id, branchId: r.branch_id, name: r.name, area: r.area, serviceMonths: r.service_months, lastService: r.last_service,
   brokenAt: r.broken_at, brokenNote: r.broken_note, brokenBy: r.broken_by, fixedAt: r.fixed_at, active: r.active, createdAt: r.created_at,
@@ -1041,6 +1047,15 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
           id: r.id, memberId: r.member_id, starts: r.starts, ends: r.ends, days: r.days, reason: r.reason,
           resumedOn: r.resumed_on, createdAt: r.created_at,
         })),
+
+    listClosures: async (gymId) =>
+      (await q(sb.from('gym_closures').select('*, closure_extensions(member_id, days)').eq('gym_id', gymId).order('starts', { ascending: false })))
+        .map(toClosure),
+
+    addClosure: async (_gymId, input) =>
+      toClosure({ ...(await q(sb.rpc('add_closure', { ...input }).single())) as Row<'gym_closures'>, closure_extensions: [] }),
+
+    removeClosure: async (closureId) => q(sb.rpc('remove_closure', { closure_id: closureId })),
 
     removeMember: async (memberId) => deleted(sb.from('profiles').delete().eq('id', memberId).select('id'), memberId),
 

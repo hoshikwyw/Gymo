@@ -15,6 +15,7 @@ import StatusBadge from '../../components/StatusBadge';
 import { TodayAtGym } from '../../components/Timetable';
 import { BirthdayCard } from '../../components/Celebrations';
 import { OutOfOrderCard } from '../../components/Equipment';
+import { ClosureCard } from '../../components/Closures';
 import { LeaderboardPlaceCard } from '../../components/Leaderboard';
 import { api } from '../../data/api';
 import {
@@ -141,6 +142,7 @@ export default function Today() {
               </div>
             )}
           </div>
+          <ClosureCard member />
           <OutOfOrderCard me={me} />
           <LeaderboardPlaceCard />
 

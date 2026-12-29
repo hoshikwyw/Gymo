@@ -164,6 +164,14 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
   `profiles.avatar` holds `face:<pack>/<character>:#RRGGBB` or `photo:<path in the photos bucket>`; everyone in the gym
   gets it from `list_gym_people()`, so `UserAvatar` shows it on every screen (`src/lib/avatars.ts`). Styles other than
   the default load only when used.
+- Gym closed days: the owner marks days the gym is closed (a holiday such as Thingyan, a power cut, repairs; up to 31
+  days, not overlapping another closure) on Home > Closed days (`gym_closures`, `add_closure`). Members and the front
+  desk are told at once. With "Add these days to memberships" (the default), on the first closed day (or at once for
+  days already here) every member whose membership runs into the closure gets the closed days up to their end date,
+  minus days they had paused anyway (`private.apply_closure`, run by the `gymo-closures` cron every hour; each
+  member's days are kept in `closure_extensions` and they get a "Days added" notification). Removing a closure
+  (`remove_closure`) takes back exactly those days. A closure today or within two weeks shows on the member's Today
+  and on Home (`src/lib/closures.ts`).
 - Staff attendance and salary: front-desk staff clock in on Home by scanning their branch's check-in QR
   (`clock_in`, one open shift at a time; a shift left open from an earlier day is closed as forgotten and counts
   no hours) and clock out (`clock_out`). The owner sets each person's monthly salary and shift start

@@ -50,6 +50,17 @@ const ks = (v: unknown, lang: Lang) => `${count(v).toLocaleString('en-US')} ${la
 
 type Words = (d: Record<string, unknown>, lang: Lang) => { title: string; body: string } | null;
 
+// Closed days: "on 12 Apr 2027" or "from 13 Apr 2027 to 16 Apr 2027", and why (the owner's words, else the kind).
+const EN_KINDS: Record<string, string> = { holiday: 'a holiday', power: 'a power cut', repairs: 'repairs' };
+const MY_KINDS_TEXT: Record<string, string> = { holiday: 'ပိတ်ရက်', power: 'မီးပြတ်', repairs: 'ပြုပြင်' };
+const closedDays = (d: Record<string, unknown>, l: Lang) => d.starts === d.ends
+  ? (l === 'my' ? formatDay(d.starts, l) : `on ${formatDay(d.starts, l)}`)
+  : (l === 'my' ? `${formatDay(d.starts, l)} မှ ${formatDay(d.ends, l)} အထိ` : `from ${formatDay(d.starts, l)} to ${formatDay(d.ends, l)}`);
+const closedWhy = (d: Record<string, unknown>, kinds: Record<string, string>) => {
+  const why = text(d.reason, 80) || kinds[String(d.kind)] || '';
+  return why ? (kinds === EN_KINDS ? ` for ${why}` : ` (${why})`) : '';
+};
+
 const en: Record<string, Words> = {
   announcement: (d) => ({ title: 'New announcement', body: text(d.title) }),
   comment: (d) => ({ title: 'New comment', body: `${text(d.name, 80)} commented on your post.` }),
@@ -133,6 +144,14 @@ const en: Record<string, Words> = {
   }),
   // A message from the Gymo team (the admin app): their own words, in the language they wrote.
   gymoMessage: (d) => ({ title: text(d.title) || 'Gymo', body: text(d.body, 200) || text(d.title) }),
+  gymClosed: (d, l) => ({
+    title: 'Gym closed',
+    body: `The gym is closed ${closedDays(d, l)}${closedWhy(d, EN_KINDS)}.${d.extend ? ' These days will be added to your membership.' : ''}`,
+  }),
+  closureDays: (d, l) => ({
+    title: 'Days added',
+    body: `The gym was closed, so ${count(d.days) === 1 ? '1 day was' : `${count(d.days)} days were`} added. Your membership now runs until ${formatDay(d.date, l)}.`,
+  }),
 };
 
 const my: Record<string, Words> = {
@@ -210,6 +229,14 @@ const my: Record<string, Words> = {
     body: `${text(d.name, 60)} သည် သင့်ဖိတ်ခေါ်မှုဖြင့် ဂျင်သို့ ဝင်လာပါပြီ။ သင့်အသင်းဝင်ခြင်းတွင် အခမဲ့ ${count(d.days)} ရက် ထည့်ပေးပြီးပါပြီ။`,
   }),
   gymoMessage: (d) => ({ title: text(d.title) || 'Gymo', body: text(d.body, 200) || text(d.title) }),
+  gymClosed: (d, l) => ({
+    title: 'ဂျင် ပိတ်ပါမည်',
+    body: `ဂျင်သည် ${closedDays(d, l)} ပိတ်ပါမည်${closedWhy(d, MY_KINDS_TEXT)}။${d.extend ? ' ဤရက်များကို သင့်အသင်းဝင်ခြင်းတွင် ထည့်ပေးပါမည်။' : ''}`,
+  }),
+  closureDays: (d, l) => ({
+    title: 'ရက်များ ထည့်ပေးပြီး',
+    body: `ဂျင်ပိတ်ခဲ့သဖြင့် ${count(d.days)} ရက် ထည့်ပေးပြီးပါပြီ။ သင့်အသင်းဝင်ခြင်း ${formatDay(d.date, l)} အထိ ဖြစ်ပါသည်။`,
+  }),
 };
 
 /** The notification for a queued row, or null for a kind this version doesn't know or has nothing to say. */
