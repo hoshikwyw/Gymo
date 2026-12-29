@@ -15,6 +15,7 @@ import StatusBadge from '../../components/StatusBadge';
 import { TodayAtGym } from '../../components/Timetable';
 import { BirthdayCard } from '../../components/Celebrations';
 import { OutOfOrderCard } from '../../components/Equipment';
+import { LeaderboardPlaceCard } from '../../components/Leaderboard';
 import { api } from '../../data/api';
 import {
   useAnnouncements, useExercises, useGym, useGymPayTo, useMe, useMyCheckIns, usePlan, useWorkoutLogs,
@@ -141,6 +142,7 @@ export default function Today() {
             )}
           </div>
           <OutOfOrderCard me={me} />
+          <LeaderboardPlaceCard />
 
           {/* Ending soon or ended: renew from here, without a trip to the counter. */}
           {(status === 'expiring' || status === 'expired' || status === 'none') && (

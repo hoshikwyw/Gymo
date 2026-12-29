@@ -1669,6 +1669,7 @@ export type Database = {
           goal_weight_kg: number | null;
           gym_id: string;
           height_cm: number | null;
+          hide_from_leaderboard: boolean;
           id: string;
           membership_end: string | null;
           must_change_password: boolean;
@@ -1694,6 +1695,7 @@ export type Database = {
           goal_weight_kg?: number | null;
           gym_id: string;
           height_cm?: number | null;
+          hide_from_leaderboard?: boolean;
           id?: string;
           membership_end?: string | null;
           must_change_password?: boolean;
@@ -1718,6 +1720,7 @@ export type Database = {
           goal_weight_kg?: number | null;
           gym_id?: string;
           height_cm?: number | null;
+          hide_from_leaderboard?: boolean;
           id?: string;
           membership_end?: string | null;
           must_change_password?: boolean;
@@ -2721,6 +2724,7 @@ export type Database = {
           goal_weight_kg: number | null;
           gym_id: string;
           height_cm: number | null;
+          hide_from_leaderboard: boolean;
           id: string;
           membership_end: string | null;
           must_change_password: boolean;
@@ -2893,6 +2897,7 @@ export type Database = {
           goal_weight_kg: number | null;
           gym_id: string;
           height_cm: number | null;
+          hide_from_leaderboard: boolean;
           id: string;
           membership_end: string | null;
           must_change_password: boolean;
@@ -3080,6 +3085,7 @@ export type Database = {
           goal_weight_kg: number | null;
           gym_id: string;
           height_cm: number | null;
+          hide_from_leaderboard: boolean;
           id: string;
           membership_end: string | null;
           must_change_password: boolean;
@@ -3139,6 +3145,7 @@ export type Database = {
           goal_weight_kg: number | null;
           gym_id: string;
           height_cm: number | null;
+          hide_from_leaderboard: boolean;
           id: string;
           membership_end: string | null;
           must_change_password: boolean;
@@ -3167,7 +3174,7 @@ export type Database = {
         }[];
       };
       gym_leaderboard: {
-        Args: Record<PropertyKey, never>;
+        Args: { period?: string };
         Returns: {
           member_id: string;
           name: string;
@@ -3190,6 +3197,7 @@ export type Database = {
           goal_weight_kg: number | null;
           gym_id: string;
           height_cm: number | null;
+          hide_from_leaderboard: boolean;
           id: string;
           membership_end: string | null;
           must_change_password: boolean;
@@ -3346,6 +3354,7 @@ export type Database = {
           goal_weight_kg: number | null;
           gym_id: string;
           height_cm: number | null;
+          hide_from_leaderboard: boolean;
           id: string;
           membership_end: string | null;
           must_change_password: boolean;
@@ -3379,6 +3388,7 @@ export type Database = {
           goal_weight_kg: number | null;
           gym_id: string;
           height_cm: number | null;
+          hide_from_leaderboard: boolean;
           id: string;
           membership_end: string | null;
           must_change_password: boolean;
@@ -3525,6 +3535,7 @@ export type Database = {
           goal_weight_kg: number | null;
           gym_id: string;
           height_cm: number | null;
+          hide_from_leaderboard: boolean;
           id: string;
           membership_end: string | null;
           must_change_password: boolean;
@@ -3699,6 +3710,7 @@ export type Database = {
           goal_weight_kg: number | null;
           gym_id: string;
           height_cm: number | null;
+          hide_from_leaderboard: boolean;
           id: string;
           membership_end: string | null;
           must_change_password: boolean;
@@ -4065,6 +4077,7 @@ export type Database = {
           goal_weight_kg: number | null;
           gym_id: string;
           height_cm: number | null;
+          hide_from_leaderboard: boolean;
           id: string;
           membership_end: string | null;
           must_change_password: boolean;
@@ -4145,6 +4158,7 @@ export type Database = {
           goal_weight_kg: number | null;
           gym_id: string;
           height_cm: number | null;
+          hide_from_leaderboard: boolean;
           id: string;
           membership_end: string | null;
           must_change_password: boolean;

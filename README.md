@@ -150,6 +150,9 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
   in order and a service sets its last service day (`log_repair`). Only the owner enters a cost, saved as a repairs
   expense that day; repairs and their costs are the owner's only (`equipment_repairs`). Home counts machines out of
   order and services due within a week (`src/lib/equipment.ts`).
+- Attendance leaderboard: members by the days they came this week (from Monday), this month or this year; a day counts
+  once however many check-ins (`gym_leaderboard(period)`, `src/lib/leaderboard.ts`). A member sees their place on Today
+  and on the board, and can keep their name off it (`profiles.hide_from_leaderboard`, "Show me on the leaderboard").
 - Staff attendance and salary: front-desk staff clock in on Home by scanning their branch's check-in QR
   (`clock_in`, one open shift at a time; a shift left open from an earlier day is closed as forgotten and counts
   no hours) and clock out (`clock_out`). The owner sets each person's monthly salary and shift start

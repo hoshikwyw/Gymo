@@ -1742,3 +1742,53 @@ ion-list.flush { margin: 0; }
 .equipment-status.ok strong { color: var(--text-success); }
 .equipment-due { margin: 0; font-weight: 700; color: var(--text-warning); }
 .equipment-cost { font-weight: 700; white-space: nowrap; }
+
+/* ---------- Leaderboard page: podium for the top three ---------- */
+.lb-podium {
+  list-style: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px 16px 4px;
+  padding: 0;
+}
+.lb-step {
+  flex: 1;
+  max-width: 120px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 8px 12px;
+  background: var(--gymo-card);
+  border-radius: var(--r-card);
+  text-align: center;
+}
+.lb-step.place1 { padding-top: 22px; padding-bottom: 20px; }
+.lb-step.me { box-shadow: inset 0 0 0 2px var(--ion-color-primary); }
+.lb-step-name {
+  width: 100%;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lb-step-days {
+  font-weight: 600;
+  color: var(--gymo-muted);
+}
+.lb-step .lb-rank { margin-top: 4px; }
+.lb-me p { margin: 0; }
+.lb-place {
+  --background: var(--gymo-card);
+  --padding-start: 16px;
+  --inner-padding-end: 12px;
+  padding: 0;
+  overflow: hidden;
+}
+.lb-place .lb-rank { margin-right: 12px; }
+.card > .lb-list:first-child { margin-top: 0; }
+.lb-setting-title { display: block; font-weight: 600; white-space: normal; }
+.lb-setting-hint { margin: 4px 0 0; font-size: var(--fs-caption); color: var(--gymo-muted); white-space: normal; }

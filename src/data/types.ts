@@ -693,6 +693,8 @@ export interface User {
   birthDay?: number | null;
   /** The family they renew with, if any. */
   familyId?: string | null;
+  /** The member keeps themselves off the attendance leaderboard. */
+  hideFromLeaderboard?: boolean;
 }
 
 export interface Payment {

@@ -1,6 +1,7 @@
 /** React Query hooks over `api`. Screens read data only through these. */
 import { useQuery } from '@tanstack/react-query';
 import { useSession } from '../store/session';
+import type { LeaderboardPeriod } from '../lib/leaderboard';
 import { api } from './api';
 
 export const useMe = () => {
@@ -262,9 +263,10 @@ export const useClassReport = (month: string) => {
 export const usePauses = (memberId?: string) =>
   useQuery({ queryKey: ['pauses', memberId], queryFn: () => api.listPauses(memberId!), enabled: !!memberId });
 
-export const useLeaderboard = () => {
+/** Members by days at the gym this week, month (default) or year. */
+export const useLeaderboard = (period: LeaderboardPeriod = 'month') => {
   const gymId = useSession((s) => s.gymId);
-  return useQuery({ queryKey: ['leaderboard', gymId], queryFn: () => api.leaderboard(gymId!), enabled: !!gymId });
+  return useQuery({ queryKey: ['leaderboard', gymId, period], queryFn: () => api.leaderboard(gymId!, period), enabled: !!gymId });
 };
 
 export const usePlans = () => {

@@ -93,6 +93,7 @@ const toUser = (r: Row<'profiles'>): User => ({
   birthMonth: r.birth_month,
   birthDay: r.birth_day,
   familyId: r.family_id,
+  hideFromLeaderboard: r.hide_from_leaderboard,
   pausedUntil: r.paused_until,
   planId: r.plan_id,
   planDay: r.plan_day,
@@ -981,6 +982,7 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
         ...('goalWeightKg' in patch ? { goal_weight_kg: patch.goalWeightKg ?? null } : {}),
         ...('heightCm' in patch ? { height_cm: patch.heightCm ?? null } : {}),
         ...('birthMonth' in patch ? { birth_month: patch.birthMonth ?? null, birth_day: patch.birthDay ?? null } : {}),
+        ...('hideFromLeaderboard' in patch ? { hide_from_leaderboard: !!patch.hideFromLeaderboard } : {}),
       }).eq('id', memberId).select().single())),
 
     unlinkApp: async (memberId) =>
@@ -1237,8 +1239,8 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
       };
     },
 
-    leaderboard: async () =>
-      (await q(sb.rpc('gym_leaderboard'))).map((r) => ({ memberId: r.member_id, name: r.name, visits: r.visits, rank: r.rank })),
+    leaderboard: async (_gymId, period = 'month') =>
+      (await q(sb.rpc('gym_leaderboard', { period }))).map((r) => ({ memberId: r.member_id, name: r.name, visits: r.visits, rank: r.rank })),
 
     listCheckIns: async (gymId) =>
       (await q(sb.from('check_ins').select('*').eq('gym_id', gymId).order('at', { ascending: false }).limit(1000)))

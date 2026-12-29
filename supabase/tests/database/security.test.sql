@@ -85,9 +85,9 @@ select throws_ok($$select public.owner_check_in('20000000-0000-4000-8000-0000000
   'a member cannot check someone else in');
 select results_eq(
   $$select visits from public.gym_leaderboard() where member_id = '20000000-0000-4000-8000-000000000002'$$,
-  $$select count(*)::int from public.check_ins
+  $$select count(distinct (at at time zone 'Asia/Yangon')::date)::int from public.check_ins
     where date_trunc('month', at at time zone 'Asia/Yangon') = date_trunc('month', now() at time zone 'Asia/Yangon')$$,
-  'the leaderboard counts a member''s visits this month');
+  'the leaderboard counts the days a member came this month');
 select ok((select count(*) >= 2 from public.gym_leaderboard()),
   'a member sees other members on the leaderboard, though not their check-ins');
 select is_empty($$select 1 from public.gym_leaderboard() where member_id = '20000000-0000-4000-8000-000000000001'$$,

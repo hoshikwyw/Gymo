@@ -10,6 +10,7 @@ import { isMyanmarMobile, phoneKey } from '../lib/phone';
 import { cleanTransactionNo, isTransactionNo } from '../lib/transactionNo';
 import { MONTH_OPTIONS } from '../lib/subscription';
 import { daysInMonth, findOccasions } from '../lib/celebrations';
+import { periodStart, type LeaderboardPeriod } from '../lib/leaderboard';
 import { LOCKER_MONTHS, liveRentals, nextDay, rentalUntil } from '../lib/lockers';
 import { AppError } from './errors';
 import { createSeed } from './seed';
@@ -1771,7 +1772,7 @@ export const mockApi = {
       return fresh.length;
     }),
 
-  updateMember: (memberId: string, patch: Partial<Pick<User, 'name' | 'phone' | 'goal' | 'goalWeightKg' | 'heightCm' | 'birthMonth' | 'birthDay'>>) =>
+  updateMember: (memberId: string, patch: Partial<Pick<User, 'name' | 'phone' | 'goal' | 'goalWeightKg' | 'heightCm' | 'birthMonth' | 'birthDay' | 'hideFromLeaderboard'>>) =>
     write((db) => {
       const user = must(db.users.find((u) => u.id === memberId));
       if ('birthMonth' in patch || 'birthDay' in patch) {
@@ -2276,16 +2277,21 @@ export const mockApi = {
       };
     }),
 
-  /** Visits this calendar month per member, most first (the gym_leaderboard() function on Supabase). */
-  leaderboard: (gymId: string) =>
+  /**
+   * Days each member came this week (from Monday), month or year, most first; a day counts once and
+   * members who hide themselves are left out (the gym_leaderboard() function on Supabase).
+   */
+  leaderboard: (gymId: string, period: LeaderboardPeriod = 'month') =>
     read((db): LeaderboardRow[] => {
-      const month = todayKey().slice(0, 7);
-      const visits = new Map<string, number>();
+      const since = periodStart(period);
+      const days = new Map<string, Set<string>>();
       for (const c of db.checkIns) {
-        if (c.memberId && c.gymId === gymId && todayKey(new Date(c.at)).startsWith(month)) visits.set(c.memberId, (visits.get(c.memberId) ?? 0) + 1);
+        const day = todayKey(new Date(c.at));
+        if (c.memberId && c.gymId === gymId && day >= since) days.set(c.memberId, (days.get(c.memberId) ?? new Set()).add(day));
       }
+      const visits = new Map([...days].map(([id, set]) => [id, set.size]));
       const rows = db.users
-        .filter((u) => u.role === 'member' && visits.has(u.id))
+        .filter((u) => u.role === 'member' && visits.has(u.id) && !u.hideFromLeaderboard)
         .map((u) => ({ memberId: u.id, name: u.name, visits: visits.get(u.id)!, rank: 0 }))
         .sort((a, b) => b.visits - a.visits || a.name.localeCompare(b.name));
       rows.forEach((r, i) => (r.rank = i > 0 && rows[i - 1].visits === r.visits ? rows[i - 1].rank : i + 1));
