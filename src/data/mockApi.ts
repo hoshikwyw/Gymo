@@ -14,7 +14,7 @@ import { LOCKER_MONTHS, liveRentals, nextDay, rentalUntil } from '../lib/lockers
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  Announcement, BodyLog, Branch, BranchInput, Family, FamilyPrice, MyFamilyRow, Payment, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, BranchInput, Equipment, EquipmentRepair, Family, FamilyPrice, MyFamilyRow, Payment, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -1529,6 +1529,87 @@ export const mockApi = {
       return db.users.filter((u) => u.familyId === family.id)
         .map((u) => ({ familyName: family.name, name: u.name, payer: u.id === family.payerId, me: u.id === memberId }))
         .sort((a, b) => Number(b.payer) - Number(a.payer) || a.name.localeCompare(b.name));
+    }),
+
+  // ---------- Equipment and repairs ----------
+  /** The gym's machines (taken off ones too: they keep their repairs). */
+  listEquipment: (gymId: string) => read((db): Equipment[] => (db.equipment ?? []).filter((e) => e.gymId === gymId)),
+
+  /** Repairs and services with their cost: the owner's only. */
+  listRepairs: (gymId: string) => read((db): EquipmentRepair[] => (db.equipmentRepairs ?? []).filter((r) => r.gymId === gymId)),
+
+  /** The owner adds a machine (no id) or changes one. A service schedule starts today. */
+  saveEquipment: (gymId: string, input: { id?: string; name: string; area: string; serviceMonths: number | null; branchId?: string | null }) =>
+    write((db): Equipment => {
+      const name = input.name.trim();
+      const area = input.area.trim();
+      if (!name || name.length > 60 || area.length > 40
+        || (input.serviceMonths != null && (!Number.isInteger(input.serviceMonths) || input.serviceMonths < 1 || input.serviceMonths > 24))) {
+        throw new AppError('errors.invalidInput');
+      }
+      const today = todayKey();
+      if (input.id) {
+        const e = must(db.equipment?.find((x) => x.id === input.id && x.gymId === gymId), 'errors.notAllowed');
+        return Object.assign(e, {
+          name, area, serviceMonths: input.serviceMonths, branchId: branchFor(db, gymId, input.branchId, e.branchId),
+          lastService: input.serviceMonths == null ? e.lastService : e.lastService ?? today,
+        });
+      }
+      const e: Equipment = {
+        id: id('eq'), gymId, branchId: branchFor(db, gymId, input.branchId), name, area, serviceMonths: input.serviceMonths,
+        lastService: input.serviceMonths != null ? today : null, brokenAt: null, brokenNote: null, brokenBy: null, fixedAt: null,
+        active: true, createdAt: new Date().toISOString(),
+      };
+      db.equipment = [...(db.equipment ?? []), e];
+      return e;
+    }),
+
+  /** The owner takes a machine away: deleted if it has no repairs, else kept but taken off. */
+  removeEquipment: (equipmentId: string) =>
+    write((db): string => {
+      const e = must(db.equipment?.find((x) => x.id === equipmentId));
+      if ((db.equipmentRepairs ?? []).some((r) => r.equipmentId === equipmentId)) Object.assign(e, { active: false, brokenAt: null, brokenNote: null });
+      else db.equipment = db.equipment?.filter((x) => x.id !== equipmentId);
+      return equipmentId;
+    }),
+
+  /** The desk (`userId`) marks a machine out of order with what is wrong, or changes the note. */
+  reportBroken: (equipmentId: string, note: string, userId: string) =>
+    write((db): Equipment => {
+      const e = must(db.equipment?.find((x) => x.id === equipmentId && x.active));
+      must(db.users.find((u) => u.id === userId && u.gymId === e.gymId && u.role !== 'member'), 'errors.notAllowed');
+      if (note.length > 200) throw new AppError('errors.invalidInput');
+      if (!e.brokenAt) Object.assign(e, { brokenAt: new Date().toISOString(), brokenBy: userId });
+      e.brokenNote = note.trim() || null;
+      return e;
+    }),
+
+  /** A repair (back in order) or service (serviced today) is done; only the owner adds a cost, saved as a repairs expense. */
+  logRepair: (equipmentId: string, input: { kind: 'repair' | 'service'; cost: number; note: string }, userId: string) =>
+    write((db): Equipment => {
+      const e = must(db.equipment?.find((x) => x.id === equipmentId && x.active));
+      const me = must(db.users.find((u) => u.id === userId && u.gymId === e.gymId && u.role !== 'member'), 'errors.notAllowed');
+      if (!Number.isInteger(input.cost) || input.cost < 0 || input.cost > 100_000_000 || input.note.length > 200) throw new AppError('errors.invalidInput');
+      if (input.cost > 0 && me.role !== 'owner') throw new AppError('errors.notAllowed');
+      if (input.kind === 'repair' && !e.brokenAt) throw new AppError('errors.notBroken');
+      const today = todayKey();
+      const note = input.note.trim();
+      let expenseId: string | null = null;
+      if (input.cost > 0) {
+        const ex: Expense = {
+          id: id('ex'), gymId: e.gymId, branchId: e.branchId, category: 'repairs', amount: input.cost, spentOn: today,
+          note: `${e.name}${note ? `: ${note}` : ''}`.slice(0, 200), recurringId: null, createdAt: new Date().toISOString(),
+        };
+        db.expenses = [...(db.expenses ?? []), ex];
+        expenseId = ex.id;
+      }
+      db.equipmentRepairs = [...(db.equipmentRepairs ?? []), {
+        id: id('er'), gymId: e.gymId, equipmentId, kind: input.kind, cost: input.cost, note, problem: input.kind === 'repair' ? e.brokenNote : null,
+        day: today, expenseId, doneBy: userId, createdAt: new Date().toISOString(),
+      }];
+      if (input.kind === 'repair') Object.assign(e, { brokenAt: null, brokenNote: null, brokenBy: null, fixedAt: new Date().toISOString() });
+      else e.lastService = today;
+      return e;
     }),
 
   // ---------- Win back ----------

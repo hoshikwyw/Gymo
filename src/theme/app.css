@@ -1726,3 +1726,19 @@ ion-list.flush { margin: 0; }
 .my-family .family-people { margin: 10px 0; }
 .family-report p { margin-top: 6px; }
 .family-gain { margin: -4px 0 0; font-size: var(--fs-caption); font-weight: 600; color: var(--text-warning); }
+
+/* ---------- Equipment and repairs ---------- */
+.out-of-order { display: flex; gap: 14px; align-items: flex-start; border: 1px solid color-mix(in srgb, var(--text-danger) 35%, transparent); }
+.out-of-order ion-icon { font-size: 28px; color: var(--text-danger); flex-shrink: 0; }
+.out-of-order h3 { margin: 0 0 4px; font-size: var(--fs-h3); }
+.out-of-order p { margin: 0 0 4px; }
+.out-of-order p:not(.muted) { font-weight: 600; }
+.equipment-row.broken h3 { font-weight: 800; }
+.equipment-status { padding: 12px 14px; border-radius: var(--r-small); }
+.equipment-status p { margin: 6px 0 0; }
+.equipment-status.broken { background: color-mix(in srgb, var(--text-danger) 12%, transparent); }
+.equipment-status.broken strong { color: var(--text-danger); }
+.equipment-status.ok { background: color-mix(in srgb, var(--text-success) 12%, transparent); }
+.equipment-status.ok strong { color: var(--text-success); }
+.equipment-due { margin: 0; font-weight: 700; color: var(--text-warning); }
+.equipment-cost { font-weight: 700; white-space: nowrap; }

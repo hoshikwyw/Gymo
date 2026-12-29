@@ -20,15 +20,16 @@ import { ErrorState, LoadingState } from '../../components/Mascot';
 import ReminderModal from '../../components/ReminderModal';
 import StatusBadge from '../../components/StatusBadge';
 import { IconTile, Money, StatTile, type Tone } from '../../components/Tiles';
-import { useCelebrations, useCheckIns, useGym, useGymUsers, useLockerRentals, useLockers, useMe, useMembers, usePayments, useReminders } from '../../data/queries';
+import { useCelebrations, useCheckIns, useEquipment, useGym, useGymUsers, useLockerRentals, useLockers, useMe, useMembers, usePayments, useReminders } from '../../data/queries';
 import { lockerViews } from '../../lib/lockers';
+import { activeEquipment, serviceDue } from '../../lib/equipment';
 import type { User } from '../../data/types';
 import { lastReminder, reminderLine } from '../../lib/reminder';
 import { daysLeft, formatMMK, formatWeekdayDate, isPaused, membershipStatus, membershipText, todayKey } from '../../lib/dates';
 import { owingMembers } from '../../lib/owed';
 import { useIsOwner } from '../../store/session';
 import UserAvatar from '../../components/UserAvatar';
-import { gift, locker, ticket, bag, banknote, bell, megaphone, chart, clock, coin, hourglass, memberCard, pauseCircle, receipt, turnstile } from '../../lib/icons';
+import { gift, locker, wrench, ticket, bag, banknote, bell, megaphone, chart, clock, coin, hourglass, memberCard, pauseCircle, receipt, turnstile } from '../../lib/icons';
 
 /** How far back an expired member still shows in "Renew soon", so owners can chase them. */
 const RECENTLY_EXPIRED_DAYS = 14;
@@ -72,6 +73,11 @@ export default function Dashboard() {
   const { data: lockers = [] } = useLockers();
   const { data: lockerRentals = [] } = useLockerRentals();
   const lockersHere = lockerViews(lockers, lockerRentals).filter((v) => view.inView(v.locker));
+  // Machines in view out of order or due a service, for the Equipment row.
+  const { data: equipment = [] } = useEquipment();
+  const machines = activeEquipment(equipment).filter(view.inView);
+  const brokenCount = machines.filter((e) => e.brokenAt).length;
+  const dueCount = machines.filter((e) => !e.brokenAt && serviceDue(e)).length;
   // Members in view who still owe for a membership they paid part of.
   const owing = owingMembers(paymentsQuery.data ?? []).filter((o) => members.some((m) => m.id === o.memberId));
   const lapsedCount = members.filter((m) => !isPaused(m.pausedUntil) && daysLeft(m.membershipEnd) <= -1 && daysLeft(m.membershipEnd) >= -90 && !!m.membershipEnd).length;
@@ -162,6 +168,16 @@ export default function Dashboard() {
               </IonLabel>
             </IonItem>
           )}
+          <IonItem routerLink="/owner/dashboard/equipment" detail className={brokenCount > 0 ? 'equipment-link broken' : 'equipment-link'}>
+            <IconTile slot="start" icon={wrench} tone={brokenCount > 0 ? 'red' : 'blue'} />
+            <IonLabel>
+              <h3>{t('equipment.title')}</h3>
+              <p>{brokenCount + dueCount > 0
+                ? [brokenCount > 0 && t('equipment.linkBroken', { count: brokenCount }), dueCount > 0 && t('equipment.linkDue', { count: dueCount })]
+                  .filter(Boolean).join(' · ')
+                : t('equipment.linkHint')}</p>
+            </IonLabel>
+          </IonItem>
           <IonItem routerLink="/owner/dashboard/cash" detail>
             <IconTile slot="start" icon={banknote} tone="green" />
             <IonLabel>

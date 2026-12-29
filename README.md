@@ -144,6 +144,12 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
   `family_size`, and everyone ends on the same day, months after the latest end among them that is still ahead, so
   nobody loses days (the window says who gets extra days when their ends differ). Everyone gets the renewed push.
   Members see their family on Me (`my_family`); the report shows family renewals (`src/lib/families.ts`).
+- Equipment and repairs: the owner lists machines by branch and area, with a service every 1 to 24 months if needed
+  (`equipment`, `save_equipment`; `remove_equipment` deletes one never repaired and takes off one that was). The desk
+  marks a machine out of order with what is wrong (`report_broken`) and members see it on Today; a repair puts it back
+  in order and a service sets its last service day (`log_repair`). Only the owner enters a cost, saved as a repairs
+  expense that day; repairs and their costs are the owner's only (`equipment_repairs`). Home counts machines out of
+  order and services due within a week (`src/lib/equipment.ts`).
 - Staff attendance and salary: front-desk staff clock in on Home by scanning their branch's check-in QR
   (`clock_in`, one open shift at a time; a shift left open from an earlier day is closed as forgotten and counts
   no hours) and clock out (`clock_out`). The owner sets each person's monthly salary and shift start

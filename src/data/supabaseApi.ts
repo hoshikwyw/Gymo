@@ -12,7 +12,7 @@ import { addDays, todayKey } from '../lib/dates';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  Announcement, BodyLog, Branch, FamilyPrice, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  Announcement, BodyLog, Branch, Equipment, EquipmentRepair, FamilyPrice, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
   PayTo, PlanId, Reminder, RenewalRequest, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -120,6 +120,10 @@ export const toGym = (r: Row<'gyms'>): Gym => ({
   birthdayGiftDays: r.birthday_gift_days,
   lockerPrice: r.locker_price,
   familyPricing: r.family_pricing as unknown as FamilyPrice[],
+});
+const toEquipment = (r: Row<'equipment'>): Equipment => ({
+  id: r.id, gymId: r.gym_id, branchId: r.branch_id, name: r.name, area: r.area, serviceMonths: r.service_months, lastService: r.last_service,
+  brokenAt: r.broken_at, brokenNote: r.broken_note, brokenBy: r.broken_by, fixedAt: r.fixed_at, active: r.active, createdAt: r.created_at,
 });
 const toLocker = (r: Row<'lockers'>): Locker => ({
   id: r.id, gymId: r.gym_id, branchId: r.branch_id, number: r.number, active: r.active, createdAt: r.created_at,
@@ -887,6 +891,31 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
 
     myFamily: async () =>
       (await q(sb.rpc('my_family'))).map((r) => ({ familyName: r.family_name, name: r.name, payer: r.payer, me: r.me })),
+
+    // ---------- Equipment and repairs ----------
+    listEquipment: async (gymId) => (await q(sb.from('equipment').select('*').eq('gym_id', gymId))).map(toEquipment),
+
+    listRepairs: async (gymId) =>
+      (await q(sb.from('equipment_repairs').select('*').eq('gym_id', gymId).order('day', { ascending: false }))).map((r): EquipmentRepair => ({
+        id: r.id, gymId: r.gym_id, equipmentId: r.equipment_id, kind: r.kind as EquipmentRepair['kind'], cost: r.cost, note: r.note,
+        problem: r.problem, day: r.day, expenseId: r.expense_id, doneBy: r.done_by, createdAt: r.created_at,
+      })),
+
+    saveEquipment: async (_gymId, input) =>
+      toEquipment((await q(sb.rpc('save_equipment', {
+        equipment_id: input.id as string, name: input.name, area: input.area, // null id: a new machine
+        service_months: input.serviceMonths as number, at_branch: input.branchId ?? undefined,
+      }).single())) as Row<'equipment'>),
+
+    removeEquipment: async (equipmentId) => q(sb.rpc('remove_equipment', { equipment_id: equipmentId })),
+
+    reportBroken: async (equipmentId, note) =>
+      toEquipment((await q(sb.rpc('report_broken', { equipment_id: equipmentId, note }).single())) as Row<'equipment'>),
+
+    logRepair: async (equipmentId, input) =>
+      toEquipment((await q(sb.rpc('log_repair', {
+        equipment_id: equipmentId, kind: input.kind, cost: input.cost, note: input.note,
+      }).single())) as Row<'equipment'>),
 
     // ---------- Win back ----------
     setComebackOffer: async (_gymId, offer) =>

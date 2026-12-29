@@ -343,6 +343,19 @@ export function createSeed(): Db {
   db.families = [{ id: 'fa1', gymId: GYM, name: "Nay Lin's family", payerId: 'u_naylin', createdAt: iso(-3) }];
   for (const u of db.users) if (u.id === 'u_naylin' || u.id === 'u_thura') u.familyId = 'fa1';
 
+  // Machines: Treadmill 2 out of order since yesterday, the rowing machine due its service in a few days.
+  const machine = (id: string, name: string, area: string, serviceMonths: number | null, lastServiceDaysAgo?: number) => ({
+    id, gymId: GYM, branchId: branch, name, area, serviceMonths,
+    lastService: lastServiceDaysAgo == null ? null : todayKey(addDays(now, -lastServiceDaysAgo)),
+    brokenAt: null as string | null, brokenNote: null as string | null, brokenBy: null as string | null, fixedAt: null, active: true, createdAt: iso(-120),
+  });
+  db.equipment = [
+    machine('eq1', 'Treadmill 1', 'Cardio', 3, 30), { ...machine('eq2', 'Treadmill 2', 'Cardio', 3, 30),
+      brokenAt: iso(-1), brokenNote: 'Belt slips at high speed', brokenBy: 'u_hnin' },
+    machine('eq3', 'Rowing machine', 'Cardio', 6, 178), machine('eq4', 'Leg press', 'Weights', null),
+    machine('eq5', 'Cable crossover', 'Weights', 12, 100), machine('eq6', 'Smith machine', 'Weights', null),
+  ];
+
   db.cashCloses = [
     {
       id: 'cc_1', gymId: GYM, branchId: `br_${GYM}`, closedBy: 'u_hnin', openedAt: evening(2, 6), closedAt: evening(2), opening: 0,

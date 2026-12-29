@@ -42,6 +42,42 @@ export interface Gym {
   familyPricing?: FamilyPrice[];
 }
 
+/** A machine at a branch. Out of order while brokenAt is set; serviced every serviceMonths, if set. */
+export interface Equipment {
+  id: string;
+  gymId: string;
+  branchId: string | null;
+  name: string;
+  /** Like "Cardio" or "Weights"; '' when none. */
+  area: string;
+  serviceMonths: number | null;
+  /** yyyy-mm-dd */
+  lastService: string | null;
+  brokenAt: string | null;
+  brokenNote: string | null;
+  brokenBy: string | null;
+  fixedAt: string | null;
+  /** False: taken off by the owner (kept for its repairs). */
+  active: boolean;
+  createdAt: string;
+}
+/** A repair or service done. Owner only: it has the cost (a repairs expense when more than 0). */
+export interface EquipmentRepair {
+  id: string;
+  gymId: string;
+  equipmentId: string;
+  kind: 'repair' | 'service';
+  cost: number;
+  note: string;
+  /** What was wrong (a repair of a machine out of order). */
+  problem: string | null;
+  /** yyyy-mm-dd */
+  day: string;
+  expenseId: string | null;
+  doneBy: string | null;
+  createdAt: string;
+}
+
 /** "2 people · 1 month · 90,000 Ks". */
 export interface FamilyPrice {
   people: number;
@@ -921,6 +957,8 @@ export interface Db {
   lockers?: Locker[];
   lockerRentals?: LockerRental[];
   families?: Family[];
+  equipment?: Equipment[];
+  equipmentRepairs?: EquipmentRepair[];
   staffShifts?: StaffShift[];
   salaryPayments?: SalaryPayment[];
   recurringExpenses?: RecurringExpense[];

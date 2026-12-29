@@ -579,6 +579,149 @@ export type Database = {
           },
         ];
       };
+      equipment: {
+        Row: {
+          active: boolean;
+          area: string;
+          branch_id: string;
+          broken_at: string | null;
+          broken_by: string | null;
+          broken_note: string | null;
+          created_at: string;
+          fixed_at: string | null;
+          gym_id: string;
+          id: string;
+          last_service: string | null;
+          name: string;
+          service_months: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          area?: string;
+          branch_id: string;
+          broken_at?: string | null;
+          broken_by?: string | null;
+          broken_note?: string | null;
+          created_at?: string;
+          fixed_at?: string | null;
+          gym_id: string;
+          id?: string;
+          last_service?: string | null;
+          name: string;
+          service_months?: number | null;
+        };
+        Update: {
+          active?: boolean;
+          area?: string;
+          branch_id?: string;
+          broken_at?: string | null;
+          broken_by?: string | null;
+          broken_note?: string | null;
+          created_at?: string;
+          fixed_at?: string | null;
+          gym_id?: string;
+          id?: string;
+          last_service?: string | null;
+          name?: string;
+          service_months?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "equipment_branch_id_fkey";
+            columns: ["branch_id"];
+            isOneToOne: false;
+            referencedRelation: "branches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "equipment_broken_by_fkey";
+            columns: ["broken_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "equipment_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      equipment_repairs: {
+        Row: {
+          cost: number;
+          created_at: string;
+          day: string;
+          done_by: string | null;
+          equipment_id: string;
+          expense_id: string | null;
+          gym_id: string;
+          id: string;
+          kind: string;
+          note: string;
+          problem: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          cost?: number;
+          created_at?: string;
+          day: string;
+          done_by?: string | null;
+          equipment_id: string;
+          expense_id?: string | null;
+          gym_id: string;
+          id?: string;
+          kind: string;
+          note?: string;
+          problem?: string | null;
+        };
+        Update: {
+          cost?: number;
+          created_at?: string;
+          day?: string;
+          done_by?: string | null;
+          equipment_id?: string;
+          expense_id?: string | null;
+          gym_id?: string;
+          id?: string;
+          kind?: string;
+          note?: string;
+          problem?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "equipment_repairs_done_by_fkey";
+            columns: ["done_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "equipment_repairs_equipment_id_fkey";
+            columns: ["equipment_id"];
+            isOneToOne: false;
+            referencedRelation: "equipment";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "equipment_repairs_expense_id_fkey";
+            columns: ["expense_id"];
+            isOneToOne: false;
+            referencedRelation: "expenses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "equipment_repairs_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       exercises: {
         Row: {
           created_at: string;
@@ -3106,6 +3249,30 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      log_repair: {
+        Args: { cost?: number; equipment_id: string; kind: string; note?: string };
+        Returns: {
+          active: boolean;
+          area: string;
+          branch_id: string;
+          broken_at: string | null;
+          broken_by: string | null;
+          broken_note: string | null;
+          created_at: string;
+          fixed_at: string | null;
+          gym_id: string;
+          id: string;
+          last_service: string | null;
+          name: string;
+          service_months: number | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "equipment";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       log_winback: { Args: { channel: string; member_ids: string[] }; Returns: number };
       mark_attendance: {
         Args: { came: boolean; class: string; member: string; on_date: string };
@@ -3284,6 +3451,7 @@ export type Database = {
       };
       reject_renewal: { Args: { reason: string; request_id: string }; Returns: string };
       remove_branch: { Args: { branch: string; move_to: string }; Returns: string };
+      remove_equipment: { Args: { equipment_id: string }; Returns: string };
       remove_locker: { Args: { locker_id: string }; Returns: string };
       remove_membership_type: { Args: { type_id: string }; Returns: string };
       remove_staff: { Args: { staff_id: string }; Returns: string };
@@ -3410,6 +3578,30 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      report_broken: {
+        Args: { equipment_id: string; note?: string };
+        Returns: {
+          active: boolean;
+          area: string;
+          branch_id: string;
+          broken_at: string | null;
+          broken_by: string | null;
+          broken_note: string | null;
+          created_at: string;
+          fixed_at: string | null;
+          gym_id: string;
+          id: string;
+          last_service: string | null;
+          name: string;
+          service_months: number | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "equipment";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       request_renewal: {
         Args: {
           membership_type?: string;
@@ -3528,6 +3720,36 @@ export type Database = {
         };
       };
       rotate_checkin_code: { Args: { branch?: string }; Returns: string };
+      save_equipment: {
+        Args: {
+          area?: string;
+          at_branch?: string;
+          equipment_id: string;
+          name: string;
+          service_months?: number;
+        };
+        Returns: {
+          active: boolean;
+          area: string;
+          branch_id: string;
+          broken_at: string | null;
+          broken_by: string | null;
+          broken_note: string | null;
+          created_at: string;
+          fixed_at: string | null;
+          gym_id: string;
+          id: string;
+          last_service: string | null;
+          name: string;
+          service_months: number | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "equipment";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       save_family: {
         Args: { family_id: string; member_ids: string[]; name: string; payer_id: string };
         Returns: {

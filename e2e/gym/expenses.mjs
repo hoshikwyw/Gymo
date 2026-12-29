@@ -62,7 +62,8 @@ expect(await bodyHas(/Monthly cost added/), 'toast: Monthly cost added');
 const monthly = clean(await page().locator('.monthly-costs').innerText());
 console.log('monthly:', monthly);
 expect(monthly.includes('Salaries') && monthly.includes(`every month on day ${Math.min(28, today)}`), 'it is listed under Every month');
-expect((await list()).includes('Salaries') === today <= 28, 'this month\'s salaries were added (when the day has come)');
+// The day is today, or the 28th at the latest: it has always come, so this month's salaries are added at once.
+expect((await list()).includes('Salaries'), 'this month\'s salaries were added (the day has come)');
 
 // ---- change and delete an expense
 await page().locator('.expense-list ion-item', { hasText: 'Water' }).click(); await p.waitForTimeout(900);

@@ -175,6 +175,18 @@ export const useFamilies = () => {
 export const useMyFamily = (memberId?: string) =>
   useQuery({ queryKey: ['myFamily', memberId], queryFn: () => api.myFamily(memberId!), enabled: !!memberId });
 
+/** The gym's machines and which are out of order (members see them too). */
+export const useEquipment = () => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['equipment', gymId], queryFn: () => api.listEquipment(gymId!), enabled: !!gymId });
+};
+
+/** Repairs and services with their cost: only for the owner. */
+export const useRepairs = (enabled = true) => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['repairs', gymId], queryFn: () => api.listRepairs(gymId!), enabled: !!gymId && enabled });
+};
+
 /** The owner's month (yyyy-mm) of day passes. */
 export const useDayPassReport = (month: string, branch: string | null) => {
   const gymId = useSession((s) => s.gymId);
