@@ -270,6 +270,21 @@ export function createSeed(): Db {
       reason: 'Visiting family in Mandalay', resumedOn: null, createdAt: iso(-3),
     }],
     // A power cut that is over (its day already added) and Thingyan, the next water festival.
+    // Feedback: praise the owner answered, a complaint sent without a name and a suggestion, both to answer.
+    feedback: [
+      {
+        id: 'fb_mats', gymId: GYM, memberId: 'u_thiri', kind: 'praise' as const, rating: 5, text: 'The new mats are great, thank you!',
+        anonymous: false, reply: 'Thank you, Ma Thiri! See you tomorrow.', repliedAt: iso(-8), createdAt: iso(-9),
+      },
+      {
+        id: 'fb_showers', gymId: GYM, memberId: 'u_htet', kind: 'complaint' as const, rating: 2, text: 'The showers are cold in the morning.',
+        anonymous: true, reply: null, repliedAt: null, createdAt: iso(-1),
+      },
+      {
+        id: 'fb_early', gymId: GYM, memberId: 'u_paing', kind: 'suggestion' as const, rating: 4, text: 'Could you open at 5 am?',
+        anonymous: false, reply: null, repliedAt: null, createdAt: iso(-0.3),
+      },
+    ],
     // People who asked about the gym: one to call today, one late, one later, one who said no, and Thura, who joined.
     leads: (() => {
       const lead = (id: string, name: string, phone: string, source: LeadSource, note: string, status: LeadStatus, follow: number | null, made: number, extra: Partial<Lead> = {}): Lead => ({

@@ -156,6 +156,11 @@ const en: Record<string, Words> = {
     title: 'Follow up today',
     body: count(d.count) === 1 ? '1 person who asked about the gym is waiting for your call.' : `${count(d.count)} people who asked about the gym are waiting for your call.`,
   }),
+  feedbackNew: (d) => ({
+    title: d.kind === 'complaint' ? 'New complaint' : d.kind === 'praise' ? 'New praise' : 'New suggestion',
+    body: `${text(d.name, 80) || 'A member (no name)'}${count(d.rating) > 0 ? ` gave ${count(d.rating)} ${count(d.rating) === 1 ? 'star' : 'stars'}` : ' wrote to you'}. Tap to read and reply.`,
+  }),
+  feedbackReply: () => ({ title: 'The gym replied', body: 'The owner answered your feedback. Tap to read it.' }),
 };
 
 const my: Record<string, Words> = {
@@ -245,6 +250,11 @@ const my: Record<string, Words> = {
     title: 'ယနေ့ ဆက်သွယ်ရန်',
     body: `ဂျင်အကြောင်း မေးမြန်းခဲ့သူ ${count(d.count)} ဦး သင့်ဖုန်းကို စောင့်နေပါသည်။`,
   }),
+  feedbackNew: (d) => ({
+    title: d.kind === 'complaint' ? 'တိုင်ကြားချက် အသစ်' : d.kind === 'praise' ? 'ချီးကျူးချက် အသစ်' : 'အကြံပြုချက် အသစ်',
+    body: `${text(d.name, 80) || 'အမည်မဖော်သော အသင်းဝင်'}${count(d.rating) > 0 ? ` ကြယ် ${count(d.rating)} ပွင့် ပေးခဲ့သည်` : ' စာရေးခဲ့သည်'}။ ဖတ်ပြီး ပြန်ဖြေရန် နှိပ်ပါ။`,
+  }),
+  feedbackReply: () => ({ title: 'ဂျင်မှ ပြန်ဖြေပြီး', body: 'ပိုင်ရှင်က သင့်အကြံပြုချက်ကို ပြန်ဖြေထားပါသည်။ ဖတ်ရန် နှိပ်ပါ။' }),
 };
 
 /** The notification for a queued row, or null for a kind this version doesn't know or has nothing to say. */

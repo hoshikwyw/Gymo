@@ -28,6 +28,7 @@ import Lockers from './Lockers';
 import Equipment from './Equipment';
 import Closures from './Closures';
 import Leads from './Leads';
+import FeedbackInbox from './FeedbackInbox';
 import Subscription from './Subscription';
 import Branches from './Branches';
 import { useIsOwner } from '../../store/session';
@@ -60,6 +61,7 @@ export default function OwnerTabs() {
         <Route path="/owner/dashboard/equipment" element={<Equipment />} />
         <Route path="/owner/dashboard/closures" element={<Closures />} />
         <Route path="/owner/dashboard/leads" element={<Leads />} />
+        <Route path="/owner/dashboard/feedback" element={<FeedbackInbox />} />
         <Route path="/owner/dashboard/staff" element={<OwnerOnly><StaffHours /></OwnerOnly>} />
         <Route path="/owner/members" element={<Members />} />
         <Route path="/owner/members/:id" element={<MemberDetail />} />

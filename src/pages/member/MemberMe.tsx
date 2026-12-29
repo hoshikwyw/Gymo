@@ -1,4 +1,5 @@
-import { IonButton, IonContent, IonIcon, IonPage } from '@ionic/react';
+import { IonButton, IonContent, IonIcon, IonItem, IonLabel, IonList, IonPage } from '@ionic/react';
+import { IconTile } from '../../components/Tiles';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,7 +16,7 @@ import { GymHoursLine } from '../../components/Timetable';
 import { useGym, useMe, useMyCheckIns, usePayments, useWorkoutLogs } from '../../data/queries';
 import { formatDate, membershipText } from '../../lib/dates';
 import { AvatarButton } from '../../components/AvatarPicker';
-import { edit } from '../../lib/icons';
+import { edit, star } from '../../lib/icons';
 import { latestTypeId, useTypeName } from '../../lib/membershipTypes';
 import { MemberOwedNote } from '../../components/Owed';
 import { MilestonesCard } from '../../components/Celebrations';
@@ -107,6 +108,16 @@ export default function MemberMe() {
                 <GymHoursLine />
               </div>
             )}
+
+            <IonList inset>
+              <IonItem routerLink="/member/me/feedback" detail data-testid="feedback-link">
+                <IconTile slot="start" icon={star} tone="amber" />
+                <IonLabel className="ion-text-wrap">
+                  <h3>{t('feedback.meLink')}</h3>
+                  <p>{t('feedback.meHint')}</p>
+                </IonLabel>
+              </IonItem>
+            </IonList>
 
             <ProfileModal me={me} isOpen={editing} onClose={() => setEditing(false)} />
           </>

@@ -20,19 +20,20 @@ import { ErrorState, LoadingState } from '../../components/Mascot';
 import ReminderModal from '../../components/ReminderModal';
 import StatusBadge from '../../components/StatusBadge';
 import { IconTile, Money, StatTile, type Tone } from '../../components/Tiles';
-import { useCelebrations, useCheckIns, useClosures, useEquipment, useLeads, useGym, useGymUsers, useLockerRentals, useLockers, useMe, useMembers, usePayments, useReminders } from '../../data/queries';
+import { useCelebrations, useCheckIns, useClosures, useEquipment, useGymFeedback, useLeads, useGym, useGymUsers, useLockerRentals, useLockers, useMe, useMembers, usePayments, useReminders } from '../../data/queries';
 import { lockerViews } from '../../lib/lockers';
 import { activeEquipment, serviceDue } from '../../lib/equipment';
 import { ClosureCard } from '../../components/Closures';
 import { formatRange, isOngoing, nextClosure } from '../../lib/closures';
 import { dueLeads } from '../../lib/leads';
+import { ratingSummary, unanswered } from '../../lib/feedback';
 import type { User } from '../../data/types';
 import { lastReminder, reminderLine } from '../../lib/reminder';
 import { daysLeft, formatMMK, formatWeekdayDate, isPaused, membershipStatus, membershipText, todayKey } from '../../lib/dates';
 import { owingMembers } from '../../lib/owed';
 import { useIsOwner } from '../../store/session';
 import UserAvatar from '../../components/UserAvatar';
-import { calendarClosed, call, gift, locker, wrench, ticket, bag, banknote, bell, megaphone, chart, clock, coin, hourglass, memberCard, pauseCircle, receipt, turnstile } from '../../lib/icons';
+import { calendarClosed, call, star, gift, locker, wrench, ticket, bag, banknote, bell, megaphone, chart, clock, coin, hourglass, memberCard, pauseCircle, receipt, turnstile } from '../../lib/icons';
 
 /** How far back an expired member still shows in "Renew soon", so owners can chase them. */
 const RECENTLY_EXPIRED_DAYS = 14;
@@ -84,6 +85,10 @@ export default function Dashboard() {
   // Enquiries in view to call today, for the Enquiries row.
   const { data: leads = [] } = useLeads();
   const leadsDue = dueLeads(leads.filter(view.inView)).length;
+  // Feedback is the owner's only: what is not answered and the average stars.
+  const { data: feedback = [] } = useGymFeedback(isOwner);
+  const feedbackOpen = unanswered(feedback).length;
+  const rating = ratingSummary(feedback).average;
   const machines = activeEquipment(equipment).filter(view.inView);
   const brokenCount = machines.filter((e) => e.brokenAt).length;
   const dueCount = machines.filter((e) => !e.brokenAt && serviceDue(e)).length;
@@ -195,6 +200,16 @@ export default function Dashboard() {
               <p>{leadsDue > 0 ? t('leads.linkDue', { count: leadsDue }) : t('leads.linkHint')}</p>
             </IonLabel>
           </IonItem>
+          {isOwner && (
+            <IonItem routerLink="/owner/dashboard/feedback" detail>
+              <IconTile slot="start" icon={star} tone={feedbackOpen > 0 ? 'orange' : 'amber'} />
+              <IonLabel>
+                <h3>{t('feedback.title')}</h3>
+                <p>{[rating !== null && `★ ${rating.toFixed(1)}`, feedbackOpen > 0 ? t('feedback.linkOpen', { count: feedbackOpen }) : rating === null && t('feedback.linkHint')]
+                  .filter(Boolean).join(' · ')}</p>
+              </IonLabel>
+            </IonItem>
+          )}
           <IonItem routerLink="/owner/dashboard/closures" detail>
             <IconTile slot="start" icon={calendarClosed} tone={closure ? 'red' : 'orange'} />
             <IonLabel>

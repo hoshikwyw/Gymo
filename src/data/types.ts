@@ -923,6 +923,35 @@ export interface MembershipPause {
   createdAt: string;
 }
 
+export type FeedbackKind = 'suggestion' | 'complaint' | 'praise';
+
+/** A member's feedback as they or the owner see it. Sent without a name, the owner gets no member. */
+export interface Feedback {
+  id: string;
+  kind: FeedbackKind;
+  rating: number | null;
+  text: string;
+  anonymous: boolean;
+  memberId: string | null;
+  memberName: string | null;
+  reply: string | null;
+  repliedAt: string | null;
+  createdAt: string;
+}
+
+export interface FeedbackInput {
+  kind: FeedbackKind;
+  rating: number | null;
+  text: string;
+  anonymous: boolean;
+}
+
+/** Feedback as the demo keeps it: always with its member. */
+export interface StoredFeedback extends Omit<Feedback, 'memberId' | 'memberName'> {
+  gymId: string;
+  memberId: string;
+}
+
 /** Where someone who asked about the gym heard of it, or how they asked. */
 export type LeadSource = 'walkin' | 'phone' | 'facebook' | 'viber' | 'friend' | 'other';
 /** New, called (contacted), became a member (joined) or not interested (lost). */
@@ -1065,6 +1094,7 @@ export interface Db {
   equipmentRepairs?: EquipmentRepair[];
   closures?: GymClosure[];
   leads?: Lead[];
+  feedback?: StoredFeedback[];
   notifications?: AppNotification[];
   platformMessages?: PlatformMessage[];
   staffShifts?: StaffShift[];

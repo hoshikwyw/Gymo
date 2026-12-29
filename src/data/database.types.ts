@@ -920,6 +920,61 @@ export type Database = {
           },
         ];
       };
+      feedback: {
+        Row: {
+          anonymous: boolean;
+          created_at: string;
+          gym_id: string;
+          id: string;
+          kind: string;
+          member_id: string;
+          rating: number | null;
+          replied_at: string | null;
+          reply: string | null;
+          text: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          anonymous?: boolean;
+          created_at?: string;
+          gym_id: string;
+          id?: string;
+          kind?: string;
+          member_id: string;
+          rating?: number | null;
+          replied_at?: string | null;
+          reply?: string | null;
+          text?: string;
+        };
+        Update: {
+          anonymous?: boolean;
+          created_at?: string;
+          gym_id?: string;
+          id?: string;
+          kind?: string;
+          member_id?: string;
+          rating?: number | null;
+          replied_at?: string | null;
+          reply?: string | null;
+          text?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "feedback_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "feedback_member_id_fkey";
+            columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       food_logs: {
         Row: {
           created_at: string;
@@ -3475,6 +3530,21 @@ export type Database = {
           name: string;
         }[];
       };
+      gym_feedback: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          anonymous: boolean;
+          created_at: string;
+          id: string;
+          kind: string;
+          member_id: string;
+          member_name: string;
+          rating: number;
+          replied_at: string;
+          reply: string;
+          text: string;
+        }[];
+      };
       gym_leaderboard: {
         Args: { period?: string };
         Returns: {
@@ -3899,6 +3969,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      reply_feedback: { Args: { feedback_id: string; reply: string }; Returns: string };
       report_broken: {
         Args: { equipment_id: string; note?: string };
         Returns: {
@@ -4212,6 +4283,27 @@ export type Database = {
         SetofOptions: {
           from: "*";
           to: "pt_packs";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      send_feedback: {
+        Args: { anonymous?: boolean; kind: string; rating?: number; text?: string };
+        Returns: {
+          anonymous: boolean;
+          created_at: string;
+          gym_id: string;
+          id: string;
+          kind: string;
+          member_id: string;
+          rating: number | null;
+          replied_at: string | null;
+          reply: string | null;
+          text: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "feedback";
           isOneToOne: true;
           isSetofReturn: false;
         };

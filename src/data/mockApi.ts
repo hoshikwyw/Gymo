@@ -17,7 +17,7 @@ import { colorsFor, faceValue, isLibraryFace, type AvatarChoice } from '../lib/a
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  GymPerson, AnnouncementAudience, AppNotification, Role, Announcement, BodyLog, Branch, BranchInput, ClosureKind, Equipment, Lead, LeadInput, LeadSource, LeadStatus, EquipmentRepair, GymClosure, Family, FamilyPrice, MyFamilyRow, Payment, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  GymPerson, AnnouncementAudience, AppNotification, Role, Announcement, BodyLog, Branch, BranchInput, ClosureKind, Equipment, Feedback, FeedbackInput, StoredFeedback, Lead, LeadInput, LeadSource, LeadStatus, EquipmentRepair, GymClosure, Family, FamilyPrice, MyFamilyRow, Payment, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -1917,6 +1917,62 @@ export const mockApi = {
 
   listPauses: (memberId: string) =>
     read((db) => (db.pauses ?? []).filter((p) => p.memberId === memberId).sort((a, b) => b.starts.localeCompare(a.starts))),
+
+  // ---------- Member feedback ----------
+  /** A member's own feedback, newest first. */
+  myFeedback: (userId: string) =>
+    read((db): Feedback[] => (db.feedback ?? []).filter((f) => f.memberId === userId)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map((f) => ({ ...f, memberName: null }))),
+
+  /** The owner's feedback, newest first: who sent it only when they gave their name. */
+  gymFeedback: (gymId: string, userId: string) =>
+    read((db): Feedback[] => {
+      must(db.users.find((u) => u.id === userId && u.gymId === gymId && u.role === 'owner'), 'errors.notAllowed');
+      return (db.feedback ?? []).filter((f) => f.gymId === gymId)
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .map((f) => ({
+          ...f, memberId: f.anonymous ? null : f.memberId,
+          memberName: f.anonymous ? null : db.users.find((u) => u.id === f.memberId)?.name ?? null,
+        }));
+    }),
+
+  /** A member sends feedback (at most 5 a day). The owner is told. */
+  sendFeedback: (input: FeedbackInput, userId: string) =>
+    write((db): Feedback => {
+      const me = must(db.users.find((u) => u.id === userId && u.role === 'member'), 'errors.notAllowed');
+      const text = input.text.trim();
+      if (!['suggestion', 'complaint', 'praise'].includes(input.kind) || text.length > 500
+        || (input.rating !== null && (!Number.isInteger(input.rating) || input.rating < 1 || input.rating > 5))
+        || (input.rating === null && !text)) {
+        throw new AppError('errors.invalidInput');
+      }
+      const dayAgo = new Date(Date.now() - 86_400_000).toISOString();
+      if ((db.feedback ?? []).filter((f) => f.memberId === me.id && f.createdAt > dayAgo).length >= 5) {
+        throw new AppError('errors.tooMuchFeedback');
+      }
+      const f: StoredFeedback = {
+        id: id('fb'), gymId: me.gymId!, memberId: me.id, kind: input.kind, rating: input.rating, text, anonymous: input.anonymous,
+        reply: null, repliedAt: null, createdAt: new Date().toISOString(),
+      };
+      db.feedback = [...(db.feedback ?? []), f];
+      notify(db, db.users.filter((u) => u.gymId === me.gymId && u.role === 'owner').map((u) => u.id), 'feedbackNew', {
+        kind: f.kind, rating: f.rating, name: f.anonymous ? '' : me.name, path: '/owner/dashboard/feedback',
+      });
+      return { ...f, memberName: null };
+    }),
+
+  /** The owner answers feedback (or changes the answer). The member is told. */
+  replyFeedback: (feedbackId: string, reply: string, userId: string) =>
+    write((db) => {
+      const f = must(db.feedback?.find((x) => x.id === feedbackId), 'errors.notAllowed');
+      must(db.users.find((u) => u.id === userId && u.gymId === f.gymId && u.role === 'owner'), 'errors.notAllowed');
+      const text = reply.trim();
+      if (!text || text.length > 500) throw new AppError('errors.invalidInput');
+      Object.assign(f, { reply: text, repliedAt: new Date().toISOString() });
+      notify(db, [f.memberId], 'feedbackReply', { path: '/member/me/feedback' });
+      return f.id;
+    }),
 
   // ---------- Leads and enquiries ----------
   /** People who asked about the gym: the owner's and front desk's only. */

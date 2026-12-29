@@ -7,6 +7,7 @@ import Notifications from '../shared/Notifications';
 import MemberMe from './MemberMe';
 import Today from './Today';
 import Progress from './Progress';
+import MemberFeedback from './MemberFeedback';
 import { dumbbell, feed, person, trendUp } from '../../lib/icons';
 
 export default function MemberTabs() {
@@ -20,6 +21,7 @@ export default function MemberTabs() {
         <Route path="/member/community/leaderboard" element={<Leaderboard />} />
         <Route path="/member/notifications" element={<Notifications />} />
         <Route path="/member/me" element={<MemberMe />} />
+        <Route path="/member/me/feedback" element={<MemberFeedback />} />
         <Route path="/member" element={<Navigate to="/member/today" replace />} />
       </IonRouterOutlet>
       <IonTabBar slot="bottom">

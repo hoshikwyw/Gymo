@@ -164,6 +164,12 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
   `profiles.avatar` holds `face:<pack>/<character>:#RRGGBB` or `photo:<path in the photos bucket>`; everyone in the gym
   gets it from `list_gym_people()`, so `UserAvatar` shows it on every screen (`src/lib/avatars.ts`). Styles other than
   the default load only when used.
+- Member feedback: from Me, a member rates the gym (1 to 5 stars) and sends a suggestion, complaint or praise, with
+  their name or without it (`feedback`, `send_feedback`, at most 5 a day). Only the owner reads feedback, since a
+  complaint may be about the front desk: `gym_feedback()` leaves out who sent it when the name was left out, and
+  there is no table policy for the owner. The owner is told of each one, sees the average stars of the last 90 days
+  and what is not answered on Home > Feedback, and replies (`reply_feedback`); the member is told and reads the
+  answer on their Feedback page (`src/lib/feedback.ts`).
 - Leads and enquiries: the owner and front desk write down people who asked about the gym (walked in, phone call,
   Facebook, Viber, a friend) with a day to call again, on Home > Enquiries (`leads`, `save_lead`; a member's phone is
   refused). Call or Viber from the enquiry, then mark it called with the next day, not interested, or open again

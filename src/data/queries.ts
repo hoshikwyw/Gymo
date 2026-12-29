@@ -263,6 +263,19 @@ export const useClassReport = (month: string) => {
 export const usePauses = (memberId?: string) =>
   useQuery({ queryKey: ['pauses', memberId], queryFn: () => api.listPauses(memberId!), enabled: !!memberId });
 
+/** The member's own feedback, newest first. */
+export const useMyFeedback = () => {
+  const userId = useSession((s) => s.userId);
+  return useQuery({ queryKey: ['feedback', 'mine', userId], queryFn: () => api.myFeedback(userId!), enabled: !!userId });
+};
+
+/** The gym's feedback: only for the owner. */
+export const useGymFeedback = (enabled = true) => {
+  const gymId = useSession((s) => s.gymId);
+  const userId = useSession((s) => s.userId);
+  return useQuery({ queryKey: ['feedback', 'gym', gymId], queryFn: () => api.gymFeedback(gymId!, userId!), enabled: !!gymId && !!userId && enabled });
+};
+
 /** People who asked about the gym, newest first: the owner's and front desk's only. */
 export const useLeads = () => {
   const gymId = useSession((s) => s.gymId);

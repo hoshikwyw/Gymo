@@ -13,7 +13,7 @@ import { faceValue } from '../lib/avatars';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  GymPerson, AnnouncementAudience, AppNotification, Announcement, BodyLog, Branch, ClosureKind, Equipment, Lead, LeadSource, LeadStatus, EquipmentRepair, GymClosure, FamilyPrice, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  GymPerson, AnnouncementAudience, AppNotification, Announcement, BodyLog, Branch, ClosureKind, Equipment, Feedback, FeedbackKind, Lead, LeadSource, LeadStatus, EquipmentRepair, GymClosure, FamilyPrice, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
   PayTo, PlanId, Reminder, RenewalRequest, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -124,6 +124,14 @@ export const toGym = (r: Row<'gyms'>): Gym => ({
   lockerPrice: r.locker_price,
   familyPricing: r.family_pricing as unknown as FamilyPrice[],
 });
+const toFeedback = (r: {
+  id: string; kind: string; rating: number | null; text: string; anonymous: boolean; member_id: string | null; member_name: string | null;
+  reply: string | null; replied_at: string | null; created_at: string;
+}): Feedback => ({
+  id: r.id, kind: r.kind as FeedbackKind, rating: r.rating, text: r.text, anonymous: r.anonymous, memberId: r.member_id,
+  memberName: r.member_name, reply: r.reply, repliedAt: r.replied_at, createdAt: r.created_at,
+});
+
 const toLead = (r: Row<'leads'>): Lead => ({
   id: r.id, gymId: r.gym_id, branchId: r.branch_id, name: r.name, phone: r.phone, source: r.source as LeadSource, note: r.note,
   followUp: r.follow_up, status: r.status as LeadStatus, memberId: r.member_id, contactedAt: r.contacted_at, closedAt: r.closed_at,
@@ -1053,6 +1061,17 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
           id: r.id, memberId: r.member_id, starts: r.starts, ends: r.ends, days: r.days, reason: r.reason,
           resumedOn: r.resumed_on, createdAt: r.created_at,
         })),
+
+    myFeedback: async (userId) =>
+      (await q(sb.from('feedback').select('*').eq('member_id', userId).order('created_at', { ascending: false })))
+        .map((r) => toFeedback({ ...r, member_name: null })),
+
+    gymFeedback: async () => (await q(sb.rpc('gym_feedback'))).map(toFeedback),
+
+    sendFeedback: async (input) =>
+      toFeedback({ ...((await q(sb.rpc('send_feedback', { ...input, rating: input.rating as number }).single())) as Row<'feedback'>), member_name: null }),
+
+    replyFeedback: async (feedbackId, reply) => q(sb.rpc('reply_feedback', { feedback_id: feedbackId, reply })),
 
     listLeads: async (gymId) =>
       (await q(sb.from('leads').select('*').eq('gym_id', gymId).order('created_at', { ascending: false }))).map(toLead),
