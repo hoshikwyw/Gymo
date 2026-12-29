@@ -14,7 +14,7 @@ import { ReferralCard } from '../../components/Referrals';
 import { GymHoursLine } from '../../components/Timetable';
 import { useGym, useMe, useMyCheckIns, usePayments, useWorkoutLogs } from '../../data/queries';
 import { formatDate, membershipText } from '../../lib/dates';
-import UserAvatar from '../../components/UserAvatar';
+import { AvatarButton } from '../../components/AvatarPicker';
 import { edit } from '../../lib/icons';
 import { latestTypeId, useTypeName } from '../../lib/membershipTypes';
 import { MemberOwedNote } from '../../components/Owed';
@@ -44,7 +44,7 @@ export default function MemberMe() {
           <>
             {/* iOS profile header: big avatar, name, details, then the edit action. */}
             <div className="profile-head">
-              <UserAvatar id={me.id} size={96} animated />
+              <AvatarButton person={me} />
               <h2>{me.name}</h2>
               <p className="muted">
                 {me.phone}

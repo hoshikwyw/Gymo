@@ -159,6 +159,11 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
   `src/lib/notifications.ts`). The owner's announcements go to everyone, members or the front desk
   (`announcements.audience`); the Gymo team writes from the admin app's Messages tab (`admin_send_message`,
   `platform_messages`) to gym teams, members or everyone, in one gym or all.
+- Profile pictures: tap the avatar on Me, in Edit profile, or (front desk) on a member's page to pick a friendly face
+  from the avatar library (8 styles, with colors; skin tones for People) or upload a photo (the middle square, 480 px).
+  `profiles.avatar` holds `face:<pack>/<character>:#RRGGBB` or `photo:<path in the photos bucket>`; everyone in the gym
+  gets it from `list_gym_people()`, so `UserAvatar` shows it on every screen (`src/lib/avatars.ts`). Styles other than
+  the default load only when used.
 - Staff attendance and salary: front-desk staff clock in on Home by scanning their branch's check-in QR
   (`clock_in`, one open shift at a time; a shift left open from an earlier day is closed as forgotten and counts
   no hours) and clock out (`clock_out`). The owner sets each person's monthly salary and shift start

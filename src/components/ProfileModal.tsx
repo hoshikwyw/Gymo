@@ -6,6 +6,7 @@ import type { User } from '../data/types';
 import { toast, useAction } from '../lib/notify';
 import { isMyanmarMobile, phoneKey } from '../lib/phone';
 import { BirthdayPicker } from './Celebrations';
+import { AvatarButton } from './AvatarPicker';
 
 /** Edits your own name and phone, and for members their height and birthday. The phone is also the login. */
 export default function ProfileModal({ me, isOpen, onClose }: { me: User; isOpen: boolean; onClose: () => void }) {
@@ -72,6 +73,7 @@ export default function ProfileModal({ me, isOpen, onClose }: { me: User; isOpen
       </IonHeader>
       <IonContent className="ion-padding">
         <div className="stack">
+          <div className="avatar-in-form"><AvatarButton person={me} size={80} /></div>
           <IonInput label={t('me.name')} labelPlacement="stacked" fill="outline" value={form.name}
             onIonInput={(e) => setForm({ ...form, name: String(e.detail.value ?? '') })} />
           <IonInput label={t('me.phone')} labelPlacement="stacked" fill="outline" type="tel" inputmode="tel" value={form.phone}

@@ -695,6 +695,8 @@ export interface User {
   familyId?: string | null;
   /** The member keeps themselves off the attendance leaderboard. */
   hideFromLeaderboard?: boolean;
+  /** The picture they or the front desk chose (see src/lib/avatars.ts); missing: the automatic face. */
+  avatar?: string;
 }
 
 export interface Payment {
@@ -818,6 +820,16 @@ export interface Post {
   createdAt: string;
   likes: string[]; // user ids
   comments: Comment[];
+}
+
+/** Someone in my gym, as everyone in the gym sees them: name, role and picture. */
+export interface GymPerson {
+  id: string;
+  name: string;
+  role: Role;
+  avatar?: string;
+  /** A link to their photo, when their picture is a photo. */
+  photoUrl?: string;
 }
 
 /** Who an owner's announcement is for: everyone, only members or only the front desk. */

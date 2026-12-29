@@ -35,7 +35,7 @@ import { actionText, useDeskAction, useOnline, useWaitingFor } from '../../lib/o
 import DeskSyncBanner from '../../components/DeskSyncBanner';
 import i18n from '../../i18n';
 import { useIsOwner } from '../../store/session';
-import UserAvatar from '../../components/UserAvatar';
+import { AvatarButton } from '../../components/AvatarPicker';
 import { useBranchView } from '../../lib/branches';
 import { bell, checkCircle, clock, flag, key, personAdd, phone, trash, turnstile, unlink } from '../../lib/icons';
 
@@ -153,7 +153,7 @@ export default function MemberDetail() {
           <>
             {/* Like a card in iOS Contacts: avatar, name, details, then Call and Viber. */}
             <div className="profile-head">
-              <UserAvatar id={member.id} size={96} animated />
+              <AvatarButton person={member} self={false} />
               <h2>{member.name}</h2>
               <p className="muted">
                 {member.phone}

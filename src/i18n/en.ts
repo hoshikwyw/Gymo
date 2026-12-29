@@ -379,6 +379,14 @@ const en = {
     tapHint: 'Tap a bar to see its number.', day: 'Day', hour: 'Hour',
     hourHint: 'Check-in times. Plan coaches and cleaning around the busy hours.',
   },
+  avatar: {
+    change: 'Change picture', title: 'Profile picture', library: 'Library', photo: 'Photo', takePhoto: 'Take or choose a photo',
+    photoHint: 'The middle square of the photo is used. Everyone in your gym can see your picture.',
+    deskHint: 'A photo taken at the counter helps the front desk know {{name}} at check-in. Ask first.',
+    removePhoto: 'Remove photo', auto: 'Use the automatic face', style: 'Style', color: 'Color', colorN: 'Color {{n}}', faceN: 'Face {{n}}',
+    saved: 'Picture saved',
+    pack: { blocks: 'Blocks', profiles: 'People', doodles: 'Doodles', bloom: 'Bloom', pixels: 'Pixel', stamps: 'Stamps', blots: 'Blots', bauhaus: 'Shapes' },
+  },
   notifications: {
     title: 'Notifications', back: 'Back', new: 'New', bellUnread: 'Notifications, {{count}} new', bellUnread_one: 'Notifications, 1 new',
     fromGym: 'From your gym', fromGymo: 'From Gymo',

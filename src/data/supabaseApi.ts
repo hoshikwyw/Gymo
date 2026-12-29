@@ -9,10 +9,11 @@ import { useSession } from '../store/session';
 import type { Database, Json } from './database.types';
 import { cleanTransactionNo } from '../lib/transactionNo';
 import { addDays, todayKey } from '../lib/dates';
+import { faceValue } from '../lib/avatars';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  AnnouncementAudience, AppNotification, Announcement, BodyLog, Branch, Equipment, EquipmentRepair, FamilyPrice, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  GymPerson, AnnouncementAudience, AppNotification, Announcement, BodyLog, Branch, Equipment, EquipmentRepair, FamilyPrice, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
   PayTo, PlanId, Reminder, RenewalRequest, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -94,6 +95,7 @@ const toUser = (r: Row<'profiles'>): User => ({
   birthDay: r.birth_day,
   familyId: r.family_id,
   hideFromLeaderboard: r.hide_from_leaderboard,
+  avatar: r.avatar ?? undefined,
   pausedUntil: r.paused_until,
   planId: r.plan_id,
   planDay: r.plan_day,
@@ -293,7 +295,7 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
    * Storage rules depend on the folder: only I can read <gym>/<me>/private/, and only the gym's staff
    * and the member who paid can read <gym>/<me>/payments/.
    */
-  async function uploadPhoto(photo: string, folder?: 'private' | 'payments' | 'billing') {
+  async function uploadPhoto(photo: string, folder?: 'private' | 'payments' | 'billing' | 'avatar') {
     const { userId, gymId } = useSession.getState();
     if (!userId || !gymId) throw new AppError('errors.notAllowed');
     let blob: Blob;
@@ -968,7 +970,30 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
     listMembers: async (gymId) =>
       (await q(sb.from('profiles').select('*').eq('gym_id', gymId).eq('role', 'member').order('name'))).map(toUser),
 
-    listGymUsers: async () => q(sb.rpc('list_gym_people')),
+    listGymUsers: async () => {
+      const rows = await q(sb.rpc('list_gym_people'));
+      const path = (avatar: string | null) => (avatar?.startsWith('photo:') ? avatar.slice(6) : null);
+      const url = await signedUrls(rows.map((r) => path(r.avatar)));
+      return rows.map((r): GymPerson => ({
+        id: r.id, name: r.name, role: r.role, avatar: r.avatar ?? undefined, photoUrl: url(path(r.avatar)),
+      }));
+    },
+
+    setAvatar: async (profileId, choice, _userId) => {
+      const before = (await q(sb.from('profiles').select('avatar').eq('id', profileId).single()) as { avatar: string | null }).avatar;
+      let value: string | null = null;
+      if (choice?.kind === 'face') value = faceValue(choice.id, choice.color);
+      if (choice?.kind === 'photo') value = `photo:${await uploadPhoto(choice.photo, 'avatar')}`;
+      try {
+        await q(sb.from('profiles').update({ avatar: value }).eq('id', profileId).select('id').single());
+      } catch (e) {
+        if (value?.startsWith('photo:')) removePhoto(value.slice(6));
+        throw e;
+      }
+      // The old photo is not needed any more.
+      if (before?.startsWith('photo:') && before !== value) removePhoto(before.slice(6));
+      return value;
+    },
 
     addMember: async (gymId, input) =>
       toUser(await q(sb.from('profiles').insert({

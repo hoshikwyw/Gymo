@@ -102,10 +102,11 @@ export function createSeed(): Db {
       {
         id: 'u_htet', gymId: GYM, role: 'member', name: 'Ko Htet', phone: '09 420 333 444', createdAt: iso(-60), appLinked: true,
         membershipEnd: iso(3), planId: 'plan_ppl', planDay: 0, goal: 'Bench 80 kg', goalWeightKg: 75, heightCm: 172, referralCode: 'HTET42',
+        avatar: 'face:doodles/sunglasses:#108DFB',
       },
       {
         id: 'u_paing', gymId: GYM, role: 'member', name: 'Aung Paing', phone: '09 790 555 666', createdAt: iso(-40), appLinked: true,
-        membershipEnd: iso(-5), planId: 'plan_fullbody', planDay: 2, heightCm: 168,
+        membershipEnd: iso(-5), planId: 'plan_fullbody', planDay: 2, heightCm: 168, avatar: 'face:profiles/grey-ball-cap:#BF8457',
       },
       {
         id: 'u_sumyat', gymId: GYM, role: 'member', name: 'Su Myat', phone: '09 960 777 888', createdAt: iso(-20),

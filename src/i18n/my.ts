@@ -381,6 +381,14 @@ const my: Translation = {
     tapHint: 'ဂဏန်းကြည့်ရန် ဘားကို နှိပ်ပါ။', day: 'ရက်', hour: 'အချိန်',
     hourHint: 'ဝင်ရောက်ချိန်များ။ လူများချိန်တွင် နည်းပြ၊ သန့်ရှင်းရေး စီစဉ်ပါ။',
   },
+  avatar: {
+    change: 'ပုံ ပြောင်းမည်', title: 'ပရိုဖိုင်ပုံ', library: 'ပုံစံများ', photo: 'ဓာတ်ပုံ', takePhoto: 'ဓာတ်ပုံ ရိုက်ရန် သို့မဟုတ် ရွေးရန်',
+    photoHint: 'ဓာတ်ပုံ၏ အလယ်လေးထောင့်ကို အသုံးပြုပါမည်။ သင့်ဂျင်ရှိ လူတိုင်း သင့်ပုံကို မြင်ရပါမည်။',
+    deskHint: 'ကောင်တာတွင် ရိုက်ထားသော ဓာတ်ပုံက ဝင်ရောက်ချိန်တွင် {{name}} ကို မှတ်မိစေပါသည်။ အရင်ခွင့်တောင်းပါ။',
+    removePhoto: 'ဓာတ်ပုံ ဖယ်မည်', auto: 'အလိုအလျောက် မျက်နှာ သုံးမည်', style: 'ပုံစံ', color: 'အရောင်', colorN: 'အရောင် {{n}}', faceN: 'မျက်နှာ {{n}}',
+    saved: 'ပုံ သိမ်းပြီးပါပြီ',
+    pack: { blocks: 'Blocks', profiles: 'လူပုံ', doodles: 'Doodles', bloom: 'Bloom', pixels: 'Pixel', stamps: 'Stamps', blots: 'Blots', bauhaus: 'ပုံသဏ္ဌာန်' },
+  },
   notifications: {
     title: 'အသိပေးချက်များ', back: 'နောက်သို့', new: 'အသစ်', bellUnread: 'အသိပေးချက်များ၊ အသစ် {{count}} ခု',
     fromGym: 'သင့်ဂျင်မှ', fromGymo: 'Gymo မှ',

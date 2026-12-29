@@ -1819,3 +1819,28 @@ ion-list.flush { margin: 0; }
 .notif-body { white-space: pre-line; }
 .field-label { margin: 0 0 6px; font-weight: 600; }
 .field-hint { margin: 6px 0 0; font-size: var(--fs-caption); }
+
+/* ---------- Profile pictures ---------- */
+.user-photo { object-fit: cover; background: var(--ios-fill); }
+.avatar-edit { position: relative; display: inline-grid; place-items: center; padding: 0; border: 0; background: none; border-radius: 50%; }
+.avatar-edit:focus-visible { outline: 3px solid var(--ion-color-primary); outline-offset: 3px; }
+.avatar-edit-badge {
+  position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  background: var(--ion-color-primary); color: #fff; font-size: 18px; box-shadow: 0 0 0 3px var(--ion-background-color, #fff);
+}
+.avatar-in-form { display: flex; justify-content: center; padding: 4px 0 8px; }
+.avatar-preview { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 4px 0 16px; }
+.avatar-label { margin-top: 18px; }
+.avatar-packs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.avatar-colors { display: flex; flex-wrap: wrap; gap: 10px; }
+.avatar-color {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 0; color: #fff; font-size: 22px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+.avatar-color.on { box-shadow: 0 0 0 3px var(--ion-background-color, #fff), 0 0 0 5px var(--text-primary); }
+.avatar-color:focus-visible, .avatar-face:focus-visible { outline: 3px solid var(--ion-color-primary); outline-offset: 2px; }
+.avatar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 10px; margin: 18px 0 8px; }
+.avatar-face { display: grid; place-items: center; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: none; }
+.avatar-face.on { box-shadow: 0 0 0 3px var(--ion-color-primary); }
+.avatar-photo-tab { margin-top: 18px; }
+.avatar-packs ion-chip { flex-shrink: 0; }

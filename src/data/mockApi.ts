@@ -13,10 +13,11 @@ import { daysInMonth, findOccasions } from '../lib/celebrations';
 import { periodStart, type LeaderboardPeriod } from '../lib/leaderboard';
 import { LOCKER_MONTHS, liveRentals, nextDay, rentalUntil } from '../lib/lockers';
 import { senderOf } from '../lib/notifications';
+import { colorsFor, faceValue, isLibraryFace, type AvatarChoice } from '../lib/avatars';
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  AnnouncementAudience, AppNotification, Role, Announcement, BodyLog, Branch, BranchInput, Equipment, EquipmentRepair, Family, FamilyPrice, MyFamilyRow, Payment, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  GymPerson, AnnouncementAudience, AppNotification, Role, Announcement, BodyLog, Branch, BranchInput, Equipment, EquipmentRepair, Family, FamilyPrice, MyFamilyRow, Payment, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -1759,7 +1760,32 @@ export const mockApi = {
 
   /** Everyone in the gym (owner and members), for showing names on posts and comments. */
   listGymUsers: (gymId: string) =>
-    read((db) => db.users.filter((u) => u.gymId === gymId).map(({ id, name, role }) => ({ id, name, role }))),
+    read((db) => db.users.filter((u) => u.gymId === gymId).map(({ id, name, role, avatar }): GymPerson => ({
+      id, name, role, avatar, photoUrl: avatar?.startsWith('photo:') ? avatar.slice(6) : undefined,
+    }))),
+
+  /**
+   * Sets a picture: a library face on a color, a new photo, or none (the automatic face). Yourself, the
+   * owner, or the front desk for a member. Returns the saved value. (The demo keeps the photo itself.)
+   */
+  setAvatar: (profileId: string, choice: AvatarChoice, userId: string) =>
+    write((db): string | null => {
+      const person = must(db.users.find((u) => u.id === profileId));
+      const me = must(db.users.find((u) => u.id === userId), 'errors.notAllowed');
+      const allowed = me.id === person.id
+        || (me.gymId === person.gymId && (me.role === 'owner' || (me.role === 'staff' && person.role === 'member')));
+      if (!allowed) throw new AppError('errors.notAllowed');
+      let value: string | null = null;
+      if (choice?.kind === 'face') {
+        if (!isLibraryFace(choice.id) || !colorsFor(choice.id.split('/')[0]).includes(choice.color)) throw new AppError('errors.invalidInput');
+        value = faceValue(choice.id, choice.color);
+      } else if (choice?.kind === 'photo') {
+        if (!choice.photo.startsWith('data:image/')) throw new AppError('errors.photo');
+        value = `photo:${choice.photo}`;
+      }
+      person.avatar = value ?? undefined;
+      return value;
+    }),
 
   addMember: (gymId: string, input: { name: string; phone: string; branchId?: string | null; referredBy?: string | null }) =>
     write((db) => {

@@ -1744,6 +1744,7 @@ export type Database = {
       profiles: {
         Row: {
           auth_user_id: string | null;
+          avatar: string | null;
           birth_day: number | null;
           birth_month: number | null;
           branch_id: string | null;
@@ -1770,6 +1771,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           auth_user_id?: string | null;
+          avatar?: string | null;
           birth_day?: number | null;
           birth_month?: number | null;
           branch_id?: string | null;
@@ -1795,6 +1797,7 @@ export type Database = {
         };
         Update: {
           auth_user_id?: string | null;
+          avatar?: string | null;
           birth_day?: number | null;
           birth_month?: number | null;
           branch_id?: string | null;
@@ -2799,6 +2802,7 @@ export type Database = {
         Args: { staff_name: string; staff_phone: string };
         Returns: {
           auth_user_id: string | null;
+          avatar: string | null;
           birth_day: number | null;
           birth_month: number | null;
           branch_id: string | null;
@@ -2989,6 +2993,7 @@ export type Database = {
         Args: { at_branch?: string; request_id: string };
         Returns: {
           auth_user_id: string | null;
+          avatar: string | null;
           birth_day: number | null;
           birth_month: number | null;
           branch_id: string | null;
@@ -3177,6 +3182,7 @@ export type Database = {
         Args: { gym_name: string; owner_name: string; owner_phone: string };
         Returns: {
           auth_user_id: string | null;
+          avatar: string | null;
           birth_day: number | null;
           birth_month: number | null;
           branch_id: string | null;
@@ -3237,6 +3243,7 @@ export type Database = {
         Args: { completed: string[]; weights?: Json };
         Returns: {
           auth_user_id: string | null;
+          avatar: string | null;
           birth_day: number | null;
           birth_month: number | null;
           branch_id: string | null;
@@ -3289,6 +3296,7 @@ export type Database = {
         Args: { code: string; member_name: string; member_phone: string; ref?: string };
         Returns: {
           auth_user_id: string | null;
+          avatar: string | null;
           birth_day: number | null;
           birth_month: number | null;
           branch_id: string | null;
@@ -3335,6 +3343,7 @@ export type Database = {
       list_gym_people: {
         Args: Record<PropertyKey, never>;
         Returns: {
+          avatar: string;
           id: string;
           name: string;
           role: Database["public"]["Enums"]["app_role"];
@@ -3447,6 +3456,7 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: {
           auth_user_id: string | null;
+          avatar: string | null;
           birth_day: number | null;
           birth_month: number | null;
           branch_id: string | null;
@@ -3481,6 +3491,7 @@ export type Database = {
         Args: { days: number; member_id: string; reason?: string };
         Returns: {
           auth_user_id: string | null;
+          avatar: string | null;
           birth_day: number | null;
           birth_month: number | null;
           branch_id: string | null;
@@ -3628,6 +3639,7 @@ export type Database = {
         };
         Returns: {
           auth_user_id: string | null;
+          avatar: string | null;
           birth_day: number | null;
           birth_month: number | null;
           branch_id: string | null;
@@ -3803,6 +3815,7 @@ export type Database = {
         Args: { member_id: string };
         Returns: {
           auth_user_id: string | null;
+          avatar: string | null;
           birth_day: number | null;
           birth_month: number | null;
           branch_id: string | null;
@@ -4170,6 +4183,7 @@ export type Database = {
         Args: { member: string; referrer: string };
         Returns: {
           auth_user_id: string | null;
+          avatar: string | null;
           birth_day: number | null;
           birth_month: number | null;
           branch_id: string | null;
@@ -4251,6 +4265,7 @@ export type Database = {
         Args: { member_id: string };
         Returns: {
           auth_user_id: string | null;
+          avatar: string | null;
           birth_day: number | null;
           birth_month: number | null;
           branch_id: string | null;
