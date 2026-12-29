@@ -9,6 +9,7 @@ import Workouts from './Workouts';
 import PlanEditor from './PlanEditor';
 import Community from '../shared/Community';
 import Leaderboard from '../shared/Leaderboard';
+import Notifications from '../shared/Notifications';
 import CheckInQr from './CheckInQr';
 import ExportData from './ExportData';
 import ImportMembers from './ImportMembers';
@@ -62,6 +63,7 @@ export default function OwnerTabs() {
         <Route path="/owner/workouts/plan/:id" element={<OwnerOnly><PlanEditor /></OwnerOnly>} />
         <Route path="/owner/community" element={<Community />} />
         <Route path="/owner/community/leaderboard" element={<Leaderboard />} />
+        <Route path="/owner/notifications" element={<Notifications />} />
         <Route path="/owner/more" element={<OwnerMore />} />
         <Route path="/owner/more/checkin-qr" element={<CheckInQr />} />
         <Route path="/owner/more/export" element={<OwnerOnly><ExportData /></OwnerOnly>} />

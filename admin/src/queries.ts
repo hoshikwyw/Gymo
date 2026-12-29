@@ -13,3 +13,5 @@ export const useAdminGyms = () => useQuery({ queryKey: ['admin', 'gyms'], queryF
 export const useAdminPayments = () => useQuery({ queryKey: ['admin', 'payments'], queryFn: adminApi.adminPayments });
 
 export const useAdminIncome = () => useQuery({ queryKey: ['admin', 'income'], queryFn: adminApi.adminIncomeByMonth });
+
+export const useAdminMessages = () => useQuery({ queryKey: ['admin', 'messages'], queryFn: adminApi.adminMessages });

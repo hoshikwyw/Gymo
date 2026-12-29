@@ -231,9 +231,35 @@ export function createSeed(): Db {
     announcements: [
       {
         id: 'a1', gymId: GYM, title: 'New opening hours',
-        body: 'From next week the gym opens 5:30 AM – 9:30 PM every day.', createdAt: iso(-1),
+        body: 'From next week the gym opens 5:30 AM – 9:30 PM every day.', createdAt: iso(-1), audience: 'everyone',
       },
     ],
+    // What people were sent: from the gym, and one message from the Gymo team to everyone.
+    notifications: [
+      ...(['u_thiri', 'u_htet', 'u_paing', 'u_hnin'] as const).map((profileId) => ({
+        id: `nt_a1_${profileId}`, profileId, kind: 'announcement', sender: 'gym' as const, createdAt: iso(-1),
+        data: {
+          title: 'New opening hours', body: 'From next week the gym opens 5:30 AM – 9:30 PM every day.', announcement_id: 'a1',
+          path: profileId === 'u_hnin' ? '/owner/more' : '/member/today',
+        },
+      })),
+      ...(['u_owner', 'u_hnin', 'u_thiri', 'u_htet', 'u_paing'] as const).map((profileId) => ({
+        id: `nt_gymo1_${profileId}`, profileId, kind: 'gymoMessage', sender: 'gymo' as const, createdAt: iso(-0.5),
+        data: {
+          title: 'New in Gymo: the leaderboard',
+          body: 'See who came to the gym the most days this week, month and year. Find it in Community.',
+          path: profileId === 'u_owner' || profileId === 'u_hnin' ? '/owner/notifications' : '/member/notifications',
+        },
+      })),
+      {
+        id: 'nt_renew_thiri', profileId: 'u_thiri', kind: 'renewed', sender: 'gym' as const, createdAt: iso(-20), readAt: iso(-20),
+        data: { date: todayKey(addDays(now, 42)), owed: 0, path: '/member/me' },
+      },
+    ],
+    platformMessages: [{
+      id: 'pm1', audience: 'everyone' as const, title: 'New in Gymo: the leaderboard',
+      body: 'See who came to the gym the most days this week, month and year. Find it in Community.', recipients: 5, createdAt: iso(-0.5),
+    }],
     checkInCodes: { [GYM]: 'BAHAN234' },
     pauses: [{
       id: 'pz1', memberId: 'u_eimon', starts: todayKey(addDays(now, -3)), ends: todayKey(addDays(now, 10)), days: 14,

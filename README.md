@@ -153,6 +153,12 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
 - Attendance leaderboard: members by the days they came this week (from Monday), this month or this year; a day counts
   once however many check-ins (`gym_leaderboard(period)`, `src/lib/leaderboard.ts`). A member sees their place on Today
   and on the board, and can keep their name off it (`profiles.hide_from_leaderboard`, "Show me on the leaderboard").
+- Notifications: a bell on every tab opens a page with everything sent to that person, from their gym or from Gymo.
+  `private.queue_push` saves each message in `notifications` for everyone with a login (pushes still go only to
+  registered phones); the page uses the push's own words (`supabase/functions/push/messages.ts` via
+  `src/lib/notifications.ts`). The owner's announcements go to everyone, members or the front desk
+  (`announcements.audience`); the Gymo team writes from the admin app's Messages tab (`admin_send_message`,
+  `platform_messages`) to gym teams, members or everyone, in one gym or all.
 - Staff attendance and salary: front-desk staff clock in on Home by scanning their branch's check-in QR
   (`clock_in`, one open shift at a time; a shift left open from an earlier day is closed as forgotten and counts
   no hours) and clock out (`clock_out`). The owner sets each person's monthly salary and shift start

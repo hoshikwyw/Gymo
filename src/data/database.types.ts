@@ -5,6 +5,7 @@ export type Database = {
     Tables: {
       announcements: {
         Row: {
+          audience: string;
           body: string;
           created_at: string;
           gym_id: string;
@@ -13,6 +14,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          audience?: string;
           body?: string;
           created_at?: string;
           gym_id?: string;
@@ -20,6 +22,7 @@ export type Database = {
           title: string;
         };
         Update: {
+          audience?: string;
           body?: string;
           created_at?: string;
           gym_id?: string;
@@ -1379,6 +1382,45 @@ export type Database = {
           },
         ];
       };
+      notifications: {
+        Row: {
+          created_at: string;
+          data: NonNullable<Json>;
+          id: string;
+          kind: string;
+          profile_id: string;
+          read_at: string | null;
+          sender: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          data?: NonNullable<Json>;
+          id?: string;
+          kind: string;
+          profile_id: string;
+          read_at?: string | null;
+          sender?: string;
+        };
+        Update: {
+          created_at?: string;
+          data?: NonNullable<Json>;
+          id?: string;
+          kind?: string;
+          profile_id?: string;
+          read_at?: string | null;
+          sender?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "notifications_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       payments: {
         Row: {
           amount: number;
@@ -1528,6 +1570,48 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "plans_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      platform_messages: {
+        Row: {
+          audience: string;
+          body: string;
+          created_at: string;
+          gym_id: string | null;
+          id: string;
+          recipients: number;
+          sent_by: string | null;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          audience: string;
+          body?: string;
+          created_at?: string;
+          gym_id?: string | null;
+          id?: string;
+          recipients?: number;
+          sent_by?: string | null;
+          title: string;
+        };
+        Update: {
+          audience?: string;
+          body?: string;
+          created_at?: string;
+          gym_id?: string | null;
+          id?: string;
+          recipients?: number;
+          sent_by?: string | null;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "platform_messages_gym_id_fkey";
             columns: ["gym_id"];
             isOneToOne: false;
             referencedRelation: "gyms";
@@ -2805,12 +2889,29 @@ export type Database = {
           payments: number;
         }[];
       };
+      admin_messages: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          audience: string;
+          body: string;
+          created_at: string;
+          gym_id: string;
+          gym_name: string;
+          id: string;
+          recipients: number;
+          title: string;
+        }[];
+      };
       admin_reject_payment: { Args: { payment_id: string; reason: string }; Returns: string };
       admin_remove_pay_to: {
         Args: { method: Database["public"]["Enums"]["payment_method"] };
         Returns: undefined;
       };
       admin_reset_owner_password: { Args: { gym: string }; Returns: string };
+      admin_send_message: {
+        Args: { audience: string; body: string; gym: string; title: string };
+        Returns: number;
+      };
       admin_set_gym_subscription: {
         Args: { gym: string; on_trial: boolean; paid_until: string; plan: string };
         Returns: {
@@ -3305,6 +3406,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      mark_notifications_read: { Args: { ids?: string[] }; Returns: number };
       member_activity: {
         Args: Record<PropertyKey, never>;
         Returns: {

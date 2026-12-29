@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import { useGym, useMe } from '../data/queries';
 import UserAvatar from './UserAvatar';
+import { NotificationBell } from './Notifications';
 
 /**
  * Large titles for tab screens. Use both: `TabHeader` above `IonContent fullscreen`, and `LargeTitle`
@@ -23,8 +24,9 @@ export function TabHeader({ title }: { title: string }) {
 }
 
 /**
- * The big title with a small line above it (`above`, the gym's name by default) and the user's
- * avatar, which opens their own tab. `plain` leaves both out, for that tab itself.
+ * The big title with a small line above it (`above`, the gym's name by default), the notifications
+ * bell and the user's avatar, which opens their own tab. `plain` leaves out the line and the avatar,
+ * for that tab itself; the bell stays.
  */
 export function LargeTitle({ title, above, plain = false, children }: {
   title: string; above?: string; plain?: boolean; children?: React.ReactNode;
@@ -56,6 +58,7 @@ export function LargeTitle({ title, above, plain = false, children }: {
           {!plain && <p>{above ?? gym?.name ?? '\u00a0'}</p>}
           <h1 className={title.length > 12 ? 'long' : undefined}>{title}</h1>
         </div>
+        {me && <NotificationBell member={isMember} />}
         {!plain && me && (
           <button
             type="button" className="page-avatar" aria-label={t(isMember ? 'tabs.me' : 'tabs.more')}

@@ -12,10 +12,11 @@ import { MONTH_OPTIONS } from '../lib/subscription';
 import { daysInMonth, findOccasions } from '../lib/celebrations';
 import { periodStart, type LeaderboardPeriod } from '../lib/leaderboard';
 import { LOCKER_MONTHS, liveRentals, nextDay, rentalUntil } from '../lib/lockers';
+import { senderOf } from '../lib/notifications';
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  Announcement, BodyLog, Branch, BranchInput, Equipment, EquipmentRepair, Family, FamilyPrice, MyFamilyRow, Payment, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  AnnouncementAudience, AppNotification, Role, Announcement, BodyLog, Branch, BranchInput, Equipment, EquipmentRepair, Family, FamilyPrice, MyFamilyRow, Payment, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -29,6 +30,23 @@ export const addToDemoSeed = (fn: (db: Db) => void) => seedExtras.push(fn);
 const branchesOf = (db: Db, gymId: string) =>
   (db.branches ?? []).filter((b) => b.gymId === gymId).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 const firstBranch = (db: Db, gymId: string) => branchesOf(db, gymId)[0]?.id ?? null;
+
+/**
+ * Like private.queue_push on the server: saves a message in the inbox of each of these people who uses
+ * the app (the demo sends no pushes). The words for each kind are in src/lib/notifications.ts.
+ */
+function notify(db: Db, people: (string | null | undefined)[], kind: string, data: Record<string, unknown>) {
+  const createdAt = new Date().toISOString();
+  const users = db.users.filter((u) => people.includes(u.id) && (u.role !== 'member' || u.appLinked));
+  db.notifications = [
+    ...(db.notifications ?? []),
+    ...users.map((u): AppNotification => ({ id: id('nt'), profileId: u.id, kind, data, sender: senderOf(kind), createdAt })),
+  ];
+}
+
+/** Whether a person with this role sees an announcement for this audience (the owner sees all). */
+const seesAnnouncement = (audience: AnnouncementAudience | undefined, role: Role | null | undefined) =>
+  !audience || audience === 'everyone' || role === 'owner' || (audience === 'staff') === (role === 'staff');
 
 /**
  * Like the database: every gym has a branch, members and staff have a home branch, and every visit
@@ -114,7 +132,7 @@ const must = <T>(v: T | undefined, key = 'errors.notFound'): T => {
 };
 
 /** The demo database, for the Gymo admin app's own demo calls. */
-export const demoDb = { read, write, must };
+export const demoDb = { read, write, must, notify };
 
 const samePhone = (a: string, b: string) => phoneKey(a) !== '' && phoneKey(a) === phoneKey(b);
 
@@ -319,7 +337,7 @@ function afterMembershipPayment(db: Db, member: User) {
 }
 export interface CreateGymInput { gymName: string; name: string; phone: string; password: string }
 /** Tables whose changes other people need to see right away. */
-export type LiveTable = 'posts' | 'comments' | 'post_likes' | 'announcements' | 'check_ins';
+export type LiveTable = 'posts' | 'comments' | 'post_likes' | 'announcements' | 'check_ins' | 'notifications';
 
 /** Tidies a transaction number, and refuses one the gym already used for the same wallet, like the database. */
 function checkTransactionNo(db: Db, gymId: string, method: PaymentMethod, raw?: string | null, allowRepeat = false, exceptId?: string) {
@@ -1303,6 +1321,7 @@ export const mockApi = {
         giftDays, sentBy: userId, createdAt: new Date().toISOString(),
       };
       db.celebrations = [...(db.celebrations ?? []), log];
+      notify(db, [member.id], 'celebration', { kind: input.kind, value: input.value, gym: gym.name, days: giftDays, path: '/member/today' });
       return log;
     }),
 
@@ -1335,6 +1354,7 @@ export const mockApi = {
         paidAt: deskTime(input.at).toISOString(), proof: input.proof, transactionNo,
         branchId: branchFor(db, r.gymId, input.branchId, member.branchId), requestId: input.requestId,
       });
+      notify(db, [member.id], 'owedPaid', { amount: input.amount, left: left - input.amount, path: '/member/me' });
       return left - input.amount;
     }),
 
@@ -1912,6 +1932,7 @@ export const mockApi = {
         typeId: input.typeId ?? null, comeback: !!input.comeback, owed,
       });
       afterMembershipPayment(db, member);
+      notify(db, [member.id], 'renewed', { date: todayKey(new Date(member.membershipEnd)), owed, path: '/member/me' });
       return member;
     }),
 
@@ -2092,6 +2113,7 @@ export const mockApi = {
       if (r.status !== 'pending') throw new AppError('errors.renewalDecided');
       if (!reason.trim() || reason.trim().length > 200) throw new AppError('errors.required');
       Object.assign(r, { status: 'rejected', note: reason.trim(), decidedAt: new Date().toISOString() });
+      notify(db, [r.memberId], 'renewalRejected', { reason: reason.trim(), path: '/member/me' });
       return requestId;
     }),
 
@@ -2365,6 +2387,12 @@ export const mockApi = {
     write((db) => {
       const post = must(db.posts.find((p) => p.id === postId));
       post.comments.push({ id: id('c'), authorId, text: text.trim(), createdAt: new Date().toISOString() });
+      const author = db.users.find((u) => u.id === post.authorId);
+      if (author && author.id !== authorId) {
+        notify(db, [author.id], 'comment', {
+          name: db.users.find((u) => u.id === authorId)?.name ?? '', path: author.role === 'member' ? '/member/community' : '/owner/community',
+        });
+      }
       return postId;
     }),
 
@@ -2382,15 +2410,27 @@ export const mockApi = {
     }),
 
   // ---------- Announcements ----------
-  listAnnouncements: (gymId: string) =>
+  /** The gym's announcements that someone with this role sees (members: for everyone and members). */
+  listAnnouncements: (gymId: string, role?: Role | null) =>
     read((db) =>
-      db.announcements.filter((a) => a.gymId === gymId).sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+      db.announcements.filter((a) => a.gymId === gymId && seesAnnouncement(a.audience, role))
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
     ),
 
+  /** The owner's announcement, also saved in the inbox of the people it is for (not the owner's). */
   createAnnouncement: (input: Omit<Announcement, 'id' | 'createdAt'>) =>
     write((db) => {
-      const created = { ...input, id: id('a'), createdAt: new Date().toISOString() };
+      const audience = input.audience ?? 'everyone';
+      if (!['everyone', 'members', 'staff'].includes(audience)) throw new AppError('errors.invalidInput');
+      const created: Announcement = { ...input, audience, id: id('a'), createdAt: new Date().toISOString() };
       db.announcements.push(created);
+      for (const u of db.users.filter((x) => x.gymId === input.gymId && x.role !== 'owner'
+        && (audience === 'everyone' || (audience === 'members') === (x.role === 'member')))) {
+        notify(db, [u.id], 'announcement', {
+          title: created.title, body: created.body.slice(0, 500), announcement_id: created.id,
+          path: u.role === 'member' ? '/member/today' : '/owner/more',
+        });
+      }
       return created;
     }),
 
@@ -2398,6 +2438,26 @@ export const mockApi = {
     write((db) => {
       db.announcements = db.announcements.filter((a) => a.id !== announcementId);
       return announcementId;
+    }),
+
+  // ---------- Notifications ----------
+  /** This person's notifications, newest first (the latest 200). */
+  listNotifications: (userId: string) =>
+    read((db) => (db.notifications ?? []).filter((n) => n.profileId === userId)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 200)),
+
+  /** Marks these notifications read, or all of them; returns how many changed. */
+  markNotificationsRead: (userId: string, ids?: string[]) =>
+    write((db) => {
+      const now = new Date().toISOString();
+      let n = 0;
+      for (const x of db.notifications ?? []) {
+        if (x.profileId === userId && !x.readAt && (!ids || ids.includes(x.id))) {
+          x.readAt = now;
+          n++;
+        }
+      }
+      return n;
     }),
 };
 

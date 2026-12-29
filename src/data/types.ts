@@ -820,11 +820,46 @@ export interface Post {
   comments: Comment[];
 }
 
+/** Who an owner's announcement is for: everyone, only members or only the front desk. */
+export type AnnouncementAudience = 'everyone' | 'members' | 'staff';
+
 export interface Announcement {
   id: string;
   gymId: string;
   title: string;
   body: string;
+  createdAt: string;
+  /** Missing in demo data saved before audiences: everyone. */
+  audience?: AnnouncementAudience;
+}
+
+/**
+ * A message on a person's Notifications page: the same kinds and details as the push notifications
+ * (the words come from src/lib/notifications.ts).
+ */
+export interface AppNotification {
+  id: string;
+  profileId: string;
+  kind: string;
+  data: Record<string, unknown>;
+  /** Sent by the Gymo platform, or by the person's gym (its owner, or the app for the gym). */
+  sender: 'gym' | 'gymo';
+  createdAt: string;
+  readAt?: string;
+}
+
+/** Who a message from the Gymo team is for: gym teams (owners and front desk), members or everyone. */
+export type PlatformAudience = 'teams' | 'members' | 'everyone';
+
+export interface PlatformMessage {
+  id: string;
+  audience: PlatformAudience;
+  /** One gym, or every gym when missing. */
+  gymId?: string;
+  gymName?: string;
+  title: string;
+  body: string;
+  recipients: number;
   createdAt: string;
 }
 
@@ -961,6 +996,8 @@ export interface Db {
   families?: Family[];
   equipment?: Equipment[];
   equipmentRepairs?: EquipmentRepair[];
+  notifications?: AppNotification[];
+  platformMessages?: PlatformMessage[];
   staffShifts?: StaffShift[];
   salaryPayments?: SalaryPayment[];
   recurringExpenses?: RecurringExpense[];

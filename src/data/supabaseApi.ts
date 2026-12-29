@@ -12,7 +12,7 @@ import { addDays, todayKey } from '../lib/dates';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  Announcement, BodyLog, Branch, Equipment, EquipmentRepair, FamilyPrice, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  AnnouncementAudience, AppNotification, Announcement, BodyLog, Branch, Equipment, EquipmentRepair, FamilyPrice, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
   PayTo, PlanId, Reminder, RenewalRequest, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -243,14 +243,20 @@ const toBodyLog = (r: Row<'body_logs'>): BodyLog => ({
 });
 
 const toAnnouncement = (r: Row<'announcements'>): Announcement => ({
-  id: r.id, gymId: r.gym_id, title: r.title, body: r.body, createdAt: r.created_at,
+  id: r.id, gymId: r.gym_id, title: r.title, body: r.body, createdAt: r.created_at, audience: r.audience as AnnouncementAudience,
+});
+
+const toNotification = (r: Row<'notifications'>): AppNotification => ({
+  id: r.id, profileId: r.profile_id, kind: r.kind, sender: r.sender === 'gymo' ? 'gymo' : 'gym', createdAt: r.created_at,
+  readAt: r.read_at ?? undefined,
+  data: r.data && typeof r.data === 'object' && !Array.isArray(r.data) ? r.data as Record<string, unknown> : {},
 });
 
 // ---------------------------------------------------------------------------
 // Photos: private bucket, shown through short-lived signed links
 // ---------------------------------------------------------------------------
 
-const LIVE_TABLES: LiveTable[] = ['posts', 'comments', 'post_likes', 'announcements', 'check_ins'];
+const LIVE_TABLES: LiveTable[] = ['posts', 'comments', 'post_likes', 'announcements', 'check_ins', 'notifications'];
 
 const BUCKET = 'photos';
 const LINK_SECONDS = 60 * 60;
@@ -1361,17 +1367,24 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
     },
 
     // ---------- Announcements ----------
-    listAnnouncements: async (gymId) =>
+    // Row level security shows each person the announcements for them.
+    listAnnouncements: async (gymId, _role) =>
       (await q(sb.from('announcements').select('*').eq('gym_id', gymId).order('created_at', { ascending: false })))
         .map(toAnnouncement),
 
     createAnnouncement: async (input) =>
       toAnnouncement(await q(sb.from('announcements').insert({
-        gym_id: input.gymId, title: input.title.trim(), body: input.body.trim(),
+        gym_id: input.gymId, title: input.title.trim(), body: input.body.trim(), audience: input.audience ?? 'everyone',
       }).select().single())),
 
     deleteAnnouncement: async (announcementId) =>
       deleted(sb.from('announcements').delete().eq('id', announcementId).select('id'), announcementId),
+
+    // ---------- Notifications ----------
+    listNotifications: async (_userId) =>
+      (await q(sb.from('notifications').select('*').order('created_at', { ascending: false }).limit(200))).map(toNotification),
+
+    markNotificationsRead: async (_userId, ids) => q(sb.rpc('mark_notifications_read', ids ? { ids } : {})),
   };
   return api;
 }

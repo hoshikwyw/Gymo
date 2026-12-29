@@ -28,7 +28,16 @@ const en = {
   accountsHint: 'Gym owners see these accounts on their Gymo plan page and send their payments here.',
   notSet: 'Not set', accountName: 'Account name', accountNo: 'Account number', accountSaved: 'Account saved',
   removeAccount: 'Remove', removeAsk: 'Remove the {{wallet}} account? Owners will no longer see it.', accountRemoved: 'Account removed',
-  tabOverview: 'Overview',
+  tabOverview: 'Overview', tabMessages: 'Messages',
+  messages: {
+    title: 'Send a message', hint: 'It goes to Notifications in the Gymo app, and as a notification on phones that allow them.',
+    to: 'Send to', audience: { teams: 'Gym teams', members: 'Members', everyone: 'Everyone' },
+    audienceHint: { teams: 'Gym owners and their front desk.', members: 'Members who use the app.', everyone: 'Gym teams and members.' },
+    gym: 'Gyms', allGyms: 'All gyms', subject: 'Title', body: 'Message', send: 'Send',
+    confirm: 'Send "{{title}}" to {{who}} in {{where}}? It can\u2019t be taken back.',
+    sent: 'Sent to {{count}} people', sent_one: 'Sent to 1 person', sentTitle: 'Sent', none: 'Nothing sent yet.',
+    recipients: '{{count}} people', recipients_one: '1 person',
+  },
   ov: {
     monthly: 'Plan income a month', monthlyHint: 'What the plans of paying gyms add up to each month.',
     paying: '{{count}} paying gyms', paying_one: '1 paying gym',

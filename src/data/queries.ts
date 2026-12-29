@@ -284,10 +284,22 @@ export const usePlan = (planId?: string) =>
 
 export const useAnnouncements = () => {
   const gymId = useSession((s) => s.gymId);
+  const role = useSession((s) => s.role);
   return useQuery({
-    queryKey: ['announcements', gymId],
-    queryFn: () => api.listAnnouncements(gymId!),
+    queryKey: ['announcements', gymId, role],
+    queryFn: () => api.listAnnouncements(gymId!, role),
     enabled: !!gymId,
+  });
+};
+
+/** The signed-in person's notifications. Live updates refresh them; a minute's check covers a lost connection. */
+export const useNotifications = () => {
+  const userId = useSession((s) => s.userId);
+  return useQuery({
+    queryKey: ['notifications', userId],
+    queryFn: () => api.listNotifications(userId!),
+    enabled: !!userId,
+    refetchInterval: 60_000,
   });
 };
 

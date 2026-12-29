@@ -11,6 +11,7 @@ const QUERIES: Record<LiveTable, string[]> = {
   post_likes: ['posts'],
   announcements: ['announcements'],
   check_ins: ['checkIns', 'myCheckIns', 'leaderboard'],
+  notifications: ['notifications'],
 };
 
 /** Changes often come in bursts (a post and its first likes), so refreshes wait a moment and run once. */

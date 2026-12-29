@@ -10,7 +10,7 @@ import { SUBSCRIPTION_PLANS, demoDb } from '@gymo/data/mockApi';
 import { supabase } from '@gymo/data/supabase';
 import { q, toGym, toSubscriptionPayment } from '@gymo/data/supabaseApi';
 import type {
-  AdminGym, AdminIncomeMonth, AdminPayment, PayTo, PaymentMethod, PlanId,
+  AdminGym, AdminIncomeMonth, AdminPayment, PayTo, PaymentMethod, PlanId, PlatformAudience, PlatformMessage,
 } from '@gymo/data/types';
 import { addDays, addMonths } from '@gymo/lib/dates';
 import { useSession } from '@gymo/store/session';
@@ -131,6 +131,37 @@ const demoAdminApi = {
     demoDb.write((db) => {
       db.payTo = (db.payTo ?? []).filter((p) => p.method !== method);
     }),
+
+  /**
+   * A message from Gymo to gym teams (owners and front desk), members or everyone, in one gym or in all.
+   * It goes to each person's Notifications (and as a push on the phone apps). Returns how many it reached.
+   */
+  adminSendMessage: (audience: PlatformAudience, gymId: string | null, title: string, body: string) =>
+    demoDb.write((db): number => {
+      const t = title.trim();
+      const b = body.trim();
+      if (!['teams', 'members', 'everyone'].includes(audience) || !t || t.length > 120 || b.length > 1000) {
+        throw new AppError('errors.invalidInput');
+      }
+      if (gymId) demoDb.must(db.gyms.find((g) => g.id === gymId));
+      const people = db.users.filter((u) => (!gymId || u.gymId === gymId) && (u.role !== 'member' || u.appLinked));
+      const teams = audience === 'members' ? [] : people.filter((u) => u.role !== 'member').map((u) => u.id);
+      const members = audience === 'teams' ? [] : people.filter((u) => u.role === 'member').map((u) => u.id);
+      demoDb.notify(db, teams, 'gymoMessage', { title: t, body: b, path: '/owner/notifications' });
+      demoDb.notify(db, members, 'gymoMessage', { title: t, body: b, path: '/member/notifications' });
+      const recipients = teams.length + members.length;
+      db.platformMessages = [
+        ...(db.platformMessages ?? []),
+        { id: `pm_${Date.now()}`, audience, gymId: gymId ?? undefined, title: t, body: b, recipients, createdAt: new Date().toISOString() },
+      ];
+      return recipients;
+    }),
+
+  /** What the Gymo team sent, newest first. */
+  adminMessages: () =>
+    demoDb.read((db): PlatformMessage[] => (db.platformMessages ?? [])
+      .map((m) => ({ ...m, gymName: m.gymId ? db.gyms.find((g) => g.id === m.gymId)?.name : undefined }))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))),
 };
 
 export type AdminApi = typeof demoAdminApi;
@@ -180,6 +211,15 @@ function createSupabaseAdminApi(sb: SupabaseClient<Database>): AdminApi {
     adminRemovePayTo: async (method) => {
       await q(sb.rpc('admin_remove_pay_to', { method }));
     },
+
+    adminSendMessage: async (audience, gymId, title, body) =>
+      q(sb.rpc('admin_send_message', { audience, gym: gymId as string, title: title.trim(), body: body.trim() })),
+
+    adminMessages: async () =>
+      (await q(sb.rpc('admin_messages'))).map((r): PlatformMessage => ({
+        id: r.id, audience: r.audience as PlatformAudience, gymId: r.gym_id ?? undefined, gymName: r.gym_name ?? undefined,
+        title: r.title, body: r.body, recipients: r.recipients, createdAt: r.created_at,
+      })),
   };
 }
 

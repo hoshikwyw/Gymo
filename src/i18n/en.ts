@@ -103,6 +103,8 @@ const en = {
   more: {
     gym: 'Gym', gymCode: 'Join code', gymCodeHint: 'Share this code so members can join from their phone.',
     pricing: 'Membership prices', announcements: 'Announcements', newAnnouncement: 'New announcement',
+    sendTo: 'Send to', audience: { everyone: 'Everyone', members: 'Members', staff: 'Front desk' },
+    audienceHint: { everyone: 'All members and the front desk see it in Notifications.', members: 'Only members see it. The front desk does not.', staff: 'Only your front desk team sees it. Members do not.' },
     title: 'Title', body: 'Message', noAnnouncements: 'No announcements yet.', copyCode: 'Copy code',
     gymName: 'Gym name', address: 'Address', editGym: 'Edit gym info',
     phone: 'Phone', addPrice: 'Add price option', monthsLabel: 'Months', priceLabel: 'Price (Ks)', share: 'Share',
@@ -376,6 +378,12 @@ const en = {
     perDay: 'Visits per day', perHour: 'Busiest hours', noVisits: 'No visits this month yet.',
     tapHint: 'Tap a bar to see its number.', day: 'Day', hour: 'Hour',
     hourHint: 'Check-in times. Plan coaches and cleaning around the busy hours.',
+  },
+  notifications: {
+    title: 'Notifications', back: 'Back', new: 'New', bellUnread: 'Notifications, {{count}} new', bellUnread_one: 'Notifications, 1 new',
+    fromGym: 'From your gym', fromGymo: 'From Gymo',
+    filter: { all: 'All', gym: 'My gym', gymo: 'Gymo' },
+    empty: { all: 'No notifications yet. Messages from your gym and from Gymo will show here.', gym: 'Nothing from your gym yet.', gymo: 'Nothing from Gymo yet.' },
   },
   leaderboard: {
     title: 'Most days at the gym this month', pageTitle: 'Leaderboard', days: '{{count}} days', days_one: '{{count}} day', you: 'You',

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, Route } from 'react-router-dom';
 import Community from '../shared/Community';
 import Leaderboard from '../shared/Leaderboard';
+import Notifications from '../shared/Notifications';
 import MemberMe from './MemberMe';
 import Today from './Today';
 import Progress from './Progress';
@@ -17,6 +18,7 @@ export default function MemberTabs() {
         <Route path="/member/progress" element={<Progress />} />
         <Route path="/member/community" element={<Community />} />
         <Route path="/member/community/leaderboard" element={<Leaderboard />} />
+        <Route path="/member/notifications" element={<Notifications />} />
         <Route path="/member/me" element={<MemberMe />} />
         <Route path="/member" element={<Navigate to="/member/today" replace />} />
       </IonRouterOutlet>

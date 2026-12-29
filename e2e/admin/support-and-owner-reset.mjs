@@ -11,7 +11,7 @@ const page = () => p.locator('.ion-page:not(.ion-page-hidden)').last();
 await p.goto(`${BASE}/login`); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(1000);
 await page().locator('form input[type=tel]').fill('09 123 456 789'); await page().locator('form input[type=password]').fill('x');
 await page().locator('form ion-button[type=submit]').click(); await p.waitForTimeout(2000);
-await page().locator('ion-segment-button').nth(3).click(); await p.waitForTimeout(700);
+await page().locator('ion-segment.admin-tabs ion-segment-button', { hasText: 'Accounts' }).click(); await p.waitForTimeout(700);
 await page().locator('.admin-support ion-item').click(); await p.waitForTimeout(600);
 await p.locator('ion-alert input').fill('09 777 000 999');
 await p.locator('ion-alert button', { hasText: 'Save' }).click(); await p.waitForTimeout(1400);

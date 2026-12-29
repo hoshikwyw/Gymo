@@ -1,6 +1,6 @@
 import {
   IonBadge, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList, IonModal, IonNote,
-  IonPage, IonTextarea, IonTitle, IonToolbar, useIonAlert,
+  IonPage, IonSegment, IonSegmentButton, IonTextarea, IonTitle, IonToolbar, useIonAlert,
 } from '@ionic/react';
 import { LargeTitle, TabHeader } from '../../components/PageHeader';
 import { useState } from 'react';
@@ -10,7 +10,7 @@ import ProfileModal from '../../components/ProfileModal';
 import UserAvatar from '../../components/UserAvatar';
 import { api } from '../../data/api';
 import { useAnnouncements, useGym, useMe } from '../../data/queries';
-import type { Gym } from '../../data/types';
+import type { AnnouncementAudience, Gym } from '../../data/types';
 import { formatMMK, timeAgo } from '../../lib/dates';
 import { toast, useAction } from '../../lib/notify';
 import { useIsOwner, useSession } from '../../store/session';
@@ -199,7 +199,9 @@ export default function OwnerMore() {
                 <IonLabel className="ion-text-wrap">
                   <h3>{a.title}</h3>
                   <p>{a.body}</p>
-                  <IonNote style={{ fontSize: 'var(--fs-caption)' }}>{timeAgo(a.createdAt)}</IonNote>
+                  <IonNote style={{ fontSize: 'var(--fs-caption)' }}>
+                    {t(`more.audience.${a.audience ?? 'everyone'}`)} · {timeAgo(a.createdAt)}
+                  </IonNote>
                 </IonLabel>
                 {isOwner && (
                   <IonButton slot="end" fill="clear" color="medium" aria-label={t('common.delete')} onClick={() => removeAnnouncement(a.id)}>
@@ -264,7 +266,7 @@ function AnnouncementModal({ isOpen, onClose }: { isOpen: boolean; onClose: () =
   const { t } = useTranslation();
   const gymId = useSession((s) => s.gymId)!;
   const { run, busy } = useAction();
-  const [form, setForm] = useState({ title: '', body: '' });
+  const [form, setForm] = useState({ title: '', body: '', audience: 'everyone' as AnnouncementAudience });
 
   const save = async () => {
     if (!form.title.trim() || !form.body.trim()) {
@@ -272,11 +274,11 @@ function AnnouncementModal({ isOpen, onClose }: { isOpen: boolean; onClose: () =
       return;
     }
     const saved = await run(
-      () => api.createAnnouncement({ gymId, title: form.title.trim(), body: form.body.trim() }),
+      () => api.createAnnouncement({ gymId, title: form.title.trim(), body: form.body.trim(), audience: form.audience }),
       { loading: 'toast.saving', success: 'toast.announced' },
     );
     if (saved) {
-      setForm({ title: '', body: '' });
+      setForm({ title: '', body: '', audience: 'everyone' });
       onClose();
     }
   };
@@ -296,6 +298,16 @@ function AnnouncementModal({ isOpen, onClose }: { isOpen: boolean; onClose: () =
       </IonHeader>
       <IonContent className="ion-padding">
         <div className="stack">
+          <div>
+            <p className="field-label" id="audience-label">{t('more.sendTo')}</p>
+            <IonSegment aria-labelledby="audience-label" value={form.audience} data-testid="audience"
+              onIonChange={(e) => setForm({ ...form, audience: e.detail.value as AnnouncementAudience })}>
+              {(['everyone', 'members', 'staff'] as const).map((a) => (
+                <IonSegmentButton key={a} value={a}><IonLabel>{t(`more.audience.${a}`)}</IonLabel></IonSegmentButton>
+              ))}
+            </IonSegment>
+            <p className="muted field-hint">{t(`more.audienceHint.${form.audience}`)}</p>
+          </div>
           <IonInput label={t('more.title')} labelPlacement="stacked" fill="outline" value={form.title}
             onIonInput={(e) => setForm({ ...form, title: String(e.detail.value ?? '') })} />
           <IonTextarea label={t('more.body')} labelPlacement="stacked" fill="outline" autoGrow rows={4} value={form.body}

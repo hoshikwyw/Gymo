@@ -21,8 +21,9 @@ import { call, coin, hourglass, key, lock, receipt, people } from '@gymo/lib/ico
 import { toast, useAction } from '@gymo/lib/notify';
 import { confirmedThisMonth, renewFrom, subStatusColor, subscriptionState } from '@gymo/lib/subscription';
 import Overview from './Overview';
+import Messages from './Messages';
 
-type Tab = 'overview' | 'payments' | 'gyms' | 'accounts';
+type Tab = 'overview' | 'payments' | 'gyms' | 'messages' | 'accounts';
 const WALLETS: PaymentMethod[] = ['kbzpay', 'wavepay', 'ayapay'];
 const payColor: Record<AdminPayment['status'], string> = {
   pending: 'warning', approved: 'success', rejected: 'danger', cancelled: 'medium',
@@ -63,6 +64,7 @@ export default function AdminConsole({ onLogout }: { onLogout: () => void }) {
             <IonSegmentButton value="overview"><IonLabel>{t('admin.tabOverview')}</IonLabel></IonSegmentButton>
             <IonSegmentButton value="payments"><IonLabel>{t('admin.tabPayments')}</IonLabel></IonSegmentButton>
             <IonSegmentButton value="gyms"><IonLabel>{t('admin.tabGyms')}</IonLabel></IonSegmentButton>
+            <IonSegmentButton value="messages"><IonLabel>{t('admin.tabMessages')}</IonLabel></IonSegmentButton>
             <IonSegmentButton value="accounts"><IonLabel>{t('admin.tabAccounts')}</IonLabel></IonSegmentButton>
           </IonSegment>
         </div>
@@ -88,6 +90,11 @@ export default function AdminConsole({ onLogout }: { onLogout: () => void }) {
         {tab === 'gyms' && (
           <Loaded query={gyms}>
             <GymsTab gyms={gyms.data ?? []} payments={list} filter={gymFilter} setFilter={setGymFilter} />
+          </Loaded>
+        )}
+        {tab === 'messages' && (
+          <Loaded query={gyms}>
+            <Messages gyms={gyms.data ?? []} />
           </Loaded>
         )}
         {tab === 'accounts' && <AccountsTab />}

@@ -131,6 +131,8 @@ const en: Record<string, Words> = {
     title: 'Free days for you',
     body: `${text(d.name, 60)} joined the gym with your invite. ${count(d.days) === 1 ? '1 free day was' : `${count(d.days)} free days were`} added to your membership.`,
   }),
+  // A message from the Gymo team (the admin app): their own words, in the language they wrote.
+  gymoMessage: (d) => ({ title: text(d.title) || 'Gymo', body: text(d.body, 200) || text(d.title) }),
 };
 
 const my: Record<string, Words> = {
@@ -207,6 +209,7 @@ const my: Record<string, Words> = {
     title: 'အခမဲ့ ရက်များ ရပါပြီ',
     body: `${text(d.name, 60)} သည် သင့်ဖိတ်ခေါ်မှုဖြင့် ဂျင်သို့ ဝင်လာပါပြီ။ သင့်အသင်းဝင်ခြင်းတွင် အခမဲ့ ${count(d.days)} ရက် ထည့်ပေးပြီးပါပြီ။`,
   }),
+  gymoMessage: (d) => ({ title: text(d.title) || 'Gymo', body: text(d.body, 200) || text(d.title) }),
 };
 
 /** The notification for a queued row, or null for a kind this version doesn't know or has nothing to say. */

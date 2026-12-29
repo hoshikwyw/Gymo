@@ -82,7 +82,7 @@ console.log('save plan:', await toasts());
 await g.locator('ion-button', { hasText: 'Close' }).click(); await p.waitForTimeout(800);
 
 // Accounts
-await page().locator('ion-segment-button').nth(3).click(); await p.waitForTimeout(800);
+await page().locator('ion-segment.admin-tabs ion-segment-button', { hasText: 'Accounts' }).click(); await p.waitForTimeout(800);
 await page().locator('ion-item', { hasText: 'KBZPay' }).click(); await p.waitForTimeout(700);
 await p.locator('ion-alert input').nth(0).fill('Gymo Co');
 await p.locator('ion-alert input').nth(1).fill('09 777 000 111');
