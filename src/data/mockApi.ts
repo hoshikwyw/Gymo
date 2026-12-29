@@ -17,7 +17,7 @@ import { colorsFor, faceValue, isLibraryFace, type AvatarChoice } from '../lib/a
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  GymPerson, AnnouncementAudience, AppNotification, Role, Announcement, BodyLog, Branch, BranchInput, ClosureKind, Equipment, Feedback, FeedbackInput, StoredFeedback, Lead, LeadInput, LeadSource, LeadStatus, EquipmentRepair, GymClosure, Family, FamilyPrice, MyFamilyRow, Payment, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  GymPerson, AnnouncementAudience, AppNotification, Role, Announcement, BodyLog, Branch, BranchInput, BusyNow, ClosureKind, Equipment, Feedback, FeedbackInput, StoredFeedback, Lead, LeadInput, LeadSource, LeadStatus, EquipmentRepair, GymClosure, Family, FamilyPrice, MyFamilyRow, Payment, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -1917,6 +1917,45 @@ export const mockApi = {
 
   listPauses: (memberId: string) =>
     read((db) => (db.pauses ?? []).filter((p) => p.memberId === memberId).sort((a, b) => b.starts.localeCompare(a.starts))),
+
+  // ---------- How busy is it now ----------
+  /**
+   * Visits (check-ins and day-pass visits) in the last 90 minutes, and the usual visits per hour of
+   * today's weekday over the last four weeks, at a branch (else the person's own). Null for members
+   * when the owner turned it off.
+   */
+  gymBusy: (gymId: string, userId: string, branchId?: string | null) =>
+    read((db): BusyNow | null => {
+      const me = must(db.users.find((u) => u.id === userId && u.gymId === gymId), 'errors.notAllowed');
+      const gym = must(db.gyms.find((g) => g.id === gymId));
+      const on = gym.showBusy !== false;
+      if (!on && me.role === 'member') return null;
+      const at = branchId ?? me.branchId ?? null;
+      const visits = [...db.checkIns.filter((c) => c.gymId === gymId), ...(db.dayPassVisits ?? []).filter((v) => v.gymId === gymId)]
+        .filter((v) => !at || v.branchId === at)
+        .map((v) => new Date(v.at));
+      const now = new Date();
+      const today = todayKey(now);
+      const from = addDays(new Date(`${today}T00:00:00`), -28);
+      const counts = Array<number>(24).fill(0);
+      for (const d of visits) {
+        if (d >= from && todayKey(d) < today && d.getDay() === now.getDay()) counts[d.getHours()] += 1;
+      }
+      return {
+        now: visits.filter((d) => d.getTime() > now.getTime() - 90 * 60_000 && d <= now).length,
+        hours: counts.map((c) => Math.round((c / 4) * 10) / 10),
+        hour: now.getHours(),
+        on,
+      };
+    }),
+
+  /** The owner shows members how busy the gym is, or stops it. */
+  setShowBusy: (gymId: string, show: boolean) =>
+    write((db) => {
+      const gym = must(db.gyms.find((g) => g.id === gymId));
+      gym.showBusy = show;
+      return gym;
+    }),
 
   // ---------- Member feedback ----------
   /** A member's own feedback, newest first. */

@@ -22,6 +22,8 @@ type Props = {
   full?: (value: number) => string;
   /** Room for the gridline numbers on the left, in chart units. */
   left?: number;
+  /** A bar to pick out (the hour it is now): the others are drawn lighter. */
+  mark?: number;
 };
 
 const W = 340;
@@ -45,7 +47,7 @@ const niceMax = (n: number) => {
  */
 export default function BarChart({
   values, names, showTick, tick, describe, hint, title, nameHeader, valueHeader,
-  short = (v) => v.toLocaleString('en-US'), full = String, left: LEFT = 26,
+  short = (v) => v.toLocaleString('en-US'), full = String, left: LEFT = 26, mark,
 }: Props) {
   const [sel, setSel] = useState<number | null>(null);
   const tableId = useId();
@@ -94,7 +96,7 @@ export default function BarChart({
             <g key={i}>
               {v > 0 && (
                 <path
-                  className={`chart-bar${sel === i ? ' on' : ''}${sel !== null && sel !== i ? ' dim' : ''}`}
+                  className={`chart-bar${sel === i ? ' on' : ''}${sel !== null && sel !== i ? ' dim' : ''}${mark !== undefined && sel === null && mark !== i ? ' faint' : ''}`}
                   d={`M${x},${yb} V${yb - h + r} Q${x},${yb - h} ${x + r},${yb - h} H${x + barW - r} Q${x + barW},${yb - h} ${x + barW},${yb - h + r} V${yb} Z`}
                 />
               )}

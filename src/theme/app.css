@@ -1783,6 +1783,17 @@ ion-list.flush { margin: 0; }
 .feedback-bar { display: grid; grid-template-columns: 12px 1fr 24px; gap: 8px; align-items: center; font-size: 13px; }
 .feedback-bar-track { height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--ion-color-medium) 20%, transparent); overflow: hidden; }
 .feedback-bar-track div { height: 100%; border-radius: 999px; background: #f5a623; }
+/* How busy is it now */
+.busy-head { display: flex; gap: 14px; align-items: flex-start; }
+.busy-head ion-icon { font-size: 28px; color: var(--ion-color-primary); flex-shrink: 0; margin-top: 2px; }
+.busy-level { font-size: var(--fs-h2); font-weight: 800; margin-top: 2px; }
+.busy-card.quiet .busy-level { color: var(--text-success); }
+.busy-card.busy .busy-level { color: var(--text-danger); }
+.busy-count { font-weight: 600; }
+.busy-card .bar-chart { margin: 10px 0 0; }
+.chart-bar.faint { opacity: 0.35; }
+.busy-note { margin: 6px 0 0; font-size: var(--fs-caption, 14px); }
+.busy-card ion-list.busy-toggle.list-inset { margin: 12px 0 0; }
 .equipment-row.broken h3 { font-weight: 800; }
 .equipment-status { padding: 12px 14px; border-radius: var(--r-small); }
 .equipment-status p { margin: 6px 0 0; }

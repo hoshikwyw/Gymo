@@ -24,6 +24,7 @@ import { useCelebrations, useCheckIns, useClosures, useEquipment, useGymFeedback
 import { lockerViews } from '../../lib/lockers';
 import { activeEquipment, serviceDue } from '../../lib/equipment';
 import { ClosureCard } from '../../components/Closures';
+import BusyCard from '../../components/BusyCard';
 import { formatRange, isOngoing, nextClosure } from '../../lib/closures';
 import { dueLeads } from '../../lib/leads';
 import { ratingSummary, unanswered } from '../../lib/feedback';
@@ -156,6 +157,8 @@ export default function Dashboard() {
             <StatTile key={s.label} {...s} />
           ))}
         </div>
+
+        <BusyCard desk />
 
         <IonList inset>
           <IonItem routerLink="/owner/dashboard/shop" detail>

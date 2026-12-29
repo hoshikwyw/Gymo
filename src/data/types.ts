@@ -34,6 +34,8 @@ export interface Gym {
   dayPasses?: DayPassOption[];
   /** The front desk may renew with part of the price paid now and the rest owed. */
   allowOwing?: boolean;
+  /** Whether members see how busy the gym is. Missing in demo data saved before: on. */
+  showBusy?: boolean;
   /** Free days the desk may give a member on their birthday; 0/missing: no gift. */
   birthdayGiftDays?: number;
   /** The monthly rent of a locker; 0/missing: not set. */
@@ -921,6 +923,17 @@ export interface MembershipPause {
   /** Set when the owner resumed early: the unused days came off the end date again. */
   resumedOn: string | null;
   createdAt: string;
+}
+
+/** How busy the gym is: visits in the last 90 minutes, and the usual visits in each hour of today's weekday. */
+export interface BusyNow {
+  now: number;
+  /** 24 numbers, from midnight. */
+  hours: number[];
+  /** The hour it is now at the gym. */
+  hour: number;
+  /** Whether members see it (the owner can turn it off). */
+  on: boolean;
 }
 
 export type FeedbackKind = 'suggestion' | 'complaint' | 'praise';

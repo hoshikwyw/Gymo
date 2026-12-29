@@ -263,6 +263,16 @@ export const useClassReport = (month: string) => {
 export const usePauses = (memberId?: string) =>
   useQuery({ queryKey: ['pauses', memberId], queryFn: () => api.listPauses(memberId!), enabled: !!memberId });
 
+/** How busy the gym is now (at the branch in view, else the person's own): fresh every 5 minutes. */
+export const useBusy = (branchId?: string | null) => {
+  const gymId = useSession((s) => s.gymId);
+  const userId = useSession((s) => s.userId);
+  return useQuery({
+    queryKey: ['busy', gymId, branchId ?? null], queryFn: () => api.gymBusy(gymId!, userId!, branchId),
+    enabled: !!gymId && !!userId, refetchInterval: 5 * 60_000,
+  });
+};
+
 /** The member's own feedback, newest first. */
 export const useMyFeedback = () => {
   const userId = useSession((s) => s.userId);

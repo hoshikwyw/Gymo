@@ -13,7 +13,7 @@ import { faceValue } from '../lib/avatars';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  GymPerson, AnnouncementAudience, AppNotification, Announcement, BodyLog, Branch, ClosureKind, Equipment, Feedback, FeedbackKind, Lead, LeadSource, LeadStatus, EquipmentRepair, GymClosure, FamilyPrice, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  GymPerson, AnnouncementAudience, AppNotification, Announcement, BodyLog, Branch, BusyNow, ClosureKind, Equipment, Feedback, FeedbackKind, Lead, LeadSource, LeadStatus, EquipmentRepair, GymClosure, FamilyPrice, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
   PayTo, PlanId, Reminder, RenewalRequest, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -120,6 +120,7 @@ export const toGym = (r: Row<'gyms'>): Gym => ({
     ? { kind: r.comeback_kind as ComebackOffer['kind'], value: r.comeback_value, until: r.comeback_until } : null,
   dayPasses: r.day_pass_options as unknown as DayPassOption[],
   allowOwing: r.allow_owing,
+  showBusy: r.show_busy,
   birthdayGiftDays: r.birthday_gift_days,
   lockerPrice: r.locker_price,
   familyPricing: r.family_pricing as unknown as FamilyPrice[],
@@ -1061,6 +1062,11 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
           id: r.id, memberId: r.member_id, starts: r.starts, ends: r.ends, days: r.days, reason: r.reason,
           resumedOn: r.resumed_on, createdAt: r.created_at,
         })),
+
+    gymBusy: async (_gymId, _userId, branchId) =>
+      (await q(sb.rpc('gym_busy', { at_branch: branchId ?? undefined }))) as unknown as BusyNow | null,
+
+    setShowBusy: async (_gymId, show) => toGym(await q(sb.rpc('set_show_busy', { show }).single())),
 
     myFeedback: async (userId) =>
       (await q(sb.from('feedback').select('*').eq('member_id', userId).order('created_at', { ascending: false })))

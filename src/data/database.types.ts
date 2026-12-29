@@ -1254,6 +1254,7 @@ export type Database = {
           plan: string;
           pricing: NonNullable<Json>;
           referral_days: number;
+          show_busy: boolean;
           timezone: string;
         };
         ComputedFields: never;
@@ -1278,6 +1279,7 @@ export type Database = {
           plan?: string;
           pricing?: NonNullable<Json>;
           referral_days?: number;
+          show_busy?: boolean;
           timezone?: string;
         };
         Update: {
@@ -1301,6 +1303,7 @@ export type Database = {
           plan?: string;
           pricing?: NonNullable<Json>;
           referral_days?: number;
+          show_busy?: boolean;
           timezone?: string;
         };
         Relationships: [
@@ -3105,6 +3108,7 @@ export type Database = {
           plan: string;
           pricing: NonNullable<Json>;
           referral_days: number;
+          show_busy: boolean;
           timezone: string;
         };
         SetofOptions: {
@@ -3188,6 +3192,7 @@ export type Database = {
           plan: string;
           pricing: NonNullable<Json>;
           referral_days: number;
+          show_busy: boolean;
           timezone: string;
         };
         SetofOptions: {
@@ -3523,6 +3528,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      gym_busy: { Args: { at_branch?: string }; Returns: Json };
       gym_by_code: {
         Args: { code: string };
         Returns: {
@@ -4331,6 +4337,7 @@ export type Database = {
           plan: string;
           pricing: NonNullable<Json>;
           referral_days: number;
+          show_busy: boolean;
           timezone: string;
         };
         SetofOptions: {
@@ -4363,6 +4370,7 @@ export type Database = {
           plan: string;
           pricing: NonNullable<Json>;
           referral_days: number;
+          show_busy: boolean;
           timezone: string;
         };
         SetofOptions: {
@@ -4395,6 +4403,7 @@ export type Database = {
           plan: string;
           pricing: NonNullable<Json>;
           referral_days: number;
+          show_busy: boolean;
           timezone: string;
         };
         SetofOptions: {
@@ -4427,6 +4436,7 @@ export type Database = {
           plan: string;
           pricing: NonNullable<Json>;
           referral_days: number;
+          show_busy: boolean;
           timezone: string;
         };
         SetofOptions: {
@@ -4459,6 +4469,7 @@ export type Database = {
           plan: string;
           pricing: NonNullable<Json>;
           referral_days: number;
+          show_busy: boolean;
           timezone: string;
         };
         SetofOptions: {
@@ -4517,6 +4528,7 @@ export type Database = {
           plan: string;
           pricing: NonNullable<Json>;
           referral_days: number;
+          show_busy: boolean;
           timezone: string;
         };
         SetofOptions: {
@@ -4558,6 +4570,39 @@ export type Database = {
         SetofOptions: {
           from: "*";
           to: "profiles";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      set_show_busy: {
+        Args: { show: boolean };
+        Returns: {
+          address: string;
+          allow_owing: boolean;
+          birthday_gift_days: number;
+          comeback_kind: string | null;
+          comeback_until: string | null;
+          comeback_value: number | null;
+          created_at: string;
+          day_pass_options: NonNullable<Json>;
+          family_pricing: NonNullable<Json>;
+          hours: Json | null;
+          id: string;
+          join_code: string;
+          locker_price: number;
+          name: string;
+          on_trial: boolean;
+          paid_until: string;
+          phone: string;
+          plan: string;
+          pricing: NonNullable<Json>;
+          referral_days: number;
+          show_busy: boolean;
+          timezone: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "gyms";
           isOneToOne: true;
           isSetofReturn: false;
         };
