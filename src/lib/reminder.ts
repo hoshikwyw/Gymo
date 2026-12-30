@@ -84,3 +84,18 @@ export const reminderLine = (r: Reminder, people: { id: string; name: string }[]
     ? i18n.t('reminder.last', { when: timeAgo(r.createdAt), name })
     : i18n.t('reminder.lastNoName', { when: timeAgo(r.createdAt) });
 };
+
+/**
+ * The message to a paid-up member who has not come lately (or to several at once, without a name),
+ * in the member's language: we miss you, the membership still runs, come this week.
+ */
+export function missingText(gym: Gym, lang: Lang, name?: string): string {
+  const t = i18n.getFixedT(lang);
+  return [
+    name ? t('reminder.msgHello', { name }) : t('winback.msgHelloAll'),
+    t('missing.msgMiss', { gym: gym.name }),
+    t('missing.msgCome'),
+    t('missing.msgPhone', { phone: gym.phone }),
+    t('app.slogan'),
+  ].join('\n');
+}

@@ -13,7 +13,7 @@ import { faceValue } from '../lib/avatars';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  Activity, ActivityKind, GymPerson, AnnouncementAudience, AppNotification, Announcement, BodyLog, Branch, BadgeIcon, BusyNow, Challenge, ClosureKind, Discount, DiscountKind, DiscountStat, Equipment, GuestPass, Feedback, FeedbackKind, Lead, LeadSource, LeadStatus, EquipmentRepair, GymClosure, FamilyPrice, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  Activity, ActivityKind, MissingMember, MissingReport, GymPerson, AnnouncementAudience, AppNotification, Announcement, BodyLog, Branch, BadgeIcon, BusyNow, Challenge, ClosureKind, Discount, DiscountKind, DiscountStat, Equipment, GuestPass, Feedback, FeedbackKind, Lead, LeadSource, LeadStatus, EquipmentRepair, GymClosure, FamilyPrice, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
   PayTo, PlanId, Reminder, RenewalRequest, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -121,6 +121,7 @@ export const toGym = (r: Row<'gyms'>): Gym => ({
   dayPasses: r.day_pass_options as unknown as DayPassOption[],
   allowOwing: r.allow_owing,
   showBusy: r.show_busy,
+  missingDays: r.missing_days,
   guestPasses: r.guest_passes,
   birthdayGiftDays: r.birthday_gift_days,
   lockerPrice: r.locker_price,
@@ -983,6 +984,19 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
         { messaged: number; came_back: number; amount: number; offers: number };
       return { messaged: r.messaged, cameBack: r.came_back, amount: r.amount, offers: r.offers };
     },
+
+    // ---------- Not coming lately ----------
+    listMissing: async () =>
+      (await q(sb.rpc('missing_members'))).map((r): MissingMember => ({ memberId: r.member_id, lastVisit: r.last_visit, days: r.days })),
+
+    logMissing: async (memberIds, channel) => q(sb.rpc('log_missing', { member_ids: memberIds, channel })),
+
+    missingReport: async (_gymId, month) => {
+      const r = (await q(sb.rpc('missing_report', { month: `${month}-01` }))) as unknown as { messaged: number; came_back: number };
+      return { messaged: r.messaged, cameBack: r.came_back } satisfies MissingReport;
+    },
+
+    setMissingDays: async (_gymId, days) => toGym(await q(sb.rpc('set_missing_days', { days }).single())),
 
     // ---------- Staff ----------
     listStaff: async (gymId) =>

@@ -1558,6 +1558,7 @@ export type Database = {
           id: string;
           join_code: string;
           locker_price: number;
+          missing_days: number;
           name: string;
           on_trial: boolean;
           paid_until: string;
@@ -1584,6 +1585,7 @@ export type Database = {
           id?: string;
           join_code: string;
           locker_price?: number;
+          missing_days?: number;
           name: string;
           on_trial?: boolean;
           paid_until?: string;
@@ -1609,6 +1611,7 @@ export type Database = {
           id?: string;
           join_code?: string;
           locker_price?: number;
+          missing_days?: number;
           name?: string;
           on_trial?: boolean;
           paid_until?: string;
@@ -3471,6 +3474,7 @@ export type Database = {
           id: string;
           join_code: string;
           locker_price: number;
+          missing_days: number;
           name: string;
           on_trial: boolean;
           paid_until: string;
@@ -3556,6 +3560,7 @@ export type Database = {
           id: string;
           join_code: string;
           locker_price: number;
+          missing_days: number;
           name: string;
           on_trial: boolean;
           paid_until: string;
@@ -4023,6 +4028,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"];
         }[];
       };
+      log_missing: { Args: { channel: string; member_ids: string[] }; Returns: number };
       log_reminder: {
         Args: { channel: string; kind?: string; member_id: string };
         Returns: {
@@ -4099,6 +4105,15 @@ export type Database = {
         }[];
       };
       membership_type_report: { Args: { branch?: string; month: string }; Returns: Json };
+      missing_members: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          days: number;
+          last_visit: string;
+          member_id: string;
+        }[];
+      };
+      missing_report: { Args: { month: string }; Returns: Json };
       my_family: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -4776,6 +4791,7 @@ export type Database = {
           id: string;
           join_code: string;
           locker_price: number;
+          missing_days: number;
           name: string;
           on_trial: boolean;
           paid_until: string;
@@ -4810,6 +4826,7 @@ export type Database = {
           id: string;
           join_code: string;
           locker_price: number;
+          missing_days: number;
           name: string;
           on_trial: boolean;
           paid_until: string;
@@ -4844,6 +4861,7 @@ export type Database = {
           id: string;
           join_code: string;
           locker_price: number;
+          missing_days: number;
           name: string;
           on_trial: boolean;
           paid_until: string;
@@ -4878,6 +4896,7 @@ export type Database = {
           id: string;
           join_code: string;
           locker_price: number;
+          missing_days: number;
           name: string;
           on_trial: boolean;
           paid_until: string;
@@ -4912,6 +4931,7 @@ export type Database = {
           id: string;
           join_code: string;
           locker_price: number;
+          missing_days: number;
           name: string;
           on_trial: boolean;
           paid_until: string;
@@ -4946,6 +4966,7 @@ export type Database = {
           id: string;
           join_code: string;
           locker_price: number;
+          missing_days: number;
           name: string;
           on_trial: boolean;
           paid_until: string;
@@ -5007,6 +5028,42 @@ export type Database = {
           id: string;
           join_code: string;
           locker_price: number;
+          missing_days: number;
+          name: string;
+          on_trial: boolean;
+          paid_until: string;
+          phone: string;
+          plan: string;
+          pricing: NonNullable<Json>;
+          referral_days: number;
+          show_busy: boolean;
+          timezone: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "gyms";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      set_missing_days: {
+        Args: { days: number };
+        Returns: {
+          address: string;
+          allow_owing: boolean;
+          birthday_gift_days: number;
+          comeback_kind: string | null;
+          comeback_until: string | null;
+          comeback_value: number | null;
+          created_at: string;
+          day_pass_options: NonNullable<Json>;
+          family_pricing: NonNullable<Json>;
+          guest_passes: number;
+          hours: Json | null;
+          id: string;
+          join_code: string;
+          locker_price: number;
+          missing_days: number;
           name: string;
           on_trial: boolean;
           paid_until: string;
@@ -5077,6 +5134,7 @@ export type Database = {
           id: string;
           join_code: string;
           locker_price: number;
+          missing_days: number;
           name: string;
           on_trial: boolean;
           paid_until: string;

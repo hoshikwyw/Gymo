@@ -20,7 +20,7 @@ import { ErrorState, LoadingState } from '../../components/Mascot';
 import ReminderModal from '../../components/ReminderModal';
 import StatusBadge from '../../components/StatusBadge';
 import { IconTile, Money, StatTile, type Tone } from '../../components/Tiles';
-import { useActivity, useCelebrations, useChallenges, useCheckIns, useDiscounts, useGuestPasses, useClosures, useEquipment, useGymFeedback, useLeads, useGym, useGymUsers, useLockerRentals, useLockers, useMe, useMembers, usePayments, useReminders } from '../../data/queries';
+import { useActivity, useCelebrations, useChallenges, useCheckIns, useDiscounts, useGuestPasses, useClosures, useEquipment, useGymFeedback, useLeads, useGym, useGymUsers, useLockerRentals, useLockers, useMe, useMembers, useMissing, usePayments, useReminders } from '../../data/queries';
 import { lockerViews } from '../../lib/lockers';
 import { activeEquipment, serviceDue } from '../../lib/equipment';
 import { ClosureCard } from '../../components/Closures';
@@ -107,6 +107,8 @@ export default function Dashboard() {
   const dueCount = machines.filter((e) => !e.brokenAt && serviceDue(e)).length;
   // Members in view who still owe for a membership they paid part of.
   const owing = owingMembers(paymentsQuery.data ?? []).filter((o) => members.some((m) => m.id === o.memberId));
+  const { data: missing = [] } = useMissing();
+  const missingCount = missing.filter((x) => members.some((m) => m.id === x.memberId)).length;
   const lapsedCount = members.filter((m) => !isPaused(m.pausedUntil) && daysLeft(m.membershipEnd) <= -1 && daysLeft(m.membershipEnd) >= -90 && !!m.membershipEnd).length;
   const renewSoon = members
     .filter((m) => {
@@ -286,6 +288,13 @@ export default function Dashboard() {
             <IonLabel>
               <h3>{t('celebrate.title')}</h3>
               <p>{toCelebrate > 0 ? t('celebrate.linkToday', { count: toCelebrate }) : t('celebrate.linkHint')}</p>
+            </IonLabel>
+          </IonItem>
+          <IonItem routerLink="/owner/dashboard/missing" detail data-testid="missing-link">
+            <IconTile slot="start" icon={hourglass} tone={missingCount > 0 ? 'amber' : 'gray'} />
+            <IonLabel>
+              <h3>{t('missing.title')}</h3>
+              <p>{missingCount > 0 ? t('missing.linkCount', { count: missingCount }) : t('missing.linkHint')}</p>
             </IonLabel>
           </IonItem>
           <IonItem routerLink="/owner/dashboard/winback" detail>

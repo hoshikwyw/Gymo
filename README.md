@@ -104,6 +104,12 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
   "Shop stock" expense (`restock_product`). Cash sales go into the cash drawer count, sales into profit, and the
   monthly report shows the best sellers (`shop_report`). The owner gets a push when something runs low. Stock is
   kept for the whole gym, not per branch.
+- Not coming lately: Home links to paid-up members (not paused) who have not checked in for 10 days or more
+  (`missing_members()`; the owner picks 7 to 30 days, `set_missing_days`), longest away first, so the gym can bring
+  them back before their membership ends. The owner or desk picks several and sends one SMS, copies the text for
+  Viber, or tells those with the app in the app (a `missYou` notification); each is logged (`log_missing`,
+  `reminders.kind = 'missing'`) and shown on the member's row. The owner sees how many messaged members came within
+  14 days (`missing_report`).
 - Win back: Home links to the members whose membership ended in the last 90 days (not paused). The desk picks
   several and sends one message from the phone (one SMS to all, or copied for Viber), logged for each
   (`log_winback`, `reminders.kind = 'winback'`). The owner sets a comeback offer (`set_comeback_offer`: % off, Ks off

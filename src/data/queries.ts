@@ -136,6 +136,18 @@ export const useShopReport = (month: string, branchId: string | null) => {
   return useQuery({ queryKey: ['shopReport', gymId, month, branchId], queryFn: () => api.shopReport(gymId!, month, branchId), enabled: !!gymId });
 };
 
+/** Paid-up members not coming lately, longest away first. */
+export const useMissing = () => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['missing', gymId], queryFn: () => api.listMissing(gymId!), enabled: !!gymId });
+};
+
+/** The owner's numbers for messages to members not coming lately (yyyy-mm). */
+export const useMissingReport = (month: string, enabled = true) => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['missingReport', gymId, month], queryFn: () => api.missingReport(gymId!, month), enabled: !!gymId && enabled });
+};
+
 /** The owner's win-back numbers for a month (yyyy-mm). */
 export const useWinbackReport = (month: string, enabled = true) => {
   const gymId = useSession((s) => s.gymId);

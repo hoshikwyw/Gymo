@@ -2049,3 +2049,9 @@ html.dark .lb-badges { background: #4a3a0a; color: #f6d77a; }
   font-size: var(--fs-caption); font-weight: 700; color: var(--text-warning);
   background: rgba(var(--ion-color-warning-rgb), var(--tint));
 }
+
+/* ---------------------------------------------------------------- not coming lately */
+.missing-intro { margin-top: 4px; line-height: 1.45; }
+.missing-setting .chips { margin: 4px 0 8px; }
+.missing-setting-hint { margin: 0; font-size: var(--fs-caption); line-height: 1.45; }
+.missing-away { color: var(--text-warning); font-weight: 600; }

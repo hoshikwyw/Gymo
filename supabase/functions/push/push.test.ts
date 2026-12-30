@@ -39,6 +39,12 @@ test('a training session says who and how many are left', () => {
   assert.equal(body({ coach: '', left: 0 }), 'Your training session is ticked off. That was the last one in your pack.');
 });
 
+test('a member not coming lately is asked back by their gym', () => {
+  const m = buildMessage({ kind: 'missYou', data: { gym: 'Power House Gym', path: '/member/today' }, lang: 'en' })!;
+  assert.equal(m.body, 'Power House Gym has not seen you for a while. Your membership is still running: come and train this week!');
+  assert.equal(m.path, '/member/today');
+});
+
 test('a front-desk action to check says who and what, never how much', () => {
   const m = buildMessage({ kind: 'deskCheck', data: { name: 'Ma Hnin', what: 'lowPrice', path: '/owner/dashboard/activity' }, lang: 'en' })!;
   assert.equal(m.title, 'Check this');

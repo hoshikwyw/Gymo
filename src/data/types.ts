@@ -36,6 +36,8 @@ export interface Gym {
   allowOwing?: boolean;
   /** Whether members see how busy the gym is. Missing in demo data saved before: on. */
   showBusy?: boolean;
+  /** After how many days away a paid-up member shows on Home > Not coming lately (5 to 60, default 10). */
+  missingDays?: number;
   /** Friends each member may bring a month; 0 or missing: off. */
   guestPasses?: number;
   /** Free days the desk may give a member on their birthday; 0/missing: no gift. */
@@ -917,10 +919,27 @@ export interface Reminder {
   id: string;
   memberId: string;
   sentBy: string | null; // who sent it; null if they were removed since
-  channel: ReminderChannel;
+  /** 'app': a notification in the app (to members not coming lately). */
+  channel: ReminderChannel | 'app';
   createdAt: string;
-  /** 'winback': a message to a member whose membership ended; 'owed': about what they still owe. Missing: a renewal reminder. */
-  kind?: 'renewal' | 'winback' | 'owed';
+  /**
+   * 'winback': a message to a member whose membership ended; 'owed': about what they still owe; 'missing': to a
+   * paid-up member who has not come lately. Missing: a renewal reminder.
+   */
+  kind?: 'renewal' | 'winback' | 'owed' | 'missing';
+}
+
+/** A paid-up member who has not come for the gym's missing days: their last visit (null: never) and days away. */
+export interface MissingMember {
+  memberId: string;
+  lastVisit: string | null;
+  days: number;
+}
+
+/** A month of messages to members not coming lately, and how many came within 14 days. */
+export interface MissingReport {
+  messaged: number;
+  cameBack: number;
 }
 
 export interface MembershipPause {

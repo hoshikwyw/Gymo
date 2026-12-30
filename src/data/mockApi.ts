@@ -17,7 +17,7 @@ import { colorsFor, faceValue, isLibraryFace, type AvatarChoice } from '../lib/a
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  Activity, ActivityKind, GymPerson, AnnouncementAudience, AppNotification, Role, Announcement, BodyLog, Branch, BranchInput, Badge, BadgeIcon, BusyNow, Challenge, ChallengeInput, ClosureKind, Discount, DiscountInput, DiscountStat, Equipment, GuestPass, Feedback, FeedbackInput, StoredFeedback, Lead, LeadInput, LeadSource, LeadStatus, EquipmentRepair, GymClosure, Family, FamilyPrice, MyFamilyRow, Payment, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  Activity, ActivityKind, MissingMember, MissingReport, GymPerson, AnnouncementAudience, AppNotification, Role, Announcement, BodyLog, Branch, BranchInput, Badge, BadgeIcon, BusyNow, Challenge, ChallengeInput, ClosureKind, Discount, DiscountInput, DiscountStat, Equipment, GuestPass, Feedback, FeedbackInput, StoredFeedback, Lead, LeadInput, LeadSource, LeadStatus, EquipmentRepair, GymClosure, Family, FamilyPrice, MyFamilyRow, Payment, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -1862,6 +1862,65 @@ export const mockApi = {
       }
       const offers = db.payments.filter((p) => p.gymId === gymId && p.comeback && todayKey(new Date(p.paidAt)).startsWith(month)).length;
       return { messaged: first.size, cameBack, amount, offers };
+    }),
+
+  // ---------- Not coming lately ----------
+  /** Paid-up members (not paused) away for the gym's missing days or more, longest first, like missing_members(). */
+  listMissing: (gymId: string) =>
+    read((db): MissingMember[] => {
+      const gym = must(db.gyms.find((g) => g.id === gymId));
+      const today = todayKey();
+      const dayMs = 86_400_000;
+      const daysSince = (at: string) => Math.round((new Date(`${today}T12:00:00`).getTime() - new Date(`${todayKey(new Date(at))}T12:00:00`).getTime()) / dayMs);
+      return db.users
+        .filter((u) => u.gymId === gymId && u.role === 'member' && u.membershipEnd && new Date(u.membershipEnd) >= new Date() && !isPaused(u.pausedUntil))
+        .map((u) => {
+          const lastVisit = db.checkIns.filter((c) => c.memberId === u.id).map((c) => c.at).sort().at(-1) ?? null;
+          return { memberId: u.id, lastVisit, days: daysSince(lastVisit ?? u.createdAt) };
+        })
+        .filter((m) => m.days >= (gym.missingDays ?? 10))
+        .sort((a, b) => b.days - a.days || a.memberId.localeCompare(b.memberId));
+    }),
+
+  /** Logs one "missing" message for each member; in the app each one is told (they need the app). Returns how many. */
+  logMissing: (memberIds: string[], channel: ReminderChannel | 'app', userId: string) =>
+    write((db): number => {
+      const ids = [...new Set(memberIds)];
+      if (ids.length < 1 || ids.length > 200 || !['sms', 'viber', 'app'].includes(channel)) throw new AppError('errors.invalidInput');
+      const at = new Date().toISOString();
+      const members = ids.map((memberId) => must(db.users.find((u) => u.id === memberId && u.role === 'member')));
+      if (channel === 'app' && members.some((m) => !m.appLinked)) throw new AppError('errors.noAppAccount');
+      for (const m of members) {
+        db.reminders = [...(db.reminders ?? []), { id: id('rm'), memberId: m.id, sentBy: userId, channel, createdAt: at, kind: 'missing' }];
+      }
+      if (channel === 'app') {
+        notify(db, ids, 'missYou', { gym: db.gyms.find((g) => g.id === members[0].gymId)?.name ?? '', path: '/member/today' });
+      }
+      return ids.length;
+    }),
+
+  /** A month's messages to members not coming lately (yyyy-mm), and how many came within 14 days. */
+  missingReport: (gymId: string, month: string) =>
+    read((db): MissingReport => {
+      const members = new Set(db.users.filter((u) => u.gymId === gymId).map((u) => u.id));
+      const first = new Map<string, string>();
+      for (const r of db.reminders ?? []) {
+        if (r.kind !== 'missing' || !members.has(r.memberId) || !todayKey(new Date(r.createdAt)).startsWith(month)) continue;
+        if (!first.has(r.memberId) || r.createdAt < first.get(r.memberId)!) first.set(r.memberId, r.createdAt);
+      }
+      const cameBack = [...first].filter(([memberId, at]) => {
+        const until = addDays(new Date(at), 14).toISOString();
+        return db.checkIns.some((c) => c.memberId === memberId && c.at > at && c.at < until);
+      }).length;
+      return { messaged: first.size, cameBack };
+    }),
+
+  setMissingDays: (gymId: string, days: number) =>
+    write((db): Gym => {
+      if (!Number.isInteger(days) || days < 5 || days > 60) throw new AppError('errors.invalidInput');
+      const gym = must(db.gyms.find((g) => g.id === gymId));
+      gym.missingDays = days;
+      return gym;
     }),
 
   // ---------- Branches ----------

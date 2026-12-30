@@ -177,6 +177,10 @@ const en: Record<string, Words> = {
     body: `Come ${count(d.goal)} ${count(d.goal) === 1 ? 'day' : 'days'} between ${formatDay(d.starts, l)} and ${formatDay(d.ends, l)} to earn the badge.`,
   }),
   badgeEarned: (d) => ({ title: 'Badge earned!', body: `You finished "${text(d.title, 60)}". Well done!` }),
+  missYou: (d) => ({
+    title: 'We miss you!',
+    body: `${text(d.gym, 80) || 'Your gym'} has not seen you for a while. Your membership is still running: come and train this week!`,
+  }),
   deskCheck: (d) => ({
     title: 'Check this',
     body: `${text(d.name, 80)} ${EN_CHECK[text(d.what)] ?? 'did something to check'}. Open to see.`,
@@ -281,6 +285,10 @@ const my: Record<string, Words> = {
     body: `တံဆိပ်ရရန် ${formatDay(d.starts, l)} မှ ${formatDay(d.ends, l)} အတွင်း ${count(d.goal)} ရက် လာပါ။`,
   }),
   badgeEarned: (d) => ({ title: 'တံဆိပ် ရပြီ!', body: `"${text(d.title, 60)}" ကို ပြီးမြောက်ပါပြီ။ ကောင်းလိုက်တာ!` }),
+  missYou: (d) => ({
+    title: 'သင့်ကို လွမ်းနေပါပြီ!',
+    body: `${text(d.gym, 80) || 'သင့်ဂျင်'} တွင် သင့်ကို မတွေ့ရတာ ကြာပါပြီ။ အသင်းဝင် သက်တမ်း ရှိနေဆဲဖြစ်၍ ဤအပတ် လာရောက် လေ့ကျင့်ပါ။`,
+  }),
   deskCheck: (d) => ({
     title: 'စစ်ကြည့်ပါ',
     body: `${text(d.name, 80)} က ${MY_CHECK[text(d.what)] ?? 'စစ်ကြည့်သင့်သည့် အရာတစ်ခု လုပ်ခဲ့သည်'}။ ဖွင့်ကြည့်ပါ။`,
