@@ -465,8 +465,33 @@ export function createSeed(): Db {
     },
     {
       id: 'cc_2', gymId: GYM, branchId: `br_${GYM}`, closedBy: 'u_hnin', openedAt: evening(2), closedAt: evening(1), opening: 13000,
-      cashIn: 50000, payments: 1, shopIn: 0, sales: 0, paidOut: 0, expected: 63000, counted: 63000, difference: 0, taken: 50000, note: '',
+      cashIn: 50000, payments: 1, shopIn: 0, sales: 0, paidOut: 0, expected: 63000, counted: 63000, difference: 0, taken: 50000,
+      note: 'The receipt printer needs new paper.',
     },
+  ];
+  // Who did what: a week at the desk, with three things for the owner to check.
+  const desk = { actorId: 'u_hnin', actorName: 'Ma Hnin', actorRole: 'staff' as const, gymId: GYM, branchId: `br_${GYM}` };
+  const boss = { actorId: 'u_owner', actorName: 'Ko Zaw', actorRole: 'owner' as const, gymId: GYM, branchId: `br_${GYM}` };
+  const at = (daysAgo: number, hour: number, minute = 0) => {
+    const d = addDays(now, -daysAgo);
+    d.setHours(hour, minute, 0, 0);
+    return d.toISOString();
+  };
+  db.activity = [
+    { ...boss, id: 'ac_1', kind: 'payment', memberId: 'u_thiri', memberName: 'Ma Thiri', amount: 135000,
+      detail: { months: 3, method: 'kbzpay' }, flagged: false, at: at(6, 10, 15) },
+    { ...desk, id: 'ac_2', kind: 'guestIn', memberId: 'u_htet', memberName: 'Ko Htet', amount: null,
+      detail: { guest: 'Thant Zin', phone: '09 777 900 200' }, flagged: false, at: at(7, 18, 40) },
+    { ...desk, id: 'ac_3', kind: 'payment', memberId: 'u_htet', memberName: 'Ko Htet', amount: 40000,
+      detail: { months: 1, method: 'cash', price: 50000 }, flagged: true, at: at(3, 9, 5) },
+    { ...desk, id: 'ac_4', kind: 'pause', memberId: 'u_eimon', memberName: 'Ei Mon', amount: null,
+      detail: { days: 14, reason: 'Visiting family in Mandalay' }, flagged: false, at: at(3, 17, 30) },
+    { ...desk, id: 'ac_5', kind: 'cashClose', memberId: null, memberName: '', amount: 93000,
+      detail: { expected: 95000, difference: -2000, taken: 80000, closeId: 'cc_1' }, flagged: true, at: evening(2) },
+    { ...desk, id: 'ac_6', kind: 'saleUndone', memberId: null, memberName: '', amount: 3500,
+      detail: { method: 'cash' }, flagged: true, at: at(1, 19, 20) },
+    { ...desk, id: 'ac_7', kind: 'cashClose', memberId: null, memberName: '', amount: 63000,
+      detail: { expected: 63000, taken: 50000, closeId: 'cc_2' }, flagged: false, at: evening(1) },
   ];
   // Demo only: Ma Hnin's salary and morning shift, and her shifts of the last two weeks (two late starts).
   db.staffPay = [{ staffId: 'u_hnin', salary: 250000, shiftStart: '06:00' }];

@@ -86,6 +86,11 @@ export default function CashDrawer() {
                   : t('cash.sinceStart')}
               </p>
             )}
+            {drawer?.lastNote && (
+              <p className="cash-handover" data-testid="cash-handover">
+                <strong>{t('cash.noteFrom', { name: drawer.lastBy ?? '—' })}</strong> {drawer.lastNote}
+              </p>
+            )}
             {isOwner && drawer?.cashIn !== undefined ? (
               <>
                 <div className="big-number"><Money text={formatMMK((drawer.opening ?? 0) + drawer.cashIn + (drawer.shopIn ?? 0))} /></div>
@@ -287,8 +292,8 @@ function CloseModal({ isOpen, branchId, onClose }: { isOpen: boolean; branchId: 
             <div className="muted">{t('cash.left')}</div>
             <div style={{ fontSize: 'var(--fs-h2)', fontWeight: 700 }}>{formatMMK(Math.max(0, total - taken))}</div>
           </div>
-          <IonInput label={t('cash.note')} labelPlacement="stacked" fill="outline" maxlength={200}
-            value={note} onIonInput={(e) => setNote(e.detail.value ?? '')} />
+          <IonInput label={t('cash.noteNext')} labelPlacement="stacked" fill="outline" maxlength={200}
+            helperText={t('cash.noteNextHint')} value={note} onIonInput={(e) => setNote(e.detail.value ?? '')} />
         </div>
       </IonContent>
     </IonModal>

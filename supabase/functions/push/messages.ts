@@ -61,6 +61,17 @@ const closedWhy = (d: Record<string, unknown>, kinds: Record<string, string>) =>
   return why ? (kinds === EN_KINDS ? ` for ${why}` : ` (${why})`) : '';
 };
 
+// What the front desk did that the owner should check (supabase/migrations/20270206000000_activity_log.sql).
+const EN_CHECK: Record<string, string> = {
+  lowPrice: 'sold a membership for less than its price', saleUndone: 'undid a shop sale', ptUndone: 'took back a training session',
+  memberEdited: 'changed a member’s phone number', expenseChanged: 'changed an expense', expenseDeleted: 'deleted an expense',
+};
+const MY_CHECK: Record<string, string> = {
+  lowPrice: 'အသင်းဝင်ကြေးကို ဈေးနှုန်းထက် လျှော့ရောင်းခဲ့သည်', saleUndone: 'ဆိုင်အရောင်းတစ်ခုကို ပြန်ဖျက်ခဲ့သည်',
+  ptUndone: 'လေ့ကျင့်ပေးမှု တစ်ကြိမ်ကို ပြန်ယူခဲ့သည်', memberEdited: 'အသင်းဝင်တစ်ဦး၏ ဖုန်းနံပါတ်ကို ပြောင်းခဲ့သည်',
+  expenseChanged: 'အသုံးစရိတ်တစ်ခုကို ပြင်ခဲ့သည်', expenseDeleted: 'အသုံးစရိတ်တစ်ခုကို ဖျက်ခဲ့သည်',
+};
+
 const en: Record<string, Words> = {
   announcement: (d) => ({ title: 'New announcement', body: text(d.title) }),
   comment: (d) => ({ title: 'New comment', body: `${text(d.name, 80)} commented on your post.` }),
@@ -166,6 +177,10 @@ const en: Record<string, Words> = {
     body: `Come ${count(d.goal)} ${count(d.goal) === 1 ? 'day' : 'days'} between ${formatDay(d.starts, l)} and ${formatDay(d.ends, l)} to earn the badge.`,
   }),
   badgeEarned: (d) => ({ title: 'Badge earned!', body: `You finished "${text(d.title, 60)}". Well done!` }),
+  deskCheck: (d) => ({
+    title: 'Check this',
+    body: `${text(d.name, 80)} ${EN_CHECK[text(d.what)] ?? 'did something to check'}. Open to see.`,
+  }),
   guestCame: (d) => ({ title: 'Your friend came', body: `${text(d.name, 60)} came to the gym with your guest pass.` }),
 };
 
@@ -266,6 +281,10 @@ const my: Record<string, Words> = {
     body: `တံဆိပ်ရရန် ${formatDay(d.starts, l)} မှ ${formatDay(d.ends, l)} အတွင်း ${count(d.goal)} ရက် လာပါ။`,
   }),
   badgeEarned: (d) => ({ title: 'တံဆိပ် ရပြီ!', body: `"${text(d.title, 60)}" ကို ပြီးမြောက်ပါပြီ။ ကောင်းလိုက်တာ!` }),
+  deskCheck: (d) => ({
+    title: 'စစ်ကြည့်ပါ',
+    body: `${text(d.name, 80)} က ${MY_CHECK[text(d.what)] ?? 'စစ်ကြည့်သင့်သည့် အရာတစ်ခု လုပ်ခဲ့သည်'}။ ဖွင့်ကြည့်ပါ။`,
+  }),
   guestCame: (d) => ({ title: 'သင့်သူငယ်ချင်း ရောက်လာပြီ', body: `${text(d.name, 60)} သည် သင့် ဧည့်သည်လက်မှတ်ဖြင့် ဂျင်သို့ ရောက်လာပါပြီ။` }),
 };
 

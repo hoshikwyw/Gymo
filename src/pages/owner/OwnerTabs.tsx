@@ -30,6 +30,7 @@ import Closures from './Closures';
 import ChallengesPage from './Challenges';
 import GuestsPage from './Guests';
 import DiscountsPage from './Discounts';
+import ActivityPage from './Activity';
 import Leads from './Leads';
 import FeedbackInbox from './FeedbackInbox';
 import Subscription from './Subscription';
@@ -66,6 +67,7 @@ export default function OwnerTabs() {
         <Route path="/owner/dashboard/challenges" element={<ChallengesPage />} />
         <Route path="/owner/dashboard/guests" element={<GuestsPage />} />
         <Route path="/owner/dashboard/discounts" element={<DiscountsPage />} />
+        <Route path="/owner/dashboard/activity" element={<OwnerOnly><ActivityPage /></OwnerOnly>} />
         <Route path="/owner/dashboard/leads" element={<Leads />} />
         <Route path="/owner/dashboard/feedback" element={<FeedbackInbox />} />
         <Route path="/owner/dashboard/staff" element={<OwnerOnly><StaffHours /></OwnerOnly>} />

@@ -17,7 +17,7 @@ import { colorsFor, faceValue, isLibraryFace, type AvatarChoice } from '../lib/a
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  GymPerson, AnnouncementAudience, AppNotification, Role, Announcement, BodyLog, Branch, BranchInput, Badge, BadgeIcon, BusyNow, Challenge, ChallengeInput, ClosureKind, Discount, DiscountInput, DiscountStat, Equipment, GuestPass, Feedback, FeedbackInput, StoredFeedback, Lead, LeadInput, LeadSource, LeadStatus, EquipmentRepair, GymClosure, Family, FamilyPrice, MyFamilyRow, Payment, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  Activity, ActivityKind, GymPerson, AnnouncementAudience, AppNotification, Role, Announcement, BodyLog, Branch, BranchInput, Badge, BadgeIcon, BusyNow, Challenge, ChallengeInput, ClosureKind, Discount, DiscountInput, DiscountStat, Equipment, GuestPass, Feedback, FeedbackInput, StoredFeedback, Lead, LeadInput, LeadSource, LeadStatus, EquipmentRepair, GymClosure, Family, FamilyPrice, MyFamilyRow, Payment, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -43,6 +43,67 @@ function notify(db: Db, people: (string | null | undefined)[], kind: string, dat
     ...(db.notifications ?? []),
     ...users.map((u): AppNotification => ({ id: id('nt'), profileId: u.id, kind, data, sender: senderOf(kind), createdAt })),
   ];
+}
+
+/** Who is signed in on this phone, like auth.uid() on Supabase. */
+function signedIn(db: Db) {
+  try {
+    const userId = JSON.parse(localStorage.getItem('gymo-session') ?? 'null')?.state?.userId;
+    return db.users.find((u) => u.id === userId) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+interface LogLine {
+  branchId?: string | null;
+  memberId?: string | null;
+  memberName?: string;
+  amount?: number | null;
+  detail?: Record<string, unknown>;
+  flagged?: boolean;
+  at?: string;
+}
+
+/**
+ * Like private.log_activity() on Supabase: what the owner or front desk signed in did, for "Who did
+ * what". Members' own actions are not logged. Only the front desk's are flagged, and a flagged one
+ * tells the owner (a short cash count already does by itself).
+ */
+function logActivity(db: Db, gymId: string, kind: ActivityKind, x: LogLine = {}) {
+  const me = signedIn(db);
+  if (!me || me.role === 'member' || me.gymId !== gymId) return;
+  const flagged = !!x.flagged && me.role === 'staff';
+  const detail = Object.fromEntries(Object.entries(x.detail ?? {}).filter(([, v]) => v !== undefined && v !== null && v !== '' && v !== 0 && v !== false));
+  const now = new Date().toISOString();
+  db.activity = [...(db.activity ?? []), {
+    id: id('ac'), gymId, branchId: x.branchId ?? null, actorId: me.id, actorName: me.name, actorRole: me.role, kind,
+    memberId: x.memberId ?? null, memberName: x.memberName ?? db.users.find((u) => u.id === x.memberId)?.name ?? '',
+    amount: x.amount ?? null, detail, flagged, at: x.at ?? now,
+  }];
+  if (flagged && kind !== 'cashClose') {
+    notify(db, db.users.filter((u) => u.gymId === gymId && u.role === 'owner').map((u) => u.id), 'deskCheck',
+      { name: me.name, what: kind === 'payment' ? 'lowPrice' : kind, path: '/owner/dashboard/activity' });
+  }
+}
+
+/** Saves a payment and logs it, like the payments trigger: flagged when it was less than the price after any discount. */
+function addPayment(db: Db, p: Payment) {
+  db.payments.push(p);
+  if (p.paysOff) {
+    logActivity(db, p.gymId, 'owedPaid', { branchId: p.branchId, memberId: p.memberId, amount: p.amount, detail: { method: p.method }, at: p.paidAt });
+    return;
+  }
+  const list = p.months ? typePrice(db, p.gymId, p.typeId, p.months) : undefined;
+  const low = list !== undefined && !p.familyId && !p.comeback && !p.lockerMonths && !p.ptSessions
+    && p.amount + (p.owed ?? 0) < list - (p.discountOff ?? 0);
+  logActivity(db, p.gymId, 'payment', {
+    branchId: p.branchId, memberId: p.memberId, amount: p.amount, flagged: low, at: p.paidAt,
+    detail: {
+      months: p.months, method: p.method, owed: p.owed, off: p.discountOff, comeback: p.comeback, family: !!p.familyId,
+      lockerMonths: p.lockerMonths, ptSessions: p.ptSessions, price: low ? list : undefined,
+    },
+  });
 }
 
 const BADGE_ICONS: BadgeIcon[] = ['medal', 'trophy', 'flame', 'star', 'bolt'];
@@ -826,19 +887,32 @@ export const mockApi = {
     write((db): Expense => {
       const e: Expense = { ...cleanExpense(db, gymId, input), id: id('ex'), gymId, recurringId: null, createdAt: new Date().toISOString() };
       db.expenses = [...(db.expenses ?? []), e];
+      logActivity(db, gymId, 'expenseAdded', { branchId: e.branchId, amount: e.amount, detail: { category: e.category, note: e.note, day: e.spentOn } });
       return e;
     }),
 
   updateExpense: (expenseId: string, input: ExpenseInput) =>
     write((db): Expense => {
       const e = must(db.expenses?.find((x) => x.id === expenseId));
-      return Object.assign(e, cleanExpense(db, e.gymId, input));
+      const old = { ...e };
+      Object.assign(e, cleanExpense(db, e.gymId, input));
+      if (old.amount !== e.amount || old.category !== e.category || old.spentOn !== e.spentOn) {
+        logActivity(db, e.gymId, 'expenseChanged', {
+          branchId: e.branchId, amount: e.amount, flagged: true,
+          detail: {
+            category: e.category, note: e.note, day: e.spentOn, oldAmount: old.amount !== e.amount ? old.amount : undefined,
+            oldCategory: old.category !== e.category ? old.category : undefined, oldDay: old.spentOn !== e.spentOn ? old.spentOn : undefined,
+          },
+        });
+      }
+      return e;
     }),
 
   deleteExpense: (expenseId: string) =>
     write((db) => {
-      must(db.expenses?.find((x) => x.id === expenseId));
+      const e = must(db.expenses?.find((x) => x.id === expenseId));
       db.expenses = db.expenses!.filter((x) => x.id !== expenseId);
+      logActivity(db, e.gymId, 'expenseDeleted', { branchId: e.branchId, amount: e.amount, flagged: true, detail: { category: e.category, note: e.note, day: e.spentOn } });
       // Deleting a salary's expense takes the payment back, like the database.
       db.salaryPayments = db.salaryPayments?.filter((s) => s.expenseId !== expenseId);
       return expenseId;
@@ -905,7 +979,8 @@ export const mockApi = {
       const me = must(db.users.find((u) => u.id === userId && u.gymId === gymId && u.role !== 'member'), 'errors.notAllowed');
       const branch = must(branchFor(db, gymId, branchId) ?? undefined, 'errors.invalidInput');
       const s = cashSince(db, branch);
-      const base = { branchId: branch, since: s.openedAt, closedBefore: (db.cashCloses ?? []).some((c) => c.branchId === branch), lastBy: s.lastBy };
+      const last = (db.cashCloses ?? []).filter((c) => c.branchId === branch).sort((a, b) => a.closedAt.localeCompare(b.closedAt)).at(-1);
+      const base = { branchId: branch, since: s.openedAt, closedBefore: !!last, lastBy: s.lastBy, lastNote: last?.note || null };
       return me.role !== 'owner' ? base
         : {
           ...base, opening: s.opening, cashIn: s.open.reduce((t, p) => t + p.amount, 0), payments: s.open.length,
@@ -938,10 +1013,18 @@ export const mockApi = {
       db.cashCloses = [...(db.cashCloses ?? []), c];
       for (const p of s.open) p.cashCloseId = c.id;
       for (const x of s.openSales) x.cashCloseId = c.id;
-      db.expenses = [...(db.expenses ?? []), ...input.paidOut.map((x): Expense => ({
+      const paid = input.paidOut.map((x): Expense => ({
         id: id('ex'), gymId, branchId: branch, category: x.category, amount: x.amount, spentOn: todayKey(), note: x.note.trim(),
         recurringId: null, cashCloseId: c.id, createdAt: c.closedAt,
-      }))];
+      }));
+      db.expenses = [...(db.expenses ?? []), ...paid];
+      logActivity(db, gymId, 'cashClose', {
+        branchId: branch, amount: c.counted, flagged: c.difference < 0, at: c.closedAt,
+        detail: { expected: c.expected, difference: c.difference, taken: c.taken, closeId: c.id },
+      });
+      for (const e of paid) {
+        logActivity(db, gymId, 'expenseAdded', { branchId: branch, amount: e.amount, detail: { category: e.category, note: e.note, day: e.spentOn, drawer: true } });
+      }
       return c;
     }),
 
@@ -1030,6 +1113,7 @@ export const mockApi = {
         if (x && x.stock !== null) x.stock += i.qty;
       }
       db.sales = db.sales!.filter((x) => x.id !== saleId);
+      logActivity(db, sale.gymId, 'saleUndone', { branchId: sale.branchId, amount: sale.total, flagged: true, detail: { method: sale.method, soldAt: sale.soldAt } });
       // A day pass is a sale: taking the sale back takes the pass and its visits back.
       const passIds = new Set((db.dayPasses ?? []).filter((d) => d.saleId === saleId).map((d) => d.id));
       db.dayPasses = db.dayPasses?.filter((d) => !passIds.has(d.id));
@@ -1111,7 +1195,7 @@ export const mockApi = {
         id: id('p'), gymId: member.gymId, memberId, amount: price, method: input.method, ptSessions: k.sessions,
         paidAt: now, proof: input.proof, transactionNo, branchId: branchFor(db, member.gymId, input.branchId, member.branchId),
       };
-      db.payments.push(payment);
+      addPayment(db, payment);
       const pack: PtPack = {
         id: id('pt'), gymId: member.gymId, memberId, name: k.name, coach, sessions: k.sessions, used: 0, price,
         endsOn: k.days ? todayKey(addDays(new Date(), k.days - 1)) : null, paymentId: payment.id, createdAt: now,
@@ -1145,6 +1229,7 @@ export const mockApi = {
         || db.ptSessions!.some((x) => x.packId === s.packId && x.at > s.at)) throw new AppError('errors.ptUndoLate');
       db.ptSessions = db.ptSessions!.filter((x) => x !== s);
       k.used--;
+      logActivity(db, s.gymId, 'ptUndone', { memberId: s.memberId, flagged: true, detail: { coach: s.coach, took: s.at } });
       return k;
     }),
 
@@ -1449,7 +1534,7 @@ export const mockApi = {
       if (input.amount > left) throw new AppError('errors.owedTooMuch');
       const transactionNo = input.method === 'cash' ? undefined
         : checkTransactionNo(db, r.gymId, input.method, input.transactionNo, input.allowRepeat);
-      db.payments.push({
+      addPayment(db, {
         id: id('p'), gymId: r.gymId, memberId: member.id, amount: input.amount, method: input.method, paysOff: r.id,
         paidAt: deskTime(input.at).toISOString(), proof: input.proof, transactionNo,
         branchId: branchFor(db, r.gymId, input.branchId, member.branchId), requestId: input.requestId,
@@ -1533,7 +1618,7 @@ export const mockApi = {
         id: id('p'), gymId: member.gymId, memberId, amount: input.amount, method: input.method, lockerMonths: input.months,
         paidAt: when.toISOString(), transactionNo, branchId: locker.branchId,
       };
-      db.payments.push(payment);
+      addPayment(db, payment);
       const rental: LockerRental = {
         id: id('lr'), gymId: member.gymId, lockerId, memberId, paymentId: payment.id, fromDate: from, until: rentalUntil(from, input.months),
         endedAt: null, rentedBy: userId, createdAt: when.toISOString(), requestId: input.requestId,
@@ -1637,7 +1722,7 @@ export const mockApi = {
         paidAt: when.toISOString(), proof: input.proof, transactionNo, branchId: branchFor(db, gym.id, input.branchId, payer.branchId),
         requestId: input.requestId, owed, familyId: family.id, familySize: people.length,
       };
-      db.payments.push(payment);
+      addPayment(db, payment);
       return payment;
     }),
 
@@ -1933,7 +2018,20 @@ export const mockApi = {
       if (patch.phone && db.users.some((u) => u.id !== memberId && u.gymId === user.gymId && samePhone(u.phone, patch.phone!))) {
         throw new AppError('errors.phoneTaken');
       }
-      return Object.assign(user, patch);
+      const old = { name: user.name, phone: user.phone };
+      Object.assign(user, patch);
+      const named = old.name !== user.name;
+      const phoned = old.phone !== user.phone;
+      if (user.role === 'member' && (named || phoned)) {
+        logActivity(db, user.gymId, 'memberEdited', {
+          memberId: user.id, flagged: phoned,
+          detail: {
+            oldName: named ? old.name : undefined, newName: named ? user.name : undefined,
+            oldPhone: phoned ? old.phone : undefined, newPhone: phoned ? user.phone : undefined,
+          },
+        });
+      }
+      return user;
     }),
 
   /** Not used by the demo (it has no accounts), kept so both backends match. */
@@ -1953,6 +2051,7 @@ export const mockApi = {
       }];
       m.pausedUntil = ends;
       m.membershipEnd = addDays(new Date(m.membershipEnd!), days).toISOString();
+      logActivity(db, m.gymId, 'pause', { memberId, detail: { days, reason: reason.trim(), ends } });
       return m;
     }),
 
@@ -1964,7 +2063,10 @@ export const mockApi = {
       const today = todayKey();
       const unused = Math.round((new Date(m.pausedUntil!).getTime() - new Date(today).getTime()) / 86_400_000) + 1;
       const pause = db.pauses?.find((p) => p.memberId === memberId && !p.resumedOn && p.starts <= today && today <= p.ends);
-      if (pause) pause.resumedOn = today;
+      if (pause) {
+        pause.resumedOn = today;
+        logActivity(db, m.gymId, 'resume', { memberId, detail: { days: unused } });
+      }
       m.pausedUntil = null;
       m.membershipEnd = addDays(new Date(m.membershipEnd!), -unused).toISOString();
       return m;
@@ -2058,6 +2160,15 @@ export const mockApi = {
       const gym = must(db.gyms.find((g) => g.id === gymId));
       gym.showBusy = show;
       return gym;
+    }),
+
+  // ---------- Who did what ----------
+  /** A month's log (yyyy-mm), newest first. Only the owner reads it. */
+  listActivity: (gymId: string, month: string) =>
+    read((db): Activity[] => {
+      if (signedIn(db)?.role !== 'owner') return [];
+      return (db.activity ?? []).filter((a) => a.gymId === gymId && todayKey(new Date(a.at)).startsWith(month))
+        .sort((a, b) => b.at.localeCompare(a.at));
     }),
 
   // ---------- Discounts ----------
@@ -2191,6 +2302,7 @@ export const mockApi = {
         db.leads = [...(db.leads ?? []), lead];
       }
       Object.assign(x, { usedAt: new Date().toISOString(), usedBy: userId, branchId: b, leadId: lead.id });
+      logActivity(db, x.gymId, 'guestIn', { branchId: b, memberId: x.memberId, at: x.usedAt!, detail: { guest: x.name, phone: x.phone } });
       notify(db, [x.memberId], 'guestCame', { name: x.name, path: '/member/today' });
       return x;
     }),
@@ -2367,6 +2479,7 @@ export const mockApi = {
     write((db) => {
       const staff = must(db.users.find((u) => u.id === staffId && u.role === 'staff'));
       staff.mustChangePassword = true;
+      logActivity(db, staff.gymId, 'passwordReset', { memberId: staff.id, detail: { role: 'staff' } });
       return String(Math.floor(Math.random() * 1e8)).padStart(8, '0');
     }),
 
@@ -2376,6 +2489,7 @@ export const mockApi = {
       if (member.role !== 'member') throw new AppError('errors.notAllowed');
       if (!member.appLinked) throw new AppError('errors.noAppAccount');
       member.mustChangePassword = true;
+      logActivity(db, member.gymId, 'passwordReset', { memberId: member.id, detail: { role: 'member' } });
       return String(Math.floor(Math.random() * 1e8)).padStart(8, '0');
     }),
 
@@ -2390,6 +2504,14 @@ export const mockApi = {
 
   removeMember: (memberId: string) =>
     write((db) => {
+      const gone = db.users.find((u) => u.id === memberId);
+      if (gone?.role === 'member') {
+        const paid = db.payments.filter((p) => p.memberId === memberId);
+        logActivity(db, gone.gymId, 'memberRemoved', {
+          memberName: gone.name, amount: paid.reduce((t, p) => t + p.amount, 0),
+          detail: { phone: gone.phone, payments: paid.length, ends: gone.membershipEnd },
+        });
+      }
       db.users = db.users.filter((u) => u.id !== memberId);
       db.users.forEach((u) => { if (u.referredBy === memberId) u.referredBy = null; });
       // Like the database: payments and visits stay in the gym's totals, without the person.
@@ -2450,7 +2572,7 @@ export const mockApi = {
       const current = member.membershipEnd ? new Date(member.membershipEnd) : new Date(0);
       const from = current > when ? current : when;
       member.membershipEnd = addDays(addMonths(from, input.months), bonus).toISOString();
-      db.payments.push({
+      addPayment(db, {
         id: id('p'), gymId: member.gymId, memberId, amount: input.amount, method: input.method,
         months: input.months, paidAt: when.toISOString(), proof: input.proof, transactionNo,
         branchId: branchFor(db, member.gymId, input.branchId, member.branchId), requestId: input.requestId,
@@ -2525,7 +2647,7 @@ export const mockApi = {
       checkTransactionNo(db, r.gymId, r.method, r.transactionNo);
       const current = member.membershipEnd ? new Date(member.membershipEnd) : new Date(0);
       member.membershipEnd = addMonths(current > new Date() ? current : new Date(), r.months).toISOString();
-      db.payments.push({
+      addPayment(db, {
         id: id('p'), gymId: r.gymId, memberId: member.id, amount: r.amount, method: r.method, months: r.months,
         paidAt: new Date().toISOString(), proof: r.proof, transactionNo: r.transactionNo,
         branchId: branchFor(db, r.gymId, branchId, member.branchId), typeId: r.typeId ?? null,

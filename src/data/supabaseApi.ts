@@ -13,7 +13,7 @@ import { faceValue } from '../lib/avatars';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  GymPerson, AnnouncementAudience, AppNotification, Announcement, BodyLog, Branch, BadgeIcon, BusyNow, Challenge, ClosureKind, Discount, DiscountKind, DiscountStat, Equipment, GuestPass, Feedback, FeedbackKind, Lead, LeadSource, LeadStatus, EquipmentRepair, GymClosure, FamilyPrice, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  Activity, ActivityKind, GymPerson, AnnouncementAudience, AppNotification, Announcement, BodyLog, Branch, BadgeIcon, BusyNow, Challenge, ClosureKind, Discount, DiscountKind, DiscountStat, Equipment, GuestPass, Feedback, FeedbackKind, Lead, LeadSource, LeadStatus, EquipmentRepair, GymClosure, FamilyPrice, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
   PayTo, PlanId, Reminder, RenewalRequest, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -266,6 +266,12 @@ const toPayment = (r: Row<'payments'>): Payment => ({
 const toDiscount = (r: Row<'discounts'>): Discount => ({
   id: r.id, gymId: r.gym_id, name: r.name, code: r.code, kind: r.kind as DiscountKind, value: r.value, starts: r.starts, ends: r.ends,
   maxUses: r.max_uses, stoppedAt: r.stopped_at, createdAt: r.created_at,
+});
+
+const toActivity = (r: Row<'activity_log'>): Activity => ({
+  id: r.id, gymId: r.gym_id, branchId: r.branch_id, actorId: r.actor_id, actorName: r.actor_name, actorRole: r.actor_role,
+  kind: r.kind as ActivityKind, memberId: r.member_id, memberName: r.member_name, amount: r.amount,
+  detail: (r.detail ?? {}) as Record<string, unknown>, flagged: r.flagged, at: r.at,
 });
 
 const toWorkoutLog = (r: Row<'workout_logs'>): WorkoutLog => ({
@@ -615,11 +621,12 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
     // ---------- Cash close ----------
     cashDrawer: async (_gymId, _userId, branchId) => {
       const r = (await q(sb.rpc('cash_drawer', { at_branch: branchId ?? undefined }))) as unknown as {
-        branch_id: string; since: string; closed_before: boolean; last_by: string | null; opening?: number; cash_in?: number; payments?: number;
+        branch_id: string; since: string; closed_before: boolean; last_by: string | null; last_note?: string | null;
+        opening?: number; cash_in?: number; payments?: number;
         shop_in?: number; sales?: number;
       };
       return {
-        branchId: r.branch_id, since: r.since, closedBefore: r.closed_before, lastBy: r.last_by,
+        branchId: r.branch_id, since: r.since, closedBefore: r.closed_before, lastBy: r.last_by, lastNote: r.last_note ?? null,
         opening: r.opening, cashIn: r.cash_in, payments: r.payments, shopIn: r.shop_in, sales: r.sales,
       } satisfies CashDrawer;
     },
@@ -1090,6 +1097,14 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
       toChallenge((await q(sb.rpc('add_challenge', { ...input }).single())) as Row<'challenges'>),
 
     removeChallenge: async (challengeId) => q(sb.rpc('remove_challenge', { challenge_id: challengeId })),
+
+    // ---------- Who did what ----------
+    listActivity: async (gymId, month) => {
+      const [y, m] = month.split('-').map(Number);
+      return (await q(sb.from('activity_log').select('*').eq('gym_id', gymId)
+        .gte('at', new Date(y, m - 1, 1).toISOString()).lt('at', new Date(y, m, 1).toISOString())
+        .order('at', { ascending: false }).limit(2000))).map(toActivity);
+    },
 
     listDiscounts: async (gymId) =>
       (await q(sb.from('discounts').select('*').eq('gym_id', gymId).order('ends', { ascending: false }))).map(toDiscount),

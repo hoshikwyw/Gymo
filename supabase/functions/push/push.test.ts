@@ -39,6 +39,15 @@ test('a training session says who and how many are left', () => {
   assert.equal(body({ coach: '', left: 0 }), 'Your training session is ticked off. That was the last one in your pack.');
 });
 
+test('a front-desk action to check says who and what, never how much', () => {
+  const m = buildMessage({ kind: 'deskCheck', data: { name: 'Ma Hnin', what: 'lowPrice', path: '/owner/dashboard/activity' }, lang: 'en' })!;
+  assert.equal(m.title, 'Check this');
+  assert.equal(m.body, 'Ma Hnin sold a membership for less than its price. Open to see.');
+  assert.equal(m.path, '/owner/dashboard/activity');
+  assert.equal(buildMessage({ kind: 'deskCheck', data: { name: 'Ma Hnin', what: 'saleUndone' }, lang: 'my' })!.body,
+    'Ma Hnin က ဆိုင်အရောင်းတစ်ခုကို ပြန်ဖျက်ခဲ့သည်။ ဖွင့်ကြည့်ပါ။');
+});
+
 test('a cash count that does not match says who and where, never how much', () => {
   const m = buildMessage({ kind: 'cashShort', data: { name: 'Ma Hnin', branch: 'Sanchaung', path: '/owner/dashboard/cash' }, lang: 'en' })!;
   assert.equal(m.body, 'Ma Hnin closed the cash at Sanchaung and the count was less than expected. Open to see.');

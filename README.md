@@ -228,7 +228,15 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
   out. The database works out what should be there: what was left last time plus the cash payments not yet taken
   by a close (`payments.cash_close_id`), minus what was paid out. The desk then sees whether it matched; the owner
   sees the drawer now (`cash_drawer`), every close (`cash_closes`) and the month's short and over, and gets a push
-  when a count does not match.
+  when a count does not match. The note on a close is for the next shift: whoever opens the drawer next sees it.
+- Who did what: a change log only the owner reads (`activity_log`, Home > Who did what), month by month with
+  filters for money, days and members and for each person. Triggers write it, so every path is covered, the
+  offline desk included: payments (with the real price when a member paid less after any discount), money owed
+  paid, undone shop sales and training sessions, pauses, name and phone changes, removed members (with what they
+  had paid), password resets, expenses added, changed or deleted, guest visits and cash closes. Members' own
+  actions and the system's are not logged. The front desk's risky ones (a lower price, an undone sale or session,
+  a changed phone, a changed or deleted expense, a short count) are marked "Check this", and the owner gets a push
+  (`deskCheck`).
 - Offline front desk: with no internet, check-ins, renewals, training-session ticks and class marks are saved on
   the phone (`src/lib/outbox.ts`, localStorage `gymo-outbox`) and sent by themselves, in order, when it is back.
   Each carries a request id (`request_id` on `check_ins`, `payments`, `pt_sessions`), so a resend records it once,

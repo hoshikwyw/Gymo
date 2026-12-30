@@ -277,6 +277,12 @@ export const useBadges = () => {
 };
 
 /** The gym's discounts (members see only those without a code). */
+/** A month's "Who did what" (yyyy-mm), newest first. Owner only. */
+export const useActivity = (month: string, enabled = true) => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['activity', gymId, month], queryFn: () => api.listActivity(gymId!, month), enabled: enabled && !!gymId });
+};
+
 export const useDiscounts = () => {
   const gymId = useSession((s) => s.gymId);
   const userId = useSession((s) => s.userId);

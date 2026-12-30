@@ -20,7 +20,7 @@ import { ErrorState, LoadingState } from '../../components/Mascot';
 import ReminderModal from '../../components/ReminderModal';
 import StatusBadge from '../../components/StatusBadge';
 import { IconTile, Money, StatTile, type Tone } from '../../components/Tiles';
-import { useCelebrations, useChallenges, useCheckIns, useDiscounts, useGuestPasses, useClosures, useEquipment, useGymFeedback, useLeads, useGym, useGymUsers, useLockerRentals, useLockers, useMe, useMembers, usePayments, useReminders } from '../../data/queries';
+import { useActivity, useCelebrations, useChallenges, useCheckIns, useDiscounts, useGuestPasses, useClosures, useEquipment, useGymFeedback, useLeads, useGym, useGymUsers, useLockerRentals, useLockers, useMe, useMembers, usePayments, useReminders } from '../../data/queries';
 import { lockerViews } from '../../lib/lockers';
 import { activeEquipment, serviceDue } from '../../lib/equipment';
 import { ClosureCard } from '../../components/Closures';
@@ -29,6 +29,7 @@ import { formatRange, isOngoing, nextClosure } from '../../lib/closures';
 import { runningChallenges } from '../../lib/challenges';
 import { openPasses } from '../../lib/guests';
 import { runningDiscounts } from '../../lib/discounts';
+import { flaggedThisWeek } from '../../lib/activity';
 import { dueLeads } from '../../lib/leads';
 import { ratingSummary, unanswered } from '../../lib/feedback';
 import type { User } from '../../data/types';
@@ -37,7 +38,7 @@ import { daysLeft, formatMMK, formatWeekdayDate, isPaused, membershipStatus, mem
 import { owingMembers } from '../../lib/owed';
 import { useIsOwner } from '../../store/session';
 import UserAvatar from '../../components/UserAvatar';
-import { calendarClosed, medal, personAdd, tag, call, star, gift, locker, wrench, ticket, bag, banknote, bell, megaphone, chart, clock, coin, hourglass, memberCard, pauseCircle, receipt, turnstile } from '../../lib/icons';
+import { calendarClosed, eye, medal, personAdd, tag, call, star, gift, locker, wrench, ticket, bag, banknote, bell, megaphone, chart, clock, coin, hourglass, memberCard, pauseCircle, receipt, turnstile } from '../../lib/icons';
 
 /** How far back an expired member still shows in "Renew soon", so owners can chase them. */
 const RECENTLY_EXPIRED_DAYS = 14;
@@ -90,6 +91,8 @@ export default function Dashboard() {
   const { data: guestPasses = [] } = useGuestPasses();
   const guestsExpected = openPasses(guestPasses).length;
   const { data: discounts = [] } = useDiscounts();
+  const { data: activity = [] } = useActivity(todayKey().slice(0, 7), isOwner);
+  const toCheck = flaggedThisWeek(activity);
   const discountsRunning = runningDiscounts(discounts).length;
   const running = runningChallenges(challenges, todayKey()).length;
   // Enquiries in view to call today, for the Enquiries row.
@@ -251,6 +254,15 @@ export default function Dashboard() {
               <p>{running > 0 ? t('challenges.linkRunning', { count: running }) : t('challenges.linkHint')}</p>
             </IonLabel>
           </IonItem>
+          {isOwner && (
+            <IonItem routerLink="/owner/dashboard/activity" detail data-testid="activity-link">
+              <IconTile slot="start" icon={eye} tone={toCheck > 0 ? 'amber' : 'gray'} />
+              <IonLabel>
+                <h3>{t('activity.title')}</h3>
+                <p>{toCheck > 0 ? t('activity.linkCheck', { count: toCheck }) : t('activity.linkHint')}</p>
+              </IonLabel>
+            </IonItem>
+          )}
           <IonItem routerLink="/owner/dashboard/cash" detail>
             <IconTile slot="start" icon={banknote} tone="green" />
             <IonLabel>

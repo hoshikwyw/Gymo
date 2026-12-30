@@ -3,6 +3,87 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      activity_log: {
+        Row: {
+          actor_id: string | null;
+          actor_name: string;
+          actor_role: Database["public"]["Enums"]["app_role"];
+          amount: number | null;
+          at: string;
+          branch_id: string | null;
+          detail: NonNullable<Json>;
+          flagged: boolean;
+          gym_id: string;
+          id: string;
+          kind: string;
+          logged_at: string;
+          member_id: string | null;
+          member_name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          actor_id?: string | null;
+          actor_name: string;
+          actor_role: Database["public"]["Enums"]["app_role"];
+          amount?: number | null;
+          at?: string;
+          branch_id?: string | null;
+          detail?: NonNullable<Json>;
+          flagged?: boolean;
+          gym_id: string;
+          id?: string;
+          kind: string;
+          logged_at?: string;
+          member_id?: string | null;
+          member_name?: string;
+        };
+        Update: {
+          actor_id?: string | null;
+          actor_name?: string;
+          actor_role?: Database["public"]["Enums"]["app_role"];
+          amount?: number | null;
+          at?: string;
+          branch_id?: string | null;
+          detail?: NonNullable<Json>;
+          flagged?: boolean;
+          gym_id?: string;
+          id?: string;
+          kind?: string;
+          logged_at?: string;
+          member_id?: string | null;
+          member_name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "activity_log_actor_id_fkey";
+            columns: ["actor_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "activity_log_branch_id_fkey";
+            columns: ["branch_id"];
+            isOneToOne: false;
+            referencedRelation: "branches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "activity_log_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "activity_log_member_id_fkey";
+            columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       announcements: {
         Row: {
           audience: string;

@@ -1192,6 +1192,11 @@ html.lang-my .auth-form .form-group ion-input, html.lang-my ion-input.input-fill
 .cash-result .cash-diff { font-size: var(--fs-body); padding: 6px 14px; }
 .cash-lines .strong dt, .cash-lines .strong dd { color: var(--ion-text-color); font-weight: 700; }
 .cash-note { margin: 0; padding: 12px 14px; border-radius: var(--r-small); background: var(--gymo-card); }
+.cash-handover {
+  margin: 0 0 12px; padding: 10px 12px; border-radius: var(--r-small); line-height: 1.45;
+  background: rgba(var(--ion-color-warning-rgb), var(--tint)); border-left: 3px solid var(--ion-color-warning);
+}
+.cash-handover strong { color: var(--text-warning); }
 .cash-notes { display: grid; gap: 8px; }
 .cash-notes ion-input { font-variant-numeric: tabular-nums; }
 .cash-notes-total { display: flex; justify-content: space-between; margin: 4px 2px 0; font-size: var(--fs-body); }
@@ -2031,3 +2036,16 @@ html.dark .lb-badges { background: #4a3a0a; color: #f6d77a; }
 .renew-off s { color: var(--gymo-muted); font-weight: 500; }
 .renew-code-hint { margin: 8px 0 0; font-size: var(--fs-caption); }
 .discount-form .closure-dates > * { min-width: 0; }
+
+/* ---------------------------------------------------------------- who did what */
+.activity-intro { margin-top: 4px; line-height: 1.45; }
+.activity-filters, .activity-people { margin-bottom: 4px; }
+.activity-row h3 { font-weight: 600; }
+.activity-row p { margin-top: 2px; }
+.activity-who { font-size: var(--fs-caption); }
+.activity-row.flagged { --background: rgba(var(--ion-color-warning-rgb), calc(var(--tint) * 0.6)); }
+.activity-flag {
+  display: inline-block; margin-bottom: 4px; padding: 2px 9px; border-radius: 999px;
+  font-size: var(--fs-caption); font-weight: 700; color: var(--text-warning);
+  background: rgba(var(--ion-color-warning-rgb), var(--tint));
+}

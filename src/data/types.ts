@@ -518,6 +518,8 @@ export interface CashDrawer {
   since: string;
   closedBefore: boolean;
   lastBy: string | null;
+  /** What the last shift wrote when they closed the cash, for the next one. */
+  lastNote?: string | null;
   opening?: number;
   cashIn?: number;
   payments?: number;
@@ -1016,6 +1018,32 @@ export interface GuestPass {
   createdAt: string;
 }
 
+export type ActivityKind =
+  | 'payment' | 'owedPaid' | 'saleUndone' | 'ptUndone' | 'pause' | 'resume' | 'memberEdited' | 'memberRemoved'
+  | 'passwordReset' | 'expenseAdded' | 'expenseChanged' | 'expenseDeleted' | 'guestIn' | 'cashClose';
+
+/**
+ * One line of "Who did what": something the owner or front desk did to money, days or members.
+ * Flagged when the front desk did something the owner should look at (a lower price, an undone sale,
+ * a changed phone, a short cash count). Names are kept as they were then.
+ */
+export interface Activity {
+  id: string;
+  gymId: string;
+  branchId: string | null;
+  actorId: string | null;
+  actorName: string;
+  actorRole: Role;
+  kind: ActivityKind;
+  memberId: string | null;
+  memberName: string;
+  amount: number | null;
+  /** Depends on the kind: months, method, owed, off, price, days, reason, old and new name or phone, category… */
+  detail: Record<string, unknown>;
+  flagged: boolean;
+  at: string;
+}
+
 /** How busy the gym is: visits in the last 90 minutes, and the usual visits in each hour of today's weekday. */
 export interface BusyNow {
   now: number;
@@ -1205,6 +1233,7 @@ export interface Db {
   badges?: Badge[];
   guestPasses?: GuestPass[];
   discounts?: Discount[];
+  activity?: Activity[];
   notifications?: AppNotification[];
   platformMessages?: PlatformMessage[];
   staffShifts?: StaffShift[];

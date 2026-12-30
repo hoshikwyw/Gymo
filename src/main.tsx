@@ -49,7 +49,7 @@ const KEPT_OFFLINE = new Set([
   'members', 'user', 'gym', 'gymUsers', 'branches', 'classes', 'classSpots', 'classBookings', 'ptPackages', 'ptPacks',
   'ptSessions', 'checkIns', 'payments', 'pauses', 'plans', 'plan', 'reminders', 'staff', 'products',
   'membershipTypes', 'dayPasses', 'celebrations', 'lockers', 'lockerRentals', 'families', 'equipment',
-  'notifications', 'closures', 'leads', 'feedback', 'challenges', 'badges', 'guestPasses', 'discounts',
+  'notifications', 'closures', 'leads', 'feedback', 'challenges', 'badges', 'guestPasses', 'discounts', 'activity',
 ]);
 
 const queryClient = new QueryClient({
