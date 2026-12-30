@@ -6,7 +6,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Logo } from '../../components/Brand';
 import LanguageToggle from '../../components/LanguageToggle';
-import TextSizeToggle from '../../components/TextSizeToggle';
 import { Mascot } from '../../components/Mascot';
 import { api, backend } from '../../data/api';
 import { useDemoUsers } from '../../data/queries';
@@ -110,18 +109,18 @@ export default function Welcome() {
               <h1><Logo size={26} /></h1>
               <LanguageToggle />
             </div>
-            <p className="welcome-slogan">{t('app.slogan')}</p>
-            <Mascot pose={mode === 'login' ? 'wave' : 'welcome'} height={176} />
+            <div className="welcome-hero-body">
+              <div className="welcome-copy">
+                <p className="welcome-slogan">{t('app.slogan')}</p>
+                <p className="welcome-tagline">{t('app.tagline')}</p>
+              </div>
+              <Mascot pose={mode === 'login' ? 'wave' : 'welcome'} height={164} />
+            </div>
           </div>
         </header>
 
         <div className="welcome-sheet">
         <div className="welcome-inner">
-        {/* Text size first, so anyone can read the rest of the screen. */}
-        <div className="pad welcome-text-size">
-          <span>{t('textSize.title')}</span>
-          <TextSizeToggle />
-        </div>
         <div className="pad">
           <IonSegment className="welcome-mode" value={mode} onIonChange={(e) => setMode(e.detail.value as Mode)}>
             <IonSegmentButton value="login"><IonLabel>{t('auth.tabLogin')}</IonLabel></IonSegmentButton>
@@ -130,12 +129,10 @@ export default function Welcome() {
           </IonSegment>
         </div>
 
-        <h2 className="section-title">
-          {t(mode === 'login' ? 'auth.loginTitle' : mode === 'join' ? 'auth.joinTitle' : 'auth.createTitle')}
-        </h2>
-        <p className="muted pad" style={{ marginTop: 0 }}>
-          {t(mode === 'login' ? 'auth.loginHint' : mode === 'join' ? 'auth.joinHint' : 'auth.createHint')}
-        </p>
+        <div className="welcome-head">
+          <h2>{t(mode === 'login' ? 'auth.loginTitle' : mode === 'join' ? 'auth.joinTitle' : 'auth.createTitle')}</h2>
+          <p className="muted">{t(mode === 'login' ? 'auth.loginHint' : mode === 'join' ? 'auth.joinHint' : 'auth.createHint')}</p>
+        </div>
 
         <form className="auth-form" onSubmit={submit} noValidate>
           {/* iOS inset grouped form: fields in one rounded group with hairlines, button below. */}
@@ -186,7 +183,7 @@ export default function Welcome() {
             </IonInput>
           )}
           </div>
-          <IonButton type="submit" expand="block" disabled={busy}>
+          <IonButton type="submit" expand="block" className="welcome-submit" disabled={busy}>
             {t(mode === 'login' ? 'auth.login' : mode === 'join' ? 'auth.join' : 'auth.create')}
           </IonButton>
           {mode === 'login' && backend === 'supabase' && (
@@ -198,9 +195,9 @@ export default function Welcome() {
 
         {backend === 'demo' && (
           <>
-            <h2 className="section-title">{t('auth.demoTitle')}</h2>
-            <p className="muted pad" style={{ marginTop: 0 }}>{t('auth.demoHint')}</p>
-            <IonList inset>
+            <h2 className="welcome-divider">{t('auth.demoTitle')}</h2>
+            <p className="muted welcome-demo-hint">{t('auth.demoHint')}</p>
+            <IonList inset className="welcome-demo">
               {[...owners, ...staff, ...members].map((u) => (
                 <IonItem key={u.id} button detail onClick={() => demoLogin(u)}>
                   <UserAvatar slot="start" id={u.id} />
@@ -215,7 +212,7 @@ export default function Welcome() {
               ))}
             </IonList>
 
-            <div className="ion-text-center">
+            <div className="welcome-reset">
               <IonButton
                 fill="clear" size="small" color="medium" disabled={busy}
                 onClick={() => run(api.resetDemo, { success: 'toast.demoReset' })}

@@ -2,7 +2,7 @@ import type { Translation } from './en';
 
 // Burmese (Unicode). Please have a native speaker review the wording before launch.
 const my: Translation = {
-  app: { slogan: 'အတူကျင့်၊ အတူတိုးတက်' },
+  app: { slogan: 'အတူကျင့်၊ အတူတိုးတက်', tagline: 'မြန်မာ့ ဂျင်များအတွက် ဂျင်အက်ပ်' },
   theme: { title: 'အသွင်အပြင်', auto: 'အော်တို', light: 'အလင်း', dark: 'အမှောင်' },
   textSize: { title: 'စာလုံးအရွယ်', normal: 'ပုံမှန်', large: 'ကြီး', larger: 'အကြီးဆုံး', changed: 'စာလုံးအရွယ် ပြောင်းပြီး' },
   sound: { title: 'အသံ', hint: 'မက်ဆေ့ချ်တိုင်း အသံတိုး မြည်မည်', on: 'အသံ ဖွင့်ထားသည်', off: 'အသံ ပိတ်ထားသည်' },
@@ -27,7 +27,7 @@ const my: Translation = {
   },
   auth: {
     welcome: 'Gymo မှ ကြိုဆိုပါတယ်',
-    demoTitle: 'နမူနာ အကောင့်များ',
+    demoTitle: 'သို့မဟုတ် နမူနာ စမ်းသုံးပါ',
     demoHint: 'စမ်းသုံးရန် အကောင့်တစ်ခု ရွေးပါ။ ဤနမူနာသည် ဆာဗာမလိုဘဲ သင့်ဖုန်းထဲတွင်သာ အလုပ်လုပ်ပါသည်။',
     owner: 'ဂျင်ပိုင်ရှင်', member: 'အသင်းဝင်', staff: 'ကောင်တာ ဝန်ထမ်း',
     joinTitle: 'သင့်ဂျင်ကို ဝင်ရောက်ပါ',

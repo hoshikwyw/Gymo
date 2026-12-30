@@ -32,7 +32,7 @@ its member ids.
 | --- | --- |
 | `gym/smoke` | Demo owner login, switch to Burmese, log out, join a gym with its code |
 | `gym/tabs` | Every member and owner tab opens with its heading |
-| `gym/text-size` | Choosing Largest text on the welcome screen, keeping it after login, the members list stacking the status under the name, and changing it back in Settings |
+| `gym/text-size` | The welcome screen having no text size switch; choosing Largest in Settings, the welcome text growing after logging out and the size kept after logging in again, the members list stacking the status under the name, and changing it back in Settings |
 | `gym/owner-members` | Members list, add, renew by KBZPay, assign a plan, remove |
 | `gym/owner-workouts-and-more` | Exercises, plans, join code, gym prices, announcements |
 | `gym/member-today-and-me` | Check in with the gym code, workout checklist, edit profile |

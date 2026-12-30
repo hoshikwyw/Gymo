@@ -1,5 +1,5 @@
 const en = {
-  app: { slogan: 'Train together. Grow together.' },
+  app: { slogan: 'Train together. Grow together.', tagline: 'The gym app made for Myanmar' },
   theme: { title: 'Appearance', auto: 'Automatic', light: 'Light', dark: 'Dark' },
   textSize: { title: 'Text size', normal: 'Standard', large: 'Large', larger: 'Largest', changed: 'Text size changed' },
   sound: { title: 'Sound', hint: 'A soft tone with each message', on: 'Sound on', off: 'Sound off' },
@@ -24,7 +24,7 @@ const en = {
   },
   auth: {
     welcome: 'Welcome to Gymo',
-    demoTitle: 'Demo accounts',
+    demoTitle: 'Or try the demo',
     demoHint: 'Pick an account to try the app. This demo runs on your phone, without a server.',
     owner: 'Gym owner', member: 'Member', staff: 'Front desk',
     joinTitle: 'Join your gym',

@@ -1011,36 +1011,81 @@ ion-chip ion-icon {
 /* ---------- Welcome: orange hero with the bear, and the form on a sheet over it ---------- */
 .welcome-inner { position: relative; max-width: 520px; margin: 0 auto; }
 .welcome-hero {
-  padding: calc(var(--ion-safe-area-top, 0px) + 12px) 20px 0;
+  position: relative; overflow: hidden;
+  padding: calc(var(--ion-safe-area-top, 0px) + 14px) 20px 0;
   color: #fff;
   background:
-    radial-gradient(circle at 85% 70%, rgba(255, 138, 61, 0.7) 0, rgba(255, 138, 61, 0) 60%),
-    linear-gradient(135deg, var(--gymo-orange-deep) 0%, var(--gymo-orange-deeper) 100%);
+    radial-gradient(circle at 88% 78%, rgba(255, 160, 90, 0.75) 0, rgba(255, 160, 90, 0) 55%),
+    radial-gradient(circle at 0% 0%, rgba(120, 20, 0, 0.35) 0, rgba(120, 20, 0, 0) 60%),
+    linear-gradient(150deg, var(--gymo-orange-deeper) 0%, var(--gymo-orange-deep) 55%, #f0661f 100%);
 }
-.welcome-hero .welcome-inner { height: 236px; }
-.welcome-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.welcome-text-size { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-weight: 600; }
-.welcome-text-size ion-segment { width: auto; margin: 0; flex-shrink: 0; }
-.welcome-text-size ion-segment-button { min-width: 52px; min-height: 44px; }
+/* Two soft rings behind the bear, like weight plates. */
+.welcome-hero::before, .welcome-hero::after {
+  content: ''; position: absolute; border-radius: 50%; pointer-events: none;
+  border: 22px solid rgba(255, 255, 255, 0.07);
+}
+.welcome-hero::before { width: 260px; height: 260px; right: -70px; bottom: -40px; }
+.welcome-hero::after { width: 150px; height: 150px; left: -60px; top: 70px; border-width: 16px; border-color: rgba(255, 255, 255, 0.05); }
+.welcome-bar { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .welcome-bar h1 { margin: 0; line-height: 1; }
 .welcome-bar .logo { color: #fff; }
-.welcome-bar ion-segment { width: auto; margin: 0; --background: rgba(0, 0, 0, 0.22); border-color: rgba(255, 255, 255, 0.28); }
+.welcome-bar ion-segment {
+  width: auto; margin: 0; padding: 2px;
+  --background: rgba(0, 0, 0, 0.2); border-color: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+}
 .welcome-bar ion-segment:not(.segment-scrollable) ion-segment-button {
-  min-width: 44px; min-height: 44px; --padding-start: 10px; --padding-end: 10px;
-  --color: #fff; --color-checked: #1c1c1e; --indicator-color: #fff;
+  min-width: 44px; min-height: 40px; --padding-start: 12px; --padding-end: 12px; font-size: 14px;
+  --color: rgba(255, 255, 255, 0.92); --color-checked: #1c1c1e; --indicator-color: #fff;
 }
+.welcome-hero-body {
+  position: relative; z-index: 1;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 8px;
+  min-height: 196px; padding-bottom: 28px;
+}
+.welcome-copy { flex: 1; min-width: 0; padding-bottom: 20px; }
 .welcome-slogan {
-  margin: 36px 0 0; width: calc(100% - 148px);
-  font-size: clamp(21px, 6.2vw, 30px); font-weight: 700; line-height: 1.15; letter-spacing: -0.03em; text-wrap: balance;
+  margin: 0;
+  font-size: clamp(26px, 7.6vw, 34px); font-weight: 800; line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance;
+  text-shadow: 0 2px 12px rgba(80, 15, 0, 0.25);
 }
-html.lang-my .welcome-slogan { margin-top: 28px; font-size: clamp(20px, 6vw, 26px); line-height: 1.7; letter-spacing: 0; }
+.welcome-tagline { margin: 10px 0 0; color: rgba(255, 255, 255, 0.9); font-size: var(--fs-body); font-weight: 500; line-height: 1.35; }
+html.lang-my .welcome-slogan { font-size: clamp(21px, 6.2vw, 27px); line-height: 1.6; letter-spacing: 0; }
+html.lang-my .welcome-tagline { line-height: 1.8; }
 /* The sheet covers the bear's feet, so it looks like it stands behind it. */
-.welcome-hero .mascot { position: absolute; right: 0; bottom: 4px; margin: 0; }
+.welcome-hero .mascot { flex-shrink: 0; margin: 0 -6px -30px 0; filter: drop-shadow(0 10px 18px rgba(80, 15, 0, 0.3)); }
 .welcome-sheet {
-  position: relative; margin-top: -24px; padding: 20px 0 calc(var(--ion-safe-area-bottom, 0px) + 24px);
-  min-height: calc(100vh - var(--ion-safe-area-top, 0px) - 224px); box-sizing: border-box;
-  border-radius: 28px 28px 0 0; background: var(--ion-background-color);
+  position: relative; z-index: 2; margin-top: -28px; padding: 22px 0 calc(var(--ion-safe-area-bottom, 0px) + 24px);
+  min-height: calc(100vh - var(--ion-safe-area-top, 0px) - 230px); box-sizing: border-box;
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0; background: var(--ion-background-color);
+  box-shadow: 0 -10px 30px rgba(60, 10, 0, 0.18);
 }
+/* A grabber, as on iOS sheets. */
+.welcome-sheet::before {
+  content: ''; position: absolute; top: 9px; left: 50%; width: 40px; height: 5px; margin-left: -20px;
+  border-radius: 3px; background: var(--ios-fill-strong);
+}
+.welcome-mode { --background: var(--ios-fill); }
+.welcome-mode ion-segment-button { min-height: 44px; --color-checked: var(--ion-color-primary); font-weight: 700; }
+.welcome-head { margin: 22px 20px 16px; }
+.welcome-head h2 { margin: 0; font-size: calc(26px * var(--text-scale)); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; }
+.welcome-head p { margin: 6px 0 0; line-height: 1.45; }
+html.lang-my .welcome-head h2 { font-size: calc(22px * var(--text-scale)); line-height: 1.7; letter-spacing: 0; }
+.welcome-submit {
+  min-height: 54px; margin-top: 4px; font-size: var(--fs-h3, 17px); font-weight: 700;
+  --box-shadow: 0 10px 24px rgba(255, 90, 31, 0.35);
+}
+.welcome-divider {
+  display: flex; align-items: center; gap: 12px; margin: 36px 20px 0;
+  color: var(--gymo-muted); font-size: var(--fs-caption); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+}
+html.lang-my .welcome-divider { text-transform: none; letter-spacing: 0; line-height: 1.8; }
+.welcome-demo-hint { margin: 10px 28px 4px; text-align: center; font-size: var(--fs-caption); line-height: 1.5; }
+.welcome-divider::before, .welcome-divider::after { content: ''; flex: 1; height: 1px; background: var(--ios-separator); }
+.welcome-demo ion-item { --min-height: 64px; }
+.welcome-demo ion-label h3 { font-weight: 600; }
+.welcome-demo ion-label p { font-variant-numeric: tabular-nums; }
+.welcome-sheet .legal-links { margin-top: 8px; }
 .auth-form ion-input > ion-icon[slot='start'] { font-size: 22px; margin-inline-end: 12px; color: var(--ios-label-2); }
 .auth-form ion-input.has-focus > ion-icon[slot='start'] { color: var(--ion-color-primary); }
 /* Burmese stacks vowels under the line: taller fields so the label and the text both fit. */
@@ -1947,3 +1992,4 @@ html.dark .lb-badges { background: #4a3a0a; color: #f6d77a; }
 @media (prefers-reduced-motion: reduce) { .challenge-bar > div { transition: none; } }
 .challenge-form .closure-dates > * { min-width: 0; }
 .stack ion-list.challenge-members.list-inset { margin: 0; }
+.welcome-reset { display: flex; justify-content: center; margin-top: 4px; }

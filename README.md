@@ -265,7 +265,7 @@ another gym's data. After a phone wakes up or reconnects, those screens refresh 
 | Data | Supabase (Postgres, auth, storage) through `src/data/api.ts`, with TanStack Query; offline demo without a server |
 | State | Zustand (`src/store/session.ts`: logged-in user, role, language) |
 | Languages | i18next, English and Burmese (`src/i18n/en.ts`, `src/i18n/my.ts`) |
-| Text size | Standard / Large / Largest, on the welcome screen and in Settings (`textSize` in the session). `--text-scale` multiplies the type scale in `theme/variables.css`, and the root font size grows Ionic's own rem-based text; with large text, crowded rows put their status or switch under the name |
+| Text size | Standard / Large / Largest, in Settings (`textSize` in the session). `--text-scale` multiplies the type scale in `theme/variables.css`, and the root font size grows Ionic's own rem-based text; with large text, crowded rows put their status or switch under the name |
 | Toasts | [Ding](https://ding.yusufcengiz.dev/) (`@yusufceng1z/ding-react`) |
 
 ## Project layout
