@@ -20,12 +20,13 @@ import { ErrorState, LoadingState } from '../../components/Mascot';
 import ReminderModal from '../../components/ReminderModal';
 import StatusBadge from '../../components/StatusBadge';
 import { IconTile, Money, StatTile, type Tone } from '../../components/Tiles';
-import { useCelebrations, useCheckIns, useClosures, useEquipment, useGymFeedback, useLeads, useGym, useGymUsers, useLockerRentals, useLockers, useMe, useMembers, usePayments, useReminders } from '../../data/queries';
+import { useCelebrations, useChallenges, useCheckIns, useClosures, useEquipment, useGymFeedback, useLeads, useGym, useGymUsers, useLockerRentals, useLockers, useMe, useMembers, usePayments, useReminders } from '../../data/queries';
 import { lockerViews } from '../../lib/lockers';
 import { activeEquipment, serviceDue } from '../../lib/equipment';
 import { ClosureCard } from '../../components/Closures';
 import BusyCard from '../../components/BusyCard';
 import { formatRange, isOngoing, nextClosure } from '../../lib/closures';
+import { runningChallenges } from '../../lib/challenges';
 import { dueLeads } from '../../lib/leads';
 import { ratingSummary, unanswered } from '../../lib/feedback';
 import type { User } from '../../data/types';
@@ -34,7 +35,7 @@ import { daysLeft, formatMMK, formatWeekdayDate, isPaused, membershipStatus, mem
 import { owingMembers } from '../../lib/owed';
 import { useIsOwner } from '../../store/session';
 import UserAvatar from '../../components/UserAvatar';
-import { calendarClosed, call, star, gift, locker, wrench, ticket, bag, banknote, bell, megaphone, chart, clock, coin, hourglass, memberCard, pauseCircle, receipt, turnstile } from '../../lib/icons';
+import { calendarClosed, medal, call, star, gift, locker, wrench, ticket, bag, banknote, bell, megaphone, chart, clock, coin, hourglass, memberCard, pauseCircle, receipt, turnstile } from '../../lib/icons';
 
 /** How far back an expired member still shows in "Renew soon", so owners can chase them. */
 const RECENTLY_EXPIRED_DAYS = 14;
@@ -83,6 +84,8 @@ export default function Dashboard() {
   // Closed today or within two weeks, for the Closed days row.
   const { data: closures = [] } = useClosures();
   const closure = nextClosure(closures);
+  const { data: challenges = [] } = useChallenges();
+  const running = runningChallenges(challenges, todayKey()).length;
   // Enquiries in view to call today, for the Enquiries row.
   const { data: leads = [] } = useLeads();
   const leadsDue = dueLeads(leads.filter(view.inView)).length;
@@ -219,6 +222,13 @@ export default function Dashboard() {
               <h3>{t('closures.title')}</h3>
               <p>{closure ? (isOngoing(closure) ? t('closures.linkNow') : t('closures.linkNext', { when: formatRange(closure, i18n.language) }))
                 : t('closures.linkHint')}</p>
+            </IonLabel>
+          </IonItem>
+          <IonItem routerLink="/owner/dashboard/challenges" detail>
+            <IconTile slot="start" icon={medal} tone={running > 0 ? 'amber' : 'gray'} />
+            <IonLabel>
+              <h3>{t('challenges.title')}</h3>
+              <p>{running > 0 ? t('challenges.linkRunning', { count: running }) : t('challenges.linkHint')}</p>
             </IonLabel>
           </IonItem>
           <IonItem routerLink="/owner/dashboard/cash" detail>

@@ -40,6 +40,9 @@ export const memberCard = icon(box(2.5, 5, 19, 14, 2) + circle(8, 10.3, 1.9) + l
 /** Money, as a coin with K for Kyat. */
 export const coin = icon(RING + line('M9.6 8v8M15 8l-5.4 4.7M11.4 11.2l3.9 4.8'));
 export const star = icon(line('M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z'));
+export const medal = icon(circle(12, 15, 5.5) + line('M8.5 10.7L5.5 3h4l2.5 5M15.5 10.7L18.5 3h-4l-2.5 5M12 12.6l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z'));
+export const trophy = icon(line('M7.5 4h9v5a4.5 4.5 0 0 1-9 0zM7.5 6H4.5v1.5A3 3 0 0 0 7.8 10.4M16.5 6h3v1.5a3 3 0 0 1-3.3 2.9M12 13.5V17M8.5 20.5h7M9.5 20.5c0-2 1-3.5 2.5-3.5s2.5 1.5 2.5 3.5'));
+export const bolt = icon(line('M13.5 2.5L5 13.5h6l-1 8 8.5-11h-6z'));
 /** A ticket with a notch: a day pass. */
 export const ticket = icon(line('M3.5 7.5A1.5 1.5 0 0 1 5 6h14a1.5 1.5 0 0 1 1.5 1.5V10a2 2 0 0 0 0 4v2.5A1.5 1.5 0 0 1 19 18H5a1.5 1.5 0 0 1-1.5-1.5V14a2 2 0 0 0 0-4zM14.5 6v2M14.5 11v2M14.5 16v2'));
 export const receipt = icon(line('M6.5 17V5a2 2 0 0 1 2-2H19a2 2 0 0 0-2 2v13.5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 3 18.5V17h9v1.5a2.5 2.5 0 0 0 2.5 2.5M19 3a2 2 0 0 1 2 2v2h-4M9.5 7.5H14M9.5 10.5H14M9.5 13.5H12'));

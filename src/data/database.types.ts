@@ -266,6 +266,92 @@ export type Database = {
           },
         ];
       };
+      challenge_badges: {
+        Row: {
+          challenge_id: string;
+          earned_at: string;
+          member_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          challenge_id: string;
+          earned_at?: string;
+          member_id: string;
+        };
+        Update: {
+          challenge_id?: string;
+          earned_at?: string;
+          member_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "challenge_badges_challenge_id_fkey";
+            columns: ["challenge_id"];
+            isOneToOne: false;
+            referencedRelation: "challenges";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "challenge_badges_member_id_fkey";
+            columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      challenges: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          ends: string;
+          goal: number;
+          gym_id: string;
+          icon: string;
+          id: string;
+          starts: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          ends: string;
+          goal: number;
+          gym_id: string;
+          icon?: string;
+          id?: string;
+          starts: string;
+          title: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          ends?: string;
+          goal?: number;
+          gym_id?: string;
+          icon?: string;
+          id?: string;
+          starts?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "challenges_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "challenges_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       check_ins: {
         Row: {
           at: string;
@@ -3028,6 +3114,26 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      add_challenge: {
+        Args: { ends: string; goal: number; icon?: string; starts: string; title: string };
+        Returns: {
+          created_at: string;
+          created_by: string | null;
+          ends: string;
+          goal: number;
+          gym_id: string;
+          icon: string;
+          id: string;
+          starts: string;
+          title: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "challenges";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       add_closure: {
         Args: { ends: string; extend?: boolean; kind?: string; reason?: string; starts: string };
         Returns: {
@@ -3844,6 +3950,7 @@ export type Database = {
       };
       reject_renewal: { Args: { reason: string; request_id: string }; Returns: string };
       remove_branch: { Args: { branch: string; move_to: string }; Returns: string };
+      remove_challenge: { Args: { challenge_id: string }; Returns: string };
       remove_closure: { Args: { closure_id: string }; Returns: string };
       remove_equipment: { Args: { equipment_id: string }; Returns: string };
       remove_lead: { Args: { lead_id: string }; Returns: string };

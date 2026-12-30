@@ -161,6 +161,11 @@ const en: Record<string, Words> = {
     body: `${text(d.name, 80) || 'A member (no name)'}${count(d.rating) > 0 ? ` gave ${count(d.rating)} ${count(d.rating) === 1 ? 'star' : 'stars'}` : ' wrote to you'}. Tap to read and reply.`,
   }),
   feedbackReply: () => ({ title: 'The gym replied', body: 'The owner answered your feedback. Tap to read it.' }),
+  challengeNew: (d, l) => ({
+    title: `New challenge: ${text(d.title, 60)}`,
+    body: `Come ${count(d.goal)} ${count(d.goal) === 1 ? 'day' : 'days'} between ${formatDay(d.starts, l)} and ${formatDay(d.ends, l)} to earn the badge.`,
+  }),
+  badgeEarned: (d) => ({ title: 'Badge earned!', body: `You finished "${text(d.title, 60)}". Well done!` }),
 };
 
 const my: Record<string, Words> = {
@@ -255,6 +260,11 @@ const my: Record<string, Words> = {
     body: `${text(d.name, 80) || 'အမည်မဖော်သော အသင်းဝင်'}${count(d.rating) > 0 ? ` ကြယ် ${count(d.rating)} ပွင့် ပေးခဲ့သည်` : ' စာရေးခဲ့သည်'}။ ဖတ်ပြီး ပြန်ဖြေရန် နှိပ်ပါ။`,
   }),
   feedbackReply: () => ({ title: 'ဂျင်မှ ပြန်ဖြေပြီး', body: 'ပိုင်ရှင်က သင့်အကြံပြုချက်ကို ပြန်ဖြေထားပါသည်။ ဖတ်ရန် နှိပ်ပါ။' }),
+  challengeNew: (d, l) => ({
+    title: `စိန်ခေါ်မှု အသစ် - ${text(d.title, 60)}`,
+    body: `တံဆိပ်ရရန် ${formatDay(d.starts, l)} မှ ${formatDay(d.ends, l)} အတွင်း ${count(d.goal)} ရက် လာပါ။`,
+  }),
+  badgeEarned: (d) => ({ title: 'တံဆိပ် ရပြီ!', body: `"${text(d.title, 60)}" ကို ပြီးမြောက်ပါပြီ။ ကောင်းလိုက်တာ!` }),
 };
 
 /** The notification for a queued row, or null for a kind this version doesn't know or has nothing to say. */

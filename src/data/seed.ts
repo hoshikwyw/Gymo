@@ -310,6 +310,15 @@ export function createSeed(): Db {
         reason: 'Thingyan water festival', extend: true, appliedAt: null, createdAt: iso(-2), extensions: [],
       },
     ],
+    // A challenge running now (Ma Thiri is part way) and a finished one two members earned the badge for.
+    challenges: [
+      { id: 'ch_12days', gymId: GYM, title: 'Come 12 days', goal: 12, starts: todayKey(addDays(now, -20)), ends: todayKey(addDays(now, 9)), icon: 'trophy' as const, createdAt: iso(-21) },
+      { id: 'ch_starter', gymId: GYM, title: 'Starter: 6 days', goal: 6, starts: todayKey(addDays(now, -60)), ends: todayKey(addDays(now, -31)), icon: 'medal' as const, createdAt: iso(-61) },
+    ],
+    badges: [
+      { challengeId: 'ch_starter', memberId: 'u_thiri', earnedAt: iso(-45) },
+      { challengeId: 'ch_starter', memberId: 'u_htet', earnedAt: iso(-40) },
+    ],
     // Same as supabase/seed.sql.
     reminders: [{ id: 'rm1', memberId: 'u_paing', sentBy: 'u_hnin', channel: 'viber', createdAt: iso(-1) }],
     // Same timetable as supabase/seed.sql.

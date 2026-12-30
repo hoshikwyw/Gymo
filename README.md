@@ -169,6 +169,11 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
   visits per hour on this day of the week (the last four of them), with the hour it is now marked, the usual busiest
   hour and a quieter time later (`gym_busy()`, `src/lib/busy.ts`). The owner and front desk see the same card on
   Home for the branch in view; the owner can turn it off for members (`gyms.show_busy`, `set_show_busy`).
+- Challenges and badges: the owner sets a challenge such as "come 12 days this month" (`add_challenge`, at most 93
+  days, with one of five badges) and members are told. On Today a member sees their days so far and the days left; a
+  check-in that reaches the goal gives the badge and a notification (`check_ins_award` trigger). Badges show on Me
+  and as a count on the leaderboard (not for members who keep their name off it). The owner and front desk see each
+  member's days on Home > Challenges; the owner can remove a challenge, which takes its badges away.
 - Member feedback: from Me, a member rates the gym (1 to 5 stars) and sends a suggestion, complaint or praise, with
   their name or without it (`feedback`, `send_feedback`, at most 5 a day). Only the owner reads feedback, since a
   complaint may be about the front desk: `gym_feedback()` leaves out who sent it when the name was left out, and

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useLeaderboard } from '../data/queries';
 import type { LeaderboardRow } from '../data/types';
 import { useSession } from '../store/session';
+import { BadgeCount } from './Challenges';
 import UserAvatar from './UserAvatar';
 import { arrowRight } from '../lib/icons';
 
@@ -74,6 +75,7 @@ export function LeaderboardLine({ row, me }: { row: LeaderboardRow; me: boolean 
         {row.name}
         {me && <span className="lb-you"> · {t('leaderboard.you')}</span>}
       </span>
+      <BadgeCount memberId={row.memberId} />
       <span className="lb-visits">{t('leaderboard.days', { count: row.visits })}</span>
     </li>
   );

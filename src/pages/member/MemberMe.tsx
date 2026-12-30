@@ -22,6 +22,7 @@ import { MemberOwedNote } from '../../components/Owed';
 import { MilestonesCard } from '../../components/Celebrations';
 import { MyLockerNote } from '../../components/Lockers';
 import { MyFamilyCard } from '../../components/Families';
+import { BadgeShelf } from '../../components/Challenges';
 
 /** Member "Me" tab: profile, membership and payments, stats, gym contact, settings. */
 export default function MemberMe() {
@@ -86,6 +87,7 @@ export default function MemberMe() {
             <MyLockerNote member={me} />
             <MyFamilyCard member={me} />
             <MilestonesCard visits={checkIns.length} />
+            <BadgeShelf me={me} />
 
             <PtMine memberId={me.id} />
             <ReferralCard />

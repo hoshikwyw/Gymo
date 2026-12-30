@@ -17,6 +17,7 @@ import { BirthdayCard } from '../../components/Celebrations';
 import { OutOfOrderCard } from '../../components/Equipment';
 import { ClosureCard } from '../../components/Closures';
 import BusyCard from '../../components/BusyCard';
+import { ChallengeCards } from '../../components/Challenges';
 import { LeaderboardPlaceCard } from '../../components/Leaderboard';
 import { api } from '../../data/api';
 import {
@@ -144,6 +145,7 @@ export default function Today() {
             )}
           </div>
           <ClosureCard member />
+          <ChallengeCards me={me} />
           <BusyCard />
           <OutOfOrderCard me={me} />
           <LeaderboardPlaceCard />

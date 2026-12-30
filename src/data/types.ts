@@ -925,6 +925,35 @@ export interface MembershipPause {
   createdAt: string;
 }
 
+export type BadgeIcon = 'medal' | 'trophy' | 'flame' | 'star' | 'bolt';
+
+/** A challenge the owner sets: come `goal` days between two dates to earn its badge. */
+export interface Challenge {
+  id: string;
+  gymId: string;
+  title: string;
+  goal: number;
+  starts: string;
+  ends: string;
+  icon: BadgeIcon;
+  createdAt: string;
+}
+
+export interface ChallengeInput {
+  title: string;
+  goal: number;
+  starts: string;
+  ends: string;
+  icon: BadgeIcon;
+}
+
+/** A member finished a challenge. */
+export interface Badge {
+  challengeId: string;
+  memberId: string;
+  earnedAt: string;
+}
+
 /** How busy the gym is: visits in the last 90 minutes, and the usual visits in each hour of today's weekday. */
 export interface BusyNow {
   now: number;
@@ -1108,6 +1137,8 @@ export interface Db {
   closures?: GymClosure[];
   leads?: Lead[];
   feedback?: StoredFeedback[];
+  challenges?: Challenge[];
+  badges?: Badge[];
   notifications?: AppNotification[];
   platformMessages?: PlatformMessage[];
   staffShifts?: StaffShift[];

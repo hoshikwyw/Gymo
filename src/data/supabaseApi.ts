@@ -13,7 +13,7 @@ import { faceValue } from '../lib/avatars';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  GymPerson, AnnouncementAudience, AppNotification, Announcement, BodyLog, Branch, BusyNow, ClosureKind, Equipment, Feedback, FeedbackKind, Lead, LeadSource, LeadStatus, EquipmentRepair, GymClosure, FamilyPrice, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  GymPerson, AnnouncementAudience, AppNotification, Announcement, BodyLog, Branch, BadgeIcon, BusyNow, Challenge, ClosureKind, Equipment, Feedback, FeedbackKind, Lead, LeadSource, LeadStatus, EquipmentRepair, GymClosure, FamilyPrice, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
   PayTo, PlanId, Reminder, RenewalRequest, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -125,6 +125,10 @@ export const toGym = (r: Row<'gyms'>): Gym => ({
   lockerPrice: r.locker_price,
   familyPricing: r.family_pricing as unknown as FamilyPrice[],
 });
+const toChallenge = (r: Row<'challenges'>): Challenge => ({
+  id: r.id, gymId: r.gym_id, title: r.title, goal: r.goal, starts: r.starts, ends: r.ends, icon: r.icon as BadgeIcon, createdAt: r.created_at,
+});
+
 const toFeedback = (r: {
   id: string; kind: string; rating: number | null; text: string; anonymous: boolean; member_id: string | null; member_name: string | null;
   reply: string | null; replied_at: string | null; created_at: string;
@@ -1062,6 +1066,18 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
           id: r.id, memberId: r.member_id, starts: r.starts, ends: r.ends, days: r.days, reason: r.reason,
           resumedOn: r.resumed_on, createdAt: r.created_at,
         })),
+
+    listChallenges: async (gymId) =>
+      (await q(sb.from('challenges').select('*').eq('gym_id', gymId).order('starts', { ascending: false }))).map(toChallenge),
+
+    listBadges: async () =>
+      (await q(sb.from('challenge_badges').select('challenge_id, member_id, earned_at')))
+        .map((r) => ({ challengeId: r.challenge_id, memberId: r.member_id, earnedAt: r.earned_at })),
+
+    addChallenge: async (_gymId, input) =>
+      toChallenge((await q(sb.rpc('add_challenge', { ...input }).single())) as Row<'challenges'>),
+
+    removeChallenge: async (challengeId) => q(sb.rpc('remove_challenge', { challenge_id: challengeId })),
 
     gymBusy: async (_gymId, _userId, branchId) =>
       (await q(sb.rpc('gym_busy', { at_branch: branchId ?? undefined }))) as unknown as BusyNow | null,

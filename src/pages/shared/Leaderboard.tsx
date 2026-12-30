@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LeaderboardLine } from '../../components/Leaderboard';
+import { BadgeCount } from '../../components/Challenges';
 import { EmptyState, ErrorState, LoadingState } from '../../components/Mascot';
 import UserAvatar from '../../components/UserAvatar';
 import { api } from '../../data/api';
@@ -113,6 +114,7 @@ function Podium({ rows, userId }: { rows: LeaderboardRow[]; userId: string | nul
           <UserAvatar id={r.memberId} size={r.rank === 1 ? 64 : 52} />
           <span className="lb-step-name">{r.name}</span>
           <span className="lb-step-days">{t('leaderboard.days', { count: r.visits })}</span>
+          <BadgeCount memberId={r.memberId} />
           <span className={`lb-rank top${Math.min(r.rank, 3)}`} aria-label={t('leaderboard.rank', { rank: r.rank })}>{r.rank}</span>
         </li>
       ))}

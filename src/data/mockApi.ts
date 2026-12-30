@@ -17,7 +17,7 @@ import { colorsFor, faceValue, isLibraryFace, type AvatarChoice } from '../lib/a
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  GymPerson, AnnouncementAudience, AppNotification, Role, Announcement, BodyLog, Branch, BranchInput, BusyNow, ClosureKind, Equipment, Feedback, FeedbackInput, StoredFeedback, Lead, LeadInput, LeadSource, LeadStatus, EquipmentRepair, GymClosure, Family, FamilyPrice, MyFamilyRow, Payment, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  GymPerson, AnnouncementAudience, AppNotification, Role, Announcement, BodyLog, Branch, BranchInput, Badge, BadgeIcon, BusyNow, Challenge, ChallengeInput, ClosureKind, Equipment, Feedback, FeedbackInput, StoredFeedback, Lead, LeadInput, LeadSource, LeadStatus, EquipmentRepair, GymClosure, Family, FamilyPrice, MyFamilyRow, Payment, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -43,6 +43,26 @@ function notify(db: Db, people: (string | null | undefined)[], kind: string, dat
     ...(db.notifications ?? []),
     ...users.map((u): AppNotification => ({ id: id('nt'), profileId: u.id, kind, data, sender: senderOf(kind), createdAt })),
   ];
+}
+
+const BADGE_ICONS: BadgeIcon[] = ['medal', 'trophy', 'flame', 'star', 'bolt'];
+
+/**
+ * Like the database's check-in trigger: members who came the challenge's goal in days get its badge
+ * and are told. (The demo does it when challenges or badges are read.)
+ */
+function awardBadges(db: Db, gymId: string) {
+  const today = todayKey();
+  for (const c of (db.challenges ?? []).filter((x) => x.gymId === gymId && x.starts <= today)) {
+    for (const m of db.users.filter((u) => u.gymId === gymId && u.role === 'member')) {
+      if ((db.badges ?? []).some((b) => b.challengeId === c.id && b.memberId === m.id)) continue;
+      const days = new Set(db.checkIns.filter((x) => x.memberId === m.id && x.gymId === gymId).map((x) => todayKey(new Date(x.at)))
+        .filter((d) => d >= c.starts && d <= c.ends));
+      if (days.size < c.goal) continue;
+      db.badges = [...(db.badges ?? []), { challengeId: c.id, memberId: m.id, earnedAt: new Date().toISOString() }];
+      notify(db, [m.id], 'badgeEarned', { title: c.title, goal: c.goal, path: '/member/me' });
+    }
+  }
 }
 
 /** Like the database trigger: leads with a new member's phone joined. */
@@ -1917,6 +1937,54 @@ export const mockApi = {
 
   listPauses: (memberId: string) =>
     read((db) => (db.pauses ?? []).filter((p) => p.memberId === memberId).sort((a, b) => b.starts.localeCompare(a.starts))),
+
+  // ---------- Challenges and badges ----------
+  /** The gym's challenges, newest first. Badges reached since are given here. */
+  listChallenges: (gymId: string) =>
+    write((db): Challenge[] => {
+      awardBadges(db, gymId);
+      return (db.challenges ?? []).filter((c) => c.gymId === gymId).sort((a, b) => b.starts.localeCompare(a.starts));
+    }),
+
+  /** Badges in the gym; a member does not see those of members who keep their name off the leaderboard. */
+  listBadges: (gymId: string, userId: string) =>
+    write((db): Badge[] => {
+      awardBadges(db, gymId);
+      const me = db.users.find((u) => u.id === userId);
+      const ids = new Set((db.challenges ?? []).filter((c) => c.gymId === gymId).map((c) => c.id));
+      return (db.badges ?? []).filter((b) => ids.has(b.challengeId) && (me?.role !== 'member' || b.memberId === me.id
+        || !db.users.find((u) => u.id === b.memberId)?.hideFromLeaderboard));
+    }),
+
+  /** The owner sets a challenge; members are told. */
+  addChallenge: (gymId: string, input: ChallengeInput, userId: string) =>
+    write((db): Challenge => {
+      must(db.users.find((u) => u.id === userId && u.gymId === gymId && u.role === 'owner'), 'errors.notAllowed');
+      const title = input.title.trim();
+      const span = Math.round((new Date(`${input.ends}T12:00:00`).getTime() - new Date(`${input.starts}T12:00:00`).getTime()) / 86_400_000) + 1;
+      if (!title || title.length > 60 || !Number.isInteger(input.goal) || input.goal < 1 || input.goal > 100
+        || !input.starts || !input.ends || span < 1 || span > 93 || input.goal > span
+        || input.ends < todayKey() || input.starts > todayKey(addDays(new Date(), 365)) || !BADGE_ICONS.includes(input.icon)) {
+        throw new AppError('errors.invalidInput');
+      }
+      const c: Challenge = { id: id('ch'), gymId, title, goal: input.goal, starts: input.starts, ends: input.ends, icon: input.icon, createdAt: new Date().toISOString() };
+      db.challenges = [...(db.challenges ?? []), c];
+      notify(db, db.users.filter((u) => u.gymId === gymId && u.role === 'member').map((u) => u.id), 'challengeNew', {
+        title, goal: c.goal, starts: c.starts, ends: c.ends, path: '/member/today',
+      });
+      awardBadges(db, gymId);
+      return c;
+    }),
+
+  /** The owner removes a challenge, with its badges. */
+  removeChallenge: (challengeId: string, userId: string) =>
+    write((db) => {
+      const c = must(db.challenges?.find((x) => x.id === challengeId), 'errors.notAllowed');
+      must(db.users.find((u) => u.id === userId && u.gymId === c.gymId && u.role === 'owner'), 'errors.notAllowed');
+      db.challenges = db.challenges!.filter((x) => x.id !== challengeId);
+      db.badges = (db.badges ?? []).filter((b) => b.challengeId !== challengeId);
+      return challengeId;
+    }),
 
   // ---------- How busy is it now ----------
   /**

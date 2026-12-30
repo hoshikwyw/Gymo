@@ -27,6 +27,7 @@ import Celebrations from './Celebrations';
 import Lockers from './Lockers';
 import Equipment from './Equipment';
 import Closures from './Closures';
+import ChallengesPage from './Challenges';
 import Leads from './Leads';
 import FeedbackInbox from './FeedbackInbox';
 import Subscription from './Subscription';
@@ -60,6 +61,7 @@ export default function OwnerTabs() {
         <Route path="/owner/dashboard/lockers" element={<Lockers />} />
         <Route path="/owner/dashboard/equipment" element={<Equipment />} />
         <Route path="/owner/dashboard/closures" element={<Closures />} />
+        <Route path="/owner/dashboard/challenges" element={<ChallengesPage />} />
         <Route path="/owner/dashboard/leads" element={<Leads />} />
         <Route path="/owner/dashboard/feedback" element={<FeedbackInbox />} />
         <Route path="/owner/dashboard/staff" element={<OwnerOnly><StaffHours /></OwnerOnly>} />

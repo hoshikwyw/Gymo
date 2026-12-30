@@ -263,6 +263,19 @@ export const useClassReport = (month: string) => {
 export const usePauses = (memberId?: string) =>
   useQuery({ queryKey: ['pauses', memberId], queryFn: () => api.listPauses(memberId!), enabled: !!memberId });
 
+/** The gym's challenges, newest first. */
+export const useChallenges = () => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['challenges', gymId], queryFn: () => api.listChallenges(gymId!), enabled: !!gymId });
+};
+
+/** Badges earned in the gym (members don't see those of members off the leaderboard). */
+export const useBadges = () => {
+  const gymId = useSession((s) => s.gymId);
+  const userId = useSession((s) => s.userId);
+  return useQuery({ queryKey: ['badges', gymId], queryFn: () => api.listBadges(gymId!, userId!), enabled: !!gymId && !!userId });
+};
+
 /** How busy the gym is now (at the branch in view, else the person's own): fresh every 5 minutes. */
 export const useBusy = (branchId?: string | null) => {
   const gymId = useSession((s) => s.gymId);
