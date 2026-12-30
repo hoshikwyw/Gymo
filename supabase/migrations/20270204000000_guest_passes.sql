@@ -1,4 +1,4 @@
--- Bring a friend: each month a member in good standing may invite a few friends for a free visit (the
+-- Free guest visits: each month a member in good standing may invite a few friends for a free visit (the
 -- owner sets how many; 0 turns it off). The member writes the friend's name and phone; the pass is
 -- good for a week. The front desk lets the friend in, which uses the pass, tells the member, and saves
 -- the friend as an enquiry so someone calls them about joining.

@@ -31,6 +31,9 @@ export type DeskAction =
     comeback?: boolean;
     /** Paying in parts: left to pay later (`amount` is what was paid now). */
     owed?: number;
+    /** A discount, and what it took off the price. */
+    discountId?: string | null;
+    discountOff?: number;
     /** Only sent when online: a screenshot is too big to keep on the phone, it can be added later. */
     proof?: string;
   }

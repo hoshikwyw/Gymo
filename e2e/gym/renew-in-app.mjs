@@ -36,7 +36,7 @@ async function sendRenewal(months, wallet, number) {
   await modal().locator('ion-item', { hasText: wallet }).locator('ion-radio').click();
   const png = await p.screenshot({ type: 'png' });
   await modal().locator('input[type=file]').setInputFiles({ name: 'receipt.png', mimeType: 'image/png', buffer: png }); await p.waitForTimeout(2500);
-  await modal().locator('ion-input input').fill(number);
+  await modal().locator('ion-input:not([data-testid=renew-code]) input').fill(number);
   await modal().locator('ion-button', { hasText: 'Send' }).click(); await p.waitForTimeout(1800);
 }
 

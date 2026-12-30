@@ -1,4 +1,4 @@
-// Bring a friend: the member sees their free guest visits on Today with the friend they invited, cannot
+// Free guest visits: the member sees their free guest visits on Today with the friend they invited, cannot
 // invite a member, invites another friend (then none are left) and takes the pass back. The front desk
 // sees who is expected on Home, lets the friend in (the member is told, the friend becomes an enquiry
 // "Guest of Ma Thiri") and has no setting. The owner turns guest visits off and the card goes away.
@@ -44,7 +44,7 @@ const invite = async (name, phone) => {
 await login('09 250 111 222', true);
 await go('/member/today', 2400);
 const start = clean(await card().innerText());
-expect(start.includes('Bring a friend') && start.includes('1 free guest visit left this month'), 'Today: Bring a friend, 1 free visit left');
+expect(start.includes('Free guest visit') && start.includes('1 free guest visit left this month'), 'Today: Free guest visit, 1 left this month');
 expect(await card().locator('[data-testid=guest-pass]', { hasText: 'Ko Myo' }).count() === 1 && /Good until/.test(start), 'her pass for Ko Myo, good until a day');
 
 await invite('Su Myat', '09 960 777 888');
@@ -87,7 +87,7 @@ await page().locator('[data-testid=guest-setting] ion-chip', { hasText: 'Off' })
 expect(await bodyHas(/Guest visits updated/) && (await db()).gyms[0].guestPasses === 0, 'the owner turns them off');
 await login('09 250 111 222', false);
 await go('/member/today', 2400);
-expect(await card().count() === 0, 'members no longer see Bring a friend');
+expect(await card().count() === 0, 'members no longer see the guest card');
 
 expect(errors.length === 0, `no page errors${errors.length ? `: ${errors.join(' | ')}` : ''}`);
 await browser.close();

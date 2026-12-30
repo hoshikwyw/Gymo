@@ -276,6 +276,19 @@ export const useBadges = () => {
   return useQuery({ queryKey: ['badges', gymId], queryFn: () => api.listBadges(gymId!, userId!), enabled: !!gymId && !!userId });
 };
 
+/** The gym's discounts (members see only those without a code). */
+export const useDiscounts = () => {
+  const gymId = useSession((s) => s.gymId);
+  const userId = useSession((s) => s.userId);
+  return useQuery({ queryKey: ['discounts', gymId], queryFn: () => api.listDiscounts(gymId!, userId!), enabled: !!gymId && !!userId });
+};
+
+/** How often each discount was used and what it took off. Owner only. */
+export const useDiscountStats = (enabled = true) => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['discountStats', gymId], queryFn: () => api.discountStats(gymId!), enabled: !!gymId && enabled });
+};
+
 /** Guest passes: the member's own, or the gym's for the owner and desk. */
 export const useGuestPasses = () => {
   const gymId = useSession((s) => s.gymId);

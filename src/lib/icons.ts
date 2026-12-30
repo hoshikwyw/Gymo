@@ -45,6 +45,8 @@ export const trophy = icon(line('M7.5 4h9v5a4.5 4.5 0 0 1-9 0zM7.5 6H4.5v1.5A3 3
 export const bolt = icon(line('M13.5 2.5L5 13.5h6l-1 8 8.5-11h-6z'));
 /** A ticket with a notch: a day pass. */
 export const ticket = icon(line('M3.5 7.5A1.5 1.5 0 0 1 5 6h14a1.5 1.5 0 0 1 1.5 1.5V10a2 2 0 0 0 0 4v2.5A1.5 1.5 0 0 1 19 18H5a1.5 1.5 0 0 1-1.5-1.5V14a2 2 0 0 0 0-4zM14.5 6v2M14.5 11v2M14.5 16v2'));
+/** A price tag with a hole: a discount. */
+export const tag = icon(line('M3.5 12.1V4.5a1 1 0 0 1 1-1h7.6a1.5 1.5 0 0 1 1.06.44l7.4 7.4a1.5 1.5 0 0 1 0 2.12l-7.6 7.6a1.5 1.5 0 0 1-2.12 0l-7.4-7.4a1.5 1.5 0 0 1-.44-1.06z') + circle(8, 8, 1.4));
 export const receipt = icon(line('M6.5 17V5a2 2 0 0 1 2-2H19a2 2 0 0 0-2 2v13.5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 3 18.5V17h9v1.5a2.5 2.5 0 0 0 2.5 2.5M19 3a2 2 0 0 1 2 2v2h-4M9.5 7.5H14M9.5 10.5H14M9.5 13.5H12'));
 export const lock = icon(box(5, 10.5, 14, 10.5, 2) + line('M8 10.5v-3a4 4 0 0 1 8 0v3M12 15.5v2') + dot(12, 14.8, 1.2));
 export const hourglass = icon(line('M6 3h12M6 21h12M7.5 3v3.5c0 2.7 3 3.7 3 5.5s-3 2.8-3 5.5V21M16.5 3v3.5c0 2.7-3 3.7-3 5.5s3 2.8 3 5.5V21'));

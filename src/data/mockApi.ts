@@ -17,7 +17,7 @@ import { colorsFor, faceValue, isLibraryFace, type AvatarChoice } from '../lib/a
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  GymPerson, AnnouncementAudience, AppNotification, Role, Announcement, BodyLog, Branch, BranchInput, Badge, BadgeIcon, BusyNow, Challenge, ChallengeInput, ClosureKind, Equipment, GuestPass, Feedback, FeedbackInput, StoredFeedback, Lead, LeadInput, LeadSource, LeadStatus, EquipmentRepair, GymClosure, Family, FamilyPrice, MyFamilyRow, Payment, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  GymPerson, AnnouncementAudience, AppNotification, Role, Announcement, BodyLog, Branch, BranchInput, Badge, BadgeIcon, BusyNow, Challenge, ChallengeInput, ClosureKind, Discount, DiscountInput, DiscountStat, Equipment, GuestPass, Feedback, FeedbackInput, StoredFeedback, Lead, LeadInput, LeadSource, LeadStatus, EquipmentRepair, GymClosure, Family, FamilyPrice, MyFamilyRow, Payment, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -64,6 +64,34 @@ function awardBadges(db: Db, gymId: string) {
     }
   }
 }
+
+/** What a discount takes off a price. */
+const discountTakesOff = (d: Discount, price: number) => (d.kind === 'percent' ? Math.round((price * d.value) / 100) : Math.min(d.value, price));
+
+/** Times a discount was used: payments, and in-app renewals waiting for the desk. */
+const discountUses = (db: Db, discountId: string) =>
+  db.payments.filter((p) => p.discountId === discountId).length
+  + (db.renewalRequests ?? []).filter((r) => r.discountId === discountId && r.status === 'pending').length;
+
+/** The discount if it can be used in the gym on `day`; else the reason. */
+const usableDiscount = (db: Db, discountId: string, gymId: string, day: string) => {
+  const d = must((db.discounts ?? []).find((x) => x.id === discountId && x.gymId === gymId), 'errors.discountCode');
+  if (day < d.starts || day > d.ends || d.stoppedAt) throw new AppError('errors.discountEnded');
+  if (d.maxUses !== null && discountUses(db, d.id) >= d.maxUses) throw new AppError('errors.discountUsedUp');
+  return d;
+};
+
+/** An in-app renewal's discount: the code's, else the best running one that needs no code. */
+const renewalDiscount = (db: Db, gymId: string, price: number, code?: string) => {
+  const today = todayKey();
+  if (code?.trim()) {
+    const found = (db.discounts ?? []).find((d) => d.gymId === gymId && d.code === code.trim().toUpperCase());
+    return usableDiscount(db, must(found, 'errors.discountCode').id, gymId, today);
+  }
+  return (db.discounts ?? []).filter((d) => d.gymId === gymId && !d.code && !d.stoppedAt && d.starts <= today && today <= d.ends
+    && (d.maxUses === null || discountUses(db, d.id) < d.maxUses))
+    .sort((a, b) => discountTakesOff(b, price) - discountTakesOff(a, price))[0];
+};
 
 /** Passes a member used up this month: used ones, and open ones not yet expired. */
 const guestPassesTaken = (passes: GuestPass[], memberId: string) => {
@@ -2032,7 +2060,66 @@ export const mockApi = {
       return gym;
     }),
 
-  // ---------- Bring a friend ----------
+  // ---------- Discounts ----------
+  /** The gym's discounts: all of them for the owner and desk, only those without a code for members. */
+  listDiscounts: (gymId: string, userId?: string) =>
+    read((db): Discount[] => {
+      const me = db.users.find((u) => u.id === userId);
+      return (db.discounts ?? []).filter((d) => d.gymId === gymId && (me?.role !== 'member' || !d.code))
+        .sort((a, b) => b.ends.localeCompare(a.ends));
+    }),
+
+  /** The owner makes a discount or changes one. A code is kept in capitals; two can't share one. */
+  saveDiscount: (gymId: string, input: DiscountInput, userId?: string) =>
+    write((db): Discount => {
+      must(db.users.find((u) => u.id === userId && u.gymId === gymId && u.role === 'owner'), 'errors.notAllowed');
+      const name = input.name.trim();
+      const code = input.code.trim().toUpperCase() || null;
+      const span = (new Date(`${input.ends}T12:00:00`).getTime() - new Date(`${input.starts}T12:00:00`).getTime()) / 86_400_000;
+      if (input.ends && input.ends < todayKey()) throw new AppError('errors.discountEnded');
+      if ((db.discounts ?? []).some((d) => d.gymId === gymId && code && d.code === code && d.id !== input.id)) throw new AppError('errors.discountCodeTaken');
+      if (!name || name.length > 40 || (code && !/^[A-Z0-9]{3,16}$/.test(code)) || !input.starts || !input.ends || span < 0 || span > 366
+        || !(input.kind === 'percent' ? input.value >= 1 && input.value <= 90 : input.value >= 100 && input.value <= 10_000_000)
+        || !Number.isInteger(input.value) || (input.maxUses !== null && !(input.maxUses >= 1 && input.maxUses <= 10_000))) {
+        throw new AppError('errors.invalidInput');
+      }
+      const fields = { name, code, kind: input.kind, value: input.value, starts: input.starts, ends: input.ends, maxUses: input.maxUses };
+      if (input.id) return Object.assign(must(db.discounts?.find((d) => d.id === input.id && d.gymId === gymId), 'errors.notAllowed'), fields);
+      const d: Discount = { id: id('dc'), gymId, ...fields, stoppedAt: null, createdAt: new Date().toISOString() };
+      db.discounts = [...(db.discounts ?? []), d];
+      return d;
+    }),
+
+  /** The owner stops a discount now, or deletes one never used. */
+  stopDiscount: (discountId: string, userId?: string) =>
+    write((db): 'deleted' | 'stopped' => {
+      const d = must(db.discounts?.find((x) => x.id === discountId), 'errors.notAllowed');
+      must(db.users.find((u) => u.id === userId && u.gymId === d.gymId && u.role === 'owner'), 'errors.notAllowed');
+      if (discountUses(db, d.id) === 0) {
+        db.discounts = db.discounts!.filter((x) => x.id !== d.id);
+        return 'deleted';
+      }
+      const today = todayKey();
+      Object.assign(d, { stoppedAt: new Date().toISOString(), ends: d.ends > today ? (d.starts > today ? d.starts : today) : d.ends });
+      return 'stopped';
+    }),
+
+  /** A member checks a code in the app: the discount, if it can be used today. */
+  checkDiscountCode: (gymId: string, code: string) =>
+    read((db) => {
+      const found = (db.discounts ?? []).find((d) => d.gymId === gymId && d.code === code.trim().toUpperCase());
+      const d = usableDiscount(db, must(found, 'errors.discountCode').id, gymId, todayKey());
+      return { id: d.id, name: d.name, code: d.code ?? '', kind: d.kind, value: d.value, ends: d.ends };
+    }),
+
+  /** For each discount: uses and what it took off. */
+  discountStats: (gymId: string) =>
+    read((db): DiscountStat[] => (db.discounts ?? []).filter((d) => d.gymId === gymId).map((d) => {
+      const paid = db.payments.filter((p) => p.discountId === d.id);
+      return { discountId: d.id, uses: paid.length, given: paid.reduce((s, p) => s + (p.discountOff ?? 0), 0) };
+    })),
+
+  // ---------- Free guest visits ----------
   /** Guest passes: a member's own, or all of the gym's for the owner and desk; newest first. */
   listGuestPasses: (gymId: string, userId: string) =>
     read((db): GuestPass[] => {
@@ -2326,6 +2413,9 @@ export const mockApi = {
     comeback?: boolean;
     /** Left to pay later (paying in parts): the gym must allow it, and `amount` is what was paid now. */
     owed?: number;
+    /** A discount (not with the comeback offer), and what it took off the price. */
+    discountId?: string | null;
+    discountOff?: number;
   } & DeskOptions) =>
     write((db) => {
       const member = must(db.users.find((u) => u.id === memberId));
@@ -2349,6 +2439,12 @@ export const mockApi = {
         if (!member.membershipEnd || new Date(member.membershipEnd) >= when) throw new AppError('errors.offerNotLapsed');
         if (offer.kind === 'days') bonus = offer.value;
       }
+      const discountOff = input.discountOff ?? 0;
+      if (!Number.isInteger(discountOff) || discountOff < 0 || (input.discountId ? discountOff < 1 : discountOff > 0)) throw new AppError('errors.invalidInput');
+      if (input.discountId) {
+        if (input.comeback) throw new AppError('errors.oneDiscount');
+        usableDiscount(db, input.discountId, member.gymId, todayKey(when));
+      }
       const transactionNo = input.method === 'cash' ? undefined
         : checkTransactionNo(db, member.gymId, input.method, input.transactionNo, input.allowRepeat);
       const current = member.membershipEnd ? new Date(member.membershipEnd) : new Date(0);
@@ -2358,7 +2454,7 @@ export const mockApi = {
         id: id('p'), gymId: member.gymId, memberId, amount: input.amount, method: input.method,
         months: input.months, paidAt: when.toISOString(), proof: input.proof, transactionNo,
         branchId: branchFor(db, member.gymId, input.branchId, member.branchId), requestId: input.requestId,
-        typeId: input.typeId ?? null, comeback: !!input.comeback, owed,
+        typeId: input.typeId ?? null, comeback: !!input.comeback, owed, discountId: input.discountId ?? null, discountOff,
       });
       afterMembershipPayment(db, member);
       notify(db, [member.id], 'renewed', { date: todayKey(new Date(member.membershipEnd)), owed, path: '/member/me' });
@@ -2387,12 +2483,14 @@ export const mockApi = {
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))),
 
   /** A member sends a renewal paid by wallet: the gym's price for the months, a screenshot and the number. */
-  requestRenewal: (memberId: string, input: { months: number; method: PaymentMethod; proof?: string; transactionNo: string; typeId?: string | null }) =>
+  requestRenewal: (memberId: string, input: { months: number; method: PaymentMethod; proof?: string; transactionNo: string; typeId?: string | null; discountCode?: string }) =>
     write((db): RenewalRequest => {
       const member = must(db.users.find((u) => u.id === memberId && u.role === 'member'));
       const gym = must(db.gyms.find((g) => g.id === member.gymId));
       const price = typePrice(db, gym.id, input.typeId, input.months);
       if (!price || !(db.gymPayTo ?? []).some((a) => a.gymId === gym.id && a.method === input.method)) throw new AppError('errors.invalidInput');
+      const discount = renewalDiscount(db, gym.id, price, input.discountCode);
+      const discountOff = discount ? Math.min(discountTakesOff(discount, price), price - 1) : 0;
       if (!input.proof) throw new AppError('errors.proofRequired');
       const no = checkTransactionNo(db, gym.id, input.method, input.transactionNo);
       if (!no) throw new AppError('errors.transactionNo');
@@ -2402,8 +2500,9 @@ export const mockApi = {
       }
       if (all.some((r) => r.memberId === memberId && r.status === 'pending')) throw new AppError('errors.renewalPending');
       const request: RenewalRequest = {
-        id: id('rr'), gymId: gym.id, memberId, months: input.months, amount: price, method: input.method,
+        id: id('rr'), gymId: gym.id, memberId, months: input.months, amount: price - discountOff, method: input.method,
         transactionNo: no, proof: input.proof, status: 'pending', createdAt: new Date().toISOString(), typeId: input.typeId ?? null,
+        discountId: discount?.id ?? null, discountOff,
       };
       db.renewalRequests = [...all, request];
       return request;
@@ -2430,6 +2529,7 @@ export const mockApi = {
         id: id('p'), gymId: r.gymId, memberId: member.id, amount: r.amount, method: r.method, months: r.months,
         paidAt: new Date().toISOString(), proof: r.proof, transactionNo: r.transactionNo,
         branchId: branchFor(db, r.gymId, branchId, member.branchId), typeId: r.typeId ?? null,
+        discountId: r.discountId ?? null, discountOff: r.discountOff ?? 0,
       });
       afterMembershipPayment(db, member);
       Object.assign(r, { status: 'approved', decidedAt: new Date().toISOString() });

@@ -702,6 +702,67 @@ export type Database = {
           },
         ];
       };
+      discounts: {
+        Row: {
+          code: string | null;
+          created_at: string;
+          created_by: string | null;
+          ends: string;
+          gym_id: string;
+          id: string;
+          kind: string;
+          max_uses: number | null;
+          name: string;
+          starts: string;
+          stopped_at: string | null;
+          value: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          code?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          ends: string;
+          gym_id: string;
+          id?: string;
+          kind: string;
+          max_uses?: number | null;
+          name: string;
+          starts: string;
+          stopped_at?: string | null;
+          value: number;
+        };
+        Update: {
+          code?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          ends?: string;
+          gym_id?: string;
+          id?: string;
+          kind?: string;
+          max_uses?: number | null;
+          name?: string;
+          starts?: string;
+          stopped_at?: string | null;
+          value?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "discounts_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "discounts_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       equipment: {
         Row: {
           active: boolean;
@@ -1839,6 +1900,8 @@ export type Database = {
           branch_id: string | null;
           cash_close_id: string | null;
           comeback: boolean;
+          discount_id: string | null;
+          discount_off: number;
           family_id: string | null;
           family_size: number | null;
           gym_id: string;
@@ -1862,6 +1925,8 @@ export type Database = {
           branch_id?: string | null;
           cash_close_id?: string | null;
           comeback?: boolean;
+          discount_id?: string | null;
+          discount_off?: number;
           family_id?: string | null;
           family_size?: number | null;
           gym_id: string;
@@ -1884,6 +1949,8 @@ export type Database = {
           branch_id?: string | null;
           cash_close_id?: string | null;
           comeback?: boolean;
+          discount_id?: string | null;
+          discount_off?: number;
           family_id?: string | null;
           family_size?: number | null;
           gym_id?: string;
@@ -1914,6 +1981,13 @@ export type Database = {
             columns: ["cash_close_id"];
             isOneToOne: false;
             referencedRelation: "cash_closes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payments_discount_id_fkey";
+            columns: ["discount_id"];
+            isOneToOne: false;
+            referencedRelation: "discounts";
             referencedColumns: ["id"];
           },
           {
@@ -2692,6 +2766,8 @@ export type Database = {
           created_at: string;
           decided_at: string | null;
           decided_by: string | null;
+          discount_id: string | null;
+          discount_off: number;
           gym_id: string;
           id: string;
           member_id: string;
@@ -2710,6 +2786,8 @@ export type Database = {
           created_at?: string;
           decided_at?: string | null;
           decided_by?: string | null;
+          discount_id?: string | null;
+          discount_off?: number;
           gym_id: string;
           id?: string;
           member_id: string;
@@ -2727,6 +2805,8 @@ export type Database = {
           created_at?: string;
           decided_at?: string | null;
           decided_by?: string | null;
+          discount_id?: string | null;
+          discount_off?: number;
           gym_id?: string;
           id?: string;
           member_id?: string;
@@ -2745,6 +2825,13 @@ export type Database = {
             columns: ["decided_by"];
             isOneToOne: false;
             referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "renewal_requests_discount_id_fkey";
+            columns: ["discount_id"];
+            isOneToOne: false;
+            referencedRelation: "discounts";
             referencedColumns: ["id"];
           },
           {
@@ -3533,6 +3620,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      check_discount_code: { Args: { code: string }; Returns: Json };
       check_in: {
         Args: { code: string };
         Returns: {
@@ -3675,6 +3763,14 @@ export type Database = {
       delete_family: { Args: { family_id: string }; Returns: string };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       delete_my_gym: { Args: { check_only?: boolean; confirm_name: string }; Returns: undefined };
+      discount_stats: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          discount_id: string;
+          given: number;
+          uses: number;
+        }[];
+      };
       end_locker_rental: {
         Args: { rental_id: string };
         Returns: {
@@ -4097,6 +4193,8 @@ export type Database = {
           branch_id: string | null;
           cash_close_id: string | null;
           comeback: boolean;
+          discount_id: string | null;
+          discount_off: number;
           family_id: string | null;
           family_size: number | null;
           gym_id: string;
@@ -4127,6 +4225,8 @@ export type Database = {
           amount: number;
           at_branch?: string;
           comeback?: boolean;
+          discount?: string;
+          discount_off?: number;
           happened_at?: string;
           member_id: string;
           membership_type?: string;
@@ -4230,6 +4330,7 @@ export type Database = {
       };
       request_renewal: {
         Args: {
+          discount_code?: string;
           membership_type?: string;
           method: Database["public"]["Enums"]["payment_method"];
           months: number;
@@ -4241,6 +4342,8 @@ export type Database = {
           created_at: string;
           decided_at: string | null;
           decided_by: string | null;
+          discount_id: string | null;
+          discount_off: number;
           gym_id: string;
           id: string;
           member_id: string;
@@ -4348,6 +4451,38 @@ export type Database = {
         };
       };
       rotate_checkin_code: { Args: { branch?: string }; Returns: string };
+      save_discount: {
+        Args: {
+          code: string;
+          discount_id: string;
+          ends: string;
+          kind: string;
+          max_uses?: number;
+          name: string;
+          starts: string;
+          value: number;
+        };
+        Returns: {
+          code: string | null;
+          created_at: string;
+          created_by: string | null;
+          ends: string;
+          gym_id: string;
+          id: string;
+          kind: string;
+          max_uses: number | null;
+          name: string;
+          starts: string;
+          stopped_at: string | null;
+          value: number;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "discounts";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       save_equipment: {
         Args: {
           area?: string;
@@ -4900,6 +5035,7 @@ export type Database = {
       };
       shop_report: { Args: { branch?: string; month: string }; Returns: Json };
       staff_month: { Args: { month: string }; Returns: Json };
+      stop_discount: { Args: { discount_id: string }; Returns: string };
       toggle_like: { Args: { post_id: string }; Returns: boolean };
       undo_pt_session: {
         Args: { session_id: string };

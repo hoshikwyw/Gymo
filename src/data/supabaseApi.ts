@@ -13,7 +13,7 @@ import { faceValue } from '../lib/avatars';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  GymPerson, AnnouncementAudience, AppNotification, Announcement, BodyLog, Branch, BadgeIcon, BusyNow, Challenge, ClosureKind, Equipment, GuestPass, Feedback, FeedbackKind, Lead, LeadSource, LeadStatus, EquipmentRepair, GymClosure, FamilyPrice, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  GymPerson, AnnouncementAudience, AppNotification, Announcement, BodyLog, Branch, BadgeIcon, BusyNow, Challenge, ClosureKind, Discount, DiscountKind, DiscountStat, Equipment, GuestPass, Feedback, FeedbackKind, Lead, LeadSource, LeadStatus, EquipmentRepair, GymClosure, FamilyPrice, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
   PayTo, PlanId, Reminder, RenewalRequest, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -189,6 +189,7 @@ const toRenewal = (r: Row<'renewal_requests'>): RenewalRequest => ({
   id: r.id, gymId: r.gym_id, memberId: r.member_id, months: r.months, amount: r.amount, method: r.method,
   transactionNo: r.transaction_no, proof: r.proof_path, status: r.status as RenewalRequest['status'],
   note: r.note ?? undefined, createdAt: r.created_at, decidedAt: r.decided_at ?? undefined, typeId: r.membership_type_id,
+  discountId: r.discount_id, discountOff: r.discount_off,
 });
 
 const toShift = (r: Row<'staff_shifts'>): StaffShift => ({
@@ -259,7 +260,12 @@ const toPayment = (r: Row<'payments'>): Payment => ({
   id: r.id, gymId: r.gym_id, memberId: r.member_id, amount: r.amount, method: r.method, months: r.months ?? undefined, ptSessions: r.pt_sessions ?? undefined, paidAt: r.paid_at,
   proof: r.proof_path ?? undefined, transactionNo: r.transaction_no ?? undefined, branchId: r.branch_id, typeId: r.membership_type_id,
   comeback: r.comeback, owed: r.owed, paysOff: r.pays_off, lockerMonths: r.locker_months ?? undefined,
-  familyId: r.family_id, familySize: r.family_size ?? undefined,
+  familyId: r.family_id, familySize: r.family_size ?? undefined, discountId: r.discount_id, discountOff: r.discount_off,
+});
+
+const toDiscount = (r: Row<'discounts'>): Discount => ({
+  id: r.id, gymId: r.gym_id, name: r.name, code: r.code, kind: r.kind as DiscountKind, value: r.value, starts: r.starts, ends: r.ends,
+  maxUses: r.max_uses, stoppedAt: r.stopped_at, createdAt: r.created_at,
 });
 
 const toWorkoutLog = (r: Row<'workout_logs'>): WorkoutLog => ({
@@ -1085,6 +1091,25 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
 
     removeChallenge: async (challengeId) => q(sb.rpc('remove_challenge', { challenge_id: challengeId })),
 
+    listDiscounts: async (gymId) =>
+      (await q(sb.from('discounts').select('*').eq('gym_id', gymId).order('ends', { ascending: false }))).map(toDiscount),
+
+    saveDiscount: async (_gymId, input) =>
+      toDiscount((await q(sb.rpc('save_discount', {
+        discount_id: input.id ?? (null as unknown as string), name: input.name, code: input.code, kind: input.kind, value: input.value,
+        starts: input.starts, ends: input.ends, max_uses: input.maxUses ?? undefined,
+      }).single())) as Row<'discounts'>),
+
+    stopDiscount: async (discountId) => (await q(sb.rpc('stop_discount', { discount_id: discountId }))) as 'deleted' | 'stopped',
+
+    checkDiscountCode: async (_gymId, code) => {
+      const d = (await q(sb.rpc('check_discount_code', { code }))) as { id: string; name: string; code: string; kind: DiscountKind; value: number; ends: string };
+      return d;
+    },
+
+    discountStats: async () =>
+      (await q(sb.rpc('discount_stats'))).map((r): DiscountStat => ({ discountId: r.discount_id, uses: r.uses, given: Number(r.given) })),
+
     listGuestPasses: async (gymId) =>
       (await q(sb.from('guest_passes').select('*').eq('gym_id', gymId).order('created_at', { ascending: false }))).map(toGuestPass),
 
@@ -1146,7 +1171,7 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
           member_id: memberId, months: input.months, amount: input.amount, method: input.method, proof,
           transaction_no: input.transactionNo, allow_repeat: input.allowRepeat, at_branch: input.branchId ?? undefined,
           request_id: input.requestId, happened_at: input.at, membership_type: input.typeId ?? undefined, comeback: input.comeback,
-          owed: input.owed,
+          owed: input.owed, discount: input.discountId ?? undefined, discount_off: input.discountOff,
         }).single()));
       } catch (e) {
         removePhoto(proof);
@@ -1217,7 +1242,7 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
       try {
         return toRenewal(await q(sb.rpc('request_renewal', {
           months: input.months, method: input.method, proof, transaction_no: input.transactionNo,
-          membership_type: input.typeId ?? undefined,
+          membership_type: input.typeId ?? undefined, discount_code: input.discountCode || undefined,
         }).single()));
       } catch (e) {
         removePhoto(proof);

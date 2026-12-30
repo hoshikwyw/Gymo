@@ -1,4 +1,4 @@
--- Bring a friend: off until the owner sets passes a month; a paid-up member invites a friend (not a
+-- Free guest visits: off until the owner sets passes a month; a paid-up member invites a friend (not a
 -- member, a real phone), up to the monthly number; cancelling frees the pass; the front desk lets the
 -- friend in once, which tells the member and saves the friend as an enquiry; other members cannot see
 -- someone's guests. Run with `npm run db:test`.

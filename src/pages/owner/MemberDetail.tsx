@@ -25,8 +25,9 @@ import { MemberLockerRow } from '../../components/Lockers';
 import { MemberFamilyCard } from '../../components/Families';
 import { TypePicker } from '../../components/MembershipTypes';
 import { latestTypeId, pricesOf, typeToOffer, useTypeName } from '../../lib/membershipTypes';
-import { useCheckIns, useGym, useGymUsers, useMember, useMemberWorkoutLogs, useMembershipTypes, usePayments, usePlans, useReminders } from '../../data/queries';
+import { useCheckIns, useDiscounts, useGym, useGymUsers, useMember, useMemberWorkoutLogs, useMembershipTypes, usePayments, usePlans, useReminders } from '../../data/queries';
 import { lastReminder, offerRuns, offerWords, reminderLine } from '../../lib/reminder';
+import { discountOff, offWords as discountWords, runningDiscounts } from '../../lib/discounts';
 import type { Lang } from '../../i18n';
 import type { Payment, PaymentMethod, User } from '../../data/types';
 import { addDays, addMonths, formatDate, formatMMK, membershipStatus, membershipText, todayKey } from '../../lib/dates';
@@ -366,8 +367,14 @@ function RenewModal({ member, payments, isOpen, onClose }: { member: User; payme
   const offer = gym && offerRuns(gym.comeback) && membershipStatus(member.membershipEnd, member.pausedUntil) === 'expired' ? gym.comeback : null;
   const [useOffer, setUseOffer] = useState(false);
   const applied = !!offer && useOffer;
+  // A running discount the desk picked: one offer at a time, so not with the comeback offer.
+  const { data: allDiscounts = [] } = useDiscounts();
+  const discounts = runningDiscounts(allDiscounts);
+  const [discountId, setDiscountId] = useState<string | null>(null);
+  const discount = !applied ? discounts.find((d) => d.id === discountId) : undefined;
   const priceFor = (m: number) => pricing.find((p) => p.months === m)?.price ?? 0;
-  const offerPrice = (base: number) => !applied || offer.kind === 'days' ? base
+  const takenOff = discount ? Math.min(discountOff(discount, priceFor(months)), priceFor(months) - 1) : 0;
+  const offerPrice = (base: number) => discount ? base - takenOff : !applied || offer.kind === 'days' ? base
     : offer.kind === 'percent' ? Math.round((base * (100 - offer.value)) / 100) : Math.max(0, base - offer.value);
   const shownAmount = amount ?? offerPrice(priceFor(months));
   // Paying in parts: part of the price now, the rest owed.
@@ -393,6 +400,7 @@ function RenewModal({ member, payments, isOpen, onClose }: { member: User; payme
     const ok = await send<User>({
       kind: 'renew', memberId: member.id, months, amount: inParts ? paidNow! : shownAmount, method, typeId,
       ...(applied ? { comeback: true } : {}), ...(inParts ? { owed: owe } : {}),
+      ...(discount && takenOff > 0 ? { discountId: discount.id, discountOff: takenOff } : {}),
       transactionNo: wallet ? number : undefined, allowRepeat: answer === 'repeat', branchId: at,
       ...(wallet && navigator.onLine && proof ? { proof } : {}),
     }, {
@@ -403,6 +411,7 @@ function RenewModal({ member, payments, isOpen, onClose }: { member: User; payme
       setAmount(null);
       setType(undefined);
       setUseOffer(false);
+      setDiscountId(null);
       setParts(false);
       setPaidNow(null);
       forget();
@@ -446,9 +455,23 @@ function RenewModal({ member, payments, isOpen, onClose }: { member: User; payme
 
           {offer && (
             <div className="comeback-chip">
-              <ChipButton selected={useOffer} onClick={() => { setUseOffer(!useOffer); setAmount(null); }}>
+              <ChipButton selected={useOffer} onClick={() => { setUseOffer(!useOffer); setDiscountId(null); setAmount(null); }}>
                 {t('winback.apply', { offer: offerWords(offer, lang as Lang) })}
               </ChipButton>
+            </div>
+          )}
+
+          {discounts.length > 0 && (
+            <div>
+              <div className="field-label">{t('discounts.pick')}</div>
+              <div className="chips" role="radiogroup" aria-label={t('discounts.pick')} data-testid="renew-discounts">
+                <ChipButton selected={!discount} onClick={() => { setDiscountId(null); setAmount(null); }}>{t('discounts.none_short')}</ChipButton>
+                {discounts.map((d) => (
+                  <ChipButton key={d.id} selected={discount?.id === d.id} onClick={() => { setDiscountId(d.id); setUseOffer(false); setAmount(null); }}>
+                    {d.name} · {discountWords(d, t)}
+                  </ChipButton>
+                ))}
+              </div>
             </div>
           )}
 

@@ -320,6 +320,13 @@ export function createSeed(): Db {
       { challengeId: 'ch_starter', memberId: 'u_thiri', earnedAt: iso(-45) },
       { challengeId: 'ch_starter', memberId: 'u_htet', earnedAt: iso(-40) },
     ],
+    // A promo code running now (members type it when renewing in the app) and a sale that ended.
+    discounts: [
+      { id: 'dc_newyear', gymId: GYM, name: 'New Year', code: 'NEWYEAR', kind: 'percent' as const, value: 20, starts: todayKey(addDays(now, -3)),
+        ends: todayKey(addDays(now, 14)), maxUses: 30, stoppedAt: null, createdAt: iso(-4) },
+      { id: 'dc_opening', gymId: GYM, name: 'Opening week', code: null, kind: 'amount' as const, value: 5000, starts: todayKey(addDays(now, -60)),
+        ends: todayKey(addDays(now, -54)), maxUses: null, stoppedAt: null, createdAt: iso(-61) },
+    ],
     // Ma Thiri invited a friend who has not come yet; Ko Htet's friend came last week.
     guestPasses: [
       { id: 'gp_myo', gymId: GYM, memberId: 'u_thiri', name: 'Ko Myo', phone: '09 777 900 100', expiresOn: todayKey(addDays(now, 5)),

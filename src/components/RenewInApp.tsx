@@ -5,7 +5,8 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../data/api';
-import { useGym, useGymPayTo, useMe, useMembershipTypes, usePayments, useRenewalRequests } from '../data/queries';
+import { useDiscounts, useGym, useGymPayTo, useMe, useMembershipTypes, usePayments, useRenewalRequests } from '../data/queries';
+import { bestOpenDiscount, discountOff, offWords } from '../lib/discounts';
 import type { PaymentMethod } from '../data/types';
 import { formatMMK, monthsText, timeAgo } from '../lib/dates';
 import { toast, useAction } from '../lib/notify';
@@ -102,15 +103,26 @@ function RenewModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
   const chosenMonths = months && pricing.some((p) => p.months === months) ? months : pricing[0]?.months;
   const chosenMethod = method ?? accounts[0]?.method;
   const price = pricing.find((p) => p.months === chosenMonths)?.price ?? 0;
+  // A promo code the member checked, else the best discount that needs none (the server works it out the same way).
+  const { data: discounts = [] } = useDiscounts();
+  const [code, setCode] = useState('');
+  const [coded, setCoded] = useState<{ name: string; code: string; kind: 'percent' | 'amount'; value: number }>();
+  const discount = coded ?? bestOpenDiscount(discounts, price);
+  const off = discount && price > 0 ? Math.min(discountOff(discount, price), price - 1) : 0;
+  const toPay = price - off;
 
-  const reset = () => { setType(undefined); setMonths(undefined); setMethod(undefined); setProof(undefined); setNumber(''); };
+  const checkCode = async () => {
+    const found = await run(() => api.checkDiscountCode(me?.gymId ?? '', code), { loading: 'toast.working', success: (d) => t('discounts.codeOk', { name: d.name, off: offWords(d, t) }) });
+    if (found) setCoded(found);
+  };
+  const reset = () => { setType(undefined); setMonths(undefined); setMethod(undefined); setProof(undefined); setNumber(''); setCode(''); setCoded(undefined); };
   const copyNo = (no: string) => run(() => navigator.clipboard.writeText(no), { success: 'renew.copied' });
 
   const send = async () => {
     if (!me || !chosenMonths || !chosenMethod) return;
     if (!proof) return void toast.warning(t('errors.proofRequired'));
     if (!isTransactionNo(cleanTransactionNo(number))) return void toast.warning(t('errors.transactionNo'));
-    const ok = await run(() => api.requestRenewal(me.id, { months: chosenMonths, method: chosenMethod, proof, transactionNo: number, typeId }), {
+    const ok = await run(() => api.requestRenewal(me.id, { months: chosenMonths, method: chosenMethod, proof, transactionNo: number, typeId, discountCode: coded?.code }), {
       loading: 'toast.saving', success: 'renew.sent',
     });
     if (ok) onClose();
@@ -141,8 +153,25 @@ function RenewModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
             </div>
           </div>
 
+          <div className="renew-discount">
+            <div className="renew-code">
+              <IonInput label={t('discounts.codeField')} labelPlacement="stacked" fill="outline" maxlength={16} autocapitalize="characters"
+                spellcheck={false} autocomplete="off" value={code} data-testid="renew-code"
+                onIonInput={(e) => { setCode(String(e.detail.value ?? '').toUpperCase()); setCoded(undefined); }} />
+              <IonButton fill="outline" disabled={code.trim().length < 3 || busy} onClick={() => void checkCode()} data-testid="renew-code-check">
+                {t('discounts.check')}
+              </IonButton>
+            </div>
+            {discount && off > 0 ? (
+              <p className="renew-off" data-testid="renew-off">
+                {t('discounts.codeOk', { name: discount.name, off: offWords(discount, t) })}
+                <span><s>{formatMMK(price)}</s> → <strong>{formatMMK(toPay)}</strong></span>
+              </p>
+            ) : <p className="muted renew-code-hint">{t('discounts.codeFieldHint')}</p>}
+          </div>
+
           <div>
-            <p className="card-title">{t('renew.payTo', { amount: formatMMK(price) })}</p>
+            <p className="card-title">{t('renew.payTo', { amount: formatMMK(toPay) })}</p>
             <IonList inset className="renew-accounts">
               <IonRadioGroup value={chosenMethod} onIonChange={(e) => setMethod(e.detail.value as PaymentMethod)}>
                 {accounts.map((a) => (

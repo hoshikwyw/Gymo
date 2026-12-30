@@ -174,7 +174,12 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
   check-in that reaches the goal gives the badge and a notification (`check_ins_award` trigger). Badges show on Me
   and as a count on the leaderboard (not for members who keep their name off it). The owner and front desk see each
   member's days on Home > Challenges; the owner can remove a challenge, which takes its badges away.
-- Bring a friend: the owner sets free guest visits a month for each member (`gyms.guest_passes`, 0 is off). On
+- Discounts and promo codes: the owner makes a discount on memberships (a percent or Kyats off) between two days,
+  for everyone or only with a code such as NEWYEAR, with an optional limit on uses (`save_discount`). The front desk
+  picks one when renewing a member (not with the comeback offer); a member renewing in the app gets the best
+  discount without a code at once, or types a code (`check_discount_code`). Each payment keeps the discount and what
+  it took off, and the owner sees uses and what each gave on Home > Discounts; stopping one used keeps it in the list.
+- Free guest visits: the owner sets free guest visits a month for each member (`gyms.guest_passes`, 0 is off). On
   Today a paid-up member invites a friend by name and phone (`invite_guest`; not a member, not someone who came
   before); the pass lasts 7 days and can be sent or taken back. The front desk sees who is expected on Home >
   Guests and lets them in (`use_guest`): the member is told and the friend is saved as an enquiry "Guest of …" to

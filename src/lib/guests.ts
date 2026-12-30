@@ -1,4 +1,4 @@
-/** Bring a friend: which guest passes are open, used or ended, and how many a member has left this month. */
+/** Free guest visits: which guest passes are open, used or ended, and how many a member has left this month. */
 import type { GuestPass } from '../data/types';
 import { addDays, todayKey } from './dates';
 

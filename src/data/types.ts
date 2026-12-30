@@ -265,6 +265,9 @@ export interface RenewalRequest {
   decidedAt?: string;
   /** The membership type the member chose; null/missing: the gym's standard prices. */
   typeId?: string | null;
+  /** The discount taken off, and how much. */
+  discountId?: string | null;
+  discountOff?: number;
 }
 
 /** One time a front-desk staff member was at work: clocked in with the branch's check-in code, then out. */
@@ -738,6 +741,9 @@ export interface Payment {
   /** A family renewal, paid by memberId for familySize people (the family may be gone since). */
   familyId?: string | null;
   familySize?: number;
+  /** Membership payments: the discount used and what it took off. */
+  discountId?: string | null;
+  discountOff?: number;
 }
 
 export interface Exercise {
@@ -956,6 +962,44 @@ export interface Badge {
   earnedAt: string;
 }
 
+export type DiscountKind = 'percent' | 'amount';
+
+/** A discount on memberships between two days: for everyone, or only with its code. */
+export interface Discount {
+  id: string;
+  gymId: string;
+  name: string;
+  /** Null: everyone gets it while it runs. */
+  code: string | null;
+  kind: DiscountKind;
+  /** Percent (1-90) or Ks off. */
+  value: number;
+  starts: string;
+  ends: string;
+  maxUses: number | null;
+  /** The owner stopped it early. */
+  stoppedAt: string | null;
+  createdAt: string;
+}
+
+export interface DiscountInput {
+  id?: string;
+  name: string;
+  code: string;
+  kind: DiscountKind;
+  value: number;
+  starts: string;
+  ends: string;
+  maxUses: number | null;
+}
+
+/** How often a discount was used, and how much it took off in all. */
+export interface DiscountStat {
+  discountId: string;
+  uses: number;
+  given: number;
+}
+
 /** A member's invitation for a friend's free visit, good for a week. */
 export interface GuestPass {
   id: string;
@@ -1160,6 +1204,7 @@ export interface Db {
   challenges?: Challenge[];
   badges?: Badge[];
   guestPasses?: GuestPass[];
+  discounts?: Discount[];
   notifications?: AppNotification[];
   platformMessages?: PlatformMessage[];
   staffShifts?: StaffShift[];
