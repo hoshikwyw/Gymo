@@ -164,6 +164,11 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
   `profiles.avatar` holds `face:<pack>/<character>:#RRGGBB` or `photo:<path in the photos bucket>`; everyone in the gym
   gets it from `list_gym_people()`, so `UserAvatar` shows it on every screen (`src/lib/avatars.ts`). Styles other than
   the default load only when used.
+- How busy is it now: on Today a member sees whether the gym is quiet, not too busy or busy, how many came in the
+  last 90 minutes (check-ins and day-pass visits at their branch; counts only, never names) and a chart of the usual
+  visits per hour on this day of the week (the last four of them), with the hour it is now marked, the usual busiest
+  hour and a quieter time later (`gym_busy()`, `src/lib/busy.ts`). The owner and front desk see the same card on
+  Home for the branch in view; the owner can turn it off for members (`gyms.show_busy`, `set_show_busy`).
 - Member feedback: from Me, a member rates the gym (1 to 5 stars) and sends a suggestion, complaint or praise, with
   their name or without it (`feedback`, `send_feedback`, at most 5 a day). Only the owner reads feedback, since a
   complaint may be about the front desk: `gym_feedback()` leaves out who sent it when the name was left out, and

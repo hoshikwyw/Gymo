@@ -47,5 +47,6 @@ export function quieterLater(b: BusyNow) {
 export const formatHour = (h: number, lang: string) => {
   if (lang === 'my') return `${String(h % 24).padStart(2, '0')}:00`;
   const hh = h % 24;
-  return hh === 0 ? '12 am' : hh < 12 ? `${hh} am` : hh === 12 ? '12 pm' : `${hh - 12} pm`;
+  // A no-break space keeps "8 pm" on one line.
+  return hh === 0 ? '12\u00a0am' : hh < 12 ? `${hh}\u00a0am` : hh === 12 ? '12\u00a0pm' : `${hh - 12}\u00a0pm`;
 };

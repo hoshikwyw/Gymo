@@ -805,7 +805,7 @@ const en = {
     title: 'How busy is it now', levels: { quiet: 'Quiet', normal: 'Not too busy', busy: 'Busy' },
     people: '{{count}} came in the last 90 minutes', people_one: '1 came in the last 90 minutes', nobody: 'Nobody came in the last 90 minutes',
     peak: 'Usually busiest around {{hour}}.', quieter: 'Quieter around {{hour}}.', chartTitle: 'Usual visits on this day of the week',
-    hour: 'Hour', visits: 'Visits', tapHint: 'Tap a bar to see the usual visits in that hour.', describe: '{{from}} – {{to}} · usually {{count}}',
+    hour: 'Hour', visits: 'Visits', tapHint: 'Tap a bar for that hour.', now: 'now', describe: '{{from}} – {{to}} · usually {{count}}',
     noHistory: 'Not enough visits yet to show the usual busy hours.', show: 'Show members how busy it is',
     showHint: 'Members see these counts on Today, never names.', shown: 'Members can see how busy it is', hidden: 'Members no longer see how busy it is',
   },

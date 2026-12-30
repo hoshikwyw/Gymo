@@ -336,6 +336,13 @@ export function createSeed(): Db {
       ...Array.from({ length: 50 - PAST_VISITS.u_htet.length }, (_, i) => ({
         id: `ci_htet_old_${i}`, gymId: GYM, memberId: 'u_htet', at: visitAt(120 + i * 3, 1),
       })),
+      // Visits by members who have since left, on this weekday in the last four weeks, so "How busy is it now"
+      // has usual hours to show. They count for the gym, not for anyone's streak or the leaderboard.
+      ...[7, 14, 21, 28].flatMap((d) => VISIT_HOURS.map((hour, k) => {
+        const at = addDays(now, -d);
+        at.setHours(hour, (k * 13 + d) % 60, 0, 0);
+        return { id: `ci_left_${d}_${k}`, gymId: GYM, memberId: null, branchId: `br_${GYM}`, at: at.toISOString() };
+      })),
     ],
   };
   // Demo only: a small gym's costs, this month and last. Rent comes every month on the 1st.

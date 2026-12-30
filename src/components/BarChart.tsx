@@ -22,8 +22,9 @@ type Props = {
   full?: (value: number) => string;
   /** Room for the gridline numbers on the left, in chart units. */
   left?: number;
-  /** A bar to pick out (the hour it is now): the others are drawn lighter. */
+  /** A bar to pick out (the hour it is now): the others are drawn lighter, and a line with `markLabel` shows where it is. */
   mark?: number;
+  markLabel?: string;
 };
 
 const W = 340;
@@ -47,7 +48,7 @@ const niceMax = (n: number) => {
  */
 export default function BarChart({
   values, names, showTick, tick, describe, hint, title, nameHeader, valueHeader,
-  short = (v) => v.toLocaleString('en-US'), full = String, left: LEFT = 26, mark,
+  short = (v) => v.toLocaleString('en-US'), full = String, left: LEFT = 26, mark, markLabel,
 }: Props) {
   const [sel, setSel] = useState<number | null>(null);
   const tableId = useId();
@@ -86,6 +87,12 @@ export default function BarChart({
             <text x={LEFT - 6} y={y(v) + 4} className="chart-axis" textAnchor="end">{short(v)}</text>
           </g>
         ))}
+        {mark !== undefined && (
+          <g aria-hidden="true">
+            <line x1={LEFT + band * mark + band / 2} x2={LEFT + band * mark + band / 2} y1={TOP - 2} y2={TOP + plotH} className="chart-mark" />
+            {markLabel && <text x={LEFT + band * mark + band / 2} y={TOP - 5} className="chart-mark-label" textAnchor="middle">{markLabel}</text>}
+          </g>
+        )}
         {values.map((v, i) => {
           const cx = LEFT + band * i + band / 2;
           const h = (v / top) * plotH;

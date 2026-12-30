@@ -44,13 +44,14 @@ export default function BusyCard({ desk }: { desk?: boolean }) {
             values={hours.map((h) => busy.hours[h])}
             names={hours.map((h) => formatHour(h, lang))}
             showTick={(i) => hours[i] % 3 === 0}
-            tick={(i) => (lang === 'my' ? String(hours[i]) : formatHour(hours[i], lang).replace(' ', ''))}
+            tick={(i) => (lang === 'my' ? String(hours[i]) : formatHour(hours[i], lang).replace('\u00a0', ''))}
             describe={(i) => t('busy.describe', { from: formatHour(hours[i], lang), to: formatHour(hours[i] + 1, lang), count: busy.hours[hours[i]] })}
             hint={t('busy.tapHint')}
             title={t('busy.chartTitle')}
             nameHeader={t('busy.hour')}
             valueHeader={t('busy.visits')}
             mark={markAt >= 0 ? markAt : undefined}
+            markLabel={t('busy.now')}
           />
           <p className="muted busy-note">
             {t('busy.peak', { hour: formatHour(peak, lang) })}

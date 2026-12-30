@@ -1791,7 +1791,9 @@ ion-list.flush { margin: 0; }
 .busy-card.busy .busy-level { color: var(--text-danger); }
 .busy-count { font-weight: 600; }
 .busy-card .bar-chart { margin: 10px 0 0; }
-.chart-bar.faint { opacity: 0.35; }
+.chart-bar.faint { opacity: 0.4; }
+.chart-mark { stroke: var(--ion-color-primary); stroke-width: 2; stroke-dasharray: 3 3; }
+.chart-mark-label { fill: var(--ion-color-primary); font-size: 11px; font-weight: 700; }
 .busy-note { margin: 6px 0 0; font-size: var(--fs-caption, 14px); }
 .busy-card ion-list.busy-toggle.list-inset { margin: 12px 0 0; }
 .equipment-row.broken h3 { font-weight: 800; }
