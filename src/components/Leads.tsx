@@ -12,6 +12,7 @@ import { check, cross, person, trash, undo } from '../lib/icons';
 import { useAction } from '../lib/notify';
 import { useSession } from '../store/session';
 import ChipButton from './ChipButton';
+import { GuestOfLine } from './Guests';
 import ContactButtons from './ContactButtons';
 
 /** Tomorrow / in 3 days / in a week / no day: picks the next day to call. */
@@ -140,6 +141,7 @@ export function LeadSheet({ lead, onClose, onEdit, onAddMember, onOpenMember }: 
               <strong>{leadWhen(lead, lang)}</strong>
               <p>{t(`leads.sources.${lead.source}`)} · {t('leads.asked', { when: timeAgo(lead.createdAt) })}</p>
               {lead.note && <p>{lead.note}</p>}
+              <GuestOfLine memberId={lead.guestOf} />
             </div>
             {lead.phone && <ContactButtons phone={lead.phone} size="default" />}
 

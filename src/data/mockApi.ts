@@ -17,7 +17,7 @@ import { colorsFor, faceValue, isLibraryFace, type AvatarChoice } from '../lib/a
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  GymPerson, AnnouncementAudience, AppNotification, Role, Announcement, BodyLog, Branch, BranchInput, Badge, BadgeIcon, BusyNow, Challenge, ChallengeInput, ClosureKind, Equipment, Feedback, FeedbackInput, StoredFeedback, Lead, LeadInput, LeadSource, LeadStatus, EquipmentRepair, GymClosure, Family, FamilyPrice, MyFamilyRow, Payment, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  GymPerson, AnnouncementAudience, AppNotification, Role, Announcement, BodyLog, Branch, BranchInput, Badge, BadgeIcon, BusyNow, Challenge, ChallengeInput, ClosureKind, Equipment, GuestPass, Feedback, FeedbackInput, StoredFeedback, Lead, LeadInput, LeadSource, LeadStatus, EquipmentRepair, GymClosure, Family, FamilyPrice, MyFamilyRow, Payment, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -64,6 +64,13 @@ function awardBadges(db: Db, gymId: string) {
     }
   }
 }
+
+/** Passes a member used up this month: used ones, and open ones not yet expired. */
+const guestPassesTaken = (passes: GuestPass[], memberId: string) => {
+  const month = todayKey().slice(0, 7);
+  return passes.filter((x) => x.memberId === memberId && todayKey(new Date(x.createdAt)).slice(0, 7) === month
+    && (x.usedAt || x.expiresOn >= todayKey())).length;
+};
 
 /** Like the database trigger: leads with a new member's phone joined. */
 function leadsJoined(db: Db, members: User[]) {
@@ -2023,6 +2030,82 @@ export const mockApi = {
       const gym = must(db.gyms.find((g) => g.id === gymId));
       gym.showBusy = show;
       return gym;
+    }),
+
+  // ---------- Bring a friend ----------
+  /** Guest passes: a member's own, or all of the gym's for the owner and desk; newest first. */
+  listGuestPasses: (gymId: string, userId: string) =>
+    read((db): GuestPass[] => {
+      const me = db.users.find((u) => u.id === userId && u.gymId === gymId);
+      return (db.guestPasses ?? []).filter((x) => x.gymId === gymId && (me?.role !== 'member' || x.memberId === userId))
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    }),
+
+  /** The owner sets how many friends each member may bring a month (0 turns it off). */
+  setGuestPasses: (gymId: string, perMonth: number, userId: string) =>
+    write((db) => {
+      const gym = must(db.gyms.find((g) => g.id === gymId));
+      must(db.users.find((u) => u.id === userId && u.gymId === gymId && u.role === 'owner'), 'errors.notAllowed');
+      if (!Number.isInteger(perMonth) || perMonth < 0 || perMonth > 10) throw new AppError('errors.invalidInput');
+      gym.guestPasses = perMonth;
+      return gym;
+    }),
+
+  /** A member invites a friend: a pass for the next 7 days, if they have one left this month. */
+  inviteGuest: (gymId: string, input: { name: string; phone: string }, userId: string) =>
+    write((db): GuestPass => {
+      const me = must(db.users.find((u) => u.id === userId && u.gymId === gymId && u.role === 'member'), 'errors.notAllowed');
+      const gym = must(db.gyms.find((g) => g.id === gymId));
+      const perMonth = gym.guestPasses ?? 0;
+      if (perMonth === 0) throw new AppError('errors.noGuestPasses');
+      mustBePaidUp(me);
+      const name = input.name.trim();
+      const phone = input.phone.trim();
+      if (!name || name.length > 60 || phone.length > 30) throw new AppError('errors.invalidInput');
+      if (!isMyanmarMobile(phone)) throw new AppError('errors.phoneInvalid');
+      if (db.users.some((u) => u.gymId === gymId && u.role === 'member' && samePhone(u.phone, phone))) throw new AppError('errors.guestIsMember');
+      const passes = db.guestPasses ?? [];
+      if (passes.some((x) => x.gymId === gymId && x.usedAt && samePhone(x.phone, phone))) throw new AppError('errors.guestCameBefore');
+      if (guestPassesTaken(passes, userId) >= perMonth) throw new AppError('errors.noGuestPassesLeft');
+      const x: GuestPass = {
+        id: id('gp'), gymId, memberId: userId, name, phone, expiresOn: todayKey(addDays(new Date(), 6)),
+        usedAt: null, usedBy: null, branchId: null, leadId: null, createdAt: new Date().toISOString(),
+      };
+      db.guestPasses = [...passes, x];
+      return x;
+    }),
+
+  /** A member takes back an invitation the friend has not used. */
+  cancelGuest: (passId: string, userId: string) =>
+    write((db) => {
+      must((db.guestPasses ?? []).find((x) => x.id === passId && x.memberId === userId && !x.usedAt), 'errors.notAllowed');
+      db.guestPasses = db.guestPasses!.filter((x) => x.id !== passId);
+      return passId;
+    }),
+
+  /** The desk lets the friend in: the pass is used, the member told, and the friend saved as an enquiry. */
+  useGuest: (passId: string, userId: string, branchId?: string | null) =>
+    write((db): GuestPass => {
+      const x = must((db.guestPasses ?? []).find((p) => p.id === passId), 'errors.notAllowed');
+      const me = must(db.users.find((u) => u.id === userId && u.gymId === x.gymId && u.role !== 'member'), 'errors.notAllowed');
+      if (x.usedAt) throw new AppError('errors.guestPassUsed');
+      if (x.expiresOn < todayKey()) throw new AppError('errors.guestPassExpired');
+      const host = db.users.find((u) => u.id === x.memberId);
+      const b = branchFor(db, x.gymId, branchId, me.role === 'staff' ? me.branchId : host?.branchId);
+      let lead = (db.leads ?? []).filter((l) => l.gymId === x.gymId && samePhone(l.phone, x.phone) && (l.status === 'new' || l.status === 'contacted'))
+        .sort((a, c) => c.createdAt.localeCompare(a.createdAt))[0];
+      if (lead) lead.guestOf = lead.guestOf ?? x.memberId;
+      else {
+        lead = {
+          id: id('ld'), gymId: x.gymId, branchId: b, name: x.name, phone: x.phone, source: 'friend', note: '',
+          followUp: todayKey(addDays(new Date(), 1)), status: 'new', memberId: null, contactedAt: null, closedAt: null,
+          createdBy: userId, createdAt: new Date().toISOString(), guestOf: x.memberId,
+        };
+        db.leads = [...(db.leads ?? []), lead];
+      }
+      Object.assign(x, { usedAt: new Date().toISOString(), usedBy: userId, branchId: b, leadId: lead.id });
+      notify(db, [x.memberId], 'guestCame', { name: x.name, path: '/member/today' });
+      return x;
     }),
 
   // ---------- Member feedback ----------

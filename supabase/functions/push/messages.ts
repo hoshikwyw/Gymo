@@ -166,6 +166,7 @@ const en: Record<string, Words> = {
     body: `Come ${count(d.goal)} ${count(d.goal) === 1 ? 'day' : 'days'} between ${formatDay(d.starts, l)} and ${formatDay(d.ends, l)} to earn the badge.`,
   }),
   badgeEarned: (d) => ({ title: 'Badge earned!', body: `You finished "${text(d.title, 60)}". Well done!` }),
+  guestCame: (d) => ({ title: 'Your friend came', body: `${text(d.name, 60)} came to the gym with your guest pass.` }),
 };
 
 const my: Record<string, Words> = {
@@ -265,6 +266,7 @@ const my: Record<string, Words> = {
     body: `တံဆိပ်ရရန် ${formatDay(d.starts, l)} မှ ${formatDay(d.ends, l)} အတွင်း ${count(d.goal)} ရက် လာပါ။`,
   }),
   badgeEarned: (d) => ({ title: 'တံဆိပ် ရပြီ!', body: `"${text(d.title, 60)}" ကို ပြီးမြောက်ပါပြီ။ ကောင်းလိုက်တာ!` }),
+  guestCame: (d) => ({ title: 'သင့်သူငယ်ချင်း ရောက်လာပြီ', body: `${text(d.name, 60)} သည် သင့် ဧည့်သည်လက်မှတ်ဖြင့် ဂျင်သို့ ရောက်လာပါပြီ။` }),
 };
 
 /** The notification for a queued row, or null for a kind this version doesn't know or has nothing to say. */

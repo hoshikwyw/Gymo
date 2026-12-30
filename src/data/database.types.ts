@@ -1113,6 +1113,88 @@ export type Database = {
           },
         ];
       };
+      guest_passes: {
+        Row: {
+          branch_id: string | null;
+          created_at: string;
+          expires_on: string;
+          gym_id: string;
+          id: string;
+          lead_id: string | null;
+          member_id: string;
+          name: string;
+          phone: string;
+          phone_key: string | null;
+          used_at: string | null;
+          used_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          branch_id?: string | null;
+          created_at?: string;
+          expires_on: string;
+          gym_id: string;
+          id?: string;
+          lead_id?: string | null;
+          member_id: string;
+          name: string;
+          phone: string;
+          phone_key?: never;
+          used_at?: string | null;
+          used_by?: string | null;
+        };
+        Update: {
+          branch_id?: string | null;
+          created_at?: string;
+          expires_on?: string;
+          gym_id?: string;
+          id?: string;
+          lead_id?: string | null;
+          member_id?: string;
+          name?: string;
+          phone?: string;
+          phone_key?: never;
+          used_at?: string | null;
+          used_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "guest_passes_branch_id_fkey";
+            columns: ["branch_id"];
+            isOneToOne: false;
+            referencedRelation: "branches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "guest_passes_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "guest_passes_lead_id_fkey";
+            columns: ["lead_id"];
+            isOneToOne: false;
+            referencedRelation: "leads";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "guest_passes_member_id_fkey";
+            columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "guest_passes_used_by_fkey";
+            columns: ["used_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       gym_checkin_codes: {
         Row: {
           branch_id: string;
@@ -1329,6 +1411,7 @@ export type Database = {
           created_at: string;
           day_pass_options: NonNullable<Json>;
           family_pricing: NonNullable<Json>;
+          guest_passes: number;
           hours: Json | null;
           id: string;
           join_code: string;
@@ -1354,6 +1437,7 @@ export type Database = {
           created_at?: string;
           day_pass_options?: NonNullable<Json>;
           family_pricing?: NonNullable<Json>;
+          guest_passes?: number;
           hours?: Json | null;
           id?: string;
           join_code: string;
@@ -1378,6 +1462,7 @@ export type Database = {
           created_at?: string;
           day_pass_options?: NonNullable<Json>;
           family_pricing?: NonNullable<Json>;
+          guest_passes?: number;
           hours?: Json | null;
           id?: string;
           join_code?: string;
@@ -1410,6 +1495,7 @@ export type Database = {
           created_at: string;
           created_by: string | null;
           follow_up: string | null;
+          guest_of: string | null;
           gym_id: string;
           id: string;
           member_id: string | null;
@@ -1428,6 +1514,7 @@ export type Database = {
           created_at?: string;
           created_by?: string | null;
           follow_up?: string | null;
+          guest_of?: string | null;
           gym_id?: string;
           id?: string;
           member_id?: string | null;
@@ -1445,6 +1532,7 @@ export type Database = {
           created_at?: string;
           created_by?: string | null;
           follow_up?: string | null;
+          guest_of?: string | null;
           gym_id?: string;
           id?: string;
           member_id?: string | null;
@@ -1466,6 +1554,13 @@ export type Database = {
           {
             foreignKeyName: "leads_created_by_fkey";
             columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "leads_guest_of_fkey";
+            columns: ["guest_of"];
             isOneToOne: false;
             referencedRelation: "profiles";
             referencedColumns: ["id"];
@@ -3203,6 +3298,7 @@ export type Database = {
           created_at: string;
           day_pass_options: NonNullable<Json>;
           family_pricing: NonNullable<Json>;
+          guest_passes: number;
           hours: Json | null;
           id: string;
           join_code: string;
@@ -3287,6 +3383,7 @@ export type Database = {
           created_at: string;
           day_pass_options: NonNullable<Json>;
           family_pricing: NonNullable<Json>;
+          guest_passes: number;
           hours: Json | null;
           id: string;
           join_code: string;
@@ -3411,6 +3508,7 @@ export type Database = {
         Args: { class: string; member?: string; on_date: string };
         Returns: string;
       };
+      cancel_guest: { Args: { pass_id: string }; Returns: string };
       cancel_renewal: { Args: { request_id: string }; Returns: string };
       cancel_subscription_payment: { Args: { payment_id: string }; Returns: string };
       cash_drawer: { Args: { at_branch?: string }; Returns: Json };
@@ -3668,6 +3766,29 @@ export type Database = {
       };
       gym_report: { Args: { branch?: string; month: string }; Returns: Json };
       import_members: { Args: { members: Json }; Returns: number };
+      invite_guest: {
+        Args: { name: string; phone: string };
+        Returns: {
+          branch_id: string | null;
+          created_at: string;
+          expires_on: string;
+          gym_id: string;
+          id: string;
+          lead_id: string | null;
+          member_id: string;
+          name: string;
+          phone: string;
+          phone_key: string | null;
+          used_at: string | null;
+          used_by: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "guest_passes";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       join_gym: {
         Args: { code: string; member_name: string; member_phone: string; ref?: string };
         Returns: {
@@ -4290,6 +4411,7 @@ export type Database = {
           created_at: string;
           created_by: string | null;
           follow_up: string | null;
+          guest_of: string | null;
           gym_id: string;
           id: string;
           member_id: string | null;
@@ -4433,6 +4555,7 @@ export type Database = {
           created_at: string;
           day_pass_options: NonNullable<Json>;
           family_pricing: NonNullable<Json>;
+          guest_passes: number;
           hours: Json | null;
           id: string;
           join_code: string;
@@ -4466,6 +4589,7 @@ export type Database = {
           created_at: string;
           day_pass_options: NonNullable<Json>;
           family_pricing: NonNullable<Json>;
+          guest_passes: number;
           hours: Json | null;
           id: string;
           join_code: string;
@@ -4499,6 +4623,7 @@ export type Database = {
           created_at: string;
           day_pass_options: NonNullable<Json>;
           family_pricing: NonNullable<Json>;
+          guest_passes: number;
           hours: Json | null;
           id: string;
           join_code: string;
@@ -4532,6 +4657,7 @@ export type Database = {
           created_at: string;
           day_pass_options: NonNullable<Json>;
           family_pricing: NonNullable<Json>;
+          guest_passes: number;
           hours: Json | null;
           id: string;
           join_code: string;
@@ -4565,6 +4691,41 @@ export type Database = {
           created_at: string;
           day_pass_options: NonNullable<Json>;
           family_pricing: NonNullable<Json>;
+          guest_passes: number;
+          hours: Json | null;
+          id: string;
+          join_code: string;
+          locker_price: number;
+          name: string;
+          on_trial: boolean;
+          paid_until: string;
+          phone: string;
+          plan: string;
+          pricing: NonNullable<Json>;
+          referral_days: number;
+          show_busy: boolean;
+          timezone: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "gyms";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      set_guest_passes: {
+        Args: { per_month: number };
+        Returns: {
+          address: string;
+          allow_owing: boolean;
+          birthday_gift_days: number;
+          comeback_kind: string | null;
+          comeback_until: string | null;
+          comeback_value: number | null;
+          created_at: string;
+          day_pass_options: NonNullable<Json>;
+          family_pricing: NonNullable<Json>;
+          guest_passes: number;
           hours: Json | null;
           id: string;
           join_code: string;
@@ -4595,6 +4756,7 @@ export type Database = {
           created_at: string;
           created_by: string | null;
           follow_up: string | null;
+          guest_of: string | null;
           gym_id: string;
           id: string;
           member_id: string | null;
@@ -4624,6 +4786,7 @@ export type Database = {
           created_at: string;
           day_pass_options: NonNullable<Json>;
           family_pricing: NonNullable<Json>;
+          guest_passes: number;
           hours: Json | null;
           id: string;
           join_code: string;
@@ -4693,6 +4856,7 @@ export type Database = {
           created_at: string;
           day_pass_options: NonNullable<Json>;
           family_pricing: NonNullable<Json>;
+          guest_passes: number;
           hours: Json | null;
           id: string;
           join_code: string;
@@ -4836,6 +5000,29 @@ export type Database = {
         SetofOptions: {
           from: "*";
           to: "day_passes";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      use_guest: {
+        Args: { at_branch?: string; pass_id: string };
+        Returns: {
+          branch_id: string | null;
+          created_at: string;
+          expires_on: string;
+          gym_id: string;
+          id: string;
+          lead_id: string | null;
+          member_id: string;
+          name: string;
+          phone: string;
+          phone_key: string | null;
+          used_at: string | null;
+          used_by: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "guest_passes";
           isOneToOne: true;
           isSetofReturn: false;
         };

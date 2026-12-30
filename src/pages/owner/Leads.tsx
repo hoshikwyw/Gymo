@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import BranchPicker from '../../components/BranchPicker';
 import { LeadModal, LeadSheet } from '../../components/Leads';
+import { GuestOfLine } from '../../components/Guests';
 import { EmptyState, ErrorState, LoadingState } from '../../components/Mascot';
 import { IconTile, type Tone } from '../../components/Tiles';
 import { useLeads } from '../../data/queries';
@@ -52,6 +53,7 @@ export default function Leads() {
           <h3>{l.name}</h3>
           <p>{t(`leads.sources.${l.source}`)} · {leadWhen(l, lang)}</p>
           {l.note && <p className="muted">{l.note}</p>}
+          <GuestOfLine memberId={l.guestOf} />
         </IonLabel>
       </IonItem>
     );

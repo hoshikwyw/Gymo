@@ -36,6 +36,8 @@ export interface Gym {
   allowOwing?: boolean;
   /** Whether members see how busy the gym is. Missing in demo data saved before: on. */
   showBusy?: boolean;
+  /** Friends each member may bring a month; 0 or missing: off. */
+  guestPasses?: number;
   /** Free days the desk may give a member on their birthday; 0/missing: no gift. */
   birthdayGiftDays?: number;
   /** The monthly rent of a locker; 0/missing: not set. */
@@ -954,6 +956,22 @@ export interface Badge {
   earnedAt: string;
 }
 
+/** A member's invitation for a friend's free visit, good for a week. */
+export interface GuestPass {
+  id: string;
+  gymId: string;
+  memberId: string;
+  name: string;
+  phone: string;
+  /** The last day the friend can come. */
+  expiresOn: string;
+  usedAt: string | null;
+  usedBy: string | null;
+  branchId: string | null;
+  leadId: string | null;
+  createdAt: string;
+}
+
 /** How busy the gym is: visits in the last 90 minutes, and the usual visits in each hour of today's weekday. */
 export interface BusyNow {
   now: number;
@@ -1018,6 +1036,8 @@ export interface Lead {
   closedAt: string | null;
   createdBy: string | null;
   createdAt: string;
+  /** The member who brought them on a guest pass. */
+  guestOf?: string | null;
 }
 
 export interface LeadInput {
@@ -1139,6 +1159,7 @@ export interface Db {
   feedback?: StoredFeedback[];
   challenges?: Challenge[];
   badges?: Badge[];
+  guestPasses?: GuestPass[];
   notifications?: AppNotification[];
   platformMessages?: PlatformMessage[];
   staffShifts?: StaffShift[];

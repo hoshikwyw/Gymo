@@ -276,6 +276,13 @@ export const useBadges = () => {
   return useQuery({ queryKey: ['badges', gymId], queryFn: () => api.listBadges(gymId!, userId!), enabled: !!gymId && !!userId });
 };
 
+/** Guest passes: the member's own, or the gym's for the owner and desk. */
+export const useGuestPasses = () => {
+  const gymId = useSession((s) => s.gymId);
+  const userId = useSession((s) => s.userId);
+  return useQuery({ queryKey: ['guestPasses', gymId, userId], queryFn: () => api.listGuestPasses(gymId!, userId!), enabled: !!gymId && !!userId });
+};
+
 /** How busy the gym is now (at the branch in view, else the person's own): fresh every 5 minutes. */
 export const useBusy = (branchId?: string | null) => {
   const gymId = useSession((s) => s.gymId);

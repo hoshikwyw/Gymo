@@ -72,6 +72,7 @@ export function createSeed(): Db {
         comeback: { kind: 'days', value: 7, until: todayKey(addDays(now, 20)) },
         dayPasses: [{ name: 'Day pass', visits: 1, days: 1, price: 5000 }, { name: '10 visits', visits: 10, days: 60, price: 40000 }],
         allowOwing: true,
+        guestPasses: 2,
         birthdayGiftDays: 7,
         lockerPrice: 10000,
         familyPricing: [
@@ -318,6 +319,13 @@ export function createSeed(): Db {
     badges: [
       { challengeId: 'ch_starter', memberId: 'u_thiri', earnedAt: iso(-45) },
       { challengeId: 'ch_starter', memberId: 'u_htet', earnedAt: iso(-40) },
+    ],
+    // Ma Thiri invited a friend who has not come yet; Ko Htet's friend came last week.
+    guestPasses: [
+      { id: 'gp_myo', gymId: GYM, memberId: 'u_thiri', name: 'Ko Myo', phone: '09 777 900 100', expiresOn: todayKey(addDays(now, 5)),
+        usedAt: null, usedBy: null, branchId: null, leadId: null, createdAt: iso(-1) },
+      { id: 'gp_thant', gymId: GYM, memberId: 'u_htet', name: 'Thant Zin', phone: '09 777 900 200', expiresOn: todayKey(addDays(now, -3)),
+        usedAt: iso(-7), usedBy: 'u_hnin', branchId: `br_${GYM}`, leadId: null, createdAt: iso(-9) },
     ],
     // Same as supabase/seed.sql.
     reminders: [{ id: 'rm1', memberId: 'u_paing', sentBy: 'u_hnin', channel: 'viber', createdAt: iso(-1) }],

@@ -13,7 +13,7 @@ import { faceValue } from '../lib/avatars';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  GymPerson, AnnouncementAudience, AppNotification, Announcement, BodyLog, Branch, BadgeIcon, BusyNow, Challenge, ClosureKind, Equipment, Feedback, FeedbackKind, Lead, LeadSource, LeadStatus, EquipmentRepair, GymClosure, FamilyPrice, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  GymPerson, AnnouncementAudience, AppNotification, Announcement, BodyLog, Branch, BadgeIcon, BusyNow, Challenge, ClosureKind, Equipment, GuestPass, Feedback, FeedbackKind, Lead, LeadSource, LeadStatus, EquipmentRepair, GymClosure, FamilyPrice, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
   PayTo, PlanId, Reminder, RenewalRequest, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -121,6 +121,7 @@ export const toGym = (r: Row<'gyms'>): Gym => ({
   dayPasses: r.day_pass_options as unknown as DayPassOption[],
   allowOwing: r.allow_owing,
   showBusy: r.show_busy,
+  guestPasses: r.guest_passes,
   birthdayGiftDays: r.birthday_gift_days,
   lockerPrice: r.locker_price,
   familyPricing: r.family_pricing as unknown as FamilyPrice[],
@@ -140,7 +141,12 @@ const toFeedback = (r: {
 const toLead = (r: Row<'leads'>): Lead => ({
   id: r.id, gymId: r.gym_id, branchId: r.branch_id, name: r.name, phone: r.phone, source: r.source as LeadSource, note: r.note,
   followUp: r.follow_up, status: r.status as LeadStatus, memberId: r.member_id, contactedAt: r.contacted_at, closedAt: r.closed_at,
-  createdBy: r.created_by, createdAt: r.created_at,
+  createdBy: r.created_by, createdAt: r.created_at, guestOf: r.guest_of,
+});
+
+const toGuestPass = (r: Row<'guest_passes'>): GuestPass => ({
+  id: r.id, gymId: r.gym_id, memberId: r.member_id, name: r.name, phone: r.phone, expiresOn: r.expires_on, usedAt: r.used_at,
+  usedBy: r.used_by, branchId: r.branch_id, leadId: r.lead_id, createdAt: r.created_at,
 });
 
 const toClosure = (r: Row<'gym_closures'> & { closure_extensions: { member_id: string; days: number }[] }): GymClosure => ({
@@ -1078,6 +1084,19 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
       toChallenge((await q(sb.rpc('add_challenge', { ...input }).single())) as Row<'challenges'>),
 
     removeChallenge: async (challengeId) => q(sb.rpc('remove_challenge', { challenge_id: challengeId })),
+
+    listGuestPasses: async (gymId) =>
+      (await q(sb.from('guest_passes').select('*').eq('gym_id', gymId).order('created_at', { ascending: false }))).map(toGuestPass),
+
+    setGuestPasses: async (_gymId, perMonth) => toGym(await q(sb.rpc('set_guest_passes', { per_month: perMonth }).single())),
+
+    inviteGuest: async (_gymId, input) =>
+      toGuestPass((await q(sb.rpc('invite_guest', { name: input.name, phone: input.phone }).single())) as Row<'guest_passes'>),
+
+    cancelGuest: async (passId) => q(sb.rpc('cancel_guest', { pass_id: passId })),
+
+    useGuest: async (passId, _userId, branchId) =>
+      toGuestPass((await q(sb.rpc('use_guest', { pass_id: passId, at_branch: branchId ?? undefined }).single())) as Row<'guest_passes'>),
 
     gymBusy: async (_gymId, _userId, branchId) =>
       (await q(sb.rpc('gym_busy', { at_branch: branchId ?? undefined }))) as unknown as BusyNow | null,
