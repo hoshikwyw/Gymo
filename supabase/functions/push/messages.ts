@@ -186,6 +186,10 @@ const en: Record<string, Words> = {
     body: `${text(d.name, 80)} ${EN_CHECK[text(d.what)] ?? 'did something to check'}. Open to see.`,
   }),
   guestCame: (d) => ({ title: 'Your friend came', body: `${text(d.name, 60)} came to the gym with your guest pass.` }),
+  sharedPhone: (d) => ({
+    title: 'Another phone',
+    body: `${text(d.name, 80)} checked in from a different phone than usual. Check it is really them.`,
+  }),
 };
 
 const my: Record<string, Words> = {
@@ -294,6 +298,10 @@ const my: Record<string, Words> = {
     body: `${text(d.name, 80)} က ${MY_CHECK[text(d.what)] ?? 'စစ်ကြည့်သင့်သည့် အရာတစ်ခု လုပ်ခဲ့သည်'}။ ဖွင့်ကြည့်ပါ။`,
   }),
   guestCame: (d) => ({ title: 'သင့်သူငယ်ချင်း ရောက်လာပြီ', body: `${text(d.name, 60)} သည် သင့် ဧည့်သည်လက်မှတ်ဖြင့် ဂျင်သို့ ရောက်လာပါပြီ။` }),
+  sharedPhone: (d) => ({
+    title: 'အခြားဖုန်း',
+    body: `${text(d.name, 80)} သည် အမြဲသုံးသော ဖုန်းမဟုတ်သည့် ဖုန်းဖြင့် ဝင်ရောက်ခဲ့သည်။ သူကိုယ်တိုင် ဟုတ်မဟုတ် စစ်ကြည့်ပါ။`,
+  }),
 };
 
 /** The notification for a queued row, or null for a kind this version doesn't know or has nothing to say. */

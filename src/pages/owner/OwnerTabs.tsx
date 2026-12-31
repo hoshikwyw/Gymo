@@ -21,6 +21,7 @@ import CashDrawer from './CashDrawer';
 import Shop from './Shop';
 import WinBack from './WinBack';
 import Missing from './Missing';
+import SharedAccounts from './SharedAccounts';
 import StaffHours from './StaffHours';
 import DayPasses from './DayPasses';
 import MoneyOwed from './MoneyOwed';
@@ -60,6 +61,7 @@ export default function OwnerTabs() {
         <Route path="/owner/dashboard/shop" element={<Shop />} />
         <Route path="/owner/dashboard/winback" element={<WinBack />} />
         <Route path="/owner/dashboard/missing" element={<Missing />} />
+        <Route path="/owner/dashboard/sharing" element={<SharedAccounts />} />
         <Route path="/owner/dashboard/passes" element={<DayPasses />} />
         <Route path="/owner/dashboard/owed" element={<MoneyOwed />} />
         <Route path="/owner/dashboard/celebrate" element={<Celebrations />} />

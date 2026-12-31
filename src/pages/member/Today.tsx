@@ -7,6 +7,7 @@ import { PushPrompt } from '../../components/Push';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import CheckInPass from '../../components/CheckInPass';
 import CheckInScanner from '../../components/CheckInScanner';
 import ContactButtons from '../../components/ContactButtons';
 import RenewInApp from '../../components/RenewInApp';
@@ -30,6 +31,7 @@ import {
   formatWeekdayDate,
 } from '../../lib/dates';
 import { formatKg, isWeighted, liftStats, newBests, parseKg } from '../../lib/lifts';
+import { deviceId } from '../../lib/device';
 import { toast, useAction } from '../../lib/notify';
 import { arrowRight, check, checkCircle, dumbbell, flame, megaphone, playCircle, scan } from '../../lib/icons';
 
@@ -58,7 +60,8 @@ export default function Today() {
   const failed = needed.some((q) => q.isError && q.data === undefined);
   const retry = () => needed.forEach((q) => void q.refetch());
   const today = todayKey();
-  const checkedInToday = checkIns.some((c) => todayKey(new Date(c.at)) === today);
+  const todayVisit = checkIns.find((c) => todayKey(new Date(c.at)) === today);
+  const checkedInToday = !!todayVisit;
   // This week, Monday first: one dot per day, filled on days with a check-in.
   const visitedDays = new Set(checkIns.map((c) => todayKey(new Date(c.at))));
   const week = thisWeekKeys();
@@ -67,8 +70,9 @@ export default function Today() {
   const visitsToKeep = Math.max(0, STREAK_VISITS - streak.thisWeek);
 
   const [scanning, setScanning] = useState(false);
+  const [showPass, setShowPass] = useState(false);
   const checkIn = async (code: string) =>
-    (await run(() => api.checkIn(me!.id, code), { loading: 'toast.working', success: 'toast.checkedIn' })) !== undefined;
+    (await run(() => api.checkIn(me!.id, code, deviceId()), { loading: 'toast.working', success: 'toast.checkedIn' })) !== undefined;
 
   return (
     <IonPage>
@@ -127,10 +131,10 @@ export default function Today() {
             )}
 
             {canTrain && checkedInToday && (
-              <div className="checked-in-pill">
-                <IonIcon icon={checkCircle} />
-                {t('today.checkedIn')}
-              </div>
+              <button type="button" className="checked-in-pill" data-testid="show-pass" onClick={() => setShowPass(true)}>
+                <IonIcon icon={checkCircle} aria-hidden="true" />
+                <span>{t('today.checkedIn')}<small>{t('today.pass')}</small></span>
+              </button>
             )}
             {canTrain && !checkedInToday && (
               <IonButton expand="block" color="light" className="ion-margin-top" disabled={busy} onClick={() => setScanning(true)}>
@@ -189,6 +193,7 @@ export default function Today() {
         )}
         <div style={{ height: 24 }} />
         <CheckInScanner isOpen={scanning} onClose={() => setScanning(false)} onCode={checkIn} />
+        {me && <CheckInPass me={me} gymName={gym?.name} checkIn={todayVisit} isOpen={showPass} onClose={() => setShowPass(false)} />}
       </IonContent>
     </IonPage>
   );

@@ -66,7 +66,7 @@ const en = {
   dashboard: {
     activeMembers: 'Active members', checkInsToday: 'Check-ins today', expiringSoon: 'Expiring in 7 days', pausedNow: 'Paused now',
     incomeMonth: 'Income this month', expiringList: 'Renew soon', noExpiring: 'No memberships expiring this week',
-    recentCheckIns: 'Today’s check-ins', noCheckIns: 'Nobody has checked in yet today.',
+    recentCheckIns: 'Today’s check-ins', newPhone: 'Another phone', noCheckIns: 'Nobody has checked in yet today.',
     daysLeft: '{{count}} days left', daysLeft_one: '{{count}} day left', expiredAgo: 'Expired {{count}} days ago', expiredAgo_one: 'Expired yesterday', endsToday: 'Ends today',
   },
   members: {
@@ -113,6 +113,8 @@ const en = {
   today: {
     hello: 'Hi, {{name}}', weekLetters: 'M,T,W,T,F,S,S', membership: 'Membership', daysLeft: '{{count}} days left', daysLeft_one: '{{count}} day left', expired: 'Membership expired',
     renewHint: 'Please renew at the front desk.', renewHintApp: 'Renew in the app below, or at the front desk.', checkIn: 'Check in', checkedIn: 'Checked in today',
+    pass: 'Show the desk', passTitle: 'Check-in pass', passAt: 'Checked in at {{time}}',
+    passHint: 'Show this to the front desk. The clock is live, so a screenshot will not pass.',
     workout: 'Today’s workout', noPlan: 'Your coach hasn’t assigned a plan yet.',
     lockedPaused: 'Your workouts are waiting for you. They open again when your pause ends.',
     lockedExpired: 'Workouts are for active members. Renew at the front desk to open your plan again.',
@@ -359,6 +361,12 @@ const en = {
     orType: 'No camera? Type this code:', print: 'Print', changeCode: 'Change code', change: 'Change',
     hint: 'Print it for the front desk, or show this screen there. If a photo of it gets shared, change the code: old printouts stop working.',
     changeConfirm: 'The current QR and any printouts stop working. Print the new one afterwards.',
+    live: 'Changing QR', liveLabel: 'Changing check-in QR code',
+    liveHint: 'Show this on a phone or tablet at the desk. The code changes every 30 seconds, so a photo of it stops working within a minute.',
+    showLive: 'Show the changing QR', showPrinted: 'Show the printed QR', changesIn: 'Changes in {{count}} s',
+    liveOnly: 'Turn the printed QR off',
+    liveOnlyHint: 'Only the changing QR works. Nobody can check in with a photo of the printed one.',
+    printOff: 'The printed QR is off. Keep the changing QR on a screen at the desk.',
   },
   scan: {
     title: 'Check in', hint: 'Point your camera at the QR code at the front desk.', typeInstead: 'Type the code instead',
@@ -485,7 +493,9 @@ const en = {
   },
   toast: {
     photoSaved: 'Photo saved. Only you can see it.', photoDeleted: 'Photo deleted',
-    checkInCodeChanged: 'New check-in code ready. Print the new QR.', memberCheckedIn: 'Checked in',
+    checkInCodeChanged: 'New check-in code ready. Print the new QR.',
+    liveOnlyOn: 'Printed QR off. Only the changing QR works.', liveOnlyOff: 'The printed QR works again.',
+    phonesFine: 'Saved. These phones are fine for {{name}}.', memberCheckedIn: 'Checked in',
     working: 'Working…', saving: 'Saving…', saved: 'Saved', error: 'Something went wrong. Please try again.',
     welcome: 'Welcome, {{name}}!', joined: 'You joined {{gym}}!', loggedOut: 'Logged out',
     memberAdded: 'Member added', memberRemoved: 'Member removed', staffAdded: '{{name}} added to staff', reminderSms: 'Reminder noted. Opening SMS…', reminderCopied: 'Message copied. Paste it in Viber.', staffRemoved: 'Staff member removed', renewed: 'Membership renewed until {{date}}',
@@ -672,6 +682,15 @@ const en = {
     reportTitle: 'Lockers', reportRent: 'Locker rent this month',
     reportPayments: '{{count}} payments', reportPayments_one: '1 payment', reportInUse: '{{taken}} of {{total}} lockers in use now',
     legend: 'Free, taken or ending in 7 days',
+  },
+  sharing: {
+    title: 'Shared accounts?', linkHint: 'Accounts that check in from more than one phone',
+    linkCount: '{{count}} accounts checked in from another phone', linkCount_one: '1 account checked in from another phone',
+    intro: 'These accounts checked in from 2 or more phones in the last 30 days. Next time they come, check the face matches the photo. A new phone is fine: tap It’s fine.',
+    none: 'No account checked in from another phone in the last 30 days.',
+    phones: '{{count}} phones in 30 days', lastNew: 'Another phone {{when}}', lastNewAt: 'Another phone {{when}} at {{branch}}',
+    fine: 'It’s fine', remember: 'Remember', open: 'Open',
+    fineConfirm: 'Remember these phones for {{name}}? Use this when they got a new phone or also use a tablet.',
   },
   missing: {
     title: 'Not coming lately', linkHint: 'Paid-up members who stopped coming',
@@ -984,6 +1003,7 @@ const en = {
     ptUndoLate: 'Only the latest session of a pack can be taken back, within a day.',
     branchesNeedPlan: 'Several branches come with the Multi-branch plan.',
     wrongCheckInCode: 'That check-in code isn’t right. Scan the QR at your gym’s front desk.',
+    qrChanged: 'This QR has changed. Scan the QR on the desk screen.',
     notFound: 'Not found.', invalidCode: 'This gym code does not exist.', expired: 'Your membership has expired.',
     notOccasion: 'There is nothing to celebrate for this member now.', alreadyGreeted: 'This member was already greeted for this.',
     owingOff: 'The owner has turned off paying in parts.', owedPaid: 'Nothing is owed on this any more.', owedTooMuch: 'That is more than is owed.',

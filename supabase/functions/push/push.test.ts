@@ -45,6 +45,13 @@ test('a member not coming lately is asked back by their gym', () => {
   assert.equal(m.path, '/member/today');
 });
 
+test('a check-in from another phone tells the desk whose account it was', () => {
+  const m = buildMessage({ kind: 'sharedPhone', data: { name: 'Ko Htet', path: '/owner/dashboard/sharing' }, lang: 'en' })!;
+  assert.equal(m.title, 'Another phone');
+  assert.equal(m.body, 'Ko Htet checked in from a different phone than usual. Check it is really them.');
+  assert.equal(m.path, '/owner/dashboard/sharing');
+});
+
 test('a front-desk action to check says who and what, never how much', () => {
   const m = buildMessage({ kind: 'deskCheck', data: { name: 'Ma Hnin', what: 'lowPrice', path: '/owner/dashboard/activity' }, lang: 'en' })!;
   assert.equal(m.title, 'Check this');

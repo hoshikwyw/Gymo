@@ -13,7 +13,7 @@ import { faceValue } from '../lib/avatars';
 import { AppError } from './errors';
 import type { CreateGymInput, GymoApi, JoinInput, LiveTable } from './mockApi';
 import type {
-  Activity, ActivityKind, MissingMember, MissingReport, GymPerson, AnnouncementAudience, AppNotification, Announcement, BodyLog, Branch, BadgeIcon, BusyNow, Challenge, ClosureKind, Discount, DiscountKind, DiscountStat, Equipment, GuestPass, Feedback, FeedbackKind, Lead, LeadSource, LeadStatus, EquipmentRepair, GymClosure, FamilyPrice, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
+  Activity, ActivityKind, LiveCheckIn, SharedAccount, MissingMember, MissingReport, GymPerson, AnnouncementAudience, AppNotification, Announcement, BodyLog, Branch, BadgeIcon, BusyNow, Challenge, ClosureKind, Discount, DiscountKind, DiscountStat, Equipment, GuestPass, Feedback, FeedbackKind, Lead, LeadSource, LeadStatus, EquipmentRepair, GymClosure, FamilyPrice, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashDrawer, ComebackOffer, DayPass, DayPassOption, SalaryPayment, StaffMonthRow, StaffShift, MembershipType, TypeReportRow, Product, Sale, SaleItem, ShopReport, Expense, ExpenseCategory, ProfitReport, RecurringExpense, PtPack, PtPackage, PtReport, PtSession, ClassSpots, Exercise, FoodLog, Gym, GymClass, Payment, PaymentMethod, PlanDay, Post, PricingOption, ProgressPhoto, User,
   PayTo, PlanId, Reminder, RenewalRequest, SubscriptionPayment, WeekHours, WorkoutLog, WorkoutPlan,
 } from './types';
 
@@ -282,6 +282,7 @@ const toWorkoutLog = (r: Row<'workout_logs'>): WorkoutLog => ({
 
 const toCheckIn = (r: Row<'check_ins'>): CheckIn => ({
   id: r.id, gymId: r.gym_id, memberId: r.member_id, at: r.at, branchId: r.branch_id,
+  deviceId: r.device_id, newPhone: r.new_phone,
 });
 
 const toBodyLog = (r: Row<'body_logs'>): BodyLog => ({
@@ -1389,7 +1390,8 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
         .map(toWorkoutLog),
 
     // ---------- Check-ins ----------
-    checkIn: async (_memberId, code) => toCheckIn(await q(sb.rpc('check_in', { code }).single())),
+    checkIn: async (_memberId, code, device) =>
+      toCheckIn(await q(sb.rpc('check_in', { code, device: device ?? undefined }).single())),
     ownerCheckIn: async (memberId, branchId, desk) =>
       toCheckIn(await q(sb.rpc('owner_check_in', {
         member_id: memberId, at_branch: branchId ?? undefined, request_id: desk?.requestId, happened_at: desk?.at,
@@ -1401,6 +1403,22 @@ export function createSupabaseApi(sb: SupabaseClient<Database>): GymoApi {
       return r.code;
     },
     rotateCheckInCode: async (_gymId, branchId) => q(sb.rpc('rotate_checkin_code', { branch: branchId ?? undefined })),
+
+    getLiveCheckIn: async (_gymId, branchId) => {
+      const r = (await q(sb.rpc('live_checkin_code', { branch: branchId ?? undefined }).single())) as unknown as
+        { code: string; seconds_left: number; live_only: boolean };
+      return { code: r.code, secondsLeft: r.seconds_left, liveOnly: r.live_only } satisfies LiveCheckIn;
+    },
+
+    setCheckInLiveOnly: async (_gymId, branchId, liveOnly) =>
+      q(sb.rpc('set_checkin_live_only', { branch: branchId as string, live_only: liveOnly })),
+
+    listSharedAccounts: async () =>
+      (await q(sb.rpc('shared_accounts'))).map((r): SharedAccount => ({
+        memberId: r.member_id, phones: r.phones, lastNew: r.last_new, lastBranch: r.last_branch,
+      })),
+
+    phonesAreFine: async (memberId) => q(sb.rpc('phones_are_fine', { member_id: memberId })),
 
     listMemberCheckIns: async (memberId) =>
       (await q(sb.from('check_ins').select('*').eq('member_id', memberId).order('at', { ascending: false }))).map(toCheckIn),

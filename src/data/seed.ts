@@ -352,10 +352,14 @@ export function createSeed(): Db {
       days.map((weekday) => ({ id: `cl_${name}_${weekday}`, gymId: GYM, weekday, startsAt, minutes, name, coach, spots }))),
     checkIns: [
       { id: 'ci1', gymId: GYM, memberId: 'u_thiri', at: iso(-0.2) },
-      { id: 'ci2', gymId: GYM, memberId: 'u_naylin', at: iso(-0.15) },
-      // Earlier visits (never today), for streaks and the monthly leaderboard.
+      // Nay Lin's account checked in today from a phone it never used: on Home > Shared accounts?
+      { id: 'ci2', gymId: GYM, memberId: 'u_naylin', at: iso(-0.15), deviceId: 'demo-phone-friend', newPhone: true },
+      // Earlier visits (never today), for streaks and the monthly leaderboard. Nay Lin's from his own phone.
       ...Object.entries(PAST_VISITS).flatMap(([memberId, days], k) =>
-        days.map((d) => ({ id: `ci_${memberId}_${d}`, gymId: GYM, memberId, at: visitAt(d, k) }))),
+        days.map((d) => ({
+          id: `ci_${memberId}_${d}`, gymId: GYM, memberId, at: visitAt(d, k),
+          ...(memberId === 'u_naylin' && { deviceId: 'demo-phone-naylin' }),
+        }))),
       // Ko Htet's visits from before: with them his latest visit (2 days ago) was his 50th.
       ...Array.from({ length: 50 - PAST_VISITS.u_htet.length }, (_, i) => ({
         id: `ci_htet_old_${i}`, gymId: GYM, memberId: 'u_htet', at: visitAt(120 + i * 3, 1),

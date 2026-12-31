@@ -110,6 +110,14 @@ demo, which keeps everything in the browser and offers one-tap demo accounts. `n
   Viber, or tells those with the app in the app (a `missYou` notification); each is logged (`log_missing`,
   `reminders.kind = 'missing'`) and shown on the member's row. The owner sees how many messaged members came within
   14 days (`missing_report`).
+- Stop QR sharing: the check-in QR page also shows a changing QR for a phone or tablet at the desk. Its code changes
+  every 30 seconds and works for a minute (`live_checkin_code`, made from a secret in `private.checkin_live_secrets`),
+  so a photo of it soon stops working; the owner can turn the printed QR off (`set_checkin_live_only`), and an old
+  code gets "This QR has changed". Check-ins send the phone's random id (`src/lib/device.ts`): the first check-in from
+  a phone the account has not used in 30 days, while it used another, is marked `new_phone` ("Another phone" on
+  today's check-ins) and the owner and desk get a `sharedPhone` notification. Home links to Shared accounts?
+  (`shared_accounts()`), where "It's fine" remembers the member's phones (`phones_are_fine`, `known_phones`). After
+  checking in, a member can show the desk a pass with their photo and a ticking clock, so a screenshot gives itself away.
 - Win back: Home links to the members whose membership ended in the last 90 days (not paused). The desk picks
   several and sends one message from the phone (one SMS to all, or copied for Viber), logged for each
   (`log_winback`, `reminders.kind = 'winback'`). The owner sets a comeback offer (`set_comeback_offer`: % off, Ks off

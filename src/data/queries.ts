@@ -142,6 +142,12 @@ export const useMissing = () => {
   return useQuery({ queryKey: ['missing', gymId], queryFn: () => api.listMissing(gymId!), enabled: !!gymId });
 };
 
+/** Accounts that checked in from more than one phone in 30 days. */
+export const useSharedAccounts = () => {
+  const gymId = useSession((s) => s.gymId);
+  return useQuery({ queryKey: ['sharedAccounts', gymId], queryFn: () => api.listSharedAccounts(gymId!), enabled: !!gymId });
+};
+
 /** The owner's numbers for messages to members not coming lately (yyyy-mm). */
 export const useMissingReport = (month: string, enabled = true) => {
   const gymId = useSession((s) => s.gymId);

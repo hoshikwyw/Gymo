@@ -209,6 +209,12 @@ from (values
   ('20000000-0000-4000-8000-000000000008', array[4,8], 6)
 ) as v (member_id, days, k), unnest(v.days) as d;
 
+-- Nay Lin's account checked in today from a phone it never used: on Home > Shared accounts?
+-- His earlier visits were from his own phone. Same as src/data/seed.ts.
+update public.check_ins set device_id = 'seed-phone-naylin' where member_id = '20000000-0000-4000-8000-000000000006';
+update public.check_ins set device_id = 'seed-phone-friend', new_phone = true
+ where member_id = '20000000-0000-4000-8000-000000000006' and at > now() - interval '1 hour';
+
 -- Past workouts with the weights lifted (kg by exercise number: 01 squat, 02 bench, 03 deadlift,
 -- 04 ohp, 05 row, 08 lunge, 09 curl), finished 45 minutes after that day's visit. Same rows as src/data/seed.ts.
 insert into public.workout_logs (gym_id, member_id, plan_id, day_index, completed, weights, done_at)

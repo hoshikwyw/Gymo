@@ -437,26 +437,32 @@ export type Database = {
         Row: {
           at: string;
           branch_id: string | null;
+          device_id: string | null;
           gym_id: string;
           id: string;
           member_id: string | null;
+          new_phone: boolean;
           request_id: string | null;
         };
         ComputedFields: never;
         Insert: {
           at?: string;
           branch_id?: string | null;
+          device_id?: string | null;
           gym_id: string;
           id?: string;
           member_id?: string | null;
+          new_phone?: boolean;
           request_id?: string | null;
         };
         Update: {
           at?: string;
           branch_id?: string | null;
+          device_id?: string | null;
           gym_id?: string;
           id?: string;
           member_id?: string | null;
+          new_phone?: boolean;
           request_id?: string | null;
         };
         Relationships: [
@@ -1342,6 +1348,7 @@ export type Database = {
           branch_id: string;
           code: string;
           gym_id: string;
+          live_only: boolean;
           updated_at: string;
         };
         ComputedFields: never;
@@ -1349,12 +1356,14 @@ export type Database = {
           branch_id: string;
           code: string;
           gym_id: string;
+          live_only?: boolean;
           updated_at?: string;
         };
         Update: {
           branch_id?: string;
           code?: string;
           gym_id?: string;
+          live_only?: boolean;
           updated_at?: string;
         };
         Relationships: [
@@ -1628,6 +1637,53 @@ export type Database = {
             columns: ["plan"];
             isOneToOne: false;
             referencedRelation: "subscription_plans";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      known_phones: {
+        Row: {
+          device_id: string;
+          gym_id: string;
+          member_id: string;
+          ok_at: string;
+          ok_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          device_id: string;
+          gym_id: string;
+          member_id: string;
+          ok_at?: string;
+          ok_by?: string | null;
+        };
+        Update: {
+          device_id?: string;
+          gym_id?: string;
+          member_id?: string;
+          ok_at?: string;
+          ok_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "known_phones_gym_id_fkey";
+            columns: ["gym_id"];
+            isOneToOne: false;
+            referencedRelation: "gyms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "known_phones_member_id_fkey";
+            columns: ["member_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "known_phones_ok_by_fkey";
+            columns: ["ok_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
         ];
@@ -3708,13 +3764,15 @@ export type Database = {
       };
       check_discount_code: { Args: { code: string }; Returns: Json };
       check_in: {
-        Args: { code: string };
+        Args: { code: string; device?: string };
         Returns: {
           at: string;
           branch_id: string | null;
+          device_id: string | null;
           gym_id: string;
           id: string;
           member_id: string | null;
+          new_phone: boolean;
           request_id: string | null;
         };
         SetofOptions: {
@@ -4028,6 +4086,14 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"];
         }[];
       };
+      live_checkin_code: {
+        Args: { branch?: string };
+        Returns: {
+          code: string;
+          live_only: boolean;
+          seconds_left: number;
+        }[];
+      };
       log_missing: { Args: { channel: string; member_ids: string[] }; Returns: number };
       log_reminder: {
         Args: { channel: string; kind?: string; member_id: string };
@@ -4129,9 +4195,11 @@ export type Database = {
         Returns: {
           at: string;
           branch_id: string | null;
+          device_id: string | null;
           gym_id: string;
           id: string;
           member_id: string | null;
+          new_phone: boolean;
           request_id: string | null;
         };
         SetofOptions: {
@@ -4243,6 +4311,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      phones_are_fine: { Args: { member_id: string }; Returns: number };
       profit_report: { Args: { branch?: string; month: string }; Returns: Json };
       pt_report: { Args: { month: string }; Returns: Json };
       push_forget: { Args: { tokens: string[] }; Returns: undefined };
@@ -4844,6 +4913,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      set_checkin_live_only: { Args: { branch: string; live_only: boolean }; Returns: boolean };
       set_comeback_offer: {
         Args: { kind: string; until: string; value: number };
         Returns: {
@@ -5171,6 +5241,15 @@ export type Database = {
       set_transaction_no: {
         Args: { allow_repeat?: boolean; payment_id: string; transaction_no: string };
         Returns: string;
+      };
+      shared_accounts: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          last_branch: string;
+          last_new: string;
+          member_id: string;
+          phones: number;
+        }[];
       };
       shop_report: { Args: { branch?: string; month: string }; Returns: Json };
       staff_month: { Args: { month: string }; Returns: Json };

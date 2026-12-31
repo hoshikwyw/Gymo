@@ -899,6 +899,26 @@ export interface CheckIn {
   branchId?: string | null;
   /** Demo only: the phone's id for a check-in saved offline, so sending it twice records it once. */
   requestId?: string;
+  /** The phone the member checked in from (see src/lib/device.ts); none for desk check-ins. */
+  deviceId?: string | null;
+  /** From a phone the account had not used in 30 days while it used another: maybe someone else. */
+  newPhone?: boolean;
+}
+
+/** The desk screen's changing check-in code, how many seconds it has left, and whether the printed QR is off. */
+export interface LiveCheckIn {
+  code: string;
+  secondsLeft: number;
+  liveOnly: boolean;
+}
+
+/** An account that checked in from 2 or more phones in 30 days, one not yet said to be fine. */
+export interface SharedAccount {
+  memberId: string;
+  phones: number;
+  /** The last check-in from another phone, and where. */
+  lastNew: string | null;
+  lastBranch: string | null;
 }
 
 /**
@@ -1212,6 +1232,10 @@ export interface Db {
    * branches). Missing in demo data saved before QR check-in.
    */
   checkInCodes?: Record<string, string>;
+  /** Branches whose printed QR is off: only the changing desk-screen QR works. */
+  checkInLiveOnly?: Record<string, boolean>;
+  /** Phones the desk said are fine for a member. */
+  knownPhones?: { memberId: string; gymId: string; deviceId: string }[];
   /** Missing in demo data saved before branches: each gym then gets one (see mockApi.ts). */
   branches?: Branch[];
   /** Missing in demo data saved before the timetable. */

@@ -17,7 +17,7 @@ import { colorsFor, faceValue, isLibraryFace, type AvatarChoice } from '../lib/a
 import { AppError } from './errors';
 import { createSeed } from './seed';
 import type {
-  Activity, ActivityKind, MissingMember, MissingReport, GymPerson, AnnouncementAudience, AppNotification, Role, Announcement, BodyLog, Branch, BranchInput, Badge, BadgeIcon, BusyNow, Challenge, ChallengeInput, ClosureKind, Discount, DiscountInput, DiscountStat, Equipment, GuestPass, Feedback, FeedbackInput, StoredFeedback, Lead, LeadInput, LeadSource, LeadStatus, EquipmentRepair, GymClosure, Family, FamilyPrice, MyFamilyRow, Payment, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
+  Activity, ActivityKind, LiveCheckIn, SharedAccount, MissingMember, MissingReport, GymPerson, AnnouncementAudience, AppNotification, Role, Announcement, BodyLog, Branch, BranchInput, Badge, BadgeIcon, BusyNow, Challenge, ChallengeInput, ClosureKind, Discount, DiscountInput, DiscountStat, Equipment, GuestPass, Feedback, FeedbackInput, StoredFeedback, Lead, LeadInput, LeadSource, LeadStatus, EquipmentRepair, GymClosure, Family, FamilyPrice, MyFamilyRow, Payment, Locker, LockerRental, Celebration, CelebrationLog, OccasionKind, CheckIn, ClassBooking, ClassInput, ClassReport, CashClose, CashCloseInput, CashDrawer, Product, ProductInput, DayPass, DayPassOption, DayPassReport, SalaryPayment, StaffMonthRow, StaffPay, StaffShift, ComebackOffer, WinbackReport, MembershipType, MembershipTypeInput, TypeReportRow, MyReferrals, ReferralReport, Sale, SaleLine, ShopReport, DeskOptions, Expense, ExpenseInput, ProfitReport, RecurringExpense, RecurringExpenseInput, PtPack, PtPackage, PtPackageInput, PtReport, ClassSpots, Db, GymClass, Exercise, FoodLog, Gym, GymReport, LeaderboardRow, MemberActivity, PaymentMethod, Post, PostKind, ProgressPhoto, User,
   PayTo, PlanId, RenewalRequest, Reminder, ReminderChannel, SubscriptionPayment, SubscriptionPlan, WorkoutPlan,
 } from './types';
 
@@ -306,6 +306,39 @@ const checkInCodeOf = (db: Db, branchId: string) => {
   db.checkInCodes ??= {};
   db.checkInCodes[branchId] ??= newCheckInCode();
   return db.checkInCodes[branchId];
+};
+
+/** The desk screen's code changes every 30 seconds; this is the number of the 30 seconds we are in. */
+const LIVE_SECONDS = 30;
+const liveWindow = () => Math.floor(Date.now() / 1000 / LIVE_SECONDS);
+
+/** The changing code for one 30 seconds, made from the printed code (the server keeps a separate secret). */
+const liveCodeOf = (db: Db, branchId: string, w: number) => {
+  const seed = `${checkInCodeOf(db, branchId)}:${w}`;
+  let h = 0x811c9dc5;
+  let out = '';
+  for (let i = 0; i < 8; i++) {
+    for (const ch of `${seed}:${i}`) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0;
+    out += 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[h % 32];
+  }
+  return out;
+};
+
+/** Like private.branch_for_code(): the branch a scanned or typed code is for. */
+const branchForCode = (db: Db, gymId: string, text: string) => {
+  const code = parseCheckInCode(text);
+  const w = liveWindow();
+  let old = false;
+  for (const b of branchesOf(db, gymId)) {
+    if (code && (code === liveCodeOf(db, b.id, w) || code === liveCodeOf(db, b.id, w - 1))) return b;
+    if (code && code === checkInCodeOf(db, b.id)) {
+      if (!db.checkInLiveOnly?.[b.id]) return b;
+      old = true;
+    } else if (code && Array.from({ length: 19 }, (_, i) => w - 2 - i).some((x) => liveCodeOf(db, b.id, x) === code)) {
+      old = true;
+    }
+  }
+  throw new AppError(old ? 'errors.qrChanged' : 'errors.wrongCheckInCode');
 };
 
 /** The branch given, if it is the gym's; else the fallback; else the gym's first branch. */
@@ -1301,8 +1334,7 @@ export const mockApi = {
     write((db): StaffShift => {
       const me = must(db.users.find((u) => u.id === userId));
       if (me.role !== 'staff') throw new AppError('errors.notAllowed');
-      const branch = branchesOf(db, me.gymId).find((b) => checkInCodeOf(db, b.id) === parseCheckInCode(code));
-      if (!branch) throw new AppError('errors.wrongCheckInCode');
+      const branch = branchForCode(db, me.gymId, code);
       const now = new Date();
       const today = todayKey(now);
       const shifts = (db.staffShifts ??= []);
@@ -2927,14 +2959,83 @@ export const mockApi = {
     read((db) => db.workoutLogs.filter((w) => w.memberId === memberId).sort((a, b) => b.doneAt.localeCompare(a.doneAt))),
 
   // ---------- Check-ins ----------
-  /** The member checks in with the code from a branch's QR (or typed by hand): the visit counts at that branch. */
-  checkIn: (memberId: string, code: string) =>
+  /**
+   * The member checks in with the code from a branch's QR (or typed by hand), from this phone: the visit
+   * counts at that branch. A phone the account had not used in 30 days, while it used another, is marked
+   * and the owner and desk are told, like check_in() on the server.
+   */
+  checkIn: (memberId: string, code: string, device?: string | null) =>
     write((db) => {
       const member = must(db.users.find((u) => u.id === memberId));
       mustBePaidUp(member);
-      const branch = branchesOf(db, member.gymId).find((b) => checkInCodeOf(db, b.id) === parseCheckInCode(code));
-      if (!branch) throw new AppError('errors.wrongCheckInCode');
-      return recordCheckIn(db, member, branch.id);
+      const branch = branchForCode(db, member.gymId, code);
+      const ci = recordCheckIn(db, member, branch.id);
+      const d = device && device.length >= 8 && device.length <= 64 ? device : null;
+      const recent = db.checkIns.filter((c) => c.memberId === member.id && c.id !== ci.id
+        && Date.parse(c.at) > Date.now() - 30 * 86_400_000 && c.deviceId);
+      ci.deviceId = d;
+      ci.newPhone = !!d && !db.knownPhones?.some((k) => k.memberId === member.id && k.deviceId === d)
+        && recent.some((c) => c.deviceId !== d) && !recent.some((c) => c.deviceId === d);
+      if (ci.newPhone) {
+        notify(db, db.users.filter((u) => u.gymId === member.gymId
+          && (u.role === 'owner' || (u.role === 'staff' && (!u.branchId || u.branchId === branch.id)))).map((u) => u.id),
+        'sharedPhone', { name: member.name, path: '/owner/dashboard/sharing' });
+      }
+      return ci;
+    }),
+
+  /** The desk screen's changing code for a branch (default: the first), and how long it lasts. */
+  getLiveCheckIn: (gymId: string, branchId?: string | null) =>
+    write((db): LiveCheckIn => {
+      const b = branchFor(db, gymId, branchId)!;
+      return {
+        code: liveCodeOf(db, b, liveWindow()),
+        secondsLeft: LIVE_SECONDS - (Math.floor(Date.now() / 1000) % LIVE_SECONDS),
+        liveOnly: !!db.checkInLiveOnly?.[b],
+      };
+    }),
+
+  /** The owner turns a branch's printed QR off (only the changing one works) or back on. */
+  setCheckInLiveOnly: (gymId: string, branchId: string | null, liveOnly: boolean) =>
+    write((db) => {
+      if (signedIn(db)?.role !== 'owner') throw new AppError('errors.notAllowed');
+      const b = branchFor(db, gymId, branchId)!;
+      db.checkInLiveOnly = { ...db.checkInLiveOnly, [b]: liveOnly };
+      return liveOnly;
+    }),
+
+  /** Accounts that checked in from 2 or more phones in 30 days, one not yet said to be fine, like shared_accounts(). */
+  listSharedAccounts: (gymId: string) =>
+    read((db): SharedAccount[] => {
+      const since = Date.now() - 30 * 86_400_000;
+      const by = new Map<string, CheckIn[]>();
+      for (const c of db.checkIns) {
+        if (c.gymId !== gymId || !c.memberId || !c.deviceId || Date.parse(c.at) <= since) continue;
+        by.set(c.memberId, [...(by.get(c.memberId) ?? []), c]);
+      }
+      return [...by.entries()].flatMap(([memberId, list]): SharedAccount[] => {
+        const phones = new Set(list.map((c) => c.deviceId!));
+        const unknown = [...phones].some((d) => !db.knownPhones?.some((k) => k.memberId === memberId && k.deviceId === d));
+        if (phones.size < 2 || !unknown) return [];
+        const last = list.filter((c) => c.newPhone).sort((a, b) => b.at.localeCompare(a.at))[0];
+        return [{ memberId, phones: phones.size, lastNew: last?.at ?? null, lastBranch: last?.branchId ?? null }];
+      }).sort((a, b) => (b.lastNew ?? '').localeCompare(a.lastNew ?? ''));
+    }),
+
+  /** The desk asked and it is fine: the phones this member used in the last 30 days are remembered. */
+  phonesAreFine: (memberId: string) =>
+    write((db) => {
+      const member = must(db.users.find((u) => u.id === memberId && u.role === 'member'));
+      const since = Date.now() - 30 * 86_400_000;
+      const known = (db.knownPhones ??= []);
+      let n = 0;
+      for (const c of db.checkIns) {
+        if (c.memberId !== memberId || !c.deviceId || Date.parse(c.at) <= since) continue;
+        if (known.some((k) => k.memberId === memberId && k.deviceId === c.deviceId)) continue;
+        known.push({ memberId, gymId: member.gymId, deviceId: c.deviceId });
+        n++;
+      }
+      return n;
     }),
 
   /** The front desk checks a member in by hand, at a branch (default: the member's home branch). */

@@ -20,7 +20,7 @@ import { ErrorState, LoadingState } from '../../components/Mascot';
 import ReminderModal from '../../components/ReminderModal';
 import StatusBadge from '../../components/StatusBadge';
 import { IconTile, Money, StatTile, type Tone } from '../../components/Tiles';
-import { useActivity, useCelebrations, useChallenges, useCheckIns, useDiscounts, useGuestPasses, useClosures, useEquipment, useGymFeedback, useLeads, useGym, useGymUsers, useLockerRentals, useLockers, useMe, useMembers, useMissing, usePayments, useReminders } from '../../data/queries';
+import { useActivity, useCelebrations, useChallenges, useCheckIns, useDiscounts, useGuestPasses, useClosures, useEquipment, useGymFeedback, useLeads, useGym, useGymUsers, useLockerRentals, useLockers, useMe, useMembers, useMissing, usePayments, useReminders, useSharedAccounts } from '../../data/queries';
 import { lockerViews } from '../../lib/lockers';
 import { activeEquipment, serviceDue } from '../../lib/equipment';
 import { ClosureCard } from '../../components/Closures';
@@ -38,7 +38,7 @@ import { daysLeft, formatMMK, formatWeekdayDate, isPaused, membershipStatus, mem
 import { owingMembers } from '../../lib/owed';
 import { useIsOwner } from '../../store/session';
 import UserAvatar from '../../components/UserAvatar';
-import { calendarClosed, eye, medal, personAdd, tag, call, star, gift, locker, wrench, ticket, bag, banknote, bell, megaphone, chart, clock, coin, hourglass, memberCard, pauseCircle, receipt, turnstile } from '../../lib/icons';
+import { calendarClosed, eye, medal, personAdd, tag, call, star, gift, locker, wrench, ticket, bag, banknote, bell, megaphone, chart, clock, coin, hourglass, memberCard, pauseCircle, phone, receipt, turnstile } from '../../lib/icons';
 
 /** How far back an expired member still shows in "Renew soon", so owners can chase them. */
 const RECENTLY_EXPIRED_DAYS = 14;
@@ -109,6 +109,8 @@ export default function Dashboard() {
   const owing = owingMembers(paymentsQuery.data ?? []).filter((o) => members.some((m) => m.id === o.memberId));
   const { data: missing = [] } = useMissing();
   const missingCount = missing.filter((x) => members.some((m) => m.id === x.memberId)).length;
+  const { data: shared = [] } = useSharedAccounts();
+  const sharedCount = shared.filter((x) => members.some((m) => m.id === x.memberId)).length;
   const lapsedCount = members.filter((m) => !isPaused(m.pausedUntil) && daysLeft(m.membershipEnd) <= -1 && daysLeft(m.membershipEnd) >= -90 && !!m.membershipEnd).length;
   const renewSoon = members
     .filter((m) => {
@@ -297,6 +299,13 @@ export default function Dashboard() {
               <p>{missingCount > 0 ? t('missing.linkCount', { count: missingCount }) : t('missing.linkHint')}</p>
             </IonLabel>
           </IonItem>
+          <IonItem routerLink="/owner/dashboard/sharing" detail data-testid="sharing-link">
+            <IconTile slot="start" icon={phone} tone={sharedCount > 0 ? 'red' : 'gray'} />
+            <IonLabel>
+              <h3>{t('sharing.title')}</h3>
+              <p>{sharedCount > 0 ? t('sharing.linkCount', { count: sharedCount }) : t('sharing.linkHint')}</p>
+            </IonLabel>
+          </IonItem>
           <IonItem routerLink="/owner/dashboard/winback" detail>
             <IconTile slot="start" icon={megaphone} tone="red" />
             <IonLabel>
@@ -383,7 +392,10 @@ export default function Dashboard() {
             {todayCheckIns.flatMap((c) => (c.memberId ? [{ ...c, memberId: c.memberId }] : [])).map((c) => (
               <IonItem key={c.id} routerLink={`/owner/members/${c.memberId}`}>
                 <UserAvatar slot="start" id={c.memberId} />
-                <IonLabel>{nameOf(c.memberId)}</IonLabel>
+                <IonLabel>
+                  {nameOf(c.memberId)}
+                  {c.newPhone && <span className="new-phone-chip" data-testid="new-phone">{t('dashboard.newPhone')}</span>}
+                </IonLabel>
                 <IonNote slot="end">{time(c.at)}</IonNote>
               </IonItem>
             ))}
