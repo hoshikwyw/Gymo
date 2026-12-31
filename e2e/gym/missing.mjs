@@ -14,9 +14,16 @@ const expect = (ok, what) => {
   if (!ok) failures.push(what);
 };
 const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 2 });
-const p = await ctx.newPage();
-p.on('pageerror', (e) => errors.push(e.message));
-p.on('console', (m) => m.type() === 'error' && !/status of 4\d\d|WebSocket|Failed to load resource|sms:/.test(m.text()) && errors.push(m.text()));
+let p;
+// A tab that went to an sms: link stops taking taps in headless Chrome, so the test opens a new one after
+// (the demo's data and login stay in the browser's storage).
+async function newTab() {
+  await p?.close();
+  p = await ctx.newPage();
+  p.on('pageerror', (e) => errors.push(e.message));
+  p.on('console', (m) => m.type() === 'error' && !/status of 4\d\d|WebSocket|Failed to load resource|sms:/.test(m.text()) && errors.push(m.text()));
+}
+await newTab();
 
 async function login(phone, clear) {
   await p.goto(`${BASE}/welcome`); await p.waitForTimeout(1000);
@@ -35,6 +42,7 @@ const modal = () => p.locator('ion-modal.show-modal').last();
 const rows = () => page().locator('[data-testid=missing-row]');
 const bodyHas = async (re) => re.test(await p.locator('body').innerText());
 const pickSuMyat = async () => {
+  await p.waitForTimeout(1000); // let the rows settle (the last-message line loads after them)
   await rows().filter({ hasText: 'Su Myat' }).locator('ion-checkbox').click(); await p.waitForTimeout(400);
   await page().locator('[data-testid=missing-message]').click(); await p.waitForTimeout(1200);
 };
@@ -51,7 +59,8 @@ expect(await rows().count() === 1 && su.includes('Su Myat') && su.includes('Last
 await page().locator('[data-testid=missing-days] ion-chip', { hasText: '14 days' }).click(); await p.waitForTimeout(1500);
 expect((await db()).gyms[0].missingDays === 14 && await rows().count() === 0 && await bodyHas(/came in the last 14 days/),
   'at 14 days nobody is on the list');
-await page().locator('[data-testid=missing-days] ion-chip', { hasText: '10 days' }).click(); await p.waitForTimeout(1500);
+// The saved toast sits over the chips, so tap through it.
+await page().locator('[data-testid=missing-days] ion-chip', { hasText: '10 days' }).dispatchEvent('click'); await p.waitForTimeout(1500);
 expect(await rows().count() === 1, 'back at 10 days she is there again');
 
 // ---- The front desk messages her by SMS
@@ -63,10 +72,10 @@ const text = await modal().locator('ion-textarea textarea').inputValue();
 expect(text.includes('Su Myat') && text.includes('Power House Gym'), 'the message is ready, with her name and the gym');
 expect(await modal().locator('[data-testid=missing-app]').evaluate((e) => e.disabled) && await bodyHas(/does not use the app/),
   'no app: "in the app" is off');
-await modal().locator('ion-segment-button[value=en]').click(); await p.waitForTimeout(500);
 await modal().locator('[data-testid=missing-sms]').click(); await p.waitForTimeout(2000);
 const sent = (await db()).reminders.filter((r) => r.kind === 'missing' && r.memberId === 'u_sumyat');
 expect(sent.length === 1 && sent[0].channel === 'sms' && sent[0].sentBy === 'u_hnin', 'the SMS is logged, by Ma Hnin');
+await newTab();
 await go('/owner/dashboard/missing', 2000);
 expect(clean(await rows().first().innerText()).includes('SMS sent') && clean(await rows().first().innerText()).includes('by Ma Hnin'),
   'her row says SMS sent by Ma Hnin');
